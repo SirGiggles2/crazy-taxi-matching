@@ -1345,6 +1345,9 @@ F 0c074740 14 nlSysSetTimeOutCount
 F 0c074750 8 discardVertexBuffer
 F 0c074760 160 nlSetBackColorZ
 F 0c074860 52 nlArcCos
+F 0c0748a0 52 nlArcCosec
+F 0c0748e0 52 nlArcCot
+F 0c074920 52 nlArcSec
 F 0c074960 88 nlArcSin
 F 0c0749c0 24 nlAbsSqrt
 F 0c0749e0 134 nlArcTan
@@ -1364,11 +1367,11 @@ F 0c074da0 168 nlLdexpf
 F 0c074e50 118 nlLog
 F 0c074ed0 16 nlLog10
 F 0c074ee0 16 nlLog2
-F 0c074f00 168 nlPow
+F 0c074f10 168 nlPow
 F 0c074fb0 30 nlRand
 F 0c074fd0 22 nlRandom
 F 0c074ff0 6 nlRandomSeed
-F 0c075000 86 nlRoundOff
+F 0c075010 70 nlRoundOff
 F 0c075060 70 nlRoundUp
 F 0c0750b0 48 nlSec
 F 0c0750f0 120 nlSin
