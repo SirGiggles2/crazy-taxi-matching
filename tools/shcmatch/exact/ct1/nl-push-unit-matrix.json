@@ -1,0 +1,8 @@
+{
+  "source": "tools/shcmatch/exact/ct1/src/nl-push-unit-matrix.c",
+  "compiler": "shc-v5.1r03",
+  "flags": [],
+  "code": ["0C0772F0", "0C077314"],
+  "entries": {"nlPushUnitMatrix": "0C0772F0"},
+  "imports": {"nlPushMatrix": "0C077260", "nlUnitMatrix": "0C077A10"}
+}

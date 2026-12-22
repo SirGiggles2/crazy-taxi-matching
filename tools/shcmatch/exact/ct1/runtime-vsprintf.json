@@ -1,0 +1,8 @@
+{
+  "source": "ct2-us/src/ct2_0c091784.c",
+  "compiler": "shc-v5.1r03",
+  "flags": ["-pic=1"],
+  "code": ["0C08555C", "0C085584"],
+  "entries": {"vsprintf": "0C08555C"},
+  "imports": {"_fmtout": "0C086BD8"}
+}

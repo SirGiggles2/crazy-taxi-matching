@@ -1,0 +1,4 @@
+interface:
+  display_name: "DK Ghidra"
+  short_description: "Ghidra C as a first draft for matching."
+  default_prompt: "Use $dk-ghidra to get and read Ghidra C for [function names]."

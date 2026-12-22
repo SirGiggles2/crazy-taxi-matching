@@ -1,0 +1,13 @@
+{
+  "source": "crazy-taxi-decomp/sdk/shinobi/gen_abh.c",
+  "compiler": "shc-v5.1r03",
+  "flags": [],
+  "code": [
+    "0C16DF6E",
+    "0C16DF74"
+  ],
+  "entries": {
+    "vmsfs_setword_little": "0C16DF6E"
+  },
+  "imports": {}
+}

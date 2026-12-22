@@ -1,0 +1,51 @@
+ADXB_Destroy	grp_187	batch wave 4
+FUN_0c019d08	grp_5	batch wave 2
+FUN_0c01c134	gen_if	pilot 1
+FUN_0c03155a	grp_30	batch wave 3
+FUN_0c058e82	grp_60	batch wave 6
+FUN_0c059908	grp_61	shcdbg wave: r1 from predecessor FUN_0c059858 rewrite
+FUN_0c05995e	grp_61	shcdbg wave
+FUN_0c05b586	grp_65	batch wave 7
+FUN_0c05f44c	grp_73	batch wave 4
+FUN_0c05f834	grp_74	batch wave 6
+FUN_0c061f54	grp_76	batch wave 5
+FUN_0c065604	grp_81	batch wave 5
+FUN_0c0656ac	grp_81	batch wave 6
+FUN_0c068be8	grp_83	batch wave 5
+FUN_0c06b67a	grp_87	batch wave 5
+FUN_0c06bcee	grp_87	batch wave 5
+FUN_0c06f840	grp_91	batch wave 4
+FUN_0c070d90	grp_92	batch wave 3
+FUN_0c070da0	grp_92	batch wave 3
+FUN_0c071920	grp_97	shcdbg wave: r2 from predecessor nlLocate rewrite (-align16 -macsave=1 header)
+FUN_0c07b84a	grp_116	batch wave 2
+FUN_0c07bd10	grp_116	batch wave 1
+FUN_0c07d1e4	grp_117	batch wave 3
+FUN_0c07d222	grp_117	batch wave 3
+FUN_0c07d22e	grp_117	batch wave 3
+FUN_0c07d298	grp_117	batch wave 7
+FUN_0c07d800	grp_118	batch wave 2
+FUN_0c093fb6	grp_130	batch wave 7
+FUN_0c093fc6	grp_130	batch wave 6
+FUN_0c14b460	gen_if	pilot 1
+FUN_0c1626d0	grp_172	batch wave 7
+SJMEM_Init	grp_176	batch wave 4
+SJUNI_Create	grp_178	pilot 1
+SJUNI_Init	grp_178	batch wave 4
+cvFsClose	grp_195	batch wave 2
+cvFsReqWr	grp_195	batch wave 2
+gdCiClose	grp_194	batch wave 4
+gdCiGetGdfsWork	grp_194	batch wave 2
+kmSetVSyncCallback	grp_154	batch wave 2
+kmiWaitForFinishDMA	grp_151	batch wave 1
+mpdrv_get_portstatus	grp_185	batch wave 3
+mpdrv_ischanged	grp_185	batch wave 1
+mwlRnaAddFlshPos	grp_175	pilot 1
+mwlSbFreeWork	grp_189	batch wave 4
+mwlSbGetDrctLvl	grp_190	batch wave 6
+mwlSbGetGain	grp_190	batch wave 6
+pdVmsLcdWrite1	grp_140	batch wave 2
+syCblCheckCableType	grp_166	batch wave 3
+syHwInit2	grp_139	batch wave 4
+syRtcFinish	grp_138	batch wave 5
+thunk_FUN_0c05995e	grp_61	shcdbg wave

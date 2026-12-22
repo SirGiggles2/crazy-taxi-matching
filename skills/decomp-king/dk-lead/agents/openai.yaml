@@ -1,0 +1,4 @@
+interface:
+  display_name: "DK Lead"
+  short_description: "Run a Crazy Taxi matching wave."
+  default_prompt: "Use $dk-lead to run a matching wave on [ct1|ct2] with [N] workers."

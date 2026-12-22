@@ -1,0 +1,13 @@
+{
+  "source": "crazy-taxi-decomp/sdk/runtime/sdk_c_runtime.c",
+  "compiler": "shc-v5.1r03",
+  "flags": [],
+  "code": [
+    "0C080C48",
+    "0C080C58"
+  ],
+  "entries": {
+    "strlen": "0C080C48"
+  },
+  "imports": {}
+}

@@ -1,0 +1,20 @@
+# Game data and compilers never go in git.
+*.BIN
+*.bin
+*.gdi
+*.raw
+*.iso
+*.cdi
+*.afs
+*.AFS
+*.elf
+*.exe
+.env
+build/
+ct2-us/asm/
+ct2-us/objects.txt
+ct2-us/text-map/
+ct2-us/text-dump/
+crazy-taxi-decomp/
+tools-ext/
+__pycache__/

@@ -1,0 +1,14 @@
+grp_115	FUN_0c07b430	int FUN_0c07b430(float f4, float f5, float f6, float f7);
+grp_159	kmtex_ReloadPalettized8MM	int kmtex_ReloadPalettized8MM(int a4, int a5, int a6, Stk2 s);
+grp_36	FUN_0c040bec	int FUN_0c040bec(int a4, int a5, int a6, int a7, float f4, float f5);
+grp_42	getNearCoursePoint	float getNearCoursePoint(int a4, int a5, int a6, int a7, float f4);
+grp_47	FUN_0c04e192	int FUN_0c04e192(int a4, int a5, float f4, float f5);
+grp_48	FUN_0c04f518	int FUN_0c04f518(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8);
+grp_48	FUN_0c04f70e	int FUN_0c04f70e(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8);
+grp_48	FUN_0c04f826	int FUN_0c04f826(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8);
+grp_49	FUN_0c05074c	int FUN_0c05074c(int a4, int a5, int a6, int a7, float f4);
+grp_49	FUN_0c051524	int FUN_0c051524(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8);
+grp_54	FUN_0c0540fc	int FUN_0c0540fc(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8);
+grp_78	FUN_0c0623b8	float FUN_0c0623b8(int a4, float f4, float f5, float f6);
+grp_80	FUN_0c065080	int FUN_0c065080(int a4, float f4, float f5);
+grp_90	nlCreateTextureParamA	int nlCreateTextureParamA(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8);

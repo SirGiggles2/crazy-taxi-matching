@@ -1,0 +1,12 @@
+{
+  "source": "tools/shcmatch/exact/ct1/src/init-homing-angle.c",
+  "compiler": "shc-v5.1r03",
+  "flags": [],
+  "code": ["0C035848", "0C035884"],
+  "entries": {
+    "InitHomingAngle": "0C035848"
+  },
+  "imports": {
+    "_quick_odd_mvn": "0C080AE8"
+  }
+}

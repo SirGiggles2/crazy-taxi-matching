@@ -1,0 +1,4 @@
+interface:
+  display_name: "DK Setup"
+  short_description: "Set up and smoke-test the SHC matching toolchain."
+  default_prompt: "Use $dk-setup to check the matching toolchain and run the smoke test."

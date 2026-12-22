@@ -1,0 +1,17 @@
+{
+  "source": "ct2-us/sdk_sa2/sdk/runtime/memcmp.c",
+  "compiler": "shc-v5.1r13",
+  "flags_file": "ct2-us/tools/1-2-baseline/shc_flags.sa2runtime.txt",
+  "include_dirs": [
+    "ct2-us/sdk_sa2/sdk/include"
+  ],
+  "flags": [],
+  "code": [
+    "0C080BA4",
+    "0C080BD8"
+  ],
+  "entries": {
+    "memcmp": "0C080BA4"
+  },
+  "imports": {}
+}

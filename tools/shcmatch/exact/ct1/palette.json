@@ -1,0 +1,20 @@
+{
+  "source": "crazy-taxi-decomp/src/palette.c",
+  "compiler": "shc-v5.1r03",
+  "flags": ["-align16"],
+  "code": ["0C073460", "0C0734E0"],
+  "entries": {
+    "paletteUpload": "0C073460",
+    "paletteSetMode": "0C073490",
+    "nlPaletteDirectMode": "0C0734B0"
+  },
+  "imports": {
+    "gPaletteDirty": "0C2B5060",
+    "gPaletteData": "0C2B50E0",
+    "kmSetPaletteData": "0C148BE0",
+    "gPaletteMode": "0C2B5061",
+    "gPaletteModeTable": "0C0D50D8",
+    "kmSetPaletteMode": "0C148BC0",
+    "g_0c14a644": "0C148440"
+  }
+}

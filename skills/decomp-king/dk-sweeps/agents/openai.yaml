@@ -1,0 +1,4 @@
+interface:
+  display_name: "DK Sweeps"
+  short_description: "Mechanical fixes over many functions."
+  default_prompt: "Use $dk-sweeps to run the [struct-copy|pool|tail-call|flags] sweep on [ct1|ct2]."

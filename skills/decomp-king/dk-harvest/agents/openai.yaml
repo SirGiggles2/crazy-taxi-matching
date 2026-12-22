@@ -1,0 +1,4 @@
+interface:
+  display_name: "DK Harvest"
+  short_description: "Save candidates and exact unit evidence."
+  default_prompt: "Use $dk-harvest to save checked candidates and exact unit evidence from this wave."

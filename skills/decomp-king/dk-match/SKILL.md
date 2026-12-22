@@ -1,0 +1,101 @@
+---
+name: dk-match
+description: Worker playbook for byte-matching one Crazy Taxi unit or function with Hitachi SHC 5.1r03 - private workspace, asm and Ghidra draft, the one-hypothesis try loop with fcmp, pool check, ledger logging, stop rule, and the report the checker needs. Use when assigned a unit or function to match.
+---
+
+# dk-match: match one unit
+
+You own one claimed unit (dk-triage). You do not commit and you do not check your own result: dk-check does.
+Read dk-idioms and dk-ghidra before the first try.
+
+## 1. Private copy (WSL)
+
+```bash
+W=${SHCWORK:-$HOME/shcmatch-work}; export PATH="$W:$PATH"
+G=ct1; U=grp_12                                   # your game and unit
+R=$(mktemp -d "$W/w-$G-$U-XXXXXX")
+cp -r "$W/ws-$G/"* "$R/"; cd "$R"
+echo "SDK_PATH=\"$W/hyb/shc-v5.1r03\"" > .env
+if [ -f "$W/units-$G/$U.c" ]; then cp "$W/units-$G/$U.c" "src/$U.c"; fi  # standalone units are already in src/
+S="/path/to/crazy-taxi-matching/tools/shcmatch/matched/$G/units/$U.c"
+if [ -f "$S" ]; then cp "$S" "src/$U.c"; fi        # a saved whole unit (dk-harvest) wins: start from it
+FC=$(ls tools/fcmp.py tools/common/fcmp.py 2>/dev/null | head -1)          # CT2: tools/, CT1: tools/common/
+SD=$(ls tools/shdis.py tools/sim/shdis.py 2>/dev/null | head -1)           # CT1: tools/sim/
+PM=$(ls tools/permute.py tools/7-reduction/permute.py 2>/dev/null | head -1) # CT1: tools/7-reduction/
+```
+
+Record the new `$R` in your report so the lead can clean it up.
+
+## 2. Read before writing
+
+- **Asm**: `python3 $SD --func <name>`. Pool loads show their values; calls show their targets.
+- **Ghidra draft**: dk-ghidra.
+- **Ledger**: `grep -E '"fn": *"<name>"' "/path/to/crazy-taxi-matching/tools/shcmatch/ledger/$G.jsonl"`. Do not repeat a logged try.
+- **Baseline**: `FCMP_DIR=build/fc python3 $FC src/$U.c --score` for every function of the unit. Keep it.
+
+## 3. The try loop
+
+```bash
+FCMP_DIR=build/fc python3 $FC src/$U.c <name> -v       # side by side: yours | Sega's, first difference marked
+FCMP_DIR=build/fc python3 $FC src/$U.c <name> --score  # SCORE n (0 = code matches)
+```
+
+One hypothesis per try. Name it before you edit ("tail call without return", "struct copy of 0x25B0 bytes").
+Change only the function under work, plus types or prototypes it needs. After the try, log it (section 5).
+
+Order of attack:
+1. Wrong shape that Ghidra shows (struct copy helper, store order, re-read, comparison form).
+2. Idioms from dk-idioms that fit the first difference `fcmp -v` marks.
+3. Register-only difference at a fixed-address load or store (r2 vs r3): from the repo root run
+   `python3 -I tools/shcmatch/regpos.py $G "$R/src/$U.c" <name>`. A 0 in its table means the C is right and only
+   Sega's file position is missing (dk-idioms, Open). Log it and stop. To see why (r1 included), compile the function
+   after Sega's real predecessor with `tools/shcdbg/scripts/regpick.py` (README in `tools/shcdbg/`): it prints the
+   AVOID mask the predecessor leaves and each register's class.
+   A pool in the wrong place: run `tools/shcdbg/scripts/pooldump.py` on the unit (in Sega's order) for each
+   branch's margin to the limit. Do not change C to move a pool in a unit Sega never had.
+4. `python3 $PM src/$U.c <name>` when you are down to register or order noise.
+5. Unit options in the `@unit` header (dk-idioms, Compiler options), only with a reason.
+   **CT1 game code (US 0C020000-0C0739C0): put `/* @unit 0C000000-0C000000 -extra=a=400 */` on line 1 before the
+   first try** unless the unit already has a header. Without it every `mov Rm,r0` misses Sega's `nop`.
+
+Every other function in the unit must score no worse than the baseline. Re-run `--score` on the whole unit before you stop.
+
+## 4. Candidate check
+
+`fcmp` masks addresses and call targets. A wrong global address or the wrong struct-copy helper can still print
+`MATCH`. Run the gate from the repo root (WSL) on your unit copy:
+
+```bash
+cd "/path/to/crazy-taxi-matching" && python3 -I tools/shcmatch/matched.py check $G "$R/src/$U.c" <fn> ...
+```
+
+Only PASS functions are candidates. Then compare each use with the retail pool value shown by `$SD --func`, and hand
+the unit to dk-check. Exact coverage requires a linked, unmasked byte comparison.
+
+## 5. Ledger (every try)
+
+Append one JSON line to `tools/shcmatch/ledger/<game>.jsonl` in the repo:
+
+```json
+{"t": "2026-12-09T22:10:00", "game": "ct1", "unit": "grp_12", "fn": "pfAddChar", "agent": "codex-3", "try": 4, "idea": "store pointer back before byte store", "score_before": 3, "score_after": 0, "result": "candidate", "idiom": "store-order"}
+```
+
+`result`: `candidate`, `better`, `same`, `worse`, `nocompile`, `open` (giving up). `idiom`: a short tag from dk-idioms, or `new`.
+Write it on one line. Append only; never edit old lines.
+
+## 6. Stop rule
+
+Stop a function at the budget (default 25 tries), or earlier when the only difference is an Open problem in dk-idioms.
+Log `open` with what still differs (offset, ours vs Sega's instruction). Move to the next function of the unit.
+
+## 7. Report (to the lead)
+
+```
+Unit: <game> <unit>  Copy: <full path to the private unit source>
+Candidates (fcmp MATCH + per-load check): <names>
+Open: <name>: <first difference, ours | Sega's>, tries <n>, why stopped
+Other functions of the unit: no worse than baseline (yes/no, list any change)
+New idioms: <one line each, with the function that showed it>
+```
+
+Do not delete your copy until the checker is done; the lead cleans up.

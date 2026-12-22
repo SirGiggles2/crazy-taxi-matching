@@ -1,0 +1,4 @@
+interface:
+  display_name: "DK Match"
+  short_description: "Byte-match one unit with Hitachi SHC."
+  default_prompt: "Use $dk-match to match [game] unit [grp_N]."

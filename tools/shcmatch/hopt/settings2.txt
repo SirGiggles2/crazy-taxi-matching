@@ -1,0 +1,7 @@
+r13real_speed HOPT_R13/hopt/rel/shc-v5.1r13 s/-size/-speed/
+r13real_sa2game HOPT_R13/hopt/rel/shc-v5.1r13 s/-size/-speed/;s/$/ -extra=a=1800/
+r13real_sa2kamui HOPT_R13/hopt/rel/shc-v5.1r13 s/-size/-speed/;s/$/ -noloop -extra=a=800/
+r13real_a800 HOPT_R13/hopt/rel/shc-v5.1r13 s/$/ -extra=a=800/
+r13real_a400 HOPT_R13/hopt/rel/shc-v5.1r13 s/$/ -extra=a=400/
+r32_sa1game shc-v5.0r32 s/-size/-speed/;s/$/ -extra=a=800/
+r03_sa1game shc-v5.1r03 s/-size/-speed/;s/$/ -extra=a=800/

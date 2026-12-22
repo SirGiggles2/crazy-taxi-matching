@@ -1,0 +1,4 @@
+interface:
+  display_name: "DK Triage"
+  short_description: "Rank units to match next and manage claims."
+  default_prompt: "Use $dk-triage to build the next matching queue for [ct1|ct2]."

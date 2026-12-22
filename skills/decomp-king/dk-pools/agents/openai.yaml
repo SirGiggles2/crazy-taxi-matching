@@ -1,0 +1,4 @@
+interface:
+  display_name: "DK Pools"
+  short_description: "Literal pools and addresses fcmp cannot see."
+  default_prompt: "Use $dk-pools to check the addresses of [function] against Sega pools."

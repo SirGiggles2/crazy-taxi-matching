@@ -1,0 +1,4 @@
+interface:
+  display_name: "DK Idioms"
+  short_description: "C idioms that change SHC output."
+  default_prompt: "Use $dk-idioms to pick the next try for [function], first difference [line]."

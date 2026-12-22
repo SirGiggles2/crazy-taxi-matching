@@ -1,0 +1,25 @@
+r01 shc-v5.1r01 -
+r04 shc-v5.1r04 -
+r08 shc-v5.1r08 -
+r11 shc-v5.1r11 -
+r13real HOPT_R13/hopt/rel/shc-v5.1r13 -
+r13hyb shc-v5.1r13 -
+r32 shc-v5.0r32 -
+r31 shc-v5.0r31 -
+r28 shc-v5.0r28 -
+r26 shc-v5.0r26 -
+r03_a400 shc-v5.1r03 s/$/ -extra=a=400/
+r03_a800 shc-v5.1r03 s/$/ -extra=a=800/
+r03_ac00 shc-v5.1r03 s/$/ -extra=a=c00/
+r03_a440 shc-v5.1r03 s/$/ -extra=a=440/
+r03_a1000 shc-v5.1r03 s/$/ -extra=a=1000/
+r03_a1800 shc-v5.1r03 s/$/ -extra=a=1800/
+r03_a40 shc-v5.1r03 s/$/ -extra=a=40/
+r03_a80 shc-v5.1r03 s/$/ -extra=a=80/
+r03_speed shc-v5.1r03 s/-size/-speed/
+r03_macsave1 shc-v5.1r03 s/-macsave=0/-macsave=1/
+r03_aggr2 shc-v5.1r03 s/$/ -aggressive=2/
+r03_noloop shc-v5.1r03 s/$/ -noloop/
+r03_inline10 shc-v5.1r03 s/$/ -inline=10/
+r03_noinline shc-v5.1r03 s/$/ -noinline/
+r03_opt0 shc-v5.1r03 s/-optimize=1/-optimize=0/

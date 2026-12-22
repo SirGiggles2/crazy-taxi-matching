@@ -1,0 +1,9 @@
+# Tables and case files are hashed by the build tools (pinned SHA-256): keep LF on every checkout.
+*.tsv text eol=lf
+*.syms text eol=lf
+*.json text eol=lf
+# Overlay sources and build tools are compiled/hashed by the build tools: keep LF on every checkout.
+*.c text eol=lf
+*.h text eol=lf
+*.S text eol=lf
+*.py text eol=lf

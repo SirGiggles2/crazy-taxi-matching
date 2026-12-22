@@ -1,0 +1,4 @@
+interface:
+  display_name: "DK Check"
+  short_description: "Check candidates and prove exact bytes."
+  default_prompt: "Use $dk-check to rebuild [worker file] and report candidate status or verified exact ranges."

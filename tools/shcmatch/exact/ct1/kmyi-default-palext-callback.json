@@ -1,0 +1,13 @@
+{
+  "source": "crazy-taxi-decomp/sdk/kamui/gen_aaj.c",
+  "compiler": "shc-v5.1r03",
+  "flags": [],
+  "code": [
+    "0C156C72",
+    "0C156C78"
+  ],
+  "entries": {
+    "_kmyiDefaultPALEXTCallbackFunc": "0C156C72"
+  },
+  "imports": {}
+}

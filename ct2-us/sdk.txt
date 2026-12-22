@@ -1,0 +1,173 @@
+# Katana SDK / compiler runtime code (not the game's); the repo's tools/progress.py reports it apart.
+# range <start> <end>: whole blocks; func <addr>: single SDK functions matched by signature.
+# 2026-12-10: 121 func lines moved +0x700 to where their bytes are (SA2's SDK C matches there, e.g. buInit 0c076f96;
+# docs/findings/sa2-sdk-vs-ct2.md); the range lines after the first are SDK objects SA2's SDK C rebuilds (src/sa2sdk/).
+range 0c147a30 0c174794 SDK libraries (424 of 1145 functions matched SDK signatures)
+func 0c027992 kmDbgCloseLog
+func 0c052dd8 mpvvlc_InitMbai
+func 0c071e20 ETD_EntryRecvFunc
+func 0c076f96 buInit
+func 0c07706c buDisableServer
+func 0c0770b8 buExitForce
+func 0c0770e4 buExit
+func 0c077142 buExecServer
+func 0c076d88 buUnmount
+func 0c0774e8 buFormatDisk
+func 0c077294 buDeleteFile
+func 0c077b6c buStat
+func 0c077b9a buGetLastError
+func 0c077bd4 buRenameFile
+func 0c077ce8 buLoadFile
+func 0c078318 buMakeBackupFileImage
+func 0c07867c buCalcBackupFileSize
+func 0c0786fe buAnalyzeBackupFileImage
+func 0c07896c buCalcCRC
+func 0c07ea50 _ntInfWaitDone
+func 0c07ee94 ntInfExit
+func 0c07fa7c ntLDBrowser
+func 0c0801b4 _bfslu
+func 0c0801ec _divls
+func 0c0802a0 _divlu
+func 0c080348 _modls
+func 0c080410 _modlu
+func 0c080674 _slow_mvn
+func 0c07fff0 memcpy
+func 0c0800b0 memset
+func 0c0800dc strlen
+func 0c0800ec strncmp
+func 0c08a154 vmsfs_setretry
+func 0c08a170 vmsfs_mediainfo_retry
+func 0c08a26c vmsfs_read_retry
+func 0c08a36c vmsfs_write_retry
+func 0c08a47c vmsfs_bank_change_retry
+func 0c08a530 vmsfs_bank_lock_retry
+func 0c08a5c6 vmsfs_bank_info_retry
+func 0c08a674 vmsfs_c_init
+func 0c08a860 vmsfs_c_exit
+func 0c08a20a vmsfs_c_dispatch
+func 0c08ad74 vmsfs_c_execcallback
+func 0c08adb8 vmsfs_c_progress
+func 0c08adfc vmsfs_c_setcompletecallback
+func 0c08ae98 vmsfs_c_getstate
+func 0c08aec0 vmsfs_c_setfunc
+func 0c08aee4 vmsfs_c_setparam
+func 0c08af30 vmsfs_c_setvolume
+func 0c08af78 vmsfs_c_setfname
+func 0c08b052 vmsfs_c_settime
+func 0c08b088 vmsfs_dpf
+func 0c08b0dc vmsfs_setdevicetype
+func 0c08b12c vmsfs_init
+func 0c08b260 vmsfs_init_work_new
+func 0c08b2ca vmsfs_init_work_normal
+func 0c08b4d0 vmsfs_resetwork
+func 0c08b520 vmsfs_setwork
+func 0c08b712 vmsfs_exit
+func 0c08b742 vmsfs_isready
+func 0c08b794 vmsfs_ismount
+func 0c08b7e4 vmsfs_mount
+func 0c08b948 vmsfs_connect
+func 0c08baca vmsfs_mount2
+func 0c08bb90 vmsfs_unmount
+func 0c08bbf4 vmsfs_fgetinfo
+func 0c08c410 vmsfs_getinfo
+func 0c08c5c6 vmsfs_diskfree
+func 0c08c87c vmsfs_fopen
+func 0c08c9fc vmsfs_xcreate
+func 0c08cc64 vmsfs_fcreate
+func 0c08ce70 vmsfs_fsetparam
+func 0c08cf64 vmsfs_fclose
+func 0c08d174 vmsfs_fwrite
+func 0c08d258 vmsfs_fwrite1
+func 0c08d3f8 vmsfs_xwrite1
+func 0c08d574 vmsfs_fread
+func 0c08d7a4 vmsfs_fisexist
+func 0c08d87c vmsfs_findfirst
+func 0c08d9f0 vmsfs_findnext
+func 0c08db5a vmsfs_findfirst_ex
+func 0c08dd72 vmsfs_findnext_ex
+func 0c08e390 vmsfs_frename
+func 0c08e554 vmsfs_fsettime
+func 0c08e718 vmsfs_fgettime
+func 0c08e880 vmsfs_fsetattr
+func 0c08ea2c vmsfs_fgetsize
+func 0c08eb1c vmsfs_xfind
+func 0c08ec18 vmsfs_isformat
+func 0c08ed14 vmsfs_getvolume
+func 0c0907ac vmsfs_load_file
+func 0c090e68 vmsfs_fseek
+func 0c090f20 vmsfs_load_file_ex
+func 0c091000 vmsfs_scanfile
+func 0c0915de vmsfs_changebank
+func 0c091684 vmsfs_lockbank
+func 0c091754 strncpy
+func 0c092da8 vmsfb_init
+func 0c092dc8 vmsfb_create
+func 0c092e04 vmsfb_exec
+func 0c092e20 vmsfb_exit
+func 0c092e60 vmsio_init
+func 0c092e74 vmsio_get_media_info
+func 0c093142 vmsio_block_read
+func 0c0932e4 vmsio_block_write
+func 0c093584 vmsfs_memcmp
+func 0c0935d0 vmsio_isready
+func 0c093638 vmsio_ismount
+func 0c0936b8 vmsio_kd_bank_command
+func 0c09374c vmsio_bank_change
+func 0c0938ec vmsio_bank_lock
+func 0c093aac vmsio_bank_info
+func 0c093ca4 quick_strcpy1
+func 0c094740 strncat
+func 0c094778 buFbrInit
+func 0c0947a2 buFbrCreateServer
+func 0c0948a4 buFbrCreateFiber
+func 0c094a5c buFbrExit
+func 0c094aa0 buFbrDestroyServer
+func 0c094b00 buFbrEndFiber
+func 0c094b20 buFbrKillFiber
+func 0c094b6e buFbrKillFiberLevel
+func 0c094bcc buFbrWakeupFiber
+func 0c094c00 buFbrSleepFiber
+func 0c094c76 buFbrExecFiberServer
+func 0c095688 strcat
+func 0c0956a8 _app_coss
+func 0c095558 longjmp
+func 0c0955cc setjmp
+func 0c095d34 _allzero
+func 0c095758 _log10
+func 0c095a44 _lsfts
+func 0c0961b4 _rsfts
+func 0c095b0c _sub
+func 0c0963cc _divws
+func 0c0965c0 _duchek
+func 0c095f04 _lsft
+func 0c095fbc _mvito4b
+func 0c09645c _rsft
+func 0c0964a8 _mvsto2b
+range 0c094778 0c094d7c rfiber.c (SA2 SDK C, src/sa2sdk/backup/rfiber.c)
+range 0c08a154 0c08a674 vms_rw.c (SA2 SDK C, src/sa2sdk/backup/vms_rw.c)
+range 0c076f84 0c078318 vmsapi.c (SA2 SDK C, src/sa2sdk/backup/vmsapi.c)
+range 0c08a674 0c08b088 vmscmd.c (SA2 SDK C, src/sa2sdk/backup/vmscmd.c)
+range 0c092da8 0c092e60 vmsfib.c (SA2 SDK C, src/sa2sdk/backup/vmsfib.c)
+range 0c092e60 0c093ca0 vmsio.c (SA2 SDK C, src/sa2sdk/backup/vmsio.c)
+range 0c08b088 0c091704 vmsphys.c (SA2 SDK C, src/sa2sdk/backup/vmsphys.c)
+range 0c078318 0c0789e8 vmsutil.c (SA2 SDK C, src/sa2sdk/backup/vmsutil.c)
+range 0c07ea50 0c08010c ntinf.c (SA2 SDK C, src/sa2sdk/network/ntinf.c)
+range 0c08010c 0c0801b4 sg_dpldr.c (SA2 SDK C, src/sa2sdk/network/sg_dpldr.c)
+range 0c145ca0 0c1463cc kmglobal_kamui_lib.c (SA2 SDK C, src/sa2sdk/ninja/kmglobal_kamui_lib.c)
+range 0c1463e0 0c147cc4 kmvtxbuf_kamui_lib.c (SA2 SDK C, src/sa2sdk/ninja/kmvtxbuf_kamui_lib.c)
+range 0c0956a8 0c0956c8 _a_coss.c (SA2 SDK C, src/sa2sdk/runtime/_a_coss.c)
+range 0c0956c8 0c0956ec _a_sins.c (SA2 SDK C, src/sa2sdk/runtime/_a_sins.c)
+range 0c095d34 0c095d52 _allzero.c (SA2 SDK C, src/sa2sdk/runtime/_allzero.c)
+range 0c0965c0 0c096604 _duchek.c (SA2 SDK C, src/sa2sdk/runtime/_duchek.c)
+range 0c096604 0c09664a _lsft.c (SA2 SDK C, src/sa2sdk/runtime/_lsft.c)
+range 0c096144 0c096190 _lsfts.c (SA2 SDK C, src/sa2sdk/runtime/_lsfts.c)
+range 0c096b5c 0c096ba6 _rsft.c (SA2 SDK C, src/sa2sdk/runtime/_rsft.c)
+range 0c0961b4 0c09620a _rsfts.c (SA2 SDK C, src/sa2sdk/runtime/_rsfts.c)
+range 0c09620c 0c096284 _sub.c (SA2 SDK C, src/sa2sdk/runtime/_sub.c)
+range 0c0806bc 0c0806f0 memcmp.c (SA2 SDK C, src/sa2sdk/runtime/memcmp.c)
+range 0c0806f0 0c0807ae memcpy.c (SA2 SDK C, src/sa2sdk/runtime/memcpy.c)
+range 0c095688 0c0956a6 strcat.c (SA2 SDK C, src/sa2sdk/runtime/strcat.c)
+range 0c094740 0c094776 strncat.c (SA2 SDK C, src/sa2sdk/runtime/strncat.c)
+range 0c0807ec 0c08082a strncmp.c (SA2 SDK C, src/sa2sdk/runtime/strncmp.c)
+range 0c091754 0c091782 strncpy.c (SA2 SDK C, src/sa2sdk/runtime/strncpy.c)
+range 0c145ae0 0c145c88 strt2.c (SA2 SDK C, src/sa2sdk/shinobi/strt2.c)

@@ -1,0 +1,3063 @@
+{
+ "files": {
+  "exam": [
+   "src/ct2_0c169b48.c",
+   "src/ct2_0c076430.c",
+   "src/sa2sdk/ninja/inifile_kamui_lib.c",
+   "src/sa2sdk/shinobi/sy_g2_dma_resume_all.c",
+   "src/sa2sdk/shinobi/sy_g2_dma_trigger.c",
+   "src/sa2sdk/sofdec/adx_dcd.c",
+   "src/sa2sdk/middleware/sj_rbf.c",
+   "hyp-140-0C057930",
+   "hyp-127-0C04BF48",
+   "hyp-141-0C057A74",
+   "hyp-93-0C0343C4",
+   "hyp-92-0C033E44",
+   "hyp-120-0C04742C",
+   "hyp-274-0C0834E0",
+   "hyp-526-0C16859C",
+   "hyp-498-0C160A18"
+  ],
+  "open_test": [
+   "hyp-13-0C018D94",
+   "hyp-188-0C06A578",
+   "hyp-90-0C033584",
+   "hyp-223-0C0736E0",
+   "hyp-62-0C02CF94",
+   "hyp-146-0C058DBC",
+   "hyp-20-0C01B930",
+   "hyp-255-0C078F00",
+   "hyp-99-0C03721C",
+   "hyp-162-0C05D818",
+   "hyp-287-0C088FF0",
+   "hyp-97-0C0367FC",
+   "hyp-96-0C034D40",
+   "hyp-266-0C0802A0",
+   "hyp-267-0C080348"
+  ],
+  "solved_test": [
+   "src/ct2_0c058fec.c",
+   "src/ct2_0c048b78.c",
+   "src/ct2_0c0789f0.c",
+   "src/sa2sdk/runtime/strncat.c",
+   "src/sa2sdk/shinobi/sy_g2_dma_set_protect.c",
+   "src/sa2sdk/shinobi/sy_g2_aica_fifo_wait_empty.c",
+   "src/sa2sdk/runtime/_a_coss.c",
+   "src/sa2sdk/shinobi/sy_g2_dma_is_busy.c",
+   "src/sa2sdk/runtime/memcpy.c",
+   "src/sa2sdk/shinobi/syMmu.c",
+   "src/sa2sdk/shinobi/syIntChkDump.c",
+   "src/sa2sdk/shinobi/sy_g2_write.c",
+   "src/sa2sdk/shinobi/gdDec.c",
+   "src/sa2sdk/shinobi/kdapi2.c",
+   "src/sa2sdk/shinobi/gdfsdir.c",
+   "src/sa2sdk/sofdec/lsc.c",
+   "src/sa2sdk/shinobi/syChain.c",
+   "src/sa2sdk/shinobi/gdfs.c",
+   "src/sa2sdk/ninja/fballoc_kamui_lib.c",
+   "src/sa2sdk/shinobi/mpdrv.c"
+  ]
+ },
+ "functions": {
+  "ct1": {
+   "ADXAMP_Init": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Init"
+   },
+   "ADXT_ExecHndl": {
+    "set": "exam",
+    "why": "twin of FUN_0c163236"
+   },
+   "ADXT_IsEndcode": {
+    "set": "exam",
+    "why": "twin of ADX_DecodeFooter"
+   },
+   "ADX_DecodeInfo": {
+    "set": "exam",
+    "why": "twin of ADX_DecodeInfo"
+   },
+   "ADX_DecodeInfoExADPCM2": {
+    "set": "exam",
+    "why": "twin of ADX_DecodeInfoExADPCM2"
+   },
+   "ADX_DecodeInfoExLoop": {
+    "set": "exam",
+    "why": "twin of ADX_DecodeInfoExLoop"
+   },
+   "ADX_GetCoefficient": {
+    "set": "exam",
+    "why": "twin of ADX_GetCoefficient"
+   },
+   "CheckNumRideon": {
+    "set": "exam",
+    "why": "twin of FUN_0c047aa4"
+   },
+   "CourseTableSet": {
+    "set": "solved_test",
+    "why": "twin of FUN_0c048d70"
+   },
+   "FBCompQueue": {
+    "set": "solved_test",
+    "why": "twin of compact_blocks"
+   },
+   "FBSortQueue": {
+    "set": "solved_test",
+    "why": "twin of sort_blocks"
+   },
+   "FBfree": {
+    "set": "solved_test",
+    "why": "twin of release_block"
+   },
+   "FBmovedata": {
+    "set": "solved_test",
+    "why": "twin of move_frame"
+   },
+   "PutCollisionPoly": {
+    "set": "open_test",
+    "why": "twin of FUN_0c02cf88"
+   },
+   "PutRecords": {
+    "set": "open_test",
+    "why": "twin of FUN_0c035560"
+   },
+   "PutStringFixPfont": {
+    "set": "open_test",
+    "why": "twin of FUN_0c0336c8"
+   },
+   "Result_Rank_Put": {
+    "set": "exam",
+    "why": "twin of FUN_0c057374"
+   },
+   "SJMEM_Destroy": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Destroy"
+   },
+   "SJMEM_Lock": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Lock"
+   },
+   "SJRBF_Create": {
+    "set": "exam",
+    "why": "twin of SJRBF_Create"
+   },
+   "SJRBF_Destroy": {
+    "set": "exam",
+    "why": "twin of SJRBF_Destroy"
+   },
+   "SJRBF_EntryErrFunc": {
+    "set": "exam",
+    "why": "twin of SJRBF_EntryErrFunc"
+   },
+   "SJRBF_Error": {
+    "set": "exam",
+    "why": "twin of SJRBF_Error"
+   },
+   "SJRBF_Finish": {
+    "set": "exam",
+    "why": "twin of SJRBF_Finish"
+   },
+   "SJRBF_GetBufPtr": {
+    "set": "exam",
+    "why": "twin of SJRBF_GetBufPtr"
+   },
+   "SJRBF_GetBufSize": {
+    "set": "exam",
+    "why": "twin of SJRBF_GetBufSize"
+   },
+   "SJRBF_GetChunk": {
+    "set": "exam",
+    "why": "twin of SJRBF_GetChunk"
+   },
+   "SJRBF_GetNumData": {
+    "set": "exam",
+    "why": "twin of SJRBF_GetNumData"
+   },
+   "SJRBF_GetUuid": {
+    "set": "exam",
+    "why": "twin of SJRBF_GetUuid"
+   },
+   "SJRBF_GetXtrSize": {
+    "set": "exam",
+    "why": "twin of SJRBF_GetXtrSize"
+   },
+   "SJRBF_Init": {
+    "set": "exam",
+    "why": "twin of SJRBF_Init"
+   },
+   "SJRBF_IsGetChunk": {
+    "set": "exam",
+    "why": "twin of SJRBF_IsGetChunk"
+   },
+   "SJRBF_Lock": {
+    "set": "exam",
+    "why": "twin of SJRBF_Lock"
+   },
+   "SJRBF_PutChunk": {
+    "set": "exam",
+    "why": "twin of SJRBF_PutChunk"
+   },
+   "SJRBF_Reset": {
+    "set": "exam",
+    "why": "twin of SJRBF_Reset"
+   },
+   "SJRBF_UngetChunk": {
+    "set": "exam",
+    "why": "twin of SJRBF_UngetChunk"
+   },
+   "SJRBF_Unlock": {
+    "set": "exam",
+    "why": "twin of SJRBF_Unlock"
+   },
+   "SJUNI_Lock": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Lock"
+   },
+   "SearchUsed": {
+    "set": "solved_test",
+    "why": "twin of find_block"
+   },
+   "SetCameraLookRotVecPtr": {
+    "set": "exam",
+    "why": "twin of FUN_0c047aaa"
+   },
+   "TOANG": {
+    "set": "open_test",
+    "why": "twin of TOANG"
+   },
+   "TOANG2": {
+    "set": "open_test",
+    "why": "twin of FUN_0c01b920"
+   },
+   "VQAllocEntry": {
+    "set": "solved_test",
+    "why": "twin of take_vq"
+   },
+   "VQDeQueueEntry": {
+    "set": "solved_test",
+    "why": "twin of unlink_vq"
+   },
+   "VQEnQueueTop": {
+    "set": "solved_test",
+    "why": "twin of prepend_vq"
+   },
+   "VQalloc": {
+    "set": "solved_test",
+    "why": "twin of allocate_vq"
+   },
+   "_app_coss": {
+    "set": "solved_test",
+    "why": "twin of _app_coss"
+   },
+   "_divls": {
+    "set": "open_test",
+    "why": "near-copy of _modls"
+   },
+   "_divlu": {
+    "set": "open_test",
+    "why": "twin of _divlu"
+   },
+   "_modls": {
+    "set": "open_test",
+    "why": "twin of _modls"
+   },
+   "adxt_RcvrReplay": {
+    "set": "exam",
+    "why": "twin of adxt_RcvrReplay"
+   },
+   "adxt_set_outpan": {
+    "set": "exam",
+    "why": "twin of adxt_set_outpan"
+   },
+   "adxt_stat_decend": {
+    "set": "exam",
+    "why": "twin of adxt_stat_decend"
+   },
+   "adxt_stat_decinfo": {
+    "set": "exam",
+    "why": "twin of adxt_stat_decinfo"
+   },
+   "adxt_stat_playing": {
+    "set": "exam",
+    "why": "twin of adxt_stat_playing"
+   },
+   "adxt_stat_prep": {
+    "set": "exam",
+    "why": "twin of adxt_stat_prep"
+   },
+   "bcd2bin": {
+    "set": "solved_test",
+    "why": "twin of decode_bcd"
+   },
+   "bcdtime2fad": {
+    "set": "solved_test",
+    "why": "twin of time_to_frames"
+   },
+   "camSnapToCar": {
+    "set": "open_test",
+    "why": "twin of camSnapToCar"
+   },
+   "ccitt_updcrc": {
+    "set": "solved_test",
+    "why": "twin of crc_update"
+   },
+   "crcchk": {
+    "set": "solved_test",
+    "why": "twin of crc_check"
+   },
+   "displayStrip_nc_spd": {
+    "set": "exam",
+    "why": "twin of displayStrip_nc_spd"
+   },
+   "displayTriangle_nc_sidx": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083390"
+   },
+   "displayTriangle_nc_sidx_satu": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083390"
+   },
+   "displayTriangle_nc_spd": {
+    "set": "exam",
+    "why": "twin of FUN_0c083390"
+   },
+   "displayTriangle_nc_spd_ofst": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083390"
+   },
+   "gdDecSubcode": {
+    "set": "solved_test",
+    "why": "twin of gdDecSubcode"
+   },
+   "gdFsCheckMedia": {
+    "set": "solved_test",
+    "why": "twin of gdfs_is_iso_vd"
+   },
+   "gdFsCreateHnG": {
+    "set": "solved_test",
+    "why": "twin of gdFsCreateHnG"
+   },
+   "gdFsDaGetInfoG": {
+    "set": "solved_test",
+    "why": "twin of gdFsDaGetInfoG"
+   },
+   "gdFsDaPauseG": {
+    "set": "solved_test",
+    "why": "twin of gdFsDaPauseG"
+   },
+   "gdFsDaPlayG": {
+    "set": "solved_test",
+    "why": "twin of gdFsDaPlayG"
+   },
+   "gdFsDaPlaySctG": {
+    "set": "solved_test",
+    "why": "twin of gdFsDaPlaySctG"
+   },
+   "gdFsDaReleaseG": {
+    "set": "solved_test",
+    "why": "twin of gdFsDaReleaseG"
+   },
+   "gdFsDaStopG": {
+    "set": "solved_test",
+    "why": "twin of gdFsDaStopG"
+   },
+   "gdFsEntryErrFuncAllG": {
+    "set": "solved_test",
+    "why": "twin of gdFsEntryErrFuncAllG"
+   },
+   "gdFsExecServerG": {
+    "set": "solved_test",
+    "why": "twin of gdFsExecServerG"
+   },
+   "gdFsFinishG": {
+    "set": "solved_test",
+    "why": "twin of gdFsFinishG"
+   },
+   "gdFsGet1DirEnt": {
+    "set": "solved_test",
+    "why": "twin of read_dirrec"
+   },
+   "gdFsGetDirEnt": {
+    "set": "solved_test",
+    "why": "twin of gdFsGetDirEnt"
+   },
+   "gdFsGetDirInfoG": {
+    "set": "solved_test",
+    "why": "twin of gdFsGetDirInfoG"
+   },
+   "gdFsGetDrvStatG": {
+    "set": "solved_test",
+    "why": "twin of gdFsGetDrvStatG"
+   },
+   "gdFsGetGlobalErrG": {
+    "set": "solved_test",
+    "why": "twin of gdFsGetGlobalErrG"
+   },
+   "gdFsGetLE4": {
+    "set": "solved_test",
+    "why": "twin of gdFsGetLE4"
+   },
+   "gdFsGetSearchID": {
+    "set": "solved_test",
+    "why": "twin of name_sid"
+   },
+   "gdFsGetStatG": {
+    "set": "solved_test",
+    "why": "twin of gdFsGetStatG"
+   },
+   "gdFsGetSysHnG": {
+    "set": "solved_test",
+    "why": "twin of gdFsGetSysHnG"
+   },
+   "gdFsGetTocG": {
+    "set": "solved_test",
+    "why": "twin of gdFsGetTocG"
+   },
+   "gdFsGetTokenSize": {
+    "set": "solved_test",
+    "why": "twin of name_len"
+   },
+   "gdFsGetWorkHnG": {
+    "set": "solved_test",
+    "why": "twin of gdFsGetWorkHnG"
+   },
+   "gdFsHdlG1DmaEnd": {
+    "set": "solved_test",
+    "why": "near-copy of gdfs_cddmae_handler"
+   },
+   "gdFsInit": {
+    "set": "solved_test",
+    "why": "twin of gdFsInit"
+   },
+   "gdFsInitG": {
+    "set": "solved_test",
+    "why": "twin of gdFsInitG"
+   },
+   "gdFsInitSub": {
+    "set": "solved_test",
+    "why": "twin of gdfs_mount"
+   },
+   "gdFsIsTrayOpenG": {
+    "set": "solved_test",
+    "why": "near-copy of gdFsIsTrayOpenG"
+   },
+   "gdFsLoadDirFastG": {
+    "set": "solved_test",
+    "why": "twin of gdFsLoadDirFastG"
+   },
+   "gdFsLoadDirG": {
+    "set": "solved_test",
+    "why": "twin of gdFsLoadDirG"
+   },
+   "gdFsLockDir": {
+    "set": "solved_test",
+    "why": "twin of gdfs_make_root"
+   },
+   "gdFsMemcpy": {
+    "set": "solved_test",
+    "why": "twin of gdFsMemcpy"
+   },
+   "gdFsOpenFastG": {
+    "set": "solved_test",
+    "why": "twin of gdFsOpenFastG"
+   },
+   "gdFsOpenG": {
+    "set": "solved_test",
+    "why": "twin of gdFsOpenG"
+   },
+   "gdFsOpenRangeG": {
+    "set": "solved_test",
+    "why": "twin of gdFsOpenRangeG"
+   },
+   "gdFsReadWG": {
+    "set": "solved_test",
+    "why": "twin of gdFsReadWG"
+   },
+   "gdFsReinitG": {
+    "set": "solved_test",
+    "why": "twin of gdFsReinitG"
+   },
+   "gdFsReqDrvStatG": {
+    "set": "solved_test",
+    "why": "twin of gdFsReqDrvStatG"
+   },
+   "gdFsSearchName": {
+    "set": "solved_test",
+    "why": "twin of gdFsSearchName"
+   },
+   "gdFsSearchPath": {
+    "set": "solved_test",
+    "why": "twin of gdFsSearchPath"
+   },
+   "gdFsSearchPath_dds": {
+    "set": "solved_test",
+    "why": "twin of gdFsSearchPath_dds"
+   },
+   "gdFsSetDirG": {
+    "set": "solved_test",
+    "why": "twin of gdFsSetDirG"
+   },
+   "gdFsSetGlobalErrG": {
+    "set": "solved_test",
+    "why": "twin of gdFsSetGlobalErrG"
+   },
+   "gdFsStrcmp": {
+    "set": "solved_test",
+    "why": "twin of name_same"
+   },
+   "gdFsStrcmpi": {
+    "set": "solved_test",
+    "why": "twin of name_same_any_case"
+   },
+   "gdFsStrncmpi": {
+    "set": "solved_test",
+    "why": "twin of name_starts"
+   },
+   "gdFsToUpper": {
+    "set": "solved_test",
+    "why": "twin of name_upper"
+   },
+   "gdc_CourseAdvLoadSub": {
+    "set": "exam",
+    "why": "twin of gdc_CourseAdvLoadSub"
+   },
+   "getReplayChangePos": {
+    "set": "exam",
+    "why": "twin of FUN_0c047bda"
+   },
+   "getReplayPoint": {
+    "set": "exam",
+    "why": "twin of getReplayPoint"
+   },
+   "get_data": {
+    "set": "solved_test",
+    "why": "twin of maple_decide_presence"
+   },
+   "kdSetARControl": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetAllStatusRequest": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetDeviceKill": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetDeviceRequest": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetDeviceReset": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetFT4Control": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetGetCondition": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetGetMediaInfo": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetResetPattern": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetSetCondition": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetSetConditionEx": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2Ex"
+   },
+   "kdSetTransmitAgain": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kmiABSalloc": {
+    "set": "solved_test",
+    "why": "twin of kmiABSalloc"
+   },
+   "kmiCBalloc": {
+    "set": "solved_test",
+    "why": "twin of kmiCBalloc"
+   },
+   "kmiFBFitBlock": {
+    "set": "solved_test",
+    "why": "twin of mipmap_offset"
+   },
+   "kmiFBGarbageCollect": {
+    "set": "solved_test",
+    "why": "twin of kmiFBGarbageCollect"
+   },
+   "kmiFBSearchFree": {
+    "set": "solved_test",
+    "why": "twin of check_free"
+   },
+   "kmiFBSearchFreeBoth": {
+    "set": "solved_test",
+    "why": "twin of find_pair_space"
+   },
+   "kmiFBSortQueue": {
+    "set": "solved_test",
+    "why": "twin of kmiFBSortQueue"
+   },
+   "kmiFBalloc": {
+    "set": "solved_test",
+    "why": "twin of kmiFBalloc"
+   },
+   "kmiFBallocEx": {
+    "set": "solved_test",
+    "why": "twin of kmiFBallocEx"
+   },
+   "kmiFBallocQueue": {
+    "set": "solved_test",
+    "why": "twin of allocate_frame"
+   },
+   "kmiFBallocSub": {
+    "set": "solved_test",
+    "why": "twin of find_pair"
+   },
+   "kmiFBfree": {
+    "set": "solved_test",
+    "why": "twin of kmiFBfree"
+   },
+   "kmiFBfreeEx": {
+    "set": "solved_test",
+    "why": "twin of kmiFBfreeEx"
+   },
+   "kmiFBgetfreemem": {
+    "set": "solved_test",
+    "why": "twin of kmiFBgetfreemem"
+   },
+   "kmiFBgetfreememEx": {
+    "set": "solved_test",
+    "why": "twin of kmiFBgetfreememEx"
+   },
+   "kmiFBinit": {
+    "set": "solved_test",
+    "why": "twin of kmiFBinit"
+   },
+   "kmiFBreset": {
+    "set": "solved_test",
+    "why": "twin of kmiFBreset"
+   },
+   "kmiGetProfileInt": {
+    "set": "exam",
+    "why": "twin of kmiGetProfileInt"
+   },
+   "kmiMIPalloc": {
+    "set": "solved_test",
+    "why": "twin of kmiMIPalloc"
+   },
+   "kmiMIPallocSub": {
+    "set": "solved_test",
+    "why": "twin of find_idle"
+   },
+   "kmiMIPallocSub2": {
+    "set": "solved_test",
+    "why": "twin of find_idle_vq"
+   },
+   "kmiNullCallback6": {
+    "set": "exam",
+    "why": "twin of FUN_0c162ff4"
+   },
+   "kmiTAallocEx": {
+    "set": "solved_test",
+    "why": "twin of kmiTAallocEx"
+   },
+   "kmiTXalloc": {
+    "set": "solved_test",
+    "why": "twin of kmiTXalloc"
+   },
+   "kmiVQFBfree": {
+    "set": "solved_test",
+    "why": "twin of kmiVQFBfree"
+   },
+   "kmiVQalloc": {
+    "set": "solved_test",
+    "why": "twin of kmiVQalloc"
+   },
+   "kmiVQallocFB": {
+    "set": "solved_test",
+    "why": "twin of allocate_vq_at"
+   },
+   "kmyConvertAddress32to64": {
+    "set": "solved_test",
+    "why": "twin of to_64bit"
+   },
+   "kmyConvertAddress64to32": {
+    "set": "solved_test",
+    "why": "twin of to_32bit"
+   },
+   "kmytex_ABSalloc": {
+    "set": "solved_test",
+    "why": "twin of allocate_at"
+   },
+   "kmytex_FBAllocEntry": {
+    "set": "solved_test",
+    "why": "twin of take_block"
+   },
+   "kmytex_FBDeQueueEntry": {
+    "set": "solved_test",
+    "why": "twin of unlink_block"
+   },
+   "kmytex_FBEnQueueEntry": {
+    "set": "solved_test",
+    "why": "twin of insert_after"
+   },
+   "kmytex_FBEnQueueTop": {
+    "set": "solved_test",
+    "why": "twin of prepend_block"
+   },
+   "kmytex_FBFreeEntry": {
+    "set": "solved_test",
+    "why": "twin of drop_block"
+   },
+   "kmytex_GetSmallVQprofile": {
+    "set": "solved_test",
+    "why": "twin of vq_shape"
+   },
+   "kmytex_TXalloc": {
+    "set": "solved_test",
+    "why": "twin of allocate_texture"
+   },
+   "kmytex_VQFreeEntry": {
+    "set": "solved_test",
+    "why": "twin of drop_vq"
+   },
+   "lcdFillData": {
+    "set": "open_test",
+    "why": "twin of FUN_0c05872e"
+   },
+   "lcdResetData": {
+    "set": "open_test",
+    "why": "twin of FUN_0c058846"
+   },
+   "lcdSetData": {
+    "set": "open_test",
+    "why": "twin of FUN_0c058782"
+   },
+   "lcdSync": {
+    "set": "open_test",
+    "why": "twin of lcdSync"
+   },
+   "make_header": {
+    "set": "solved_test",
+    "why": "twin of maple_read_response"
+   },
+   "menuCursor": {
+    "set": "exam",
+    "why": "twin of FUN_0c033e38"
+   },
+   "menuItemAudio": {
+    "set": "open_test",
+    "why": "twin of menuItemAudio"
+   },
+   "menuItemController": {
+    "set": "open_test",
+    "why": "twin of FUN_0c036170"
+   },
+   "menuItemVibration": {
+    "set": "open_test",
+    "why": "twin of FUN_0c0360a2"
+   },
+   "menuItemVolume": {
+    "set": "open_test",
+    "why": "twin of FUN_0c035f24"
+   },
+   "mpdrv_check_port": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_check_port"
+   },
+   "mpdrv_clear_deviceinfo": {
+    "set": "solved_test",
+    "why": "twin of maple_clear_info"
+   },
+   "mpdrv_hreset": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_hreset"
+   },
+   "mpdrv_init_globals": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_init_globals"
+   },
+   "mpdrv_init_memory": {
+    "set": "solved_test",
+    "why": "twin of maple_point_at_registers"
+   },
+   "mpdrv_insertnop": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_insertnop"
+   },
+   "mpdrv_make_devicedata": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_make_devicedata"
+   },
+   "mpdrv_make_deviceinfo": {
+    "set": "solved_test",
+    "why": "twin of maple_read_info"
+   },
+   "mpdrv_make_exdevicedata": {
+    "set": "solved_test",
+    "why": "twin of maple_update_expansion"
+   },
+   "mpdrv_make_rootdevicedata": {
+    "set": "solved_test",
+    "why": "twin of maple_update_root"
+   },
+   "mpdrv_memset_l": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_memset_l"
+   },
+   "mpdrv_sdckbdisable": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_sdckbdisable"
+   },
+   "mpdrv_sdckbenable": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_sdckbenable"
+   },
+   "mpdrv_set_allstatreq": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_allstatreq"
+   },
+   "mpdrv_set_allstatreq_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_allstatreq_ns"
+   },
+   "mpdrv_set_arctrl": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_arctrl"
+   },
+   "mpdrv_set_arctrl_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_arctrl_ns"
+   },
+   "mpdrv_set_bread": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_bread"
+   },
+   "mpdrv_set_bread_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_bread_ns"
+   },
+   "mpdrv_set_bwrite": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_bwrite"
+   },
+   "mpdrv_set_bwrite_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_bwrite_ns"
+   },
+   "mpdrv_set_dkill": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_dkill"
+   },
+   "mpdrv_set_dkill_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_dkill_ns"
+   },
+   "mpdrv_set_dreq": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_dreq"
+   },
+   "mpdrv_set_dreq_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_dreq_ns"
+   },
+   "mpdrv_set_dreset": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_dreset"
+   },
+   "mpdrv_set_dreset_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_dreset_ns"
+   },
+   "mpdrv_set_end": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_end"
+   },
+   "mpdrv_set_end_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_end_ns"
+   },
+   "mpdrv_set_ft4ctrl": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_ft4ctrl"
+   },
+   "mpdrv_set_ft4ctrl_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_ft4ctrl_ns"
+   },
+   "mpdrv_set_getcond": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_getcond"
+   },
+   "mpdrv_set_getcond_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_getcond_ns"
+   },
+   "mpdrv_set_getlerr": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_getlerr"
+   },
+   "mpdrv_set_getlerr_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_getlerr_ns"
+   },
+   "mpdrv_set_getminfo": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_getminfo"
+   },
+   "mpdrv_set_getminfo_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_getminfo_ns"
+   },
+   "mpdrv_set_hreset": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_hreset"
+   },
+   "mpdrv_set_hreset_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_hreset_ns"
+   },
+   "mpdrv_set_setcond": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_setcond"
+   },
+   "mpdrv_set_setcond_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_setcond_ns"
+   },
+   "mpdrv_set_transagain": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_transagain"
+   },
+   "mpdrv_set_transagain_ns": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_set_transagain_ns"
+   },
+   "mpdrv_setcmd": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_setcmd"
+   },
+   "mpdrv_setcmd_force": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_setcmd_force"
+   },
+   "mpdrv_v2p": {
+    "set": "solved_test",
+    "why": "twin of mpdrv_v2p"
+   },
+   "mwRnaGetBitPerSmpl": {
+    "set": "solved_test",
+    "why": "near-copy of LSC_GetStat"
+   },
+   "mwRnaGetNumData": {
+    "set": "solved_test",
+    "why": "near-copy of LSC_GetStat"
+   },
+   "mwRnaGetOutVol": {
+    "set": "solved_test",
+    "why": "near-copy of LSC_GetStat"
+   },
+   "mwRnaGetSfreq": {
+    "set": "solved_test",
+    "why": "near-copy of LSC_GetStat"
+   },
+   "mwRnaGetStat": {
+    "set": "solved_test",
+    "why": "near-copy of LSC_GetStat"
+   },
+   "mwRnaLockCs": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c16ba68"
+   },
+   "mwlRnaAlloc": {
+    "set": "solved_test",
+    "why": "twin of lsc_Alloc"
+   },
+   "nlDecMatrixPtr": {
+    "set": "open_test",
+    "why": "twin of FUN_0c073220"
+   },
+   "nlIntrHandlerEOR": {
+    "set": "solved_test",
+    "why": "twin of FUN_0c0782f0"
+   },
+   "nlIntrHandlerEvent900": {
+    "set": "solved_test",
+    "why": "twin of FUN_0c078310"
+   },
+   "nlIntrHandlerEvent920": {
+    "set": "solved_test",
+    "why": "twin of FUN_0c078330"
+   },
+   "nlIntrHandlerEventA40": {
+    "set": "solved_test",
+    "why": "twin of nlIntrHandlerEventA40"
+   },
+   "nlIntrHandlerEventB00": {
+    "set": "solved_test",
+    "why": "twin of nlIntrHandlerEventB00"
+   },
+   "nlIntrHandlerTexOverflow": {
+    "set": "solved_test",
+    "why": "twin of FUN_0c0783b0"
+   },
+   "nlLineBlendFunc": {
+    "set": "open_test",
+    "why": "twin of nlLineBlendFunc"
+   },
+   "nlLineCalcColor": {
+    "set": "open_test",
+    "why": "twin of nlLineCalcColor"
+   },
+   "nlLineCalcFogA": {
+    "set": "open_test",
+    "why": "twin of FUN_0c078cb0"
+   },
+   "nlLineCalcFogB": {
+    "set": "open_test",
+    "why": "twin of nlLineCalcFogB"
+   },
+   "nlLineCalcFogC": {
+    "set": "open_test",
+    "why": "twin of nlLineCalcFogC"
+   },
+   "nlLineClipNear": {
+    "set": "open_test",
+    "why": "twin of nlLineClipNear"
+   },
+   "nlLineClipPoint": {
+    "set": "open_test",
+    "why": "twin of nlLineClipPoint"
+   },
+   "nlLineDrawThick": {
+    "set": "open_test",
+    "why": "twin of nlLineDrawThick"
+   },
+   "nlLineSendHeader": {
+    "set": "open_test",
+    "why": "twin of nlLineSendHeader"
+   },
+   "nlLineSendQuadA": {
+    "set": "open_test",
+    "why": "twin of nlLineSendQuadA"
+   },
+   "nlLineSendQuadB": {
+    "set": "open_test",
+    "why": "twin of nlLineSendQuadB"
+   },
+   "nlLineSendQuadC": {
+    "set": "open_test",
+    "why": "twin of nlLineSendQuadC"
+   },
+   "nlLineSendQuadD": {
+    "set": "open_test",
+    "why": "twin of nlLineSendQuadD"
+   },
+   "nlLineSendQuadE": {
+    "set": "open_test",
+    "why": "twin of nlLineSendQuadE"
+   },
+   "nlLineSendVertex": {
+    "set": "open_test",
+    "why": "twin of nlLineSendVertex"
+   },
+   "nlLineSetDiv": {
+    "set": "open_test",
+    "why": "twin of FUN_0c078880"
+   },
+   "nlLineSetThickness": {
+    "set": "open_test",
+    "why": "twin of FUN_0c078890"
+   },
+   "nlMultiLineSub": {
+    "set": "open_test",
+    "why": "twin of nlMultiLineSub"
+   },
+   "nlMultiLineTrnsl": {
+    "set": "open_test",
+    "why": "twin of FUN_0c078860"
+   },
+   "nlMultiLineUseViewMatrixTrnsl": {
+    "set": "open_test",
+    "why": "twin of FUN_0c078870"
+   },
+   "nlMultiPushedMatrix": {
+    "set": "open_test",
+    "why": "twin of FUN_0c072fe0"
+   },
+   "nlMultiViewMatrix": {
+    "set": "open_test",
+    "why": "twin of FUN_0c072ff0"
+   },
+   "nlParallelProj": {
+    "set": "open_test",
+    "why": "twin of nlParallelProj"
+   },
+   "nlPerspectiveProj": {
+    "set": "open_test",
+    "why": "twin of nlPerspectiveProj"
+   },
+   "nlPushMultiViewMatrix": {
+    "set": "open_test",
+    "why": "twin of FUN_0c073000"
+   },
+   "nlSingleLine": {
+    "set": "open_test",
+    "why": "twin of FUN_0c078800"
+   },
+   "nlSingleLineSub": {
+    "set": "open_test",
+    "why": "twin of nlSingleLineSub"
+   },
+   "nlSingleLineUseViewMatrix": {
+    "set": "open_test",
+    "why": "twin of FUN_0c078810"
+   },
+   "nl_objasm_clip_send_vtx_spd": {
+    "set": "exam",
+    "why": "twin of nl_objasm_clip_send_vtx_spd"
+   },
+   "nl_objasm_save_vtx_satu": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831d0"
+   },
+   "nl_objasm_save_vtx_sidx": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831d0"
+   },
+   "nl_objasm_save_vtx_spd": {
+    "set": "exam",
+    "why": "twin of FUN_0c0831d0"
+   },
+   "nl_objasm_save_vtx_spd_ofst": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831d0"
+   },
+   "nl_objasm_send_saved_vtx_spd": {
+    "set": "exam",
+    "why": "twin of FUN_0c083230"
+   },
+   "nl_objasm_send_vtx_spd": {
+    "set": "exam",
+    "why": "twin of FUN_0c0831a0"
+   },
+   "nl_objasm_shift_vtx_satu": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831f0"
+   },
+   "nl_objasm_shift_vtx_sidx": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831f0"
+   },
+   "nl_objasm_shift_vtx_spd": {
+    "set": "exam",
+    "why": "twin of FUN_0c0831f0"
+   },
+   "nl_objasm_shift_vtx_spd_ofst": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831f0"
+   },
+   "nl_objasm_transform_tri_satu": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "nl_objasm_transform_tri_sidx": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "nl_objasm_transform_tri_spd": {
+    "set": "exam",
+    "why": "twin of FUN_0c0834f0"
+   },
+   "nl_objasm_transform_tri_spd_ofst": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "nl_objasm_transform_vtx_spd": {
+    "set": "exam",
+    "why": "twin of nl_objasm_transform_vtx_spd"
+   },
+   "nl_objasm_transform_vtx_spd_ofst": {
+    "set": "exam",
+    "why": "near-copy of nl_objasm_transform_vtx_spd"
+   },
+   "ovLockCs": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c16ba68"
+   },
+   "pdLcdGetDirection": {
+    "set": "solved_test",
+    "why": "twin of kdSetCameraCommandEx"
+   },
+   "pfTextCenterPut": {
+    "set": "solved_test",
+    "why": "twin of pfTextCenterPut"
+   },
+   "pfTextPut": {
+    "set": "solved_test",
+    "why": "twin of pfTextPut"
+   },
+   "putMenuValue": {
+    "set": "open_test",
+    "why": "twin of FUN_0c034e28"
+   },
+   "putRecordFrame": {
+    "set": "open_test",
+    "why": "twin of FUN_0c03542a"
+   },
+   "putRecordUnit": {
+    "set": "open_test",
+    "why": "twin of FUN_0c0350a6"
+   },
+   "replayChangeControl": {
+    "set": "exam",
+    "why": "twin of FUN_0c048262"
+   },
+   "syBtFlGetInfo": {
+    "set": "exam",
+    "why": "twin of FUN_0c16a4bc"
+   },
+   "syChainAddHandler": {
+    "set": "solved_test",
+    "why": "twin of syChainAddHandler"
+   },
+   "syChainClx1Handler": {
+    "set": "solved_test",
+    "why": "twin of syChainClx1Handler"
+   },
+   "syChainDeleteHandler": {
+    "set": "solved_test",
+    "why": "twin of syChainDeleteHandler"
+   },
+   "syChainInit": {
+    "set": "solved_test",
+    "why": "twin of syChainInit"
+   },
+   "syChainMasterHandler": {
+    "set": "solved_test",
+    "why": "twin of syChainMasterHandler"
+   },
+   "syChainMasterHandlerPVR_H": {
+    "set": "solved_test",
+    "why": "twin of syChainMasterHandlerPVR_H"
+   },
+   "syChainMasterHandlerPVR_V": {
+    "set": "solved_test",
+    "why": "twin of syChainMasterHandlerPVR_V"
+   },
+   "syG2AicaFifoWaitEmpty": {
+    "set": "solved_test",
+    "why": "twin of syG2AicaFifoWaitEmpty"
+   },
+   "syG2DmaResumeAll": {
+    "set": "exam",
+    "why": "twin of syG2DmaResumeAll"
+   },
+   "syG2DmaSetProtect": {
+    "set": "solved_test",
+    "why": "twin of syG2DmaSetProtect"
+   },
+   "syG2FifoWaitEmpty": {
+    "set": "solved_test",
+    "why": "near-copy of syG2AicaFifoWaitEmpty"
+   },
+   "syG2Write": {
+    "set": "solved_test",
+    "why": "twin of syG2Write"
+   },
+   "syIntAdrChk_dumpline": {
+    "set": "solved_test",
+    "why": "twin of syIntAdrChk_dumpline"
+   },
+   "syIntChkDump": {
+    "set": "solved_test",
+    "why": "twin of syIntChkDump"
+   },
+   "syMmuAddEntry": {
+    "set": "solved_test",
+    "why": "twin of syMmuAddEntry"
+   },
+   "syMmuDeleteEntry": {
+    "set": "solved_test",
+    "why": "twin of syMmuDeleteEntry"
+   },
+   "thunk_kmiWriteRegister": {
+    "set": "exam",
+    "why": "twin of thunk_FUN_0c0765b0"
+   },
+   "windowGoMenu": {
+    "set": "open_test",
+    "why": "twin of FUN_0c036972"
+   },
+   "windowRetry": {
+    "set": "open_test",
+    "why": "twin of FUN_0c036936"
+   }
+  },
+  "ct2": {
+   "ADXAMP_Finish": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Finish"
+   },
+   "ADXAMP_Init": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Init"
+   },
+   "ADX_DecodeFooter": {
+    "set": "exam",
+    "why": "file src/sa2sdk/sofdec/adx_dcd.c"
+   },
+   "ADX_DecodeInfo": {
+    "set": "exam",
+    "why": "file src/sa2sdk/sofdec/adx_dcd.c"
+   },
+   "ADX_DecodeInfoExADPCM2": {
+    "set": "exam",
+    "why": "file src/sa2sdk/sofdec/adx_dcd.c"
+   },
+   "ADX_DecodeInfoExLoop": {
+    "set": "exam",
+    "why": "file src/sa2sdk/sofdec/adx_dcd.c"
+   },
+   "ADX_GetCoefficient": {
+    "set": "exam",
+    "why": "file src/sa2sdk/sofdec/adx_dcd.c"
+   },
+   "ADX_ScanInfoCode": {
+    "set": "exam",
+    "why": "file src/sa2sdk/sofdec/adx_dcd.c"
+   },
+   "FUN_0c01b920": {
+    "set": "open_test",
+    "why": "file hyp-20-0C01B930"
+   },
+   "FUN_0c01b93e": {
+    "set": "open_test",
+    "why": "file hyp-20-0C01B930"
+   },
+   "FUN_0c02cf88": {
+    "set": "open_test",
+    "why": "file hyp-62-0C02CF94"
+   },
+   "FUN_0c033578": {
+    "set": "open_test",
+    "why": "file hyp-90-0C033584"
+   },
+   "FUN_0c0336c8": {
+    "set": "open_test",
+    "why": "file hyp-90-0C033584"
+   },
+   "FUN_0c033e38": {
+    "set": "exam",
+    "why": "file hyp-92-0C033E44"
+   },
+   "FUN_0c033f62": {
+    "set": "exam",
+    "why": "file hyp-92-0C033E44"
+   },
+   "FUN_0c03425e": {
+    "set": "exam",
+    "why": "file hyp-92-0C033E44"
+   },
+   "FUN_0c034320": {
+    "set": "exam",
+    "why": "file hyp-92-0C033E44"
+   },
+   "FUN_0c0343b8": {
+    "set": "exam",
+    "why": "file hyp-93-0C0343C4"
+   },
+   "FUN_0c034e28": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c0350a6": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c03542a": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c035560": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c035a20": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c035a5e": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c035f24": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c0360a2": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c036170": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c036318": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c03650c": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c0366f4": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c0367bc": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "FUN_0c0368b4": {
+    "set": "open_test",
+    "why": "file hyp-97-0C0367FC"
+   },
+   "FUN_0c036904": {
+    "set": "open_test",
+    "why": "file hyp-97-0C0367FC"
+   },
+   "FUN_0c036936": {
+    "set": "open_test",
+    "why": "file hyp-97-0C0367FC"
+   },
+   "FUN_0c036972": {
+    "set": "open_test",
+    "why": "file hyp-97-0C0367FC"
+   },
+   "FUN_0c0369ec": {
+    "set": "open_test",
+    "why": "file hyp-97-0C0367FC"
+   },
+   "FUN_0c0372a0": {
+    "set": "open_test",
+    "why": "file hyp-99-0C03721C"
+   },
+   "FUN_0c037790": {
+    "set": "open_test",
+    "why": "file hyp-99-0C03721C"
+   },
+   "FUN_0c037dca": {
+    "set": "open_test",
+    "why": "file hyp-99-0C03721C"
+   },
+   "FUN_0c038012": {
+    "set": "open_test",
+    "why": "file hyp-99-0C03721C"
+   },
+   "FUN_0c038b04": {
+    "set": "open_test",
+    "why": "near-copy of FUN_0c033578"
+   },
+   "FUN_0c047624": {
+    "set": "exam",
+    "why": "file hyp-120-0C04742C"
+   },
+   "FUN_0c0476dc": {
+    "set": "exam",
+    "why": "file hyp-120-0C04742C"
+   },
+   "FUN_0c047a4a": {
+    "set": "exam",
+    "why": "file hyp-120-0C04742C"
+   },
+   "FUN_0c047aa4": {
+    "set": "exam",
+    "why": "file hyp-120-0C04742C"
+   },
+   "FUN_0c047aaa": {
+    "set": "exam",
+    "why": "file hyp-120-0C04742C"
+   },
+   "FUN_0c047ab0": {
+    "set": "exam",
+    "why": "file hyp-120-0C04742C"
+   },
+   "FUN_0c047bda": {
+    "set": "exam",
+    "why": "file hyp-120-0C04742C"
+   },
+   "FUN_0c047cb6": {
+    "set": "exam",
+    "why": "file hyp-120-0C04742C"
+   },
+   "FUN_0c048262": {
+    "set": "exam",
+    "why": "file hyp-120-0C04742C"
+   },
+   "FUN_0c048d70": {
+    "set": "solved_test",
+    "why": "file src/ct2_0c048b78.c"
+   },
+   "FUN_0c04c194": {
+    "set": "exam",
+    "why": "file hyp-127-0C04BF48"
+   },
+   "FUN_0c05639c": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0572ce"
+   },
+   "FUN_0c057230": {
+    "set": "exam",
+    "why": "file hyp-140-0C057930"
+   },
+   "FUN_0c0572ce": {
+    "set": "exam",
+    "why": "file hyp-140-0C057930"
+   },
+   "FUN_0c057374": {
+    "set": "exam",
+    "why": "file hyp-141-0C057A74"
+   },
+   "FUN_0c0586bc": {
+    "set": "open_test",
+    "why": "file hyp-146-0C058DBC"
+   },
+   "FUN_0c05872e": {
+    "set": "open_test",
+    "why": "file hyp-146-0C058DBC"
+   },
+   "FUN_0c058782": {
+    "set": "open_test",
+    "why": "file hyp-146-0C058DBC"
+   },
+   "FUN_0c058846": {
+    "set": "open_test",
+    "why": "file hyp-146-0C058DBC"
+   },
+   "FUN_0c05d118": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05d156": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05d1b4": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05d1bc": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05d1ca": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05d1f4": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05d254": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05d374": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05d858": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05d8a6": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05d928": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05de0c": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c05e33e": {
+    "set": "open_test",
+    "why": "file hyp-162-0C05D818"
+   },
+   "FUN_0c069e78": {
+    "set": "open_test",
+    "why": "file hyp-188-0C06A578"
+   },
+   "FUN_0c069ef2": {
+    "set": "open_test",
+    "why": "file hyp-188-0C06A578"
+   },
+   "FUN_0c069f70": {
+    "set": "open_test",
+    "why": "file hyp-188-0C06A578"
+   },
+   "FUN_0c069fbe": {
+    "set": "open_test",
+    "why": "file hyp-188-0C06A578"
+   },
+   "FUN_0c06a00c": {
+    "set": "open_test",
+    "why": "file hyp-188-0C06A578"
+   },
+   "FUN_0c072fe0": {
+    "set": "open_test",
+    "why": "file hyp-223-0C0736E0"
+   },
+   "FUN_0c072ff0": {
+    "set": "open_test",
+    "why": "file hyp-223-0C0736E0"
+   },
+   "FUN_0c073000": {
+    "set": "open_test",
+    "why": "file hyp-223-0C0736E0"
+   },
+   "FUN_0c073010": {
+    "set": "open_test",
+    "why": "file hyp-223-0C0736E0"
+   },
+   "FUN_0c073220": {
+    "set": "open_test",
+    "why": "file hyp-223-0C0736E0"
+   },
+   "FUN_0c075d50": {
+    "set": "exam",
+    "why": "file src/ct2_0c076430.c"
+   },
+   "FUN_0c075d60": {
+    "set": "exam",
+    "why": "file src/ct2_0c076430.c"
+   },
+   "FUN_0c075d70": {
+    "set": "exam",
+    "why": "file src/ct2_0c076430.c"
+   },
+   "FUN_0c0782f0": {
+    "set": "solved_test",
+    "why": "file src/ct2_0c0789f0.c"
+   },
+   "FUN_0c078310": {
+    "set": "solved_test",
+    "why": "file src/ct2_0c0789f0.c"
+   },
+   "FUN_0c078330": {
+    "set": "solved_test",
+    "why": "file src/ct2_0c0789f0.c"
+   },
+   "FUN_0c0783b0": {
+    "set": "solved_test",
+    "why": "file src/ct2_0c0789f0.c"
+   },
+   "FUN_0c078800": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "FUN_0c078810": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "FUN_0c078820": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "FUN_0c078850": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "FUN_0c078860": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "FUN_0c078870": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "FUN_0c078880": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "FUN_0c078890": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "FUN_0c078cb0": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "FUN_0c081210": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831d0"
+   },
+   "FUN_0c081230": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831f0"
+   },
+   "FUN_0c081270": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083230"
+   },
+   "FUN_0c081350": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083390"
+   },
+   "FUN_0c0814b0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "FUN_0c082350": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831d0"
+   },
+   "FUN_0c082370": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831f0"
+   },
+   "FUN_0c0823b0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083230"
+   },
+   "FUN_0c082490": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083390"
+   },
+   "FUN_0c0825f0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "FUN_0c0831a0": {
+    "set": "exam",
+    "why": "file hyp-274-0C0834E0"
+   },
+   "FUN_0c0831d0": {
+    "set": "exam",
+    "why": "file hyp-274-0C0834E0"
+   },
+   "FUN_0c0831f0": {
+    "set": "exam",
+    "why": "file hyp-274-0C0834E0"
+   },
+   "FUN_0c083230": {
+    "set": "exam",
+    "why": "file hyp-274-0C0834E0"
+   },
+   "FUN_0c083390": {
+    "set": "exam",
+    "why": "file hyp-274-0C0834E0"
+   },
+   "FUN_0c0834f0": {
+    "set": "exam",
+    "why": "file hyp-274-0C0834E0"
+   },
+   "FUN_0c083980": {
+    "set": "exam",
+    "why": "near-copy of displayStrip_nc_spd"
+   },
+   "FUN_0c083cf0": {
+    "set": "exam",
+    "why": "near-copy of nl_objasm_transform_vtx_spd"
+   },
+   "FUN_0c083d30": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831a0"
+   },
+   "FUN_0c083d60": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831d0"
+   },
+   "FUN_0c083d80": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831f0"
+   },
+   "FUN_0c083dc0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083230"
+   },
+   "FUN_0c083fa0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083390"
+   },
+   "FUN_0c084100": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "FUN_0c085160": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083390"
+   },
+   "FUN_0c0852c0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "FUN_0c0864f0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083390"
+   },
+   "FUN_0c086650": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "FUN_0c086c60": {
+    "set": "exam",
+    "why": "near-copy of displayStrip_nc_spd"
+   },
+   "FUN_0c086fd0": {
+    "set": "exam",
+    "why": "near-copy of nl_objasm_transform_vtx_spd"
+   },
+   "FUN_0c087010": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831a0"
+   },
+   "FUN_0c087040": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831d0"
+   },
+   "FUN_0c087060": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0831f0"
+   },
+   "FUN_0c0870a0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083230"
+   },
+   "FUN_0c087280": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083390"
+   },
+   "FUN_0c0873e0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "FUN_0c088510": {
+    "set": "open_test",
+    "why": "near-copy of FUN_0c0888f0"
+   },
+   "FUN_0c0888f0": {
+    "set": "open_test",
+    "why": "file hyp-287-0C088FF0"
+   },
+   "FUN_0c0897d0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "FUN_0c0899c0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "FUN_0c0923c0": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c083390"
+   },
+   "FUN_0c092520": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c0834f0"
+   },
+   "FUN_0c149c00": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c16ba68"
+   },
+   "FUN_0c162ff4": {
+    "set": "exam",
+    "why": "file hyp-498-0C160A18"
+   },
+   "FUN_0c163236": {
+    "set": "exam",
+    "why": "file hyp-498-0C160A18"
+   },
+   "FUN_0c16a4bc": {
+    "set": "exam",
+    "why": "file hyp-526-0C16859C"
+   },
+   "FUN_0c16ad54": {
+    "set": "exam",
+    "why": "near-copy of FUN_0c16ba68"
+   },
+   "FUN_0c16ba68": {
+    "set": "exam",
+    "why": "file src/ct2_0c169b48.c"
+   },
+   "FUN_0c16ba80": {
+    "set": "exam",
+    "why": "file src/ct2_0c169b48.c"
+   },
+   "LSC_CallStatFunc": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_Create": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_Destroy": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_EntryChgStatFunc": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_EntryFileRange": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_EntryFname": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_ExecServer": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_GetFlowLimit": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_GetNumStm": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_GetStat": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_GetStmFname": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_GetStmId": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_GetStmRdSct": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_GetStmStat": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_Pause": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_SetFlowLimit": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_SetLpFlg": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_Start": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "LSC_Stop": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "SJMEM_Destroy": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Destroy"
+   },
+   "SJMEM_Finish": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Finish"
+   },
+   "SJMEM_Init": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Init"
+   },
+   "SJMEM_Lock": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Lock"
+   },
+   "SJRBF_Create": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_Destroy": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_EntryErrFunc": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_Error": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_Finish": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_GetBufPtr": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_GetBufSize": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_GetChunk": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_GetNumData": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_GetUuid": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_GetXtrSize": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_Init": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_IsGetChunk": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_Lock": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_PutChunk": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_Reset": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_UngetChunk": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJRBF_Unlock": {
+    "set": "exam",
+    "why": "file src/sa2sdk/middleware/sj_rbf.c"
+   },
+   "SJUNI_Finish": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Finish"
+   },
+   "SJUNI_Init": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Init"
+   },
+   "SJUNI_Lock": {
+    "set": "exam",
+    "why": "near-copy of SJRBF_Lock"
+   },
+   "TOANG": {
+    "set": "open_test",
+    "why": "file hyp-20-0C01B930"
+   },
+   "US_0c0352ba": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "US_0c035a4c": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "US_0c036bec": {
+    "set": "open_test",
+    "why": "file hyp-97-0C0367FC"
+   },
+   "US_0c161160": {
+    "set": "exam",
+    "why": "file hyp-498-0C160A18"
+   },
+   "_app_coss": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/runtime/_a_coss.c"
+   },
+   "_divls": {
+    "set": "open_test",
+    "why": "near-copy of _modls"
+   },
+   "_divlu": {
+    "set": "open_test",
+    "why": "file hyp-266-0C0802A0"
+   },
+   "_modls": {
+    "set": "open_test",
+    "why": "file hyp-267-0C080348"
+   },
+   "adxt_RcvrReplay": {
+    "set": "exam",
+    "why": "file hyp-498-0C160A18"
+   },
+   "adxt_nlp_trap_entry": {
+    "set": "exam",
+    "why": "file hyp-498-0C160A18"
+   },
+   "adxt_set_outpan": {
+    "set": "exam",
+    "why": "file hyp-498-0C160A18"
+   },
+   "adxt_stat_decend": {
+    "set": "exam",
+    "why": "file hyp-498-0C160A18"
+   },
+   "adxt_stat_decinfo": {
+    "set": "exam",
+    "why": "file hyp-498-0C160A18"
+   },
+   "adxt_stat_playing": {
+    "set": "exam",
+    "why": "file hyp-498-0C160A18"
+   },
+   "adxt_stat_prep": {
+    "set": "exam",
+    "why": "file hyp-498-0C160A18"
+   },
+   "allocate_at": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "allocate_frame": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "allocate_texture": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "allocate_vq": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "allocate_vq_at": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "camSnapToCar": {
+    "set": "open_test",
+    "why": "file hyp-13-0C018D94"
+   },
+   "check_free": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "compact_blocks": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "crc_check": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdDec.c"
+   },
+   "crc_update": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdDec.c"
+   },
+   "decode_bcd": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdDec.c"
+   },
+   "displayStrip_nc_spd": {
+    "set": "exam",
+    "why": "file hyp-274-0C0834E0"
+   },
+   "drop_block": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "drop_vq": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "find_block": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "find_idle": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "find_idle_vq": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "find_pair": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "find_pair_space": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "gdDecSubcode": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdDec.c"
+   },
+   "gdFsCreateHnG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsDaGetInfoG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsDaPauseG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsDaPlayG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsDaPlaySctG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsDaReleaseG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsDaStopG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsEntryErrFuncAllG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsExecServerG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsFinishG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsGetDirEnt": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "gdFsGetDirInfoG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsGetDrvStatG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsGetGlobalErrG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsGetLE4": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsGetStatG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsGetSysHnG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsGetTocG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsGetWorkHnG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsInit": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsInitG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsIsTrayOpenG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsLoadDirFastG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsLoadDirG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsMemcpy": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "gdFsOpenFastG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsOpenG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsOpenRangeG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsReadWG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsReinitG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsReqDrvStatG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsSearchName": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "gdFsSearchPath": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "gdFsSearchPath_dds": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "gdFsSetDirG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdFsSetGlobalErrG": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdc_CourseAdvLoadSub": {
+    "set": "exam",
+    "why": "file hyp-120-0C04742C"
+   },
+   "gdfs_cddmae_handler": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdfs_is_iso_vd": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdfs_make_root": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdfs_mount": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "gdfs_vblank_handler": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfs.c"
+   },
+   "getReplayPoint": {
+    "set": "exam",
+    "why": "file hyp-120-0C04742C"
+   },
+   "insert_after": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kdSetARControl": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetAllStatusRequest": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetCameraCommand": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/kdapi2.c"
+   },
+   "kdSetCameraCommandEx": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/kdapi2.c"
+   },
+   "kdSetDeviceKill": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetDeviceRequest": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetDeviceReset": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetFT4Control": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetGetCondition": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetGetCondition2": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/kdapi2.c"
+   },
+   "kdSetGetCondition2Ex": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/kdapi2.c"
+   },
+   "kdSetResetPattern": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetSetConditionEx": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2Ex"
+   },
+   "kdSetTransmitAgain": {
+    "set": "solved_test",
+    "why": "near-copy of kdSetGetCondition2"
+   },
+   "kdSetUniCommand": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/kdapi2.c"
+   },
+   "kdSetUniCommand2": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/kdapi2.c"
+   },
+   "kdSetUniCommand2Ex": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/kdapi2.c"
+   },
+   "kdSetUniCommandEx": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/kdapi2.c"
+   },
+   "kmiABSalloc": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiCBalloc": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiFBGarbageCollect": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiFBSortQueue": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiFBalloc": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiFBallocEx": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiFBfree": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiFBfreeEx": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiFBgetfreemem": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiFBgetfreememEx": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiFBinit": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiFBreset": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiGetProfileInt": {
+    "set": "exam",
+    "why": "file src/sa2sdk/ninja/inifile_kamui_lib.c"
+   },
+   "kmiMIPalloc": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiTAallocEx": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiTXalloc": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiVQFBfree": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "kmiVQalloc": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "lcdSync": {
+    "set": "open_test",
+    "why": "file hyp-146-0C058DBC"
+   },
+   "lsc_Alloc": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/sofdec/lsc.c"
+   },
+   "maple_clear_info": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "maple_decide_presence": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "maple_point_at_registers": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "maple_read_info": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "maple_read_response": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "maple_update_expansion": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "maple_update_root": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "memcpy": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/runtime/memcpy.c"
+   },
+   "menuItemAudio": {
+    "set": "open_test",
+    "why": "file hyp-96-0C034D40"
+   },
+   "mipmap_offset": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "move_frame": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "mpdrv_check_port": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_hreset": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_init_globals": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_insertnop": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_make_devicedata": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_memset_l": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_p2v": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_sdckbdisable": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_sdckbenable": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_allstatreq": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_allstatreq_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_arctrl": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_arctrl_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_bread": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_bread_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_bwrite": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_bwrite_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_cameracommand": {
+    "set": "solved_test",
+    "why": "near-copy of mpdrv_set_getcond"
+   },
+   "mpdrv_set_dkill": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_dkill_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_dreq": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_dreq_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_dreset": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_dreset_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_end": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_end_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_ft4ctrl": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_ft4ctrl_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_getcond": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_getcond2": {
+    "set": "solved_test",
+    "why": "near-copy of mpdrv_set_getcond"
+   },
+   "mpdrv_set_getcond_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_getlerr": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_getlerr_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_getminfo": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_getminfo_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_hreset": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_hreset_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_setcond": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_setcond_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_transagain": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_transagain_ns": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_set_unicommand": {
+    "set": "solved_test",
+    "why": "near-copy of mpdrv_set_getcond"
+   },
+   "mpdrv_setcmd": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_setcmd_force": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mpdrv_v2p": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/mpdrv.c"
+   },
+   "mwRnaGetBitPerSmpl": {
+    "set": "solved_test",
+    "why": "near-copy of LSC_GetStat"
+   },
+   "mwRnaGetNumData": {
+    "set": "solved_test",
+    "why": "near-copy of LSC_GetStat"
+   },
+   "mwRnaGetOutVol": {
+    "set": "solved_test",
+    "why": "near-copy of LSC_GetStat"
+   },
+   "mwRnaGetSfreq": {
+    "set": "solved_test",
+    "why": "near-copy of LSC_GetStat"
+   },
+   "mwRnaGetStat": {
+    "set": "solved_test",
+    "why": "near-copy of LSC_GetStat"
+   },
+   "name_len": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "name_same": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "name_same_any_case": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "name_sid": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "name_starts": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "name_upper": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "nlIntrHandlerEventA40": {
+    "set": "solved_test",
+    "why": "file src/ct2_0c0789f0.c"
+   },
+   "nlIntrHandlerEventB00": {
+    "set": "solved_test",
+    "why": "file src/ct2_0c0789f0.c"
+   },
+   "nlLineBlendFunc": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineCalcColor": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineCalcFogB": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineCalcFogC": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineClipNear": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineClipPoint": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineDrawThick": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineFog": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineSendHeader": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineSendQuadA": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineSendQuadB": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineSendQuadC": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineSendQuadD": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineSendQuadE": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlLineSendVertex": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlMultiLineSub": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nlParallelProj": {
+    "set": "open_test",
+    "why": "file hyp-223-0C0736E0"
+   },
+   "nlPerspectiveProj": {
+    "set": "open_test",
+    "why": "file hyp-223-0C0736E0"
+   },
+   "nlSingleLineSub": {
+    "set": "open_test",
+    "why": "file hyp-255-0C078F00"
+   },
+   "nl_objasm_clip_send_vtx_spd": {
+    "set": "exam",
+    "why": "file hyp-274-0C0834E0"
+   },
+   "nl_objasm_transform_vtx_spd": {
+    "set": "exam",
+    "why": "file hyp-274-0C0834E0"
+   },
+   "pfTextCenterPut": {
+    "set": "solved_test",
+    "why": "file src/ct2_0c058fec.c"
+   },
+   "pfTextPut": {
+    "set": "solved_test",
+    "why": "file src/ct2_0c058fec.c"
+   },
+   "prepend_block": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "prepend_vq": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "read_dirrec": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdfsdir.c"
+   },
+   "release_block": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "sort_blocks": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "strncat": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/runtime/strncat.c"
+   },
+   "syChainAddHandler": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syChain.c"
+   },
+   "syChainClx1Handler": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syChain.c"
+   },
+   "syChainDeleteHandler": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syChain.c"
+   },
+   "syChainInit": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syChain.c"
+   },
+   "syChainMasterHandler": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syChain.c"
+   },
+   "syChainMasterHandlerPVR_H": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syChain.c"
+   },
+   "syChainMasterHandlerPVR_V": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syChain.c"
+   },
+   "syG2AicaFifoWaitEmpty": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/sy_g2_aica_fifo_wait_empty.c"
+   },
+   "syG2DmaIsBusy": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/sy_g2_dma_is_busy.c"
+   },
+   "syG2DmaResumeAll": {
+    "set": "exam",
+    "why": "file src/sa2sdk/shinobi/sy_g2_dma_resume_all.c"
+   },
+   "syG2DmaSetProtect": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/sy_g2_dma_set_protect.c"
+   },
+   "syG2DmaSuspendAll": {
+    "set": "exam",
+    "why": "near-copy of syG2DmaResumeAll"
+   },
+   "syG2DmaTrigger": {
+    "set": "exam",
+    "why": "file src/sa2sdk/shinobi/sy_g2_dma_trigger.c"
+   },
+   "syG2Write": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/sy_g2_write.c"
+   },
+   "syIntAdrChk_dumpline": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syIntChkDump.c"
+   },
+   "syIntChkDump": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syIntChkDump.c"
+   },
+   "syMmuAddEntry": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syMmu.c"
+   },
+   "syMmuCacheCtrl": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syMmu.c"
+   },
+   "syMmuDeleteEntry": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syMmu.c"
+   },
+   "syMmuInit": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/syMmu.c"
+   },
+   "take_block": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "take_vq": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "thunk_FUN_0c0765b0": {
+    "set": "exam",
+    "why": "file src/ct2_0c076430.c"
+   },
+   "time_to_frames": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/shinobi/gdDec.c"
+   },
+   "to_32bit": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "to_64bit": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "unlink_block": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "unlink_vq": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   },
+   "vq_shape": {
+    "set": "solved_test",
+    "why": "file src/sa2sdk/ninja/fballoc_kamui_lib.c"
+   }
+  }
+ },
+ "made": "2026-12-21",
+ "min_code": 12,
+ "near": 0.9,
+ "seed": 20261221
+}

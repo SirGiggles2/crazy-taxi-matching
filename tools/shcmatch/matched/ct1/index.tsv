@@ -1,0 +1,20 @@
+AngleR_Set	game_p	wave8 claude-w1 + -extra=a=400
+BupSave	sdk_ze	wave8 claude-w5
+Drv_StartBikePedal	game_p	wave8 claude-w1
+End_Time_Count	game_b	ghidra pilot 2026-12-09
+GetRotVec	small_a	wave8 claude-w3 (already matched)
+InitArrow	game_p	wave8 claude-w1
+InitBookkeep	gen_f	wave8 claude-w3
+InitHomingAngle	gen_ot	wave8 claude-w4
+InitHomingVector	gen_aht	wave8 claude-w4
+Init_EEPROM	gen_rb	wave8 claude-w1
+KyaCamera	small_b	wave8 claude-w2 + -extra=a=400
+MultiRot4Vec	gen_amu	shcdbg 2026-12-10 int-local step
+SetAdvCamera	gen_alr	wave8 claude-w5
+camGetOffScript	gen_vb	wave8 claude-w4
+camGetOnScript	gen_cm	wave8 claude-w4
+camSave	small_b	wave8 claude-w2
+getReplayPoint	gen_ar	wave8 claude-w5
+pedStand	gen_y	wave8 claude-w3
+pfAddChar	game_a	ghidra pilot 2026-12-09
+vsklRotate	camera	wave8 claude-w3 (already matched)

@@ -1,0 +1,228 @@
+---
+name: dk-idioms
+description: Catalogue of C idioms that change Hitachi SHC 5.1 output on the Crazy Taxi decomps (struct copies, tail calls, field access, store and load order, comparisons, floats, loops, registers, compiler options), each with the evidence that it moved bytes, plus the open problems that no C change has fixed. Use while matching a function, to pick the next try.
+---
+
+# dk-idioms: what moves SHC's bytes
+
+Each idiom cites where it was seen. Tags in brackets are the ledger `idiom` values. dk-harvest adds new ones; keep the
+format. Sources: `docs/findings/matching-pilot-1.md`, `matching-batch-1.md` (waves 1 to 6), `ghidra-pilot.md`,
+`ct2-us/AGENTS.md` (Matching notes). Up to date with wave 7.
+
+## Match the first difference
+
+Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
+
+## Struct copies [struct-copy]
+
+- A call to `_quick_mvn`, `_quick_odd_mvn`, `_quick_evn_mvn` or `_slow_mvn` with r0 = byte count, r1 = destination,
+  r2 = source is a **C struct assignment**: `*(T *)dst = *(T *)src;`, `T` a struct of exactly r0 bytes.
+  The helper tells you T's alignment (SHC 5.1r03 probe, 2026-12-10, sizes 4 to 0x25B0):
+  - `_slow_mvn`: T has only char/short members (alignment below 4), any size. `typedef struct { char b[N]; } T;`
+  - 4-aligned T (`int b[N/4];`): 4 bytes are copied inline; up to 64 bytes `_quick_evn_mvn` when N/4 is even,
+    `_quick_odd_mvn` when odd; over 64 bytes `_quick_mvn`.
+  fcmp masks the helper address, so a wrong alignment still prints MATCH. `matched.py check` catches it.
+  Matched `CopyBackupBuffer` (`int b[0x25B0/4]`, `_quick_mvn`) and `GetLightVector` (three ints, `_quick_odd_mvn`).
+- Correction to pilot 1: worker w3's `FUN_0c010092` ("arguments in r0 to r2, probably Sega assembly") is a struct
+  copy. Probe 2026-12-09: it calls the CT2 struct-copy code at `0c080544` with r0 = 0x490 (`qmvnscan.py`).
+- Sega loads r1 before r2 (was Open, wave 4 `FUN_0c05b3ea`): `copy = *(T *)&local;` loaded r1 first like Sega;
+  `copy = local.member` loaded r2 first (BupSave, wave 8). Not yet retried on FUN_0c05b3ea.
+- A copy from a fixed `.data` address into a local, then indexing, is an **initialized local array**: the data words
+  are the initializer (function names for function tables). Only this form recomputes the destination `mov r15,r1`
+  like Sega (Drv_CallActionStart, Psg_GetCharaKind, KyaCamera; camGetOnScript/OffScript have the shape; wave 8, seen 3).
+- Chained `a = c = *src;` reuses r2 (the source) for the second helper call; two statements reload it (InitHomingAngle,
+  InitHomingVector, wave 8).
+- SHC 5.1 rejects a struct local initialised from a non-constant (error 2130): declare, then assign (wave 8).
+
+## Calls and tail calls [tail-call] [arg-count] [call-cast]
+
+- For a retail `bsrf` with a PC-relative function offset, try `-pic=1`. `vsprintf` links with that flag and the
+  normal optimizer. In the `strcmp` wrapper, `int result = _slow_strcmp1(left, right); return result;` keeps
+  Sega's `bsrf` and return. Returning the call expression emitted a `braf` tail jump (wave 3).
+- When Sega saves a call result on the stack across a second call, a volatile local can make SHC save and
+  reload it in the same places (`nlPushUnitMatrix` twin, wave 3).
+- Tail call (`jmp`/`bra` at the end): put the call in the `return` expression, `return ((int (*)(void))p->fn)();` (pilot 1).
+- Tail call with a dead push (`mov.l r4,@-r15` ... `jmp @r3` with `add #4,r15` in the slot): call **without** `return`.
+  Matched FUN_0c065604, FUN_0c06b67a, FUN_0c06bcee, FUN_0c0656ac (waves 5, 6), FUN_0c1626d0 (wave 7).
+- A tail call written as one nested expression gives the dead push: `nlMultiMatrix8(FUN_0c05b55e(a4));` (FUN_0c05b586,
+  wave 7).
+- Call with the argument count Sega used: a 4th argument of 0 gives `bra` with `mov #0,r7` in the slot; no argument
+  gives a bare `bsr` (wave 4).
+- Call through a cast function type when Sega passes an argument the prototype dropped (batch 1).
+- A function-pointer cast turns `bsr` into `jsr` (wave 4). `bsr` only reaches functions in the same source file: if Sega
+  has `bsr` and you have `jsr`, the callee belongs in your unit (`tools/shcmatch/groups.py`).
+
+## Return value and temps [no-temp]
+
+- A generated function that returns the value it just stored can be `void`: the int version left an extra
+  `mov r0,r5` before `rts` (pedStand, wave 8).
+
+- Sega leaves r0 untouched at the end: drop the `register` temp and the final `return` (wave 4).
+- Remove a leftover `register int t`; test the call result inside the `if` or `while`. SHC then emits no `mov r0,r4`
+  (batch 1).
+- Do not end a void function with `return;` copied from Ghidra.
+
+## Field and global access [field] [global-ptr]
+
+- **CT1 workspace C holds JP/EU addresses**, not US (wave 8: game_p, gen_rb, gen_vb, gen_cm, gen_ot, gen_aht, gen_alr,
+  gen_f; JP minus US was 0x2280, 0x22F8, 0x8A0). fcmp masks them. Take every address from `shdis.py --func`'s pool.
+- **CT2 workspace C holds European addresses too** (2026-12-11, first CT2 units: 0C289D0C→0C287E0C,
+  0C147500→0C1455E0, 0C2BB4A8→0C2B9708). The side proof maps them (usmap.py), the build does not. Same fix.
+- **Separate extern globals vs numeric addresses** (seen 3, wave 8: InitArrow, camSave, MultiRot4Vec). Nearby fixed
+  numeric addresses get folded into one pool word plus `add #n`; separate `extern` symbols give Sega's separate pool
+  loads. Reuse with `add` between addresses comes from one extern struct accessed by members; Sega's in-place
+  `add` steps (MultiRot4Vec) need an `int` local (see below).
+  Names of new externs are labels; ct1us.sym names win when the address is there.
+- **One address register stepped with `add #n` (`add #16`, then `add #-32`), kept in r4 and not saved**: an `int`
+  local holding the address, stepped with `+=`/`-=` and cast at each use. A pointer-typed local (`struct x *p; p++`)
+  gives the same adds but SHC puts it in a saved register (r13: push, pop, extra `mov`). MultiRot4Vec, 6 -> 0
+  (2026-12-10, `docs/findings/shc-debugger.md`).
+- Constant base plus large offset: numeric pointers, locals, volatile and extern struct members all fold into one pool
+  word; only an extern **array** of structs (`Car_Data[0].grid`) gives `mov #100,r0; mov.l _Car_Data,r5;
+  mov.l @(r0,r5),r5` (InitArrow, wave 8).
+- An extern struct used across a call stays in r14 (`mov.w 464,r0; mov.l rX,@(r0,r14)`) (Drv_StartBikePedal, wave 8).
+- `*(t + a)` / `*(t + a + 10)` keeps `t + a` in one register for disp loads; `t[a+10]` does not (Drv_CallActionStart).
+- An int store whose registers rotated (r1/r3) matched with `extern int x[]; x[0] = v;` (camSave, wave 8).
+- Counter `int *cnt = G; *cnt = *cnt + 1;` after a call gave Sega's r4/r3; `G++` gave r3/r2 (camGetOffScript; the
+  pointer local and the `+ 1` form changed together, not separated).
+
+- `((int *)p)[5]` or a struct pointer `p->n` gives `mov.l @(20,r3)`; `*(int *)(p + 20)` gives `add #20` (batch 1).
+- Offset past `mov.l @(disp,Rn)` range (for example 0x5C, 0x64, or 0x10 on a byte): a struct member,
+  `((struct { char p[100]; int v; } *)a4)->v`, gives Sega's `mov #N,r0` + `mov.l @(r0,rN)` (wave 6).
+- A local struct type of the exact size gave base-register addressing; a wrong size gave `mul.l` (pilot 1, 48 vs 56 bytes).
+- Globals read at constant offsets: write them as struct members, not array indexing (ct2-us AGENTS).
+- Take globals through named pointer locals when Sega loads the addresses first, in order (pilot 1).
+- A whole-word bit field (`unsigned int f : 32`) when Sega stores through a computed address
+  (`mov.w off,r2; add rP,r2; mov.l rX,@r2`) (ct2-us AGENTS).
+
+## Store and load order [store-order] [reload]
+
+- Store the pointer back before the byte store, then read it again: `*(*(char **)G)++ = c; **(char **)G = 0;`
+  matched `pfAddChar` (ghidra-pilot).
+- Re-read from memory versus reuse the stored value: `if ((e->prev = p->prev) == 0)` (ct2-us AGENTS).
+- `volatile` on a store keeps Sega's store-then-load order (syRtcFinish, wave 5).
+- `a += b` instead of `a = a + b` can change load order. A zero stored through a local `z = 0` can move `mov #0,rN`
+  earlier (pilot 1).
+
+## Conditions [cond-form]
+
+- `if (m == 0) { x = x & 0xFFFFFFFE; }` matched where `if (!m) x &= ~1u;` did not (`End_Time_Count`, ghidra-pilot).
+- `if ((x = f()) != 0)` versus `x = f(); if (x)` changes registers; `a == b` versus `b == a` changes `cmp/eq` operand order
+  (ct2-us AGENTS).
+- Early `return` versus an `if` block changes layout; if/else order decides block layout and stack slots (ct2-us AGENTS).
+- `x ? 1 : 0` for a bit field set from a call, not `!= 0` (ct2-us AGENTS).
+- One-bit fields instead of `& mask` tests on a flags byte (no `extu.b`) (ct2-us AGENTS).
+- **Switch case that sets a state only when it changes**: `if (y != n) { y = n; z = 0.0f; } break;` gave Sega's r1/r2
+  temps and a reload of `y` in each case; `if (y == n) break;` or a shared `goto` gave r3 (FUN_0c059858, CT2 grp_61,
+  2026-12-11). The globals were block-scope externs; at file scope SHC folded 0c2b6860 into `y + 4`.
+- **A dead `tst Rn,Rn` before a final store** = the same statement written in both arms of `if (Rn)`: SHC merges the
+  arms and keeps the test (FUN_0c030f66, 166 -> 85, 2026-12-11).
+
+## Arithmetic and constants [arith] [float-lit]
+
+- Plain signed `/ 2` matched the `shar/addc` sequence; an unsigned shift trick did not (pilot 1).
+- Write floats as float literals so SHC puts them in the function's own pool (pilot 1).
+- `unsigned` can change which constant register is shared (ct2-us AGENTS).
+- Multiply form: `n * 12 + g` (Ghidra's shape) matches `CourseTableGet` once the unit has `-extra=a=400`.
+- **Extern declaration order sets load order** in `a - b - c` of globals: declaring `nlLocF8` before `nlLocF0` gave
+  Sega's load and `fsub` order (nlLocate, CT2 grp_97, 2026-12-11).
+- **Chained `A = B = x`** to two fixed addresses gave Sega's one shared shift temp and store order; two separate
+  statements did not (`QACR0 = QACR1 = p >> 24`, FUN_0c030f66 43 -> 29, 2026-12-11).
+
+## Loops [loop]
+
+- A plain `for (i = 0; i < 8; i++)` with no temp and no final `return` (FUN_0c05f834, FUN_0c058e82, wave 6).
+- A loop over a byte pointer with a plain `for` (FUN_0c07d298, wave 7).
+- Our generated byte-copy loops are often struct copies (see Struct copies).
+
+## Locals and registers [scope]
+
+- A block-scoped temporary can stay in a register where a function-scoped one spills (ct2-us AGENTS).
+- Local declaration order does not change stack slots; if/else order does (ct2-us AGENTS).
+- **A float local can cost a register**: `f += off` made SHC keep a third address in a register; writing the
+  `(float)(w * a4)` conversion inside each branch kept Sega's two (nlLocate, 2026-12-11).
+
+## Compiler options [flags]
+
+- **CT1 game code needs `-extra=a=400`** (undocumented SHC option): it puts a `nop` after every `mov Rm,r0`.
+  Header: `/* @unit <start>-<end> -extra=a=400 */` (crazy-taxi-decomp/docs/engine.md "The compiler"; its exact psg.c
+  also has `-macsave=1`). Range: US 0C020000 to the `nl*` library (about 0C0739C0). Retail scan: 663 of 664
+  `mov Rm,r0` there are followed by `nop`; runtime, SDK and `nl*` code: 0 of 547, so those units must not use it.
+  CT2 game code: no hits (not needed). It fixed CourseTableGet, AngleR_Set, Psg_GetCharaKind and KyaCamera; all
+  17 earlier saved CT1 matches still pass with it. game_p as a whole: 25 functions better, 14 worse (callSaveData
+  3 to 95, not studied). [Findings](../../../docs/findings/nop-after-mov-r0.md) (2026-12-10).
+
+- Options go in the unit's `@unit` header (ct2-us AGENTS, Matching notes). SHC 5.1r03 lists `-optimize=0|1`,
+  `-speed|-size`, `-loop`, `-inline`, `-rtnext`, `-case`, `-abs16`, `-align16` (pilot 1).
+- Library-style code padded with `nop`s to 16 or 32 bytes was built with `-align16` (ct2-us AGENTS).
+- On FUN_0c059908, default, `-speed` and `-optimize=1 -speed` all gave r3 and score 4; `-optimize=0` was worse
+  (score 9) (batch 1, register probe).
+- **CT2 game code: 5.1, `-size`, `-macsave=0`, no `-extra`** (full sweep, 2026-12-10,
+  [ct2-hidden-options](../../../docs/findings/ct2-hidden-options.md)). 5.1r03, r04, r08 and r11 give identical scores on
+  every function; real r13 moves 9 of 2,434 by 1-5 points. 5.1r01 slightly worse; 5.0r31/r32 lose 7 score-0
+  functions, 5.0r26/r28 lose 52. Every `-extra` value that changes game code makes it worse; `a=1000` is not Sega's
+  (retail loads 16-bit constants from pools 1,631 times). The old "r04-r13 lost 58" came from failed compiles
+  (r04-r13 at `-size` write nothing for `gen_a.c`) and from `hyb/shc-v5.1r13` being 5.0r32 (fetch.sh bug, fixed).
+- **CT2 `nl*` library (0C07A000-0C080000): `-extra=a=400` per unit, only where retail shows it.** 42 of 92
+  `mov Rm,r0` there have the `nop`; game code 1 of 535; 0C080000 up 0 of 501. Decide per unit from the retail scan.
+- **Hidden `-extra` keys** (reshaped's SA docs, collected in ct2-hidden-options.md): reg, temp, asm, pep, gen, back,
+  mdl, frt, cnt; `a=` is asm. `a=800` aligns pools to 32 bytes (CT2's Kamui pair kmiCopyToPVRMemory/FromPVRMemory
+  needs it); `a=400` = `nop` after `mov Rm,r0`, except a copy in a delay slot and a `mov r15,Rn; add #d,Rn` stack
+  address (shckit patches.md; explains CT1 replayChangeControl). CT2 game pools are not 32-aligned (chance level);
+  fill before a 32-byte boundary is `09 00` (a real `nop`), which asmsh or SHC 5.1r04+ writes.
+- **Katana SDK code: use reshaped's SA2 routes, not ours.** SA2 builds SDK C with real 5.1r13: `-size` (most),
+  Kamui `-speed -noloop -extra=a=800`, backup `-optimize=0`. See dk-sweeps and
+  [sa2-sdk-vs-ct2](../../../docs/findings/sa2-sdk-vs-ct2.md).
+
+## Pool placement [pool-place]
+
+From reshaped's Sonic Adventure decomp (TOOLCHAIN.md:213-224, njModel.c:245-260; Kyle Mayer's write-up, 2026-10-29).
+Use these when the instructions match but the literal pool sits in the wrong place. Tag each one in the C with a
+comment saying why it is there (`/* @hack pool: ... */`), and log it in the ledger.
+- **A `#pragma asm` block holding only a comment flushes the pending pool** behind a branch at that point. Checked on
+  our SHC 5.1r03 (2026-12-10): `; flush` inside one arm of an if/else moved the first pool after that arm with a
+  `BRA` over it. An empty block does nothing.
+- **`#pragma inline_asm(f(size=n))`**: SHC uses the declared size of an inline body when placing nearby pools.
+  On 5.1r03 a comment-only marker with `size=148` reproduced the `nlLocate` pool and kept direct calls. A regular
+  `#pragma asm` barrier added an indirect call and changed the pool. [Proof](../../../docs/findings/nllocate-pool-order.md).
+- **Case label order**: listing one case label first moved a pool to Sega's place in Sonic's player code (the last of
+  68 functions to match).
+- **`long` vs `int`**: same width, different code. SHC compares `long` with `unsigned int` as signed, and `int` with
+  `unsigned int` as unsigned (TOOLCHAIN.md:213).
+- Candidates to try: the Open "mixed group units move the shared pool" case, and pools off by one in otherwise
+  matching CT2 Kamui code.
+
+## Open (do not burn tries; log `open` and move on)
+
+- **Mixed group units move the shared pool**: matching Drv_CallActionStart (small_c) moved the unit's pool into
+  carSpeedGripScale (36 to 79). small_c mixes functions of different Sega files. Use units from
+  `poolgroups.py`/`groups.py` in real order; the match is held in the ledger (wave 8).
+  2026-12-10, rule found with the SHC debugger (`docs/findings/shc-debugger.md`): at each RTS/BRA/JMP SHC puts the
+  pending pool after the previous branch when pending code + literals + this block > 972 bytes (462 while a MOV.W
+  literal is pending). Run `tools/shcdbg/scripts/pooldump.py` on the unit in Sega's order: it prints every branch's
+  margin. In Sega's real group pg_185 the new Drv_CallActionStart keeps Sega's pools (margin +2) and the old C adds
+  one (-2), so the held match is right on pool grounds.
+
+- **Register choice depends on file position.** Pool register of a store or load to a fixed address: ours r2 or r3,
+  Sega r1, r2 or r3 (FUN_0c0293d4 r2/r3, FUN_0c059908 r3/r1, FUN_0c071920 r3/r2, ExecRenderTexture1st r2/r1). Probe:
+  the register alternates with the number of earlier functions in the file, so it depends on Sega's real file order.
+  Not fixable inside one function (batch 1, register probe). Plain temps too: gdCiGetStat `mov #1,r2` vs `r3` (wave 7).
+  2026-12-10: SHC rotates the address-temp register r2/r3 by what **earlier functions in the file** used; empty
+  functions change nothing. `tools/shcmatch/regpos.py` shows it: FUN_0c071920 (ours r3, Sega r2) scores 0 after an
+  odd number of storing functions. Score 0 there = the C is right; log `"idiom": "position"` and stop.
+  2026-12-10, cause found with the SHC debugger (`tools/shcdbg/`, `docs/findings/shc-debugger.md`): SHC takes the
+  highest of r3, r2, r1, r0 that the **previous function with register picks** did not leave in its AVOID mask (same in
+  5.0r10, 5.1r03 and 5.1r13). Sega's r1 = the previous function ended with r2 and r3 (not r1) in it, e.g.
+  `*(int*)A = 0;`. Our neighbours' C is not Sega's, so it sets another mask: FUN_0c059908, ExecRenderTexture1st,
+  FUN_0c0293d4 and FUN_0c071920 all wait on an unmatched predecessor (table in the findings). Run
+  `tools/shcdbg/scripts/regpick.py` on the real-order file; fix the predecessor, not this function.
+- Alignment `nop`s before a shared exit: nlIntrClearEvent has 4 (8 bytes); everything before them matches (wave 7).
+- Dead push with a callee whose prototype has fewer parameters: cvFsError, FUN_0c14e0be, FUN_0c0656b6 (ours pushes,
+  Sega does not). Widening the prototype is not the fix: `int f();` plus a 5-argument call gave a full `jsr` frame, not
+  Sega's `bra` (wave 7).
+- Second pool address: SHC computes it with `add #8,r4`, Sega loads it from the pool (FUN_0c07a2c0, best score 2, wave 7).
+- Argument push order: Sega `mov.l r4,@-r15` after the pool loads, ours `add #-4,r15` first (3 functions, 17 tries; no SHC
+  release changes it) (batch 1).
+- Dead push before a tail jump to a function with an ANSI prototype: FUN_0c071a60 (wave 6).
+- A `nop` before the final `lds` (FUN_0c07d904, 10 variants). Untested with `-extra=a=400` (see Compiler options).
+- `mov r4,r14` placed later than Sega's (nlMvSendFan3, wave 4).
