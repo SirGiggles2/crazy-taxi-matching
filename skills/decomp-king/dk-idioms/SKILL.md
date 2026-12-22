@@ -78,6 +78,9 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - **Read a global struct by name, not through a pointer local**: `glob.x`, not `p = &glob; p->x` (Init_Ranking 38 -> 0, Put_Ranking_Header 4 -> 0, 2026-12-22).
 - A struct array as a plain table, `int tbl[n][3]` with `tbl[i][k]` (FUN_0c053c98, 28 -> 0, 2026-12-22).
 - `(i - 2) * 128 + C` instead of `i * 128 - 256 + C`; two adjacent tables as one, `tbl[i + 6]` (execAdvSprite, 138 -> 95 -> exact, 2026-12-22).
+- `q = p->parent; q->flags &= ~1;` instead of `p->parent->flags &= ~1;` (pcarEnd 10 -> 0, 2026-12-22).
+- An int table read at `i` and `i + 2` as `struct { int v; } T[]`, `(T + i)->v`, `(T + i + 2)->v` gives `mov.l @(8,r4)` (technicalCheck, 2026-12-22).
+- A chained store writes the rightmost target first: `a = b = c = 0.0f` stores c, b, a. 2026-12-22.
 - **Small float arrays are structs**: `float v[4]` as `struct { float x, y, z, w; }` (nlFastScreenPoint 22 -> 0, nlScreenPoint 59 -> 10, nlProjectScreen 75 -> 25),
   `out[0]`, `out[1]` as `out->x`, `out->y` (nlProjectScreen 25 -> 0). 2026-12-22.
 - `if (x >= G.width) x = G.width;` with the global read twice, not through a `max` local (clip function 0C07528A, 214 -> same code, both games, 2026-12-22).
@@ -146,6 +149,11 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - **`if (a) X; else { if (b) X; else Y; }` instead of `if (a || b) X; else Y;`**: the float constant moved from fr3 to
   Sega's fr5, and SHC still merges the two X arms (MakeKyakuTakeArea, 22 -> 12, 2026-12-22).
 
+- `if (t == 19 || t == 17)` instead of a `switch` with two cases (pcarEnd 34 -> 10); the first operand is tested first. 2026-12-22.
+- `return a < K;` as `if (a < K) return 1; return 0;` puts `movt r0` before `rts` (dropOutCheck 3 -> 0). A last `if (m == 2) { f(); }` as
+  `if (m != 2) return; f();` moves the callee register from r2 to r3 (technicalCheck, 2 -> 0). 2026-12-22.
+- `y < ground` and `ground > y` are the same compare, but the right side is loaded first. 2026-12-22.
+- `v = c ? a & X : a & Y; w = v + k;` with the whole sum written in both arms: SHC merges the tails (ParkingCarInit, exact, 2026-12-22).
 - `if (a && b)` <-> nested ifs: try both. Nested won in FUN_0c053158 (63 -> 51), `&&` in Put_Ranking (314 -> 234). 2026-12-22.
 - **A separate `if (...) return` restarts SHC's r3/r2 (fr3/fr2) choice; `||` and `else` go on with it.** This explained most register-only
   differences in the nl math library (CT2 0C070E30, 38 functions, 2026-12-22). So try, both ways:
@@ -155,6 +163,7 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 
 ## Arithmetic and constants [arith] [float-lit]
 
+- A CT1 constant a few units below the decimal value can be a product cut off by `-round=zero`: 3D968729 is `0.735f * 0.1f`, not `0.0735f` (2026-12-22).
 - `x = x - f*A + f*B;` as `x -= f*A; x += f*B;` gives Sega's `fmac` (nlSinfReduce, 8 -> 0, 2026-12-22).
 - `t / (y + 1) + C` as `y += 1; t /= y;` in their own statements (nlArcTan, 45 -> 0, 2026-12-22).
 - `*p = (*p & A) | B;` as `*p &= A; *p |= B;` with the other operand in a local (nlLdexpf, 58 -> 36, 2026-12-22).
@@ -193,6 +202,7 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - A block-scoped temporary can stay in a register where a function-scoped one spills (ct2-us AGENTS).
 - Local declaration order does not change stack slots; if/else order does (ct2-us AGENTS). **Not so for float locals**: their order changed the
   score and which value stays in a register (nlPerspective_L 52 -> 66, nlPerspectiveX 243 -> 254, 2026-12-22).
+- **Two struct locals: the last one declared gets the lowest stack address** (three exec functions of CT2 0C043278, 2026-12-22).
 - Order of initialised locals counts: `int i = 1` before `float s = 0.0f` (nlLog, 6 -> 2, 2026-12-22).
 - **A float local can cost a register**: `f += off` made SHC keep a third address in a register; writing the
   `(float)(w * a4)` conversion inside each branch kept Sega's two (nlLocate, 2026-12-11).

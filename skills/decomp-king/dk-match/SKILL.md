@@ -64,6 +64,15 @@ Order of attack:
 
 Every other function in the unit must score no worse than the baseline. Re-run `--score` on the whole unit before you stop.
 
+**Judge tries with `python3 tools/shcmatch/codediff.py ct1|ct2 <file.c> [function ...]`** (repo root). It leaves the literal pools out: all 149 functions of six
+matched files show 0, `fcmp` shows 0 for 111 of them. With a pool in the middle the `fcmp` score can rise while the code gets better, so it parks functions that
+are getting closer. codediff does not check constants or addresses: the build does.
+
+**A partial file must not have `@unit` on line 1.** `build.sh` and `addunit.py` take every file that does.
+
+**The other game's half:** finish one game, then make the second file from it with a script (map the names by lining up the two listings), run
+`tools/shcmatch/port.py`, and edit only where the code differs. The traffic car file took 45 tries in CT2 and 18 in CT1 (2026-12-22).
+
 **`fcmp` stops at the first literal pool.** With a pool in the middle of a function the score is wrong both ways: exact functions showed up to 159
 (nlExp). Judge those with the linked build and `whatdiffers.py`. `fcmp` also prints `MATCH` with wrong float constants or strings in the wrong order (five functions of CT2
 0C0534D8): a function counts only after the build.
