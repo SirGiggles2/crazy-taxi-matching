@@ -7,7 +7,9 @@ Those functions never count as proof that the rule generalizes. A rewrite is onl
 import re
 
 # Read by eye on 2026-12-22 while choosing the pilot's rules: no credit for any rule.
-VIEWED = {'FUN_0c070330', 'FUN_0c06ead0', 'FUN_0c14f85c', 'FUN_0c05abf8', 'FUN_0c071db0', 'FUN_0c03e700', 'mwlSbFreeWork',
+VIEWED = {'FUN_0c05a338', 'FUN_0c02f698', 'FUN_0c07dbe0', 'FUN_0c01af9e', 'FUN_0c160598', 'FUN_0c018c2a', 'FUN_0c048fd6', 'FUN_0c07a2c0',
+          'FUN_0c0281a4', 'FUN_0c0584ea', 'FUN_0c018cd6', 'FUN_0c0339c0', 'FUN_0c05b586', 'FUN_0c1605fc',    # step 2 sample, no-rule group
+          'FUN_0c070330', 'FUN_0c06ead0', 'FUN_0c14f85c', 'FUN_0c05abf8', 'FUN_0c071db0', 'FUN_0c03e700', 'mwlSbFreeWork',
           'FUN_0c03155a', 'FUN_0c018b00', 'FUN_0c07d904', 'FUN_0c14fbe8', 'GetRotVec4Ang', 'nlCreateVertexBuffer'}
 
 
@@ -73,7 +75,7 @@ def _call_statement(body, t):
         e = m.group(2).strip()
         while e.startswith('(') and e.endswith(')') and _balanced(e[1:-1]):
             e = e[1:-1].strip()
-        return m.group(1) + e + ';' if re.match(r'\w+\(', e) else m.group(1) + ';'
+        return m.group(1) + e + ';' if _calls(e) else m.group(1) + ';'          # an indirect call is a call too
     return re.sub(r'(\n[ \t]*)%s = ([^;]*);' % re.escape(t), one, body)
 
 
@@ -151,6 +153,276 @@ def load_in_test(c):
             yield 'assign', c.with_body(head + re.sub(r'\b%s\b' % t, lambda _: '(%s = %s)' % (t, val), cond, count=1) + tail)
 
 
+# ---- step 2 (2026-12-22): habits of the generated C, found in the functions no pilot rule touched ------------------------
+_TEMP = r'[tu]\d+'
+_ASSIGN = re.compile(r'(\n[ \t]*)(%s) = ([^;]*);' % _TEMP)
+
+
+def _decl_type(body, t):
+    m = re.search(r'\n[ \t]*(?:register )?([\w \*]*?)\b%s;' % t, body)
+    return m.group(1).strip() if m else None
+
+
+def _calls(s):
+    """How many calls a piece of C makes, casts and keywords left out."""
+    s = re.sub(r'\(\*\)\s*\([^()]*\)', '', s)
+    s = re.sub(r'\(\s*(?:(?:unsigned|signed|struct \w+|int|char|short|long|float|void)\b[\s\*]*)+\)', '', s)
+    s = re.sub(r'\b(?:if|while|for|switch|return|sizeof)\s*\(', '(', s)
+    return len(re.findall(r'\b[A-Za-z_]\w*\(|\)\(', s))
+
+
+def _as(typ, val):
+    """val with the type it had while it sat in the temp."""
+    if typ == 'int' and re.match(r'\(*\*\(unsigned int \*\)|\(*unsigned int\)', val.replace('((unsigned', '(unsigned')):
+        return '((int)(%s))' % val
+    return '(%s)' % val
+
+
+def _inline_one(body, t):
+    """Every value put in t is read once, by the very next statement: write it there and drop t. None when that is not so."""
+    typ = _decl_type(body, t)
+    if typ is None:
+        return None
+    sets = [m for m in _ASSIGN.finditer(body) if m.group(2) == t]
+    if not sets or _uses(body, t) != 1 + 2 * len(sets):
+        return None
+    for m in reversed(sets):
+        val, rest = m.group(3), body[m.end():]
+        n = re.match(r'(?:\s*;)*(\s*)([^;{}]*)([;{])', rest)
+        if not n or _uses(n.group(2), t) != 1 or re.match(r'(while|for|do|case|default|else)\b', n.group(2)):
+            return None
+        st = n.group(2)
+        if '&&' in st or '||' in st or '?' in st or (typ == 'float') != ('float' in val or bool(re.match(r'u\d+$', val.strip()))):
+            return None
+        reads = '*' in val or '->' in val or _calls(val)
+        if reads and _calls(re.sub(r'\b%s\b' % t, 't', st)) > 1:
+            return None                                               # another call could now run first
+        body = body[:m.start()] + n.group(1) + re.sub(r'\b%s\b' % t, lambda _: _as(typ, val), st) + n.group(3) + rest[n.end():]
+    return _drop_decl(body, t)
+
+
+def inline_temp(c):
+    names = sorted(set(re.findall(r'\n[ \t]*(?:register )?[\w \*]*?\b(%s);' % _TEMP, c.body)), key=lambda x: (x[0], int(x[1:])))
+    one = {t: b for t in names for b in [_inline_one(c.body, t)] if b}
+    body = c.body
+    for t in names:
+        body = _inline_one(body, t) or body
+    if body != c.body:
+        yield 'all', c.with_body(body)
+    if len(one) > 1:
+        for t in list(one)[:6]:
+            yield 'one ' + t, c.with_body(one[t])
+
+
+def merge_assign(c):
+    """`x = a; x = x op b;` as `x = a op b;`."""
+    body, at = c.body, 0
+    while True:
+        m = _ASSIGN.search(body, at)
+        if not m:
+            break
+        at = m.start() + 1
+        t, val = m.group(2), m.group(3)
+        n = re.match(r'(\s*)%s = ([^;]*);' % t, body[m.end():])
+        if n and _uses(n.group(2), t) == 1 and not (_calls(val) or _calls(n.group(2))) and (_decl_type(body, t) != 'int' or 'float' not in val):
+            body = body[:m.start()] + '%s%s = %s;' % (m.group(1), t, re.sub(r'\b%s\b' % t, lambda _: '(%s)' % val, n.group(2))) + body[m.end() + n.end():]
+            at = m.start()
+    if body != c.body:
+        yield 'all', c.with_body(body)
+
+
+def tail_void(c):
+    m = re.search(r'(\n[ \t]*)return ([^;]*);(\s*\})$', c.body)
+    if not m or sets_result(c.orig):
+        return
+    e = m.group(2).strip()
+    d = 0
+    for i, ch in enumerate(e):                                        # the whole expression must be one call
+        d += (ch == '(') - (ch == ')')
+        if d == 0 and ch == ')' and i < len(e) - 1 and e[i + 1] != '(':
+            return
+    if e.endswith(')') and _calls(e) and (re.match(r'[A-Za-z_]\w*\(', e) or re.match(r'\(\([\w ]+\(\*\)', e)):
+        yield 'drop', c.with_body(c.body[:m.start()] + m.group(1) + e + ';' + m.group(3))
+
+
+_G = r'\*\((unsigned |)(int|short|char) \*\)(0x[0-9A-Fa-f]+)'
+
+
+def rmw_global(c):
+    """Read, change and store of one fixed address in three steps, as one compound assignment."""
+    for m in re.finditer(r'(\n[ \t]*)(t\d+) = (%s);\s*(%s) = \(?\2 ([-+|&^]) (\w+)\)?;' % (_G, _G), c.body):
+        ind, t, lhs, op, k = m.group(1), m.group(2), m.group(7), m.group(11), m.group(12)
+        if m.group(6) != m.group(10) or m.group(5) != m.group(9):
+            continue
+        rest, val = c.body[m.end():], r'\(?%s %s %s\)?' % (t, re.escape(op), k)
+        head = c.body[:m.start()]
+        if _uses(head, t) != 1:
+            continue
+        if _uses(rest, t) == 0:
+            yield 'compound', c.with_body(_drop_decl(head + '%s%s %s= %s;' % (ind, lhs, op, k) + rest, t))
+            continue
+        r = re.match(r'\s*return %s;' % val, rest)
+        if r and _uses(rest[r.end():], t) == 0:
+            yield 'compound', c.with_body(_drop_decl(head + '%sreturn %s %s= %s;' % (ind, lhs, op, k) + rest[r.end():], t))
+            continue
+        q = re.match(r'(\s*)\*\((unsigned |)(char|short|int) \*\)\(+%s \+ %s\) - %s\) \+ 0x0\)+ = ([^;]*);' % (t, k, k), rest)
+        if q and op == '+' and int(k, 0) == {'char': 1, 'short': 2, 'int': 4}[q.group(3)] and _uses(rest[q.end():], t) == 0 and _uses(q.group(4), t) == 0:
+            yield 'postinc', c.with_body(_drop_decl(head + '%s*(*(%s%s **)%s)++ = %s;' % (ind, q.group(2), q.group(3), m.group(6), q.group(4)) + rest[q.end():], t))
+
+
+_FIELD = r'\(?\(\(struct o([0-9A-Fa-f]+)_(uint|int|float|short|ushort|char|uchar) \*\)(0x[0-9A-Fa-f]{7,8})\)->v\)?'
+_PLAIN = r'\*\(((?:unsigned )?(?:int|short|char)|float) \*\)(0x[0-9A-Fa-f]{7,8})\b'
+_LONG = {'uint': 'unsigned int', 'ushort': 'unsigned short', 'uchar': 'unsigned char'}
+
+
+def _globals(body):
+    """Every read or write of a fixed address: (start, end, base, offset, type)."""
+    out = []
+    for m in re.finditer(_FIELD, body):
+        a, b = m.span()
+        if body[a:b].startswith('(((') != body[a:b].endswith('v)'):   # an outer bracket that belongs to something else
+            a, b = (a + 1, b) if body[a:b].startswith('(((') else (a, b - 1)
+        out.append((a, b, int(m.group(3), 16), int(m.group(1), 16), _LONG.get(m.group(2), m.group(2))))
+    for m in re.finditer(_PLAIN, body):
+        out.append((m.start(), m.end(), int(m.group(2), 16), 0, m.group(1)))
+    return sorted(out)
+
+
+def _rewrite(body, spots, how):
+    for a, b, base, off, typ in sorted(spots, reverse=True):
+        body = body[:a] + how(base, off, typ) + body[b:]
+    return body
+
+
+def split_globals(c):
+    """Each fixed address as its own extern: SHC folds nearby numbers into one register plus an offset, never two symbols."""
+    g = _globals(c.body)
+    if not g:
+        return
+    typ = {}
+    for _, _, base, off, t in g:
+        typ.setdefault(base + off, t)
+    name = lambda x: 'X_%08x' % x
+    how = lambda base, off, t: name(base + off) if typ[base + off] == t else '*(%s *)&%s' % (t, name(base + off))
+    decl = ''.join('extern %s %s;\n' % (t, name(x)) for x, t in sorted(typ.items()) if not re.search(r'\b%s\b' % name(x), c.text))
+    yield 'extern', c.with_body(decl + _rewrite(c.body, g, how))
+
+
+def base_shift(c):
+    """A lone global is often a member far inside a bigger struct. Sega's own displacement says how far."""
+    disp = set()
+    for j, w in enumerate(c.orig):
+        if w >> 12 in (1, 5):
+            disp.add((w & 15) * 4)
+        elif w >> 8 in (0xE0,) and w & 0xFF < 0x80:
+            disp.add(w & 0xFF)
+        elif w >> 8 in (0x80, 0x84):
+            disp.add(w & 15)
+        elif w >> 8 in (0x81, 0x85):
+            disp.add((w & 15) * 2)
+    g = _globals(c.body)
+    for base in sorted({x[2] for x in g})[:3]:
+        mine = [x for x in g if x[2] == base]
+        offs = {x[3] for x in mine}
+        fits = [k for k in sorted({d - min(offs) for d in disp}) if k > 0 and k % 4 == 0 and all(o + k in disp for o in offs)]
+        for k in fits[:3]:
+            how = lambda b, off, t: '((struct { char p[%d]; %s v; } *)0x%x)->v' % (off + k, t, b - k)
+            yield str(k) if len({x[2] for x in g}) == 1 else '%x+%d' % (base, k), c.with_body(_rewrite(c.body, mine, how))
+
+
+def drop_register(c):
+    b = re.sub(r'(\n[ \t]*)register ', r'\1', c.body)
+    if b != c.body:
+        yield 'all', c.with_body(b)
+
+
+def macsave(c):
+    """Sega saves MACL here: the file was built with -macsave=1. It is a setting of the whole file, so every neighbour has to agree."""
+    if 0x4F12 not in c.orig or '-macsave=1' in c.text[:200]:
+        return
+    m = re.match(r'\s*/\*\s*@unit\s+\S+', c.text)
+    if m:
+        yield 'file', c.text[:m.end()] + ' -macsave=1' + c.text[m.end():]
+    else:
+        yield 'file', '/* @unit 00000000-00000000 -macsave=1 */\n' + c.text
+
+
+def _close(s, i):
+    """Index of the bracket that closes the one at s[i], or -1."""
+    a, b, d = s[i], {'(': ')', '{': '}'}[s[i]], 0
+    for k in range(i, len(s)):
+        d += (s[k] == a) - (s[k] == b)
+        if d == 0:
+            return k
+    return -1
+
+
+def _ifs(body):
+    """Every `if (cond) { block }`: (start, indent, cond, block, end)."""
+    for m in re.finditer(r'\n([ \t]*)if \(', body):
+        k = _close(body, m.end() - 1)
+        n = re.match(r'\s*\{', body[k + 1:]) if k > 0 else None
+        e = _close(body, k + n.end()) if n else -1
+        if e > 0:
+            yield m.start(), m.group(1), body[m.end():k], body[k + 1 + n.end():e], e + 1
+
+
+def _leaves(block):
+    """The block's last statement leaves the function on every path that reaches it."""
+    return bool(re.search(r'(?:^|[;{}])\s*return\b[^;{}]*;\s*$', block))
+
+
+def _each(c, edits):
+    """edits: [(start, end, new text)], none overlapping. All of them at once, and each alone when there are several."""
+    def put(es):
+        b = c.body
+        for a, z, new in sorted(es, reverse=True):
+            b = b[:a] + new + b[z:]
+        return c.with_body(b)
+    kept, end = [], -1
+    for e in sorted(edits):
+        if e[0] >= end:
+            kept.append(e)
+            end = e[1]
+    if kept:
+        yield 'all', put(kept)
+    if len(kept) > 1:
+        for i, e in enumerate(kept[:6]):
+            yield 'one %d' % i, put([e])
+
+
+def else_return(c):
+    """`if (c) { return A; } else { B }` with and without the else: the same program, another r3/r2 choice."""
+    drop, add = [], []
+    for a, ind, cond, block, z in _ifs(c.body):
+        if not _leaves(block):
+            continue
+        m = re.match(r'\s*else\s*\{', c.body[z:])
+        if m:
+            e = _close(c.body, z + m.end() - 1)
+            inner = c.body[z + m.end():e]
+            if e > 0 and not re.search(r'\bregister\b', inner):
+                drop.append((z, e + 1, inner.rstrip()))
+        elif not re.match(r'\s*else\b', c.body[z:]):
+            r = re.match(r'(\s*return\b[^;{}]*;)(?=\s*\})', c.body[z:])
+            if r:
+                add.append((z, z + r.end(), ' else {%s\n%s}' % (r.group(1), ind)))
+    for v, t in _each(c, drop):
+        yield 'drop ' + v, t
+    for v, t in _each(c, add):
+        yield 'add ' + v, t
+
+
+def swap_returns(c):
+    """`if (c) { return A; } return B;` as `if (!(c)) { return B; } return A;`; also with a longer block before its return."""
+    out = []
+    for a, ind, cond, block, z in _ifs(c.body):
+        r = re.match(r'(\s*return\b[^;{}]*;)(?=\s*\})', c.body[z:])
+        if r and _leaves(block):
+            out.append((a, z + r.end(), '\n%sif (!(%s)) {%s\n%s}%s' % (ind, cond, r.group(1), ind, block.rstrip())))
+    yield from _each(c, out)
+
+
 RULES = {
     'returned-temp': dict(
         fn=returned_temp, source='dk-idioms: Return value and temps',
@@ -171,6 +443,46 @@ RULES = {
         when='`tN = <memory read>;` stands right before an if or while that tests tN', never='-',
         learned_from={'FUN_0c020b54', 'FUN_0c0228cc', 'FUN_0c065fe6', 'Pause_ExecRenderTexture2nd', 'mwRnaFlush', 'FUN_0c0611e0',
                       'FUN_0c066052'}),                     # all shown on the page the rule was written from
+    'inline-temp': dict(
+        fn=inline_temp, source='step 2 sample of 14 functions no pilot rule touched, 2026-12-22',
+        when='every value of a temp is read once, by the next statement',
+        never='loop tests, && || ?:, or when a second call in that statement could run first', learned_from=set()),
+    'merge-assign': dict(
+        fn=merge_assign, source='step 2 sample of 14 functions no pilot rule touched, 2026-12-22',
+        when='`x = a; x = x op b;`',
+        never='calls in either half', learned_from=set()),
+    'tail-void': dict(
+        fn=tail_void, source='dk-idioms: Calls and tail calls (call without return)',
+        when='the C ends in `return f(...);`',
+        never="Sega's ending sets r0 (sets_result)", learned_from=set()),
+    'rmw-global': dict(
+        fn=rmw_global, source='step 2 sample of 14 functions no pilot rule touched, 2026-12-22',
+        when='one fixed address is read, changed and stored in three steps',
+        never='the old value is needed later', learned_from=set()),
+    'split-globals': dict(
+        fn=split_globals, source='dk-idioms: Separate extern globals vs numeric addresses',
+        when='the C reaches fixed addresses by number',
+        never='-', learned_from=set()),
+    'base-shift': dict(
+        fn=base_shift, source='step 2 sample of 14 functions no pilot rule touched, 2026-12-22',
+        when="Sega's displacements fit the C's offsets plus one constant",
+        never='-', learned_from=set()),
+    'drop-register': dict(
+        fn=drop_register, source='permute.py m_register, applied to all locals at once',
+        when='locals carry `register`',
+        never='-', learned_from=set()),
+    'macsave': dict(
+        fn=macsave, source='AGENTS.md: Tricks that finished 0C066234',
+        when='Sega pushes MACL',
+        never='a file where any neighbour gets worse', learned_from=set()),
+    'else-return': dict(
+        fn=else_return, source='round 2 worker w7, nl math library, 2026-12-22',
+        when='an if block that ends in return, with or without an else after it',
+        never='-', learned_from={'nlRoundUp', 'FUN_0c070810'}),
+    'swap-returns': dict(
+        fn=swap_returns, source='round 2 worker w7, nl math library, 2026-12-22',
+        when='`if (c) { ... return A; } return B;`',
+        never='-', learned_from={'nlSin', 'nlFloor', 'nlRoundOff'}),
 }
 
 

@@ -1,5 +1,8 @@
 # Learning matcher pilot: results (2026-12-22)
 
+> **Correction, 2026-12-22:** these scores came from a scorer that stops at the first literal pool, which flatters rewrites that shorten
+> long functions. See [learn-step2.md](learn-step2.md).
+
 Step 1 of byte match v2. Code: `tools/shcmatch/learn/`.
 
 **Verdict: passes as written, but thinly. No exact bytes were added.** Rules carry over between functions. Finishing

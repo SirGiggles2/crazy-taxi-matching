@@ -29,7 +29,7 @@ def states(which):
             core.guard(fn, allow=PRACTICE)
             seen.add(fn)
             a, size = table[fn]
-            o = img.code(a, size)
+            o = core.sega(fn)[0]
             out.append(dict(unit=u, fn=fn, text=fs[u], mine=r['fns'][fn], orig=o, score=s, spots=core.spots(r['fns'][fn], o), steps=[],
                             base=r, near=rules.near_calls(o, a, size, by_addr)))
     return out, len(fns), len(zero)
