@@ -39,7 +39,7 @@ decomps and used here with credit. The games' own code is mostly still open. Tha
 3. Write it, get `MATCH`, send a pull request with only your files. Partly finished files are welcome too: say so in the title.
 4. Someone else rebuilds it before it counts.
 
-Already taken, all in Crazy Taxi 2: `0C03AF3C`, `0C03CBA2`, `0C048FE0`, `0C06291C`.
+Already taken, all in Crazy Taxi 2: `0C02BE74`, `0C02F6F4`, `0C03AF3C`, `0C03CBA2`, `0C0424C0`, `0C044748`, `0C0459B4`, `0C06291C`.
 
 Never post game files, disassembly, or tables of bytes copied from the game. Pull requests with them are closed.
 

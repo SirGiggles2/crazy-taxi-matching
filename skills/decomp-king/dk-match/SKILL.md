@@ -116,9 +116,10 @@ and go on with the next function. Come back only when the rest of the file is do
 overran because they counted a batch as one try. Round 3: three of four overran again, up to 59 tries, because they restarted the count at each better score or
 after a change of tool. **The count never restarts.**)
 
-**Down to a few words? Let a script try the combinations.** List 3 to 8 wordings for each statement near the difference, compile random mixes, keep the best 40
-and mutate those. One minute gives about 1,000 tries and no AI tokens. It solved CT2 InitEffect in 9 seconds after 33 tries by hand. Stop when two
-one-minute runs bring nothing (2026-12-22).
+**Down to a few words? Let a script try the combinations:** `python3 -W ignore tools/shcmatch/wordsearch.py ct1|ct2 <template.c> <function> -s 60 -o best.c`
+(repo root). Copy the C file and mark 2 to 8 wordings at each place near the difference, `{{i++||i = i + 1}}`. One minute gives about 1,000 tries and costs no
+AI tokens; log a run as one ledger line with the number of tries in `idea`. It solved CT2 InitEffect in a second after 33 tries by hand. For swapped registers
+run `webs.py` first and offer wordings that change the rank. Stop when two one-minute runs bring nothing (2026-12-22).
 
 Stop a function at the budget (default 25 tries), or earlier when the only difference is an Open problem in dk-idioms.
 Log `open` with what still differs (offset, ours vs Sega's instruction). Move to the next function of the unit.
