@@ -1830,14 +1830,16 @@ F 0c074470 152 nlUnitNormalVectorCW
 F 0c074510 68 FUN_0c073e10
 F 0c074560 36 nlUnitVectorsd
 F 0c074590 28 FUN_0c073e90
-F 0c0745b0 0 US_0c0745b0
+F 0c0745b0 180 US_0c0745b0
 F 0c074670 176 nlFrustum_L
 F 0c074720 32 FUN_0c074020
 F 0c074740 40 nlMakeModelViewProjectMatrix
 F 0c074770 32 FUN_0c074070
+F 0c074790 22 US_0c074790
 F 0c0747b0 626 nlPerspective
 F 0c074a30 632 nlPerspectiveX
 F 0c074cb0 422 nlPerspective_L
+D 0c074ea4 0 data_0c074ea4
 F 0c074eb0 422 nlPerspective_L_0c079730
 F 0c075060 126 nlProjectScreen
 F 0c0750e0 32 nlProjectScreen3D
