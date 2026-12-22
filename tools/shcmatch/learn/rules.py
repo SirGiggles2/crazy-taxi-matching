@@ -347,6 +347,120 @@ def macsave(c):
         yield 'file', '/* @unit 00000000-00000000 -macsave=1 */\n' + c.text
 
 
+def _close(s, i):
+    """Index of the bracket that closes the one at s[i], or -1."""
+    a, b, d = s[i], {'(': ')', '{': '}'}[s[i]], 0
+    for k in range(i, len(s)):
+        d += (s[k] == a) - (s[k] == b)
+        if d == 0:
+            return k
+    return -1
+
+
+def _ifs(body):
+    """Every `if (cond) { block }`: (start, indent, cond, block, end)."""
+    for m in re.finditer(r'\n([ \t]*)if \(', body):
+        k = _close(body, m.end() - 1)
+        n = re.match(r'\s*\{', body[k + 1:]) if k > 0 else None
+        e = _close(body, k + n.end()) if n else -1
+        if e > 0:
+            yield m.start(), m.group(1), body[m.end():k], body[k + 1 + n.end():e], e + 1
+
+
+def _leaves(block):
+    """The block's last statement leaves the function on every path that reaches it."""
+    return bool(re.search(r'(?:^|[;{}])\s*return\b[^;{}]*;\s*$', block))
+
+
+def _split_top(cond, op):
+    out, d, a = [], 0, 0
+    for i, ch in enumerate(cond):
+        d += (ch == '(') - (ch == ')')
+        if d == 0 and cond.startswith(op, i):
+            out.append(cond[a:i].strip())
+            a = i + len(op)
+    return out + [cond[a:].strip()]
+
+
+def _each(c, edits):
+    """edits: [(start, end, new text)], none overlapping. All of them at once, and each alone when there are several."""
+    def put(es):
+        b = c.body
+        for a, z, new in sorted(es, reverse=True):
+            b = b[:a] + new + b[z:]
+        return c.with_body(b)
+    kept, end = [], -1
+    for e in sorted(edits):
+        if e[0] >= end:
+            kept.append(e)
+            end = e[1]
+    if kept:
+        yield 'all', put(kept)
+    if len(kept) > 1:
+        for i, e in enumerate(kept[:6]):
+            yield 'one %d' % i, put([e])
+
+
+def split_or(c):
+    """`if (a || b) { return K; }` as two ifs. A separate return restarts SHC's r3/r2 choice, || goes on with it."""
+    out = []
+    for a, ind, cond, block, z in _ifs(c.body):
+        parts = _split_top(cond, '||')
+        if len(parts) > 1 and re.fullmatch(r'\s*return\b[^;{}]*;\s*', block) \
+                and not re.match(r'\s*else\b', c.body[z:]) and len(_split_top(cond, '&&')) == 1:
+            out.append((a, z, ''.join('\n%sif (%s) {%s}' % (ind, x, block) for x in parts)))
+    yield from _each(c, out)
+
+
+def else_return(c):
+    """`if (c) { return A; } else { B }` with and without the else: the same program, another r3/r2 choice."""
+    drop, add = [], []
+    for a, ind, cond, block, z in _ifs(c.body):
+        if not _leaves(block):
+            continue
+        m = re.match(r'\s*else\s*\{', c.body[z:])
+        if m:
+            e = _close(c.body, z + m.end() - 1)
+            inner = c.body[z + m.end():e]
+            if e > 0 and not re.search(r'\bregister\b', inner):
+                drop.append((z, e + 1, inner.rstrip()))
+        elif not re.match(r'\s*else\b', c.body[z:]):
+            r = re.match(r'(\s*return\b[^;{}]*;)(?=\s*\})', c.body[z:])
+            if r:
+                add.append((z, z + r.end(), ' else {%s\n%s}' % (r.group(1), ind)))
+    for v, t in _each(c, drop):
+        yield 'drop ' + v, t
+    for v, t in _each(c, add):
+        yield 'add ' + v, t
+
+
+def swap_returns(c):
+    """`if (c) { return A; } return B;` as `if (!(c)) { return B; } return A;`; also with a longer block before its return."""
+    out = []
+    for a, ind, cond, block, z in _ifs(c.body):
+        r = re.match(r'(\s*return\b[^;{}]*;)(?=\s*\})', c.body[z:])
+        if r and _leaves(block):
+            out.append((a, z + r.end(), '\n%sif (!(%s)) {%s\n%s}%s' % (ind, cond, r.group(1), ind, block.rstrip())))
+    yield from _each(c, out)
+
+
+def split_sum(c):
+    """`x = x - a + b;` as `x = x - a; x = x + b;`: gives Sega's fmac order."""
+    out = []
+    for m in re.finditer(r'(\n[ \t]*)(\w+) = \(\(?\2 ([-+]) ([^;]*)\);', c.body):
+        t, op, rest, d = m.group(2), m.group(3), m.group(4), 0
+        if c.body[m.end(2) + 3:].startswith('(('):                    # ((x op a) op2 b)
+            for i, ch in enumerate(rest):
+                d += (ch == '(') - (ch == ')')
+                if d < 0:
+                    q = re.match(r'\) ([-+]) (.*)$', rest[i:], re.S)
+                    a, b = rest[:i], q and q.group(2)
+                    if q and _balanced(b) and not (_uses(a, t) or _uses(b, t) or _calls(a) or _calls(b)):
+                        out.append((m.start(), m.end(), '%s%s = (%s %s %s);%s%s = (%s %s %s);' % (m.group(1), t, t, op, a, m.group(1), t, t, q.group(1), b)))
+                    break
+    yield from _each(c, out)
+
+
 RULES = {
     'returned-temp': dict(
         fn=returned_temp, source='dk-idioms: Return value and temps',
@@ -399,6 +513,22 @@ RULES = {
         fn=macsave, source='AGENTS.md: Tricks that finished 0C066234',
         when='Sega pushes MACL',
         never='a file where any neighbour gets worse', learned_from=set()),
+    'split-or': dict(
+        fn=split_or, source='round 2 worker w7, nl math library, 2026-12-22',
+        when='`if (a || b) { return K; }`',
+        never='an else, or a condition that also has &&', learned_from={'FUN_0c070780', 'nlLog'}),
+    'else-return': dict(
+        fn=else_return, source='round 2 worker w7, nl math library, 2026-12-22',
+        when='an if block that ends in return, with or without an else after it',
+        never='-', learned_from={'nlRoundUp', 'FUN_0c070810'}),
+    'swap-returns': dict(
+        fn=swap_returns, source='round 2 worker w7, nl math library, 2026-12-22',
+        when='`if (c) { ... return A; } return B;`',
+        never='-', learned_from={'nlSin', 'nlFloor', 'nlRoundOff'}),
+    'split-sum': dict(
+        fn=split_sum, source='round 2 worker w7, nl math library, 2026-12-22',
+        when='`x = ((x - a) + b);`',
+        never='a or b reads x, or holds a call', learned_from={'nlSinfReduce'}),
 }
 
 

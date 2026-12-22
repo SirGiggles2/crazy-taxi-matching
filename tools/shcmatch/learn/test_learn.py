@@ -123,6 +123,33 @@ class Step2Rules(unittest.TestCase):
     def test_drop_register(self):
         self.assertNotIn('register', tries('drop-register', F % '    t0 = g(a4);\n    g(t0);\n')['all'].split('v(int, ...)')[1])
 
+    def test_split_or(self):
+        f = 'int f(int a4)\n{\n    if ((a4 == 0) || (a4 > (g(3)))) {\n        return 1;\n    }\n    return 0;\n}\n'
+        r = tries('split-or', f)['all']
+        self.assertIn('    if ((a4 == 0)) {\n        return 1;\n    }\n    if ((a4 > (g(3)))) {\n        return 1;\n    }\n    return 0;', r)
+        self.assertEqual(tries('split-or', f.replace('||', '&&')), {})
+        self.assertEqual(tries('split-or', f.replace('(a4 == 0) ||', '(a4 == 0) && a4 ||')), {})
+        self.assertEqual(tries('split-or', f.replace('    return 0;', '    else {\n        h();\n    }\n    return 0;')), {})
+
+    def test_else_return(self):
+        f = 'int f(int a4)\n{\n    if (a4) {\n        return 1;\n    }%s\n}\n'
+        r = tries('else-return', f % '\n    return 2;')
+        self.assertIn('    } else {\n    return 2;\n    }\n}', r['add all'])
+        r = tries('else-return', f % ' else {\n        h();\n        return 2;\n    }')
+        self.assertIn('    }\n        h();\n        return 2;\n}', r['drop all'])
+        self.assertEqual(tries('else-return', (f % ' else {\n        h();\n    }').replace('return 1', 'h()')), {})
+
+    def test_swap_returns(self):
+        r = tries('swap-returns', 'int f(int a4)\n{\n    if (a4 & 1) {\n        h();\n        return 1;\n    }\n    return 2;\n}\n')
+        self.assertIn('    if (!(a4 & 1)) {\n    return 2;\n    }\n        h();\n        return 1;\n}', r['all'])
+        self.assertEqual(tries('swap-returns', 'int f(int a4)\n{\n    if (a4) {\n        h();\n    }\n    return 2;\n}\n'), {})
+
+    def test_split_sum(self):
+        f = 'float f(float x, float y)\n{\n    x = ((x - (y * 2.0f)) + %s);\n    return x;\n}\n'
+        self.assertIn('    x = (x - (y * 2.0f));\n    x = (x + (y * 3.0f));', tries('split-sum', f % '(y * 3.0f)')['all'])
+        self.assertEqual(tries('split-sum', f % '(x * 3.0f)'), {})
+        self.assertEqual(tries('split-sum', f % 'g(1)'), {})
+
     def test_an_indirect_call_is_not_dropped(self):
         r = tries('returned-temp', F % '    t0 = ((int (*)(int))(*(int *)a4))(a4);\n    return t0;\n')
         self.assertIn('(int (*)(int))(*(int *)a4))(a4);', r['no-temp-no-return'])
