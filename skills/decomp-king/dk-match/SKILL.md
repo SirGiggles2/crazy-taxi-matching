@@ -26,6 +26,9 @@ PM=$(ls tools/permute.py tools/7-reduction/permute.py 2>/dev/null | head -1) # C
 
 Record the new `$R` in your report so the lead can clean it up.
 
+Several workers may share one Windows scratch folder: keep all your files in a subfolder with your own name. On 2026-12-22 one worker's
+`a.c` overwrote another's source.
+
 ## 2. Read before writing
 
 - **Asm**: `python3 $SD --func <name>`. Pool loads show their values; calls show their targets.
@@ -40,7 +43,8 @@ FCMP_DIR=build/fc python3 $FC src/$U.c <name> -v       # side by side: yours | S
 FCMP_DIR=build/fc python3 $FC src/$U.c <name> --score  # SCORE n (0 = code matches)
 ```
 
-One hypothesis per try. Name it before you edit ("tail call without return", "struct copy of 0x25B0 bytes").
+**Fresh C first.** Write the whole file from the asm with real structs and types, then compile. In Voice, 5 of 6 functions matched on
+the first compile that way; reshaping old generated C rarely does. One hypothesis per try. Name it before you edit ("tail call without return", "struct copy of 0x25B0 bytes").
 Change only the function under work, plus types or prototypes it needs. After the try, log it (section 5).
 
 Order of attack:
@@ -84,6 +88,10 @@ Append one JSON line to `tools/shcmatch/ledger/<game>.jsonl` in the repo:
 Write it on one line. Append only; never edit old lines.
 
 ## 6. Stop rule
+
+**Every compiled variant is one try, also inside a batch.** Eight variants of one function without a better score: park it, log `open`,
+and go on with the next function. Come back only when the rest of the file is done. (Round 1, 2026-12-22: three of four workers
+overran because they counted a batch as one try.)
 
 Stop a function at the budget (default 25 tries), or earlier when the only difference is an Open problem in dk-idioms.
 Log `open` with what still differs (offset, ours vs Sega's instruction). Move to the next function of the unit.
