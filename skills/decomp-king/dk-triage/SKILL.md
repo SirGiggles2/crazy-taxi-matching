@@ -28,8 +28,10 @@ The queue's start and end are guesses. For each file check, with `shdis.py`:
 - **Pools across the edge**: a `mov.l @(disp,pc)` that lands after the end, or one from before the start that lands inside, means the
   real file is longer. Give the worker the bigger range.
 
-- **Functions inside that load from a pool before or after the listed range** also move the edge. 4 of the first 6 files checked had a wrong start or
-  end or a missing function (0C076A20, 0C074670, 0C070E30, 0C074EB0, 2026-12-22).
+- Follow the code when you look for such loads. A plain scan also decodes pool data as `mov.l` and raises false alarms: the "5 loads past the end" of
+  0C074EB0 were data. 0C076A20, 0C074670 and 0C070E30 did have a wrong edge, and all four files had functions missing from the table (2026-12-22).
+- **Look for hand-written assembly inside the range** (`fschg`, `pref` between `ftrv`). C cannot make it, and SHC emits a `bra` only to a function in the same
+  file, so such a file cannot match from C alone (0C075580, called from 0C074E20). Do not assign it before the owner decides on `+asmfunc`.
 
 ## Pick by bytes, not by count
 

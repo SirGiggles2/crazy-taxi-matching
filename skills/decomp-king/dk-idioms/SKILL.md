@@ -74,7 +74,10 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 
 ## Field and global access [field] [global-ptr]
 
-- A global struct as an array: `extern MSTACK D[]; D[0].cur` instead of `extern MSTACK D; D.cur` (three nlMakeModel* functions, 8/10/8 -> 0, 2026-12-22).
+- A global struct as an array: `extern MSTACK D[]; D[0].cur` instead of `extern MSTACK D; D.cur` (four nlMake* functions in two files, 8/10/8/8 -> 0, 2026-12-22).
+- **Small float arrays are structs**: `float v[4]` as `struct { float x, y, z, w; }` (nlFastScreenPoint 22 -> 0, nlScreenPoint 59 -> 10, nlProjectScreen 75 -> 25),
+  `out[0]`, `out[1]` as `out->x`, `out->y` (nlProjectScreen 25 -> 0). 2026-12-22.
+- `if (x >= G.width) x = G.width;` with the global read twice, not through a `max` local (clip function 0C07528A, 214 -> same code, both games, 2026-12-22).
 
 - **CT1 workspace C holds JP/EU addresses**, not US (wave 8: game_p, gen_rb, gen_vb, gen_cm, gen_ot, gen_aht, gen_alr,
   gen_f; JP minus US was 0x2280, 0x22F8, 0x8A0). fcmp masks them. Take every address from `shdis.py --func`'s pool.
@@ -152,6 +155,7 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - `t / (y + 1) + C` as `y += 1; t /= y;` in their own statements (nlArcTan, 45 -> 0, 2026-12-22).
 - `*p = (*p & A) | B;` as `*p &= A; *p |= B;` with the other operand in a local (nlLdexpf, 58 -> 36, 2026-12-22).
 - `x <= 0.0f` is one compare, or two when Sega wrote `x < 0` and `x == 0` apart (nlLog, 2026-12-22).
+- Float parameters before pointer parameters in the prototype (nlScreenPoint, 10 -> 0, 2026-12-22).
 - Absolute value is `_builtin_fabsf(x)`, not `fabsf(x)` (US_0c074790, 27 -> 0, 2026-12-22).
 
 - Plain signed `/ 2` matched the `shar/addc` sequence; an unsigned shift trick did not (pilot 1).
@@ -252,6 +256,10 @@ comment saying why it is there (`/* @hack pool: ... */`), and log it in the ledg
   matching CT2 Kamui code.
 
 ## Open (do not burn tries; log `open` and move on)
+
+- **The nlPerspective family** (CT2 0C0745B0 and 0C074EB0; w5 and w6, about 175 tries, 2026-12-22): the wrong callee-saved register holds the nlTan, cosine and
+  ArcTan pointers. Best so far 22, with a `#pragma inline` helper for `nlArcTan(1.0f / x)` in the else arm only. Not tried: a permuter that only adds,
+  removes and reorders float locals.
 
 - **A parameter saved on the stack and copied to r6 before the call**: Sega does `mov r4,r6` first, SHC stores r4 and reloads it
   (HomingPos1, CT2 0C048DB0, 4 words, both games; 41 variants, 2026-12-22). Closest: `p = pos; q = p;` gives the early copy but
