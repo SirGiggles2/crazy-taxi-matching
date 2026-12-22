@@ -43,7 +43,7 @@ def compile_():
         else: sys.exit('[ERROR] port.py does not do ' + o)
     flags = [f for f in open('tools/1-2-baseline/shc_flags%s.txt' % fset).read().split() if not f.startswith('-include=')]
     d = dos(os.path.dirname(shc))
-    c, out = run([WIBO, shc, dos(src), '-code=asm', '-object=' + dos(tmp + '/u.s'), *flags, '-include=' + ','.join(inc + ['src']), *shcopt],
+    c, out = run([WIBO, shc, os.path.relpath(src).replace('/', '\\'), '-code=asm', '-object=' + dos(tmp + '/u.s'), *flags, '-include=' + ','.join(inc + ['src']), *shcopt],
                  env=dict(os.environ, SHC_LIB=d, SHC_INC=d, SHC_TMP=dos(tmp)))
     if c: sys.exit(out)
     return fill

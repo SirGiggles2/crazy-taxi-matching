@@ -64,6 +64,21 @@ Order of attack:
 
 Every other function in the unit must score no worse than the baseline. Re-run `--score` on the whole unit before you stop.
 
+**Judge tries with `python3 tools/shcmatch/codediff.py ct1|ct2 <file.c> [function ...]`** (repo root). It leaves the literal pools out: all 149 functions of six
+matched files show 0, `fcmp` shows 0 for 111 of them. With a pool in the middle the `fcmp` score can rise while the code gets better, so it parks functions that
+are getting closer. codediff does not check constants or addresses: the build does.
+
+**A partial file must not have `@unit` on line 1.** `build.sh` and `addunit.py` take every file that does.
+
+**The other game's half:** finish one game, then make the second file from it with a script (map the names by lining up the two listings), run
+`tools/shcmatch/port.py`, and edit only where the code differs. The traffic car file took 45 tries in CT2 and 18 in CT1 (2026-12-22).
+**Switch games early when stuck**: a function that resists in one game is often exact in the other after a few tries, and its C shows the shape.
+
+**codediff 0 is not a match.** Wrong constants, pool order and missing empty functions do not show. Link it, then run `whatdiffers.py`. It can also list
+identical pairs when two pools sit in different places (CT1 getRootDistance shows 8, every instruction equal).
+
+**After a big change, test the small choices again** (store order, declaration order): what failed before can be right now.
+
 **`fcmp` stops at the first literal pool.** With a pool in the middle of a function the score is wrong both ways: exact functions showed up to 159
 (nlExp). Judge those with the linked build and `whatdiffers.py`. `fcmp` also prints `MATCH` with wrong float constants or strings in the wrong order (five functions of CT2
 0C0534D8): a function counts only after the build.
@@ -95,7 +110,12 @@ Write it on one line. Append only; never edit old lines.
 
 **Every compiled variant is one try, also inside a batch.** Eight variants of one function without a better score: park it, log `open`,
 and go on with the next function. Come back only when the rest of the file is done. (Round 1, 2026-12-22: three of four workers
-overran because they counted a batch as one try.)
+overran because they counted a batch as one try. Round 3: three of four overran again, up to 59 tries, because they restarted the count at each better score or
+after a change of tool. **The count never restarts.**)
+
+**Down to a few words? Let a script try the combinations.** List 3 to 8 wordings for each statement near the difference, compile random mixes, keep the best 40
+and mutate those. One minute gives about 1,000 tries and no AI tokens. It solved CT2 InitEffect in 9 seconds after 33 tries by hand. Stop when two
+one-minute runs bring nothing (2026-12-22).
 
 Stop a function at the budget (default 25 tries), or earlier when the only difference is an Open problem in dk-idioms.
 Log `open` with what still differs (offset, ours vs Sega's instruction). Move to the next function of the unit.

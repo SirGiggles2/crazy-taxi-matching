@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""How far is each function from Sega's, literal pools left out?   python3 tools/shcmatch/codediff.py ct1|ct2 <file.c> [function ...] [-q]
+
+fcmp.py counts pool words in the middle of a function as differences, so its score can rise while the code gets better.
+This follows the branches on both sides, drops the pools, and compares instructions only (addresses masked, as fcmp.py does).
+Prints `CODE <function> <n>` (instructions not in common) and the places that differ; -q leaves the places out.
+0 means the instructions agree. It does NOT check constants, addresses or pool order: only the linked build proves a match.
+A function with a jump table, or one whose size in functions.txt is wrong, is marked: do not trust its number.
+It compiles through fcmp.py, with the options of the file's @unit line, in build/codediff.
+"""
+import difflib, os, re, subprocess, sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(REPO, 'tools', 'shcmatch', 'learn'))
+import core
+import shdis
+
+
+def listing(game, src, want):
+    """{function: (our words, Sega's words) or None when fcmp.py finds no difference at all}"""
+    root = os.path.join(REPO, game + '-us')
+    p = subprocess.run(['python3', 'tools/fcmp.py', os.path.relpath(src, root), *want, '--score', '-v'], cwd=root, capture_output=True, text=True,
+                       errors='replace', env=dict(os.environ, FCMP_DIR=os.environ.get('CODEDIFF_DIR', 'build/codediff')))
+    out, fn = {}, None
+    for l in p.stdout.splitlines():
+        m = re.match(r'SCORE (\S+) (\d+)$', l)
+        if m:
+            fn = m[1]
+            out[fn] = ([], [])
+        elif fn and re.match(r'%s\s+MATCH ' % re.escape(fn), l):
+            out[fn] = None
+        elif fn and out[fn] is not None and (m := re.match(r'  [> ]\s*\d+  ([0-9a-f]{4}|    ) .{26}\s*\| ?([0-9a-f]{4})?', l)):
+            for side, w in zip(out[fn], (m[1].strip(), m[2])):
+                if w:
+                    side.append(int(w, 16))
+    if not out:
+        sys.exit((p.stdout + p.stderr).strip()[-800:] or 'no function of this file is in functions.txt')
+    return out
+
+
+def compare(mine, orig):
+    """(instructions not in common, [(ours, Sega's)] per place, trusted)"""
+    a, b = core.flow(mine), core.flow(orig)
+    ok = a is not None and b is not None
+    a, b = (a, b) if ok else (mine, orig)
+    x, y = core.mask(tuple(a)), core.mask(tuple(b))
+    ops = [o for o in difflib.SequenceMatcher(None, x, y, autojunk=False).get_opcodes() if o[0] != 'equal']
+    return sum(o[2] - o[1] + o[4] - o[3] for o in ops), [(a[i:j], b[k:l], i) for _, i, j, k, l in ops], ok
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != '-q']
+    if len(args) < 2 or args[0] not in ('ct1', 'ct2'):
+        sys.exit(__doc__)
+    for fn, w in listing(args[0], os.path.abspath(args[1]), args[2:]).items():
+        n, places, ok = compare(*w) if w else (0, [], True)
+        print('CODE %s %d%s' % (fn, n, '' if ok else '   (jump table: pools not left out)'))
+        if '-q' in sys.argv:
+            continue
+        name = lambda s: [shdis.decode(v, 0)[0].strip() for v in s]
+        for ours, sega, at in places:
+            print('  instruction %d' % at)
+            l, r = name(ours), name(sega)
+            for k in range(max(len(l), len(r))):
+                print('    %-34s | %s' % (l[k] if k < len(l) else '', r[k] if k < len(r) else ''))
+
+
+if __name__ == '__main__':
+    main()

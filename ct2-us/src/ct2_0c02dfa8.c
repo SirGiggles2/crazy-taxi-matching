@@ -1,4 +1,4 @@
-/* Partial, not a build unit yet: 0C02DFA8-0C02F1C8, options -macsave=1 +res00. Linked, 11 words differ, all in FUN_0c02df9c and FUN_0c02e7a6. */
+/* Partial, not a build unit yet: 0C02DFA8-0C02F1C8, options -macsave=1 +res00. All instructions agree except in FUN_0c02e7a6 (fr12 and fr13 swapped). */
 /* Crazy Taxi 2 US 0C02DFA8-0C02F1C8: tyre smoke, spray and bubble effects, and the helicopter (names from Crazy Taxi 1 where the twin has one) */
 
 typedef struct { float x, y, z; } VEC;
@@ -57,8 +57,8 @@ typedef struct { char p0[0x2c]; unsigned char port; } PAD;
 extern int D_0c1ea81c;
 extern CAR D_0c1739b4[];
 extern PAD D_0c1ea858[];
-extern int D_0c127010[4];
 extern int D_0c127020[4];
+extern int D_0c127010[4];
 extern int D_0c127030;
 extern int D_0c127034;
 extern int D_0c127038;
@@ -137,24 +137,24 @@ void nlObjPutUseViewMatrix(OBJ *obj);
 /* InitEffect */
 void FUN_0c02df9c(void)
 {
-    int i, mode;
-    int *p;
+    int *q, *p;
+    int mode, i;
 
     for (i = 0; i < 5; i++) {
         D_0c127054[i]->attr &= 0x3f;
         D_0c127054[i]->attr |= 0x941604c0;
     }
-    p = D_0c127020;
-    for (i = 0; i < 4; i++) {
-        D_0c127010[i] = p[i] = 0;
-    }
+    i = 0;
+    do {
+        D_0c127010[i] = D_0c127020[i] = 0;
+        i++;
+    } while (i < 4);
     D_0c127030 = D_0c127034 = D_0c127038 = D_0c12703c = 0;
     D_0c275908 = 30;
     D_0c27590c = 0;
     D_0c275914 = 30;
     D_0c275910 = D_0c275918 = 1;
-    mode = D_0c1ea81c;
-    if (mode == 0) {
+    if ((mode = D_0c1ea81c) == 0) {
         D_0c275904 = -1237.0f;
     } else if (mode == 1) {
         D_0c275904 = -30.0f;
