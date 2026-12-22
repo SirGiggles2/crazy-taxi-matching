@@ -313,3 +313,19 @@ comment saying why it is there (`/* @hack pool: ... */`), and log it in the ledg
 - Dead push before a tail jump to a function with an ANSI prototype: FUN_0c071a60 (wave 6).
 - A `nop` before the final `lds` (FUN_0c07d904, 10 variants). Untested with `-extra=a=400` (see Compiler options).
 - `mov r4,r14` placed later than Sega's (nlMvSendFan3, wave 4).
+
+### Longword pool in a separately compiled suffix
+
+CT1 `SJUNI_IsGetChunk` starts at `0C1697BE`. SHC aligns the pool relative to the unit,
+leaving its longword at `0C169862`. The US load refers to `0C169864`.
+Use `+align-long-pools` only when the listing shows this difference and the US gap
+contains two EE fill bytes. It aligns a label immediately before a longword in code.
+Rebuild and check the entire image.
+
+### When a matching getter has the wrong name
+
+Check the pool address and callers before copying names. CT1 `nlsndDriverMidiReqNum`
+and CT2 `buGetVersion` have identical short bodies. The CT1 read targets a sound
+register. Build it with `nlsndSeqRequest` so SHC places the constants together.
+In `ct1_0c07ea8c.c` the two comment-only markers affect SHC's pool placement
+without emitting instructions. See [the port notes](../../../docs/findings/sonic-shared-ports.md).

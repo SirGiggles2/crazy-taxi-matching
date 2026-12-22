@@ -101,6 +101,9 @@ def measure(lines):
     return labs, pos
 
 
+ALIGN_LONG_POOLS = False
+
+
 def layout(lines, start, end, data, what, addrs=None, check=True):
     pos, out = start, []
     odd_, labpos_ = [], {}              # (a unit starting 2 past a longword boundary: its pc-relative loads, see below), label -> address
@@ -175,6 +178,12 @@ def layout(lines, start, end, data, what, addrs=None, check=True):
                 out.extend('          .DATA.W     H\'%s\n' % PADW for _ in range(pad // 2))
                 pos += pad
                 pending_res = gap
+        # A separately compiled suffix can start two bytes into a longword.
+        # Place an unpadded longword pool on its natural absolute boundary.
+        if (ALIGN_LONG_POOLS and not data and pos % 4 == 2 and m.group(1) and not rest
+                and k + 1 < len(lines) and re.match(r'\s*\.DATA\.L\s', lines[k + 1], re.I)):
+            out.append("          .DATAB.B    2,H'EE\n")
+            pos += 2
         if addrs is not None:
             addrs[k] = pos
         if m.group(1) and not data:
@@ -1166,7 +1175,7 @@ def _asmfunc_pools(lines, raws, start, end):
 
 def main():
     global UNIT_END
-    global POOL32
+    global POOL32, ALIGN_LONG_POOLS
     a = sys.argv[1:]
     global TAIL0900, PADW
     if '--padnop' in a:
@@ -1174,6 +1183,9 @@ def main():
     global POOL00
     if '--pool00' in a:
         a.remove('--pool00'); POOL00 = True
+    if '--align-long-pools' in a:
+        a.remove('--align-long-pools')
+        ALIGN_LONG_POOLS = True
     if '--pool32' in a:
         a.remove('--pool32'); POOL32 = True
     if '--tail0900' in a:

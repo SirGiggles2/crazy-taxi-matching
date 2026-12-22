@@ -112,3 +112,17 @@ unchanged originals are not copied here. Each file's second line names the sourc
 | `src/ct1_0c14f2f4.c` | `sdk/shinobi/pdvib.c` |
 | `src/ct1_0c165f40.c` | `sdk/sofdec/adx_sjd.c` |
 | `src/ct1_0c16ed50.c` | `sdk/sofdec/adx_bsc.c` |
+
+## Additional US matches
+
+These also come from reshaped and the SA2 contributors at the revision above.
+The wrappers under `src/sa2sdk/` build `runtime/abs.c` and `runtime/_umemcmp.c`.
+The Kamui copy unit uses only the C function `kmiMemCopy4` from
+`sdk/ninja/kmcopy_kamui_lib.c` with its original `copy_elements.h`.
+The two empty middleware functions come from `sdk/middleware/mw_rnacs.c`.
+
+The runtime and Shinobi wrappers also build `memmove.c` and `lcd.c`.
+One exception to the unchanged copies above is `sdk/ninja/internal_kamui_lib.c`,
+which contains only the two matching functions. The units at `0C1566A0` and
+`0C156C30` adapt `sdk/ninja/kmcalbac_kamui_lib.c` around the locked callback.
+The middleware units use subsets of `sdk/middleware/sj_mem.c` and `sj_uni.c`.

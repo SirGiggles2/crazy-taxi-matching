@@ -6,10 +6,11 @@
   `ct1-us/` and `ct2-us/` come from there; we changed many of them. This project could not exist without that work. The author has not reviewed or
   endorsed this repo. If you are the author and want something changed or removed, open an issue and we will do it.
 - **reshaped (Kyle Mayer)** and contributors made the matching decomps of
+  [Sonic Adventure](https://github.com/reshaped/sonic-adventure),
   [Sonic Adventure 2](https://github.com/reshaped/sonic-adventure-2) and
   [Jet Set Radio](https://github.com/reshaped/jet-set-radio). They solved most of Sega's library code, and wrote down many
-  compiler facts we use. **Their library C is copied here**: `sdk_sa2/` and `sdk_jsr/` in both game folders, unchanged unless the
-  `ORIGIN.md` beside it says so. All credit for it is theirs. The units in `src/sa2sdk/` and `src/jsr/` only build those files.
+  compiler facts we use. **Their library C is copied here**: `sdk_sa1/`, `sdk_sa2/` and `sdk_jsr/` in both game folders, unchanged unless the
+  `ORIGIN.md` beside it says so. All credit for it is theirs. See each ORIGIN.md for adapted units.
 - **[decomp.me](https://decomp.me)** and **[decompals/wibo](https://github.com/decompals/wibo)**: the compiler archive and the
   program that runs it on Linux.
 - **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)**, for first drafts.

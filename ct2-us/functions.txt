@@ -2256,6 +2256,7 @@ F 0c080544 188 _quick_mvn
 F 0c080600 116 _quick_odd_mvn
 F 0c080674 56 _slow_mvn
 F 0c0806ac 14 FUN_0c07ffac
+D 0c0806ba 0 data_0c0806ba
 F 0c0806bc 52 memcmp
 F 0c0806f0 190 memcpy
 D 0c0807ae 0 data_0c0807ae
@@ -2973,6 +2974,7 @@ F 0c14e55c 66 FUN_0c15047c
 F 0c14e5c4 200 FUN_0c1504e4
 F 0c14e68c 212 FUN_0c1505ac
 F 0c14e760 6 FUN_0c150680
+D 0c14e78c 0 data_0c14e78c
 F 0c14e7a0 42 set_skip
 F 0c14e7ca 30 payload_words
 F 0c14e7e8 20 put_offset
@@ -3614,6 +3616,7 @@ F 0c16237e 110 mwRnaContinue
 F 0c1623ec 32 mwRnaIsPause
 F 0c16240c 184 mwRnaAdjustBuf
 F 0c1624c4 4 mwRnaDiscardData
+D 0c1624c8 0 data_0c1624c8
 F 0c1624e0 64 mwRnaGetTime
 F 0c162520 32 mwRnaGetStat
 F 0c162540 38 mwRnaGetTransSw
