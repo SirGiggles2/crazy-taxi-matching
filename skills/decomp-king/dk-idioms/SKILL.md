@@ -244,15 +244,14 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   score-0 function (-837 points; 5.0r32: 83 better, 190 worse, 5 zeros lost). The sign in Sega's code: an array offset is narrowed,
   `shll2 rN` ... `exts.b rN,rN` or `extu.b`; in a probe 5.1r03 to r13 never did that. It narrows by the declared array size, so give tables their real size
   (`tbl[2]`, not `tbl[]`). Needed by CT1 0C0568A4 and 0C057E24; four files beside them match with either. The guide for CT2 (5.1r03) does not
-  change. `build.sh` needs `SDK_R01_PATH` in `ct1-us/.env` (start.sh writes it). `fcmp.py` knows only `+r04`: point `SDK_R04_PATH` of a scratch copy at the
-  release you want. 2026-12-22.
+  change. `build.sh` needs `SDK_R01_PATH` in `ct1-us/.env` (start.sh writes it). `fcmp.py` follows `+r01` and `+r32` too. 2026-12-22.
 - **CT1's nl math library is SHC 5.0r31 or r32, not 5.1r03, with `-round=zero`**: `+r32 -align16 -macsave=1 -round=zero` (CT1 0C074860, same output
   from both, 2026-12-22). With 5.1r03 17 of 38 functions matched, with 5.0r32 26, before any CT1 edits. Signs: 2.0 and -1.0 come from the pool instead of
   `fldi1` + `fadd` or `fneg`, and pool constants are cut off, not rounded (pi*2 = 40C90FDA). Exact constants then need all their digits
   (`1.57080078125f`). Run
   `python3 tools/shcmatch/whichshc.py ct1 <start> <end>` before the first try: it finds these signs in Sega's code. In CT1 every game function with a sign
   looks like 5.1, and 21 of 24 in 0C074000-0C07C000 look like 5.0 (nlLUDecomp, nlMirrorDouble and nlRotateV look like 5.1). In CT2 only 0C079000-0C07B000 (the nlMv file)
-  looks like 5.0: 4 functions, not compiled yet. `fcmp.py` does not know `+r32` and silently scores with 5.1r03.
+  looks like 5.0: 4 functions, not compiled yet.
 
 ## Pool placement [pool-place]
 

@@ -47,7 +47,16 @@ if '+r04' in opts:                       # the older compiler (SDK_R04_PATH), as
         sys.exit('[ERROR] this unit asks for SHC 5.1r04 (+r04): set SDK_R04_PATH')
     T = r04; TW = 'Z:' + T.replace('/', '\\')
     env['SHC_LIB'] = env['SHC_INC'] = TW
-r = subprocess.run(['wibo', next(os.path.join(T, x) for x in os.listdir(T) if x.lower() == 'shc.exe'), WB + '\\u.c', '-code=asm', '-object=' + WB + '\\u.s', *FL, *[o for o in opts if not o.startswith('+')]], env=env, capture_output=True, text=True, errors='replace')
+shc = next(os.path.join(T, x) for x in os.listdir(T) if x.lower() == 'shc.exe')
+for o in opts:                           # another release by its number (+r01, +r32): SDK_R<nn>_PATH, compiler only, as build.sh does
+    if re.fullmatch(r'\+r\d\d', o) and o != '+r04':
+        v = 'SDK_R%s_PATH' % o[2:]
+        d = os.environ.get(v) or next((re.match(r'\s*%s="?([^"\n]+)"?' % v, l).group(1) for l in open('.env') if re.match(r'\s*%s=' % v, l)), None)
+        shc = next((os.path.join(q, x) for q, _, fs in os.walk(d or '') for x in fs if x.lower() == 'shc.exe'), None)
+        if not shc:
+            sys.exit('[ERROR] this unit asks for SHC release %s (%s): set %s to a folder holding its shc.exe' % (o[2:], o, v))
+        env['SHC_LIB'] = env['SHC_INC'] = 'Z:' + os.path.dirname(shc).replace('/', '\\')
+r = subprocess.run(['wibo', shc, WB + '\\u.c', '-code=asm', '-object=' + WB + '\\u.s', *FL, *[o for o in opts if not o.startswith('+')]], env=env, capture_output=True, text=True, errors='replace')
 if not os.path.exists(W + '/u.s'):
     sys.exit(r.stdout + r.stderr)
 if '+synth16' in opts:                   # the unit asks for the game compiler's constants (tools/1-2-baseline/fill.py, synth16): compare what the build assembles
