@@ -235,7 +235,10 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - **CT1's nl math library is SHC 5.0r31 or r32, not 5.1r03, with `-round=zero`**: `+r32 -align16 -macsave=1 -round=zero` (CT1 0C074860, same output
   from both, 2026-12-22). With 5.1r03 17 of 38 functions matched, with 5.0r32 26, before any CT1 edits. Signs: 2.0 and -1.0 come from the pool instead of
   `fldi1` + `fadd` or `fneg`, and pool constants are cut off, not rounded (pi*2 = 40C90FDA). Exact constants then need all their digits
-  (`1.57080078125f`). Other CT1 `sdk` files may need it too: not tested. `fcmp.py` does not know `+r32` and silently scores with 5.1r03.
+  (`1.57080078125f`). Run
+  `python3 tools/shcmatch/whichshc.py ct1 <start> <end>` before the first try: it finds these signs in Sega's code. In CT1 every game function with a sign
+  looks like 5.1, and 21 of 24 in 0C074000-0C07C000 look like 5.0 (nlLUDecomp, nlMirrorDouble and nlRotateV look like 5.1). In CT2 only 0C079000-0C07B000 (the nlMv file)
+  looks like 5.0: 4 functions, not compiled yet. `fcmp.py` does not know `+r32` and silently scores with 5.1r03.
 
 ## Pool placement [pool-place]
 
