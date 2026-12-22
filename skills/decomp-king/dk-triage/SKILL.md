@@ -28,6 +28,9 @@ The queue's start and end are guesses. For each file check, with `shdis.py`:
 - **Pools across the edge**: a `mov.l @(disp,pc)` that lands after the end, or one from before the start that lands inside, means the
   real file is longer. Give the worker the bigger range.
 
+- **Functions inside that load from a pool before or after the listed range** also move the edge. 4 of the first 6 files checked had a wrong start or
+  end or a missing function (0C076A20, 0C074670, 0C070E30, 0C074EB0, 2026-12-22).
+
 ## Pick by bytes, not by count
 
 Most open bytes are in files of 2,000 to 8,000 bytes (56%, 2026-12-22); files under 600 bytes hold 9%. Prefer files of 1,500 to

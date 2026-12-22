@@ -64,6 +64,9 @@ Order of attack:
 
 Every other function in the unit must score no worse than the baseline. Re-run `--score` on the whole unit before you stop.
 
+**`fcmp` stops at the first literal pool.** With a pool in the middle of a function the score is wrong both ways: exact functions showed up to 159
+(nlExp). Judge those with the linked build and `whatdiffers.py`.
+
 ## 4. Candidate check
 
 `fcmp` masks addresses and call targets. A wrong global address or the wrong struct-copy helper can still print
