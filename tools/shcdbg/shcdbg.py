@@ -122,6 +122,7 @@ class Ctx:
                 out.append((esp + 4 * i, w))
         return out
 
+    def write(self, addr, data): self._d.poke(self.pid, addr, data)
     def bp(self, addr, label=None): self._d.add_bp(self.pid, addr, label)
     def unbp(self, addr): self._d.del_bp(self.pid, addr)
     def watch(self, addr, length=4, kind='w'): return self._d.set_watch(self.tid, addr, length, kind)

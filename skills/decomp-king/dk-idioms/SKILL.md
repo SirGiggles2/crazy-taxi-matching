@@ -208,8 +208,15 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - Loop steps come out in reverse: `i++; p++;` gives the `add` of `p` first (MakeKyakuTakeArea, 2026-12-22).
 - Use the literal bound in the store and in the test, not a variable `n` (MakeKyakuTakeArea, 24 -> 22, 2026-12-22).
 - `for (i = 0; i <= 255; i++) tab[i] = len;` gives a stepped pointer with `cmp/hi` (FUN_0c048ff8, first try, 2026-12-22).
+- **`i = i + 1` instead of `i++` in the `for`**: same instructions, but the counter ranks higher (5 -> 7) and wins the better register or
+  stack slot (FUN_0c049f58, 5 -> 0; better on 3 other functions, 2026-12-22). `++i` and `i += 1` do nothing.
 
 ## Locals and registers [scope]
+
+- **Right instructions, swapped registers or stack slots: ask the compiler first.** `python3 -I tools/shcdbg/webs.py one.c --flip i o` prints
+  every variable's priority and the smallest change that swaps the two (`docs/findings/shc-webs.md`, SHC 5.1r03). It replaced about 1,500
+  blind tries on FUN_0c049f58 (2026-12-22).
+- Neighbouring globals written as one struct or one array add a shared constant and shift every rank in the function (same doc).
 
 - A block-scoped temporary can stay in a register where a function-scoped one spills (ct2-us AGENTS).
 - Local declaration order does not change stack slots; if/else order does (ct2-us AGENTS). **Not so for float locals**: their order changed the
