@@ -368,6 +368,7 @@ F 0c035d6a 384 ExecBubble
 F 0c035eea 80 SetBubble
 F 0c035f68 1202 ExecEffect
 F 0c03641a 54 PutCollisionEffect
+F 0c036450 4 FUN_0c036450
 F 0c036454 1136 MoveHelicopter
 F 0c0368c4 104 SetHelicopter
 F 0c03692c 12 InitHelicopter
