@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Why did SHC give this variable that register or stack slot? Prints the allocator's own table (SHC 5.1r03, WSL).
+
+    python3 -I tools/shcdbg/webs.py t.c                       # one line per web (a variable's life, or a shared constant)
+    python3 -I tools/shcdbg/webs.py t.c --flip i o            # what would put the LAST web `i` ahead of the last web `o`
+    python3 -I tools/shcdbg/webs.py t.c --raw > dump.txt      # everything the compiler printed
+
+Put ONE function in t.c (with its declarations); with several, --func N picks the N-th, counted from 0.
+
+    profit = priori - floor(sum of the clashing webs' priori / number of clashing webs)
+
+Highest profit is coloured first. reg >= 0 is a register, 0 is none (a constant reloaded each time), < 0 is a stack colour.
+Method and worked example: docs/findings/shc-webs.md.
+"""
+import argparse, os, re, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def dump(path, flags):
+    cmd = [sys.executable, '-I', HERE + '/shcdbg.py', '--exe', 'shcmdl.exe', '--script', HERE + '/scripts/webs.py']
+    r = subprocess.run(cmd + (['--flags=' + flags] if flags else []) + ['--compile', path], capture_output=True, text=True, errors='replace')
+    return r.stdout + r.stderr
+
+
+def parse(text):
+    """The final list of each function: [{id: web}]."""
+    out = []
+    for part in text.split('[ LOGICAL REGISTER LIST ]')[1:]:
+        webs = {}
+        for b in re.split(r'\+-{20,}\n', part)[1:]:
+            m = re.search(r'\(0x(\w+)\)lregno=(-?\d+),\s+pregno=(-?\d+),\s+set=(.*)', b)
+            if not m:
+                continue
+            p = re.search(r'priori=(-?\d+),\s+profit=(-?\d+)', b)
+            name = re.search(r'name="(.*?)"', b)
+            what = re.search(r'contents=(.*)', b)
+            nodes = re.search(r'chained nodes =([\d\s|]*)', b)
+            clash = re.search(r'clashed lregs =([0-9a-f\s|]*)', b)
+            life = re.findall(r'\{\s*(\d+),\s*(\d+)\}', b.split('exp area')[0])
+            webs[m[1]] = dict(lreg=int(m[2]), reg=int(m[3]), pri=int(p[1]), profit=int(p[2]),
+                              name=(name[1] if name else '') or (what[1].strip() if what else '') or '(temp)',
+                              nodes=len(re.findall(r'\d+', nodes[1])) if nodes else 0,
+                              life=(int(life[0][0]), int(life[-1][1])) if life else (0, 0),
+                              clash=re.findall(r'\b[0-9a-f]{8}\b', clash[1]) if clash else [])
+        for w in webs.values():
+            w['clash'] = [c for c in w['clash'] if c in webs]
+        out.append(webs)
+    return out
+
+
+def profit(webs, k, change=None):
+    """The compiler's formula. change: {id: added priori}."""
+    ch, w = change or {}, webs[k]
+    if not w['clash']:
+        return w['pri'] + ch.get(k, 0)
+    s = sum(webs[c]['pri'] + ch.get(c, 0) for c in w['clash'])
+    return w['pri'] + ch.get(k, 0) - s // len(w['clash'])
+
+
+def flip(webs, a, b):
+    """Smallest change of ONE web's priori that ranks the last web named a level with or above the last one named b."""
+    last = lambda n: max((k for k in webs if webs[k]['name'] == n), key=lambda k: webs[k]['life'][1], default=None)
+    ka, kb = last(a), last(b)
+    if not ka or not kb:
+        sys.exit('no web named %s' % (b if ka else a))
+    print('now: %s profit %d, %s profit %d' % (a, webs[ka]['profit'], b, webs[kb]['profit']))
+    rows = []
+    for k in webs:
+        for d in sorted(range(-12, 13), key=abs):
+            if d and webs[k]['pri'] + d > 0 and profit(webs, ka, {k: d}) >= profit(webs, kb, {k: d}):
+                moved = sum(profit(webs, x, {k: d}) != webs[x]['profit'] for x in webs)
+                rows.append((moved, abs(d), d, k))
+                break
+    print('fewest webs disturbed first (a tie can go either way):')
+    for moved, _, d, k in sorted(rows)[:12]:
+        print('  %-28s priori %3d %+d   changes the profit of %d webs' % (webs[k]['name'][:28], webs[k]['pri'], d, moved))
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('file')
+    p.add_argument('--func', type=int, default=0)
+    p.add_argument('--flags', default='')
+    p.add_argument('--flip', nargs=2, metavar=('A', 'B'))
+    p.add_argument('--raw', action='store_true')
+    a = p.parse_args()
+    text = dump(a.file, a.flags)
+    if a.raw:
+        return print(text)
+    fs = parse(text)
+    if a.func >= len(fs):
+        sys.exit('no table printed:\n' + text[-1500:])
+    webs = fs[a.func]
+    bad = sum(bool(w['clash']) and profit(webs, k) != w['profit'] for k, w in webs.items())
+    print('%d function(s); function %d: %d webs, formula wrong on %d' % (len(fs), a.func, len(webs), bad))
+    if a.flip:
+        return flip(webs, *a.flip)
+    print('  reg profit priori refs clash  life         name')
+    for w in sorted(webs.values(), key=lambda w: -w['profit']):
+        print('%5d %6d %6d %4d %5d  %5d-%-5d  %s' % (w['reg'], w['profit'], w['pri'], w['nodes'], len(w['clash']), *w['life'], w['name'][:50]))
+
+
+if __name__ == '__main__':
+    main()

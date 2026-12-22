@@ -57,6 +57,9 @@ Order of attack:
    AVOID mask the predecessor leaves and each register's class.
    A pool in the wrong place: run `tools/shcdbg/scripts/pooldump.py` on the unit (in Sega's order) for each
    branch's margin to the limit. Do not change C to move a pool in a unit Sega never had.
+   **Locals swapped in r8-r14 or on the stack, all else right:** put the function alone in a file and run
+   `python3 -I tools/shcdbg/webs.py one.c --flip A B`. It names the smallest rank change that swaps them, in half a second
+   (`docs/findings/shc-webs.md`). Do this before any blind sweep.
 4. `python3 $PM src/$U.c <name>` when you are down to register or order noise.
 5. Unit options in the `@unit` header (dk-idioms, Compiler options), only with a reason.
    **CT1 game code (US 0C020000-0C0739C0): put `/* @unit 0C000000-0C000000 -extra=a=400 */` on line 1 before the

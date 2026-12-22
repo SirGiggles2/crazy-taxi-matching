@@ -38,6 +38,11 @@ pending) and `margin`. A negative margin puts the pool after the branch before. 
 Build the unit in Sega's real order first (`tools/shcmatch/poolgroups.py` lists the groups) and pass the unit's
 `-extra` option (`--flags=-extra=a=400`). A pool spot in a unit Sega never had proves nothing.
 
+Show every variable's rank for registers and stack slots, and what would swap two of them (5.1r03 only;
+`docs/findings/shc-webs.md`):
+
+    python3 -I tools/shcdbg/webs.py t.c --flip i o
+
 Stop at any guest address and print the registers and stack:
 
     python3 -I tools/shcdbg/shcdbg.py --bp 4028c0=pick --max-hits 3 --compile t.c

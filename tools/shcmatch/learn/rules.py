@@ -423,6 +423,17 @@ def swap_returns(c):
     yield from _each(c, out)
 
 
+def long_increment(c):
+    """`i++` in a for header as `i = i + 1`, and back. Same instructions, but SHC ranks the counter higher (docs/findings/shc-webs.md)."""
+    up = [(m.start(1), m.end(1), '%s = %s + 1' % (m[2] or m[3], m[2] or m[3]))
+          for m in re.finditer(r';\s*((\w+)\+\+|\+\+(\w+))(?=\)\s*[\{\w])', c.body)]
+    down = [(m.start(1), m.end(1), m[2] + '++') for m in re.finditer(r';\s*((\w+) = \2 \+ 1)(?=\)\s*[\{\w])', c.body)]
+    for v, t in _each(c, up):
+        yield 'long ' + v, t
+    for v, t in _each(c, down):
+        yield 'short ' + v, t
+
+
 RULES = {
     'returned-temp': dict(
         fn=returned_temp, source='dk-idioms: Return value and temps',
@@ -483,6 +494,10 @@ RULES = {
         fn=swap_returns, source='round 2 worker w7, nl math library, 2026-12-22',
         when='`if (c) { ... return A; } return B;`',
         never='-', learned_from={'nlSin', 'nlFloor', 'nlRoundOff'}),
+    'long-increment': dict(
+        fn=long_increment, source='docs/findings/shc-webs.md, from the match of 0C048FE0, 2026-12-22',
+        when='a for loop steps its counter by one',
+        never='-', learned_from={'FUN_0c049f58'}),
 }
 
 
