@@ -22,3 +22,6 @@ zero alignment word (offsets 28E, 312, 4DE, 562, 72E, 7B2 hex in the linked
 section). In sofdec/adx_fcch.c only the first walk needs one at 1BA hex.
 The constants come from the original inline operands. No output patch
 is required. All other SDK files are unchanged.
+
+Added 2026-12-22: src/jsr/shinobi/pdmain.c, 0C149628-0C149CEC, builds the unchanged
+shinobi/pdmain.c with include/kaede.h.

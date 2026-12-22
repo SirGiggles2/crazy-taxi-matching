@@ -1483,6 +1483,7 @@ F 0c0777c0 30 nlRotateRY_L
 F 0c0777e0 30 nlRotateRZ
 F 0c077800 30 nlRotateRZ_L
 F 0c077820 114 nlRotateV
+D 0c0778c4 0 data_0c0778c4
 F 0c0778d0 48 nlScale
 F 0c077900 44 nlScaleV
 F 0c077930 16 nlSetTranslate
@@ -1491,6 +1492,7 @@ F 0c077990 44 nlTransposeMatrix
 F 0c0779c0 16 nlTranslate
 F 0c0779d0 26 nlTranslateNV
 F 0c0779f0 20 nlTranslateV
+D 0c077a08 0 data_0c077a08
 F 0c077a10 36 nlUnitMatrix
 F 0c077a40 28 nlUnitRotation
 F 0c077a60 32 nlAddVector
@@ -1532,6 +1534,7 @@ F 0c078dc0 40 nlMakeFastModelProjectMatrixVM
 F 0c078df0 6 nlSetScaleFactor
 F 0c078e20 56 nlLoadRechangeMatrix
 F 0c078e60 52 nl_set_cnv_proj_pers
+D 0c078eb4 0 data_0c078eb4
 F 0c078ed0 134 nlObjPutInit
 F 0c078f60 38 nlObjPutWorldMatrixMode
 F 0c078f90 44 nlObjPut
@@ -1546,6 +1549,7 @@ F 0c079160 30 nlObjPutSetFadeColor
 F 0c079180 14 nlObjPutSetFadeColorBase
 F 0c079190 14 nlObjPutSetFadeColorOffset
 F 0c0791a0 26 nlObjPutSetTrnslMode
+D 0c0791cc 0 data_0c0791cc
 F 0c079250 44 nlObjPutSetVtxColorMode
 F 0c079280 30 nlObjPutVtxBufScanInit
 F 0c0792a0 50 nlObjPutVtxBufScan
@@ -1554,10 +1558,12 @@ F 0c0793b0 170 nlObjPutCheckSideFarCulling
 F 0c079460 120 nlObjPutGetNumOfVtx
 F 0c0794e0 50 nlInvLightVector
 F 0c079520 122 nlInvLightVectorUseViewMatrix
+D 0c0795c0 0 data_0c0795c0
 F 0c079600 64 nlobjput_sub
 F 0c079670 64 nlobjput_sub_trnsl
 F 0c0796e0 16 nlMakeModelProjectMatrix_objput
 F 0c0796f0 24 nlMakeModelViewProjectMatrix_objput
+D 0c079720 0 data_0c079720
 F 0c079730 692 nlObjPutLoadTextureOnce_Sub
 F 0c0799f0 16 nlObjPutLoadTextureOnce
 F 0c079a40 16 nlObjPutLoadTextureOnceGI
@@ -1876,9 +1882,11 @@ F 0c089550 10 nlFastSinCos
 F 0c089560 294 nlObjPutCheapEnvMap
 D 0c0d48f8 0 data_0c0d48f8
 D 0c0d4990 0 data_0c0d4990
+D 0c148960 0 data_0c148960
 F 0c148988 8 _INITLIBH
 F 0c148990 8 _FINISHLIBH
 F 0c148998 90 _INITSCT
+D 0c148a3c 0 data_0c148a3c
 F 0c148a40 58 kmSetAlphaThreshold
 F 0c148a7a 28 kmSetCullingRegister
 F 0c148a96 24 kmSetColorClampValue
@@ -2472,6 +2480,7 @@ F 0c15c7e0 1714 kmiCreateRegionArray
 F 0c15cec0 70 kmiInitializeTA
 F 0c15cf06 646 kmiSetTAEnvironment
 F 0c15d18c 20 kmiResetTA
+D 0c15d1e4 0 data_0c15d1e4
 F 0c15d200 58 ccitt_updcrc
 F 0c15d23a 46 crcchk
 F 0c15d268 26 bcd2bin

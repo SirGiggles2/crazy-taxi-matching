@@ -2755,7 +2755,7 @@ F 0c1495b8 34 gdFsDaPause
 F 0c1495da 24 gdFsDaRelease
 F 0c1495f2 24 gdFsDaGetInfo
 F 0c14960a 30 gdFsIsTrayOpen
-D 0c149628 0 data_0c149628
+F 0c149628 158 pdInitPeripheral
 F 0c149700 166 pdInitPeripheralEx
 F 0c1497a6 62 _pd_peripheral_set_null
 F 0c1497e4 356 FUN_0c14b704

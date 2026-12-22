@@ -1,0 +1,111 @@
+/* @unit 0C0779D0-0C077A08 -align16 */
+struct o0_float { float v; };
+struct o0_uchar { unsigned char v; };
+struct o0_uint { unsigned int v; };
+struct o0_ushort { unsigned short v; };
+struct o10_uint { char p[0x10]; unsigned int v; };
+struct o14_uint { char p[0x14]; unsigned int v; };
+struct o1C_uint { char p[0x1C]; unsigned int v; };
+struct o20_uint { char p[0x20]; unsigned int v; };
+struct o4_float { char p[0x4]; float v; };
+struct o4_int { char p[0x4]; int v; };
+struct o4_uint { char p[0x4]; unsigned int v; };
+struct o4_ushort { char p[0x4]; unsigned short v; };
+struct o4C_short { char p[0x4C]; short v; };
+struct o6_ushort { char p[0x6]; unsigned short v; };
+struct o8_float { char p[0x8]; float v; };
+struct o8_uint { char p[0x8]; unsigned int v; };
+struct oC_uint { char p[0xC]; unsigned int v; };
+struct oD78_int { char p[0xD78]; int v; };
+int nlTranslateNV();
+int nlTranslateV();
+int ADXERR_EntryErrFunc(int, int);
+int BigOneRotate(int, int, int);
+int CarSel_SetLight(void);
+int gdc_CourseLoadExec(void);
+int gdc_LandmarkLoadExec(void);
+int FUN_0c072b60(int);
+int nlTranslate(float, float, float);
+int nlObjPutSetGlobalAmbience(float);
+int FUN_0c07b6e6(int);
+int FUN_0c07d1f4(int, int);
+int FUN_0c07dfb0(int, int, int);
+int gdGdcReqCmd(int, int);
+int kbCfgIni_sub(int, int, int);
+int kbCfgGetId(int);
+extern float _builtin_sqrtf(float);
+int buFbrCreateServer(int);
+int buFbrInit(void);
+int buFbrSleepFiber(int, int, int, int, float, float, float, float, float, float, float, float);
+int cvFsGetFileSize(int);
+int gdc_GetStreamVoiceStat2(int);
+int kmSetBorderColor(int, ...);
+int kmSetFogTableColor(int, ...);
+int kmSetFogVertexColor(int, ...);
+int kmiRegisterCallback(int, int, int, int);
+int memcpy(int, int, int);
+int memset(int, int, int);
+int mpdrv_get_device(int);
+int nlGetMatrix(int);
+int nlMultiMatrix8(int);
+int nlPushMatrix(int);
+int nlUnitMatrix(void);
+int nlstripSetVertexContext(int);
+int gdDcfReqGdRd_(int a4, int a5);
+int gdc_FileLoadExec(void);
+int FUN_0c0273b6(void);
+int FUN_0c04fc92(void);
+int FUN_0c04feb0(void);
+int Init_RS_Light(void);
+int FUN_0c059074(int a4);
+int FUN_0c05b56c(int a4, int a5, int a6);
+void FUN_0c06f960(int a4);
+int setBorderColor(int a4);
+float nlInvertSqrt(float f4);
+int nlClearMatrix(void);
+int nlPushUnitMatrix(void);
+void nlObjPutSetTrnslMode(int a4, int a5);
+int FUN_0c07b84a(void);
+void FUN_0c07d27e(int a4, int a5, int a6);
+int nlDispStripTexOfs(int a4, int a5, int a6);
+int nlDispStripTexOfsTrnsl(int a4, int a5, int a6);
+int FUN_0c07f936(int a4, int a5);
+int FUN_0c08fa8a(int a4);
+int FUN_0c091ae0(void);
+int vmsfb_init(void);
+int buFbrEndFiber(int a4, int a5, int a6, int a7, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11);
+int _pow5(int a4, int a5);
+int syCfgGetIDAddress(int a4, int a5, int a6);
+int kmfSetFatalErrorCallback(int a4);
+int kmSetPALEXTCallback(int a4);
+int gdFsGetFileSize(int a4, int a5);
+int gdFsGetFileSctSize(int a4, int a5);
+int gdFsGetFileFad(int a4, int a5);
+int syTmrMicroToCount(int a4);
+int syTmrGenSetCount(int a4);
+int ADXERR_Init(void);
+int ADXERR_Finish(void);
+int mwGscGetStat(int a4, int a5);
+int SJUNI_GetNumChainPool(int a4);
+int kmiDefaultInterruptHandler(int a4, int a5, int a6, int a7);
+int mpdrv_stat(int a4, int a5);
+int mwSbSetNumChan(int a4, int a5);
+int gdCiExecServer(void);
+int syG2DmaResume(int a4);
+int nlSetFogColor(int a4);
+int nlSetFogVertexColor(int a4);
+int FUN_0c026bf4(float f4);
+int thunk_FUN_0c1616c4(int a4, int a5);
+
+
+int nlTranslateNV(a4)
+int a4;
+{
+    return nlTranslate((-(*(float *)((a4 + 0x0)))), (-((((struct o4_float *)(a4))->v))), (-((((struct o8_float *)(a4))->v))));
+}
+
+int nlTranslateV(a4)
+int a4;
+{
+    return nlTranslate((*(float *)((a4 + 0x0))), ((((struct o4_float *)(a4))->v)), ((((struct o8_float *)(a4))->v)));
+}
