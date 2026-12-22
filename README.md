@@ -1,43 +1,45 @@
-# Crazy Taxi matching decomp
+# Crazy Taxi 1 + 2 matching decomp
 
-We are rewriting **Crazy Taxi 2** (Dreamcast, US) in C that Sega's own compiler turns back into the **exact same bytes**.
-Crazy Taxi 1 comes after. The work is set up so you can point an AI agent at it.
+We are rewriting **Crazy Taxi 1 and 2** (Dreamcast, US) in C that Sega's own compiler turns back into the **exact same bytes**.
+Both games are in one repo because they share a lot of code: solve a piece once and it often solves the other game too.
+The work is set up so you can point an AI agent at it.
 
-**There is no game in here.** You need your own Crazy Taxi 2 US disc. This is a fan project, not connected to Sega.
+**There is no game in here.** You need your own US disc of at least one of the games. This is a fan project, not connected to Sega.
 
 ## Start
 
-You need Linux x86_64 or WSL, Python 3, `curl` and your disc.
+You need Linux x86_64 or WSL, Python 3, `curl` and your discs.
 
 ```bash
-bash start.sh /path/to/1ST_READ.BIN      # or your disc's .gdi
+bash start.sh /path/to/ct1/1ST_READ.BIN /path/to/ct2/1ST_READ.BIN      # or the .gdi files; one game alone works too
 ```
 
-It checks your file, downloads the Hitachi compiler from the public decomp.me archive, and builds. It must end with `MATCH`.
+It checks your files, downloads the Hitachi compiler from the public decomp.me archive, and builds. Each game must end with `MATCH`.
 
 Then tell your agent: **"Read AGENTS.md and take one file from the queue."**
 
 ## Where we are
 
-| Crazy Taxi 2 (US), 1,452,148 bytes | Exact bytes | Done |
+| | Exact bytes | Done |
 |---|---|---|
-| Solved in this repo | 14,520 | 1.0% |
-| Solved with SDK library code from other decomps | 187,050 | 12.9% |
-| Together | 201,570 | 13.9% |
+| Crazy Taxi 1 (1,468,208 bytes) | 128,648 | 8.8% |
+| Crazy Taxi 2 (1,452,148 bytes) | 201,570 | 13.9% |
+| Both | 330,218 | 11.3% |
 
-Your build counts the first row. We left out the units made from Sega's SDK library code; those pieces of the game are built from
-the assembly on your machine instead, so the build still says `MATCH`. Do not work on them: they are already solved in
-[reshaped's Sonic Adventure 2](https://github.com/reshaped/sonic-adventure-2) and
-[Jet Set Radio](https://github.com/reshaped/jet-set-radio) decomps. The ranges are listed [here](docs/findings/sa2-sdk-vs-ct2.md) and
-[here](docs/findings/jsr-scan.md).
+Your builds print these numbers. Most of it so far is Sega's library code, solved by reshaped's
+[Sonic Adventure 2](https://github.com/reshaped/sonic-adventure-2) and [Jet Set Radio](https://github.com/reshaped/jet-set-radio)
+decomps and used here with credit. The games' own code is mostly still open. That is where you come in.
 
 ## How to help
 
-1. Pick a file from [the queue](docs/findings/ct2-queue.tsv). Open an issue named `claim 0Cxxxxxx` so two people don't do the same one.
-2. Write it, get `MATCH`, send a pull request with only your files. Partly finished files are welcome too: say so in the title.
-3. Someone else rebuilds it before it counts.
+1. Pick a file from the [Crazy Taxi 1 queue](docs/findings/ct1-queue.tsv) or the [Crazy Taxi 2 queue](docs/findings/ct2-queue.tsv).
+   Best picks: code that is [in both games](docs/findings/shared-code.tsv). `python3 tools/shcmatch/shared.py` lists what is solved in
+   one game and still open in the other.
+2. Open an issue named `claim CT1 0Cxxxxxx` or `claim CT2 0Cxxxxxx` so two people don't do the same one.
+3. Write it, get `MATCH`, send a pull request with only your files. Partly finished files are welcome too: say so in the title.
+4. Someone else rebuilds it before it counts.
 
-Already taken: `0C03CBA2`, `0C048FE0`, `0C06291C`. Finished: `0C066234`.
+Already taken, all in Crazy Taxi 2: `0C03AF3C`, `0C03CBA2`, `0C048FE0`, `0C06291C`.
 
 Never post game files, disassembly, or tables of bytes copied from the game. Pull requests with them are closed.
 

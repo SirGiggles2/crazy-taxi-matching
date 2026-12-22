@@ -3,10 +3,11 @@ MIT License, for the parts listed here only
 Copyright (c) 2026 SirGiggles2
 
 COVERED: start.sh, README.md, AGENTS.md, CREDITS.md, skills/, docs/, tools/, and the matching C we wrote
-in ct2-us/src/ct2_*.c, as far as we hold rights in them.
+in ct1-us/src/ct1_*.c and ct2-us/src/ct2_*.c, as far as we hold rights in them.
 
-NOT COVERED: everything else in ct2-us/ (the build and compare tools, and the generated C). It comes from the
-work of consolesplayingconsoles, partly changed by us, and stays under its authors' rights. Parts of covered
+NOT COVERED: everything else in ct1-us/ and ct2-us/. The build and compare tools and the generated C come from
+the work of consolesplayingconsoles, partly changed by us. The library sources in sdk_sa2/ and sdk_jsr/ come from
+reshaped's decomps. All of it stays under its authors' rights. Parts of covered
 files that quote or adapt other people's work also keep their authors' rights (see CREDITS.md). Crazy Taxi
 belongs to Sega. Nothing here gives you any right to the game.
 

@@ -1,0 +1,310 @@
+order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	twin_names
+1	bank	81	0C039978	0C039994	28	2	0	2	14	0.000	CfgInit thunk_syCfgExit	FUN_0c031444 thunk_syCfgExit
+2	sdk	229	0C07C690	0C07C6A0	16	1	0	0	0	inf	__nl_sprver_include__	-
+3	sdk	244	0C080C34	0C080C48	20	1	0	1	16	inf	strcpy	FUN_0c0800c8
+4	sdk	389	0C1653E8	0C1653FC	20	1	0	1	12	inf	gdGdcReqCmd	FUN_0c160584
+5	sdk	390	0C1653FC	0C165410	20	1	0	1	12	inf	gdGdcGetCmdStat	FUN_0c160598
+6	sdk	391	0C165410	0C165424	20	1	0	1	12	inf	gdGdcExecServer	FUN_0c1605ac
+7	sdk	392	0C165424	0C165438	20	1	0	1	12	inf	gdGdcInitSystem	FUN_0c1605c0
+8	sdk	393	0C165438	0C16544C	20	1	0	1	12	inf	gdGdcGetDrvStat	FUN_0c1605d4
+9	sdk	394	0C16544C	0C165460	20	1	0	1	12	inf	gdGdcG1DmaEnd	FUN_0c1605fc
+10	sdk	395	0C165460	0C165474	20	1	0	1	12	inf	gdGdcReqDmaTrans	FUN_0c160610
+11	sdk	396	0C165474	0C165488	20	1	0	0	0	inf	gdGdcCheckDmaTrans	-
+12	sdk	397	0C165488	0C16549C	20	1	0	0	0	inf	gdGdcReadAbort	-
+13	sdk	398	0C16549C	0C1654B0	20	1	0	0	0	inf	gdGdcReset	-
+14	sdk	400	0C165554	0C165568	20	1	0	1	10	inf	kbCfgIni_sub	FUN_0c160688
+15	sdk	401	0C16557C	0C165590	20	1	0	1	10	inf	kbCfgGetId	FUN_0c1606b0
+17	sdk	446	0C16E5B4	0C16E5C8	20	1	0	1	10	inf	syBtFlRead	FUN_0c16a4d0
+18	sdk	447	0C16E5C8	0C16E5DC	20	1	0	1	10	inf	syBtFlWrite	FUN_0c16a4e4
+19	sdk	448	0C16E5DC	0C16E5F0	20	1	0	1	10	inf	syBtFlDeleteSct	FUN_0c16a4f8
+20	sdk	335	0C1565C8	0C1565E8	32	1	0	1	10	inf	kmiFatalErrorEntry	kmiFatalErrorEntry
+21	sdk	463	0C170530	0C170550	32	1	0	0	0	inf	syG2DmaSuspend	-
+22	sdk	264	0C088A24	0C088A48	36	1	0	1	26	inf	_pow5	FUN_0c095a90
+23	sdk	379	0C160B56	0C160B7C	38	1	0	1	34	inf	pdVmsLcdBltAsm	pdVmsLcdBltAsm
+24	sdk	199	0C076B60	0C076B88	40	1	0	1	40	inf	nlLoadMatrix8	nlLoadMatrix8
+25	sdk	194	0C076480	0C0764AC	44	1	0	1	44	inf	nlGetMatrix8	nlGetMatrix8
+26	sdk	298	0C14D214	0C14D240	44	1	0	1	38	inf	syCachePurgeAll	FUN_0c14c464
+27	sdk	378	0C160B2A	0C160B56	44	1	0	1	42	inf	pdVmsLcdBltAsmFlipHV	pdVmsLcdBltAsmFlipHV
+28	sdk	427	0C16BC18	0C16BC44	44	1	0	1	30	inf	syIntBrkHandler3	FUN_0c168198
+29	sdk	336	0C156600	0C15662E	46	2	0	1	16	inf	kmiMemCopy8 kmiMemCopy4	kmiMemCopy4
+30	sdk	190	0C076100	0C076130	48	1	0	0	0	inf	nlSetPaletteData	-
+31	sdk	421	0C169868	0C169898	48	1	0	0	0	inf	SJ_SplitChunk	-
+32	sdk	297	0C14D1D6	0C14D208	50	1	0	0	0	inf	syCachePREF	-
+33	sdk	377	0C160ACC	0C160AFE	50	1	0	1	46	inf	pdVmsLcdBltAsmFlipV	pdVmsLcdBltAsmFlipV
+34	sdk	208	0C0779D0	0C077A08	56	2	0	2	46	inf	nlTranslateNV nlTranslateV	FUN_0c073a40 FUN_0c073a60
+36	sdk	191	0C0761E0	0C07621C	60	1	0	1	54	inf	nlCalcPoints	FUN_0c072250
+38	sdk	205	0C0773F0	0C077430	64	1	0	1	54	inf	nlRotate	nlRotate
+39	sdk	209	0C077B90	0C077BD0	64	1	0	1	60	inf	nlScaleUnitVector	nlScaleUnitVector
+40	sdk	219	0C0796E0	0C079720	64	2	0	2	40	inf	nlMakeModelProjectMatrix_objput nlMakeModelViewProjectMatrix_objput	FUN_0c0767b0 FUN_0c0767c0
+41	sdk	202	0C077210	0C077254	68	1	0	1	64	inf	nlPopMatrix	nlPopMatrix
+42	sdk	276	0C089238	0C08927C	68	1	0	0	0	inf	_add	-
+43	sdk	9	0C01193A	0C011980	70	2	0	0	0	inf	bootDevWaitNotBusy bootDevWaitBusy	-
+44	sdk	236	0C07FCA8	0C07FCF4	76	1	0	0	0	inf	nlsndG2DmaHandleOpen	-
+45	sdk	238	0C07FDAC	0C07FDF8	76	1	0	0	0	inf	nlsndG2DmaGetStatus	-
+46	sdk	263	0C0889D4	0C088A22	78	1	0	0	0	inf	_lsfts	-
+47	sdk	271	0C088E9C	0C088EEA	78	1	0	0	0	inf	_lsft	-
+48	sdk	247	0C08550C	0C08555C	80	1	0	1	74	inf	_slow_strcpy	_slow_strcpy
+49	sdk	251	0C0875A4	0C0875F4	80	1	0	1	58	inf	cos	cos
+50	sdk	268	0C088C64	0C088CB4	80	1	0	1	72	inf	_divws	_divws
+51	sdk	214	0C078E60	0C078EB4	84	1	0	1	52	inf	nl_set_cnv_proj_pers	nl_set_cnv_proj_pers
+52	sdk	213	0C078DC0	0C078E18	88	2	0	2	46	inf	nlMakeFastModelProjectMatrixVM nlSetScaleFactor	nlMakeFastModelProjectMatrixVM FUN_0c074f20
+53	sdk	426	0C16BBB4	0C16BC0C	88	1	0	0	0	inf	syIntBrkHandler	-
+54	sdk	338	0C156C34	0C156C94	96	2	0	1	62	inf	kmiDefaultFatalErrorCallback _kmyiDefaultPALEXTCallbackFunc	kmiDefaultFatalErrorCallback
+55	sdk	232	0C07FA7C	0C07FAE4	104	1	0	0	0	inf	nlsndStreamDetune	-
+56	sdk	399	0C1654EC	0C165554	104	1	0	0	0	inf	kbCfgIni	-
+57	sdk	216	0C079160	0C0791CC	108	4	0	4	84	inf	nlObjPutSetFadeColor nlObjPutSetFadeColorBase nlObjPutSetFadeColorOffset nlObjPutSetTrnslMode	FUN_0c076230 FUN_0c076250 FUN_0c076260 FUN_0c076270
+58	sdk	193	0C076390	0C076400	112	2	0	1	52	inf	nlGetMatrix nlGetMatrix33	nlGetMatrix
+59	sdk	272	0C088EEC	0C088F5C	112	1	0	1	94	inf	_mult64	_mult64
+60	sdk	235	0C07FC34	0C07FCA8	116	3	0	0	0	inf	nlsndG2DmaInit nlsndSetG2TransMode nlsndGetG2TransMode	-
+61	sdk	260	0C0884EC	0C088560	116	1	0	1	112	inf	longjmp	longjmp
+62	sdk	459	0C1701C0	0C170238	120	4	0	2	72	inf	mwSbGetTrnsStat mwlSbClearTrnsReq mwlSbDummyFunc mwlSbGetWorkTbl	mwSbGetTrnsStat FUN_0c16ba4c
+63	sdk	266	0C088AA0	0C088B1A	122	1	0	0	0	inf	_sub	-
+64	sdk	275	0C0891BC	0C089238	124	1	0	0	0	inf	_setsbit	-
+65	sdk	203	0C077260	0C0772E4	132	1	0	1	132	inf	nlPushMatrix	nlPushMatrix
+66	sdk	432	0C16C0B0	0C16C138	136	1	0	0	0	inf	syG2DmaEndIntrruptHandler	-
+67	sdk	234	0C07FBA4	0C07FC34	144	1	0	0	0	inf	nlsndStreamChgFilter	-
+68	sdk	237	0C07FD1C	0C07FDAC	144	1	0	0	0	inf	nlsndG2DmaRequest	-
+69	sdk	412	0C166BEA	0C166C7C	146	4	0	1	28	inf	ADXSTM_GetGdfsStat ADXSTM_GetFad ADXSTM_GetFsizeSct ADXSTM_GetFsizeByte	ADXSTM_GetGdfsStat
+70	sdk	278	0C08934C	0C0893E4	152	1	0	0	0	inf	_pow10	-
+71	sdk	196	0C0765A0	0C076648	168	2	0	2	132	inf	nlInitMatrixStack nlInitMatrix	nlInitMatrixStack nlInitMatrix
+74	sdk	279	0C148988	0C148A3C	180	3	0	3	106	inf	_INITLIBH _FINISHLIBH _INITSCT	_INITLIBH _FINISHLIBH _INITSCT
+75	sdk	243	0C0808F8	0C0809B0	184	1	0	1	174	inf	_modlu	_modlu
+76	sdk	233	0C07FAE4	0C07FBA4	192	1	0	0	0	inf	nlsndStreamChgFx	-
+78	sdk	433	0C16C138	0C16C204	204	1	0	0	0	inf	syG2DmaReset	-
+79	sdk	277	0C08927C	0C08934C	208	1	0	1	186	inf	_mult	_mult
+80	sdk	245	0C080CA0	0C080D78	216	6	0	0	0	inf	nlSetGP_TileClip nlSetGP_VolumeMode nlSetGP_FogControl nlSetGP_ColorClamp nlSetGP_MipMapAdjust nlSetGP_CullingReverse	-
+81	sdk	195	0C0764B0	0C076590	224	2	0	2	188	inf	nlGetNormalCalcMatrix nlGetPushedMatrix	nlGetNormalCalcMatrix nlGetPushedMatrix
+82	sdk	218	0C0794E0	0C0795C0	224	2	0	2	172	inf	nlInvLightVector nlInvLightVectorUseViewMatrix	nlInvLightVector nlInvLightVectorUseViewMatrix
+83	sdk	274	0C0890DC	0C0891BC	224	1	0	0	0	inf	_rnd	-
+84	sdk	10	0C0119A8	0C011A8C	228	3	0	0	0	inf	bootSerialRecvHeader bootSerialRecv bootSerialSend	-
+85	sdk	187	0C075AD0	0C075BB4	228	5	0	2	66	inf	nlFogTableOff nlFogTableColor njSetRenderWidth nlFogTableSet nlFogDensityF	FUN_0c0719e0 FUN_0c071a60
+86	sdk	206	0C077490	0C077574	228	1	0	1	216	inf	nlRotateAxe	nlRotateAxe
+87	sdk	249	0C0868E0	0C0869C4	228	3	0	3	206	inf	nl_objasm_save_vtx_bump nl_objasm_send_saved_vtx_bump nl_objasm_clip_send_vtx_bump	FUN_0c091860 nl_objasm_send_saved_vtx_bump nl_objasm_clip_send_vtx_bump
+88	sdk	11	0C011A90	0C011B78	232	3	0	0	0	inf	bootSerialInit bootSerialDataReady bootSerialGetByte	-
+89	sdk	192	0C076240	0C076328	232	4	0	4	182	inf	nlCalcVectors nlClearMatrix nlCopyMatrix nlDetMatrix	FUN_0c0722b0 FUN_0c0722f0 nlCopyMatrix nlDetMatrix
+90	sdk	253	0C087638	0C087730	248	1	0	0	0	inf	_in_coss	-
+91	sdk	425	0C16BA88	0C16BB80	248	1	0	0	0	inf	syIntExpHandler	-
+92	sdk	257	0C087F88	0C088084	252	1	0	1	228	inf	_in_fmods	_in_fmods
+93	sdk	309	0C14F73C	0C14F838	252	3	0	0	0	inf	adxini_rnaerr_cbfn ADXT_Init ADXT_Finish	-
+94	sdk	312	0C15036C	0C15046C	256	1	0	0	0	inf	ADXT_InsertSilence	-
+96	sdk	261	0C0885E8	0C0886EC	260	1	0	1	222	inf	_calcnpw	_calcnpw
+97	sdk	4	0C010C18	0C010D20	264	1	0	0	0	inf	bootInitBuffers	-
+98	sdk	267	0C088B50	0C088C64	276	1	0	0	0	inf	_unpack	-
+99	sdk	450	0C16ED50	0C16EE68	280	5	0	3	196	inf	ADXB_Init adxb_DefGetWr adxb_DefAddWr ADXB_Create ADXB_Destroy	FUN_0c16a548 ADXB_Create ADXB_Destroy
+100	sdk	222	0C07A0A0	0C07A1C0	288	7	0	2	60	inf	nlTriPutSetAttribSetTexAlpha nlTriPutSetAttribTranslucent nlTriPutSetAttribAmbient nlTriPutSetAttribCulling nlTriPutSetAttribGouraud nlTriPutSetAttribShading nlTriPutSetClipping	FUN_0c075ad0 nlTriPutSetClipping
+101	sdk	258	0C08808C	0C0881C0	308	1	0	1	278	inf	_its	_its
+102	sdk	5	0C010F3E	0C011088	330	1	0	0	0	inf	bootSelectDevice	-
+103	sdk	452	0C16F06C	0C16F1B8	332	23	0	11	246	inf	ADXB_EntryGetWrFunc ADXB_EntryAddWrFunc ADXB_GetPcmBuf ADXB_GetFormat ADXB_GetSfreq ADXB_GetNumChan ADXB_GetOutBps ADXB_GetBlkSmpl ADXB_GetBlkLen ADXB_GetTotalNumSmpl ADXB_GetCof ADXB_GetLpInsNsmpl ADXB_GetNumLoop ADXB_GetLpStartPos ADXB_GetLpStartOfst ADXB_GetLpEndPos ADXB_GetLpEndOfst ADXB_GetStat ADXB_EntryData ADXB_Start ADXB_Stop ADXB_Reset ADXB_GetDecDtLen	ADXB_EntryAddWrFunc ADXB_GetNumChan ADXB_GetOutBps ADXPD_GetNumBlk FUN_0c16a8d2 ADXB_GetNumLoop FUN_0c05c0f2 ADXB_EntryData ADXB_Start ADXB_Stop ADXB_Reset
+104	sdk	6	0C011088	0C0111E8	352	4	0	0	0	inf	bootDevInit bootDevCommand bootDevCheckStatus bootDevRead16	-
+105	sdk	273	0C088F7C	0C0890DC	352	1	0	0	0	inf	_power	-
+106	sdk	207	0C077760	0C0778C4	356	7	0	2	144	inf	nlRotateRX nlRotateRX_L nlRotateRY nlRotateRY_L nlRotateRZ nlRotateRZ_L nlRotateV	FUN_0c0737d0 nlRotateV
+107	sdk	428	0C16BC44	0C16BDB0	364	1	0	0	0	inf	syIntExpMasterHandler	-
+108	sdk	223	0C07A210	0C07A388	376	8	0	2	32	inf	nlObjPutMvInit nlObjPutMvSetIntensity nlObjPutMvSetMode nlObjPutMvGetMode nlObjPutMvSetClosingMode nlObjPutMvGetClosingMode nlObjPutMvClosedVolume nlObjPutMvOpenedVolume	FUN_0c075bd0 FUN_0c075c00
+109	sdk	458	0C170042	0C1701C0	382	3	0	3	354	inf	mwlSbTrnsDat mwlSbTrnsEx mwSbTrns	mwlSbTrnsDat mwlSbTrnsEx mwSbTrns
+110	sdk	3	0C010A98	0C010C18	384	1	0	0	0	inf	bootInstallVectors	-
+111	sdk	197	0C076650	0C0767D0	384	1	0	1	340	inf	nlInvertMatrix	nlInvertMatrix
+112	sdk	210	0C077C60	0C077DE4	388	3	0	2	304	inf	nlUnitNormalVectorCCW nlUnitNormalVectorCW nlUnitVector	nlUnitNormalVectorCCW nlUnitNormalVectorCW
+113	sdk	269	0C088CB4	0C088E58	420	1	0	1	420	inf	_div64	_div64
+115	sdk	429	0C16BDB0	0C16BF58	424	1	0	0	0	inf	syIntMasterHandler	-
+117	sdk	228	0C07C4B0	0C07C686	470	6	0	4	392	inf	nlMvSetShadowObjPutPol nlMvNotShadowObjPutPol nlMvChgObjPutPolAttr nlMvSetShadowIndexPol nlMvNotShadowIndexPol nlMvChgIndexPolAttr	nlMvNotShadowObjPutPol nlMvSetShadowIndexPol nlMvNotShadowIndexPol nlMvChgIndexPolAttr
+118	sdk	371	0C15EEDC	0C15F0B4	472	1	0	0	0	inf	syG2SysInit	-
+119	sdk	451	0C16EE68	0C16F06C	516	2	0	2	456	inf	ADXB_DecodeHeaderAdx ADXB_DecodeHeader	ADXB_DecodeHeaderAdx ADXB_DecodeHeader
+120	sdk	310	0C14F838	0C14FA44	524	4	0	0	0	inf	ADXT_StartAfs ADXT_StartFname ADXT_StartMem ADXT_StartMemIdx	-
+121	sdk	0	0C010158	0C010368	528	2	0	0	0	inf	bootJumpVector bootMain	-
+122	sdk	1	0C0103AA	0C0105D4	554	2	0	0	0	inf	bootRunPacket bootDispatchPacket	-
+123	sdk	189	0C075EC0	0C0760FC	572	2	0	1	158	inf	nlRenderTextureBegin nlRenderTextureEnd	nlRenderTextureEnd
+124	sdk	295	0C14CD2E	0C14CF82	596	1	0	0	0	inf	syCacheOCBP	-
+125	sdk	296	0C14CF82	0C14D1D6	596	1	0	0	0	inf	syCacheOCWB	-
+126	sdk	182	0C073200	0C07345C	604	8	0	2	162	inf	nlInitPalette nlFreePaletteAll nlFreePalette nlGetPaletteID nlReloadPalette nlReloadPalette8888 nlSearchPalette nlSetPaletteMap	nlFreePalette nlReloadPalette
+127	sdk	217	0C079250	0C0794D8	648	6	0	1	44	inf	nlObjPutSetVtxColorMode nlObjPutVtxBufScanInit nlObjPutVtxBufScan nlObjPutCheckSideCulling nlObjPutCheckSideFarCulling nlObjPutGetNumOfVtx	nlObjPutSetVtxColorMode
+128	sdk	215	0C078ED0	0C079160	656	10	0	10	480	inf	nlObjPutInit nlObjPutWorldMatrixMode nlObjPut nlObjPutUseViewMatrix nlObjPutTrnsl nlObjPutUseViewMatrixTrnsl nlObjPutSetGlobalAmbience nlObjPutSetSpecularEyeDirectionF nlObjPutSetSpecularEyeDirectionV nlObjPutSetLightDirectionV	nlObjPutInit nlObjPutWorldMatrixMode nlObjPut nlObjPutUseViewMatrix nlObjPutTrnsl nlObjPutUseViewMatrixTrnsl FUN_0c076130 nlObjPutSetSpecularEyeDirectionF FUN_0c076170 nlObjPutSetLightDirectionV
+130	sdk	198	0C0768A0	0C076B56	694	4	0	3	580	inf	nlLookAt nlLookAtUp_L nlLookAtUp nlLoadMatrix	nlLookAt nlLookAtUp_L nlLookAtUp
+131	sdk	294	0C14CA64	0C14CD2E	714	4	0	1	86	inf	syCacheInit_P2_ syCacheICI_P2_ syCacheOCI_P2_ syCacheOCBI	FUN_0c14bcbe
+133	sdk	262	0C0886EC	0C0889D0	740	3	0	0	0	inf	_log10 _log10_core _log10_series	-
+134	sdk	188	0C075BC0	0C075EB4	756	6	0	3	188	inf	nlRenderTextureInit nlRenderTextureSet nlRenderTextureSet_Stride nlRenderTextureSet_Sub nlRenderTextureFree nlRenderTextureFreeAll	FUN_0c0755e0 FUN_0c071b30 nlRenderTextureFree
+135	sdk	200	0C076B90	0C076EA4	788	4	0	2	280	inf	nlLUDecomp nlMirrorDouble nlMatrixMode nlMultiMatrix	nlMirrorDouble nlMultiMatrix
+136	sdk	221	0C079D80	0C07A0A0	800	9	0	3	134	inf	nlTriPutTextureInit nlTriPutSetPaletteIndex nlTriPutSetAttrib nlTriPutSetAttribBlendingMode nlTriPutSetAttribPointNum nlTriPutSetAttribBiliner nlTriPutSetAttribUV nlTriPutSetAttribOffsetColor nlTriPutSetAttribFaceColor	nlTriPutTextureInit nlTriPutSetAttribPointNum FUN_0c075a00
+137	sdk	259	0C0881C0	0C0884EC	812	1	0	0	0	inf	_xti	-
+138	sdk	8	0C0115BA	0C0118F8	830	1	0	0	0	inf	bootInitTables	-
+139	sdk	456	0C16F5FC	0C16F98C	912	7	0	4	186	inf	mwSbInit mwSbFinish mwlSbAllocWork mwlSbFreeWork mwlSbAlloc mwSbOpenPort mwSbClosePort	FUN_0c16ae20 mwlSbAllocWork mwlSbFreeWork mwlSbAlloc
+140	sdk	453	0C16F1B8	0C16F54C	916	11	0	7	702	inf	ADXB_GetDecNumSmpl ADXB_GetAdxpd ADXB_EvokeExpandMono ADXB_EvokeExpandSte ADXB_EvokeDecode memcpy2 ADXB_CopyExtraBufSte ADXB_CopyExtraBufMono ADXB_EndDecode ADXB_ExecOneAdx ADXB_ExecHndl	ADXB_EvokeExpandMono ADXB_EvokeExpandSte ADXB_EvokeDecode memcpy2 ADXB_EndDecode ADXB_ExecOneAdx FUN_0c16acb0
+141	sdk	7	0C0111E8	0C0115B8	976	5	0	0	0	inf	bootDevRecv bootDevSend bootDevReset bootParsePacket bootDevSetReg	-
+142	sdk	225	0C07A4A0	0C07A8A0	1024	19	0	8	184	inf	nlInitInterrupt0 nlInitInterruptDC nlIntrSetEORFunction nlIntrSetEvent900Function nlIntrSetEvent920Function nlIntrSetEventA40Function nlIntrSetEventB00Function nlIntrSetVectorFunction nlIntrSetTexOverflowFunction nlIntrDefaultFunction nlSetIntrFunction nlGetIntrFunction nlIntrGetEvent nlIntrClearEvent nlSetIntrPriority nlGetIntrPriority nlSynchFunction nlIntrSetHSynchLine nlSetIntrStack	FUN_0c0784d0 FUN_0c0785a0 FUN_0c078650 nlIntrClearEvent nlSetIntrPriority nlSynchFunction thunk_FUN_0c155da0 FUN_0c0787d0
+143	sdk	465	0C170578	0C170980	1032	13	0	0	0	inf	buFbrInit buFbrCreateServer buFbrCreateFiber _destructFiber buFbrExit buFbrDestroyServer buFbrEndFiber buFbrKillFiber buFbrKillFiberLevel buFbrWakeupFiber buFbrSleepFiber buFbrSleepVFiber buFbrExecFiberServer	-
+144	sdk	246	0C083CAA	0C0840B4	1034	3	0	0	0	inf	nlObjPut_vtxcolbridge_spd_ofst_x displayStrip_tex_spd_ofst displayTriangle_tex_spd_ofst	-
+147	sdk	308	0C14F2F4	0C14F73C	1096	9	0	6	534	inf	pdVibIsReady pdVibSetStopTime pdVibStart pdVibGetInfo pdVibSetUnitInfo pdVibGetUnitInfoCallback pdVibEnumUnitCallback pdVibEnumerateUnit pdVibGetDirection	pdVibIsReady pdVibSetStopTime pdVibGetInfo pdVibGetUnitInfoCallback pdVibEnumUnitCallback pdVibEnumerateUnit
+148	sdk	2	0C0105D4	0C010A88	1204	14	0	0	0	inf	bootTimerTick bootInitLink bootCopyBuffer bootRecvToBuffer bootSendFromBuffer bootPollLink bootRecvHeader bootSendData bootRecvData bootEndTransfer bootCopyWords bootFillWords bootWritePortInv bootJumpUncached	-
+150	sdk	411	0C16669C	0C166BC4	1320	20	0	6	106	inf	ADXSTM_Init ADXSTM_Finish ADXSTMF_Create ADXSTMF_Destroy ADXSTM_OpenFname ADXSTM_OpenRange ADXSTM_OpenFileRange ADXSTM_Close ADXSTM_Start ADXSTM_Stop ADXSTM_Tell ADXSTM_Seek ADXSTM_EntryEosFunc ADXSTM_SetEos adxstm_sj_internal_error adxstmf_stat_exec ADXSTMF_ExecHndl ADXSTM_ExecServer ADXSTM_GetStat ADXSTM_GetCurOfst	ADXSTM_Close ADXSTM_EntryEosFunc ADXSTM_SetEos adxstm_sj_internal_error FUN_0c1626d0 FUN_0c162436
+151	sdk	337	0C1566A0	0C156C04	1380	18	0	15	610	inf	kmiInitCallback kmiResetCallback kmiRegisterCallback kmSetEORCallback kmSetVSyncCallback kmSetHSyncCallback kmSetHSyncLine kmGetCurrentScanline kmSetTexOverflowCallback kmSetStripOverRunCallback kmSetEndOfVertexCallback kmSetEndOfYUVCallback kmSetWaitVsyncCallback kmfSetFatalErrorCallback kmSetPALEXTCallback kmiNullCallback0 kmiNullCallback1 kmiNullCallback2	kmiInitCallback kmSetEORCallback kmSetVSyncCallback kmSetHSyncCallback kmSetHSyncLine kmSetTexOverflowCallback kmSetStripOverRunCallback kmSetEndOfVertexCallback kmSetEndOfYUVCallback kmSetWaitVsyncCallback kmfSetFatalErrorCallback kmSetPALEXTCallback FUN_0c06967a FUN_0c080770 vmsio_exit
+152	sdk	186	0C0754A0	0C075ACC	1580	16	0	9	464	inf	nlInitFont nlPrintSetZ nlPrintTileClipMode nlInitPrint nlPrintMonitorMode nlPrintSetOpaqueMode nlPrintSetGarbagedTexture nlPrintInitFontTexture nlCharacter nlPrnIndentOn nlPrnIndentOff nlSetFontSize nlPuts nlLocate nlPrintColor nlPrintf	nlInitPrint FUN_0c071450 nlPrintSetGarbagedTexture nlPrintInitFontTexture FUN_0c071700 ETD_EntryRecvFunc nlLocate FUN_0c071920 nlPrintf
+153	sdk	220	0C079730	0C079D80	1616	10	0	4	296	inf	nlObjPutLoadTextureOnce_Sub nlObjPutLoadTextureOnce nlObjPutLoadTextureOnceGI nlObjPutLoadTextureGI nlObjPutSetGarbagedTexture_Sub nlObjPutSetGarbagedTexture nlObjPutFreeTextureOnce_Sub nlObjPutFreeTextureOnce nlObjPutSetPaletteHeaderAddress nlObjPutSetPaletteOffset	FUN_0c0752c0 FUN_0c075310 FUN_0c075320 nlObjPutSetGarbagedTexture_Sub
+154	sdk	212	0C078760	0C078DB8	1624	9	0	6	452	inf	nlPerspective_L_0c079730 nlProjectScreen nlProjectScreen3D nlMakeProjConvMat nlSetWindowSize nlScreenPoint nlChangeFastProjectMatrix nlFastScreenPoint nlMakeFastModelProjectMatrix	nlProjectScreen nlProjectScreen3D nlMakeProjConvMat nlScreenPoint FUN_0c074dc0 nlFastScreenPoint
+155	sdk	457	0C16F98C	0C170042	1718	26	0	21	1114	inf	mwSbPlay mwSbStop mwSbGetBufSize mwSbSetNumChan mwSbGetPlayPos mwSbSetSfreq mwSbGetSfreq mwSbSetBitPerSmpl mwSbGetBitPerSmpl mwSbSetVol mwlSbGetStreamParam mwSbGetVol mwSbSetPan mwSbGetPan mwlSbSetFx mwlSbGetFx mwlSbSetPitch mwlSbGetPitch mwlSbSetFilter mwlSbGetFilter mwlSbSetGain mwlSbGetGain mwlSbSetDrctLvl mwlSbGetDrctLvl mwSbSetExPrm mwSbGetExPrm	FUN_0c16b244 FUN_0c16b280 mwSbSetNumChan mwSbSetSfreq mwSbGetSfreq mwSbSetBitPerSmpl mwSbGetBitPerSmpl mwlSbGetStreamParam mwSbSetPan FUN_0c16b4d8 mwlSbSetFx mwlSbGetFx mwlSbSetPitch mwlSbGetPitch mwlSbSetFilter mwlSbGetFilter mwlSbSetGain mwlSbGetGain mwlSbSetDrctLvl mwlSbGetDrctLvl mwSbGetExPrm
+156	sdk	181	0C072B10	0C0731F4	1764	21	33	17	1028	inf	nlLoadTextureMem nlInitCommonTexture nlFreeCommonTextureAll nlSetCommonTextureOffset texLoadIndexed nlCommonTextureReloadI texFreeMem nlCommonTextureGetFreeBlock nlCommonTextureGetNextTextureIndex nlCommonTextureClearTextureIndex nlSetCommonTextureParameter nlCommonTextureGarbageCollection nlCommonTextureSetLoadCallBack nlCommonTextureConvertUVnum nlSetTextureParameter nlInitTextureSurface nlCreateTextureParamA nlCreateTextureParam nlFreeTextureAll nlLoadDummyTexture nlSetDummyTextureParameter	nlLoadTextureMem nlFreeCommonTextureAll texLoadIndexed FUN_0c06ea00 FUN_0c06eab0 FUN_0c06ead0 nlCommonTextureGetNextTextureIndex nlCommonTextureClearTextureIndex nlCommonTextureGarbageCollection FUN_0c06ec20 nlSetTextureParameter nlInitTextureSurface nlCreateTextureParamA nlCreateTextureParam nlFreeTextureAll nlLoadDummyTexture FUN_0c06eea0
+157	sdk	410	0C165F40	0C16669C	1884	40	0	34	1158	inf	ADXSJD_Init ADXSJD_Finish adxsjd_clear ADXSJD_Create ADXSJD_Destroy ADXSJD_GetStat ADXSJD_SetInSj ADXSJD_SetOutSj ADXSJD_SetMaxDecSmpl ADXSJD_Start ADXSJD_Stop adxsjd_decode_prep adxsjd_get_wr adxsjd_decexec_start adxsjd_decexec_end adxsjd_decode_exec ADXSJD_ExecHndl ADXSJD_ExecServer ADXSJD_GetDecNumSmpl ADXSJD_SetDecPos ADXSJD_EntryTrapFunc ADXSJD_SetTrapNumSmpl ADXSJD_SetTrapCnt ADXSJD_GetTrapCnt ADXSJD_SetTrapDtLen ADXSJD_GetTrapDtLen ADXSJD_GetFormat ADXSJD_GetSfreq ADXSJD_GetNumChan ADXSJD_GetOutBps ADXSJD_GetBlkSmpl ADXSJD_GetTotalNumSmpl ADXSJD_GetCof ADXSJD_GetNumLoop ADXSJD_GetLpInsNsmpl ADXSJD_GetLpStartPos ADXSJD_GetLpStartOfst ADXSJD_GetLpEndPos ADXSJD_GetLpEndOfst ADXSJD_GetSpsdInfo	FUN_0c16195c FUN_0c161970 ADXSJD_Create ADXSJD_Destroy FUN_0c161ad0 FUN_0c161ad4 ADXSJD_SetMaxDecSmpl ADXSJD_Start ADXSJD_Stop adxsjd_get_wr adxsjd_decexec_end adxsjd_decode_exec ADXSJD_ExecHndl FUN_0c14e6be ADXB_GetLpStartOfst ADXSJD_SetDecPos ADXSJD_EntryTrapFunc ADXSJD_SetTrapNumSmpl ADXSJD_SetTrapCnt ADXSJD_SetTrapDtLen FUN_0c161fd6 FUN_0c161fe2 FUN_0c161fee FUN_0c161ffa FUN_0c162006 FUN_0c16201e FUN_0c162036 FUN_0c16204e FUN_0c16205a FUN_0c162066 FUN_0c162072 gdCiTell FUN_0c162084 ADXSJD_GetSpsdInfo
+158	sdk	254	0C087730	0C087E9C	1900	2	0	0	0	inf	_xtostr _xtostr_rounddigits	-
+160	sdk	239	0C07FDF8	0C080684	2188	20	0	2	18	inf	nlDispStripInit nlDispStripCoordMode nlDispStripLoadTexture nlDispStripFreeTexture nlDispStripLoadPalette nlDispStripFreePalette nlDispStripSetPalette nlDispStrip nlDispStripX nlDispStripTrnsl nlDispStripTrnslX nlDispStripTex nlDispStripTexTrnsl nlDispStripTexOfs nlDispStripTexOfsTrnsl nlstripSetVertexContext nlstripSetVertexContextTex nldispstripSub nldispstripTexSub nldispstripTexOfsSub	FUN_0c04c5b0 FUN_0c07d9e0
+161	sdk	211	0C077E40	0C07875C	2332	8	0	3	104	inf	nlFrustum nlFrustum_L nlMakeModelProjectMatrix nlMakeModelViewProjectMatrix nlMakeModelViewMatrix nlPerspective nlPerspectiveX nlPerspective_L	FUN_0c074020 nlMakeModelViewProjectMatrix FUN_0c074070
+163	sdk	250	0C086BD8	0C0875A4	2508	5	0	2	38	inf	_fmtout _fmtout_intcnv _fmtout_putstr _fmtout_endstr _fmtout_outerr	FUN_0c093fb6 FUN_0c093fc6
+164	sdk	358	0C15C5C0	0C15D1E4	3108	8	0	5	288	inf	kmiCalcTABufferSize kmiSetupRegionRegisters kmiCreateDummyTranslucentObject kmiCreateDummyRegionforAvoidCacheBug kmiCreateRegionArray kmiInitializeTA kmiSetTAEnvironment kmiResetTA	kmiCalcTABufferSize kmiCreateDummyTranslucentObject kmiCreateDummyRegionforAvoidCacheBug kmiInitializeTA FUN_0c15c60c
+165	sdk	185	0C074860	0C07549A	3130	35	0	15	600	inf	nlArcCos nlArcSin nlAbsSqrt nlArcTan nlArcTan2 nlCeil nlCos nlCosec nlCosf nlCosh nlCot nlExp nlFloor nlFraction nlInvertAbsSqrt nlInvertSqrt nlLdexpf nlLog nlLog10 nlLog2 nlPow nlRand nlRandom nlRandomSeed nlRoundOff nlRoundUp nlSec nlSin nlSinh nlSinf nlSinfReduce nlTanf nlTanfReduce nlTan nlTanh	FUN_0c070870 FUN_0c0709f0 FUN_0c070a10 nlCosec FUN_0c070a60 nlFloor nlFraction FUN_0c070c40 FUN_0c070d90 FUN_0c070da0 FUN_0c04e6a0 FUN_0c029404 nlRoundUp nlSinfReduce FUN_0c0711c0
+167	sdk	314	0C150504	0C151234	3376	31	0	7	332	inf	adxf_SetCmdHstry adxf_wait_1ms adxf_ChkPrmPt adxf_LoadData ADXF_LoadPartition ADXF_AddPartition ADXF_GetPtinfoSize adxf_AllocAdxFs adxf_CreateAdxFs adxf_SetFileInfo ADXF_Open adxf_SetAfsFileInfo ADXF_OpenAfs adxf_CloseSjStm ADXF_Close adxf_read_sj32 ADXF_ReadSj32 ADXF_ReadNw32 ADXF_Stop adxf_ExecOne ADXF_ExecServer ADXF_Seek ADXF_Tell ADXF_GetFsizeSct ADXF_GetFsizeByte ADXF_GetNumReqSct ADXF_GetNumReadSct ADXF_GetStat adxf_ChkPrmGfr ADXF_GetFileRange ADXF_SetOcbiSw	adxf_SetCmdHstry adxf_wait_1ms adxf_ChkPrmPt ADXF_OpenAfs FUN_0c1503f8 FUN_0c15039c FUN_0c150460
+168	sdk	227	0C07B5A0	0C07C4AC	3852	24	0	18	3208	inf	nlMvSetWorkBuffer nlMvObjPut nlMvLoadFlatMatrix nlMvObjPutSub nlMvCalcEdgeA nlMvCalcEdgeB nlMvClipEdge nlMvPutPolygon nlMvPutFaceClip nlMvGetFaceVerts nlMvSendFace1 nlMvSendFace2 nlMvSendFace3 nlMvSendFace4 nlMvSendFace5 nlMvSendFace6 nlMvSendFace7 nlMvDummy nlMvPutStrip nlMvInitParam nlMvSendTriangle nlMvSendQuad nlMvSendFan3 nlMvEndList	nlMvSetWorkBuffer nlMvObjPut nlMvLoadFlatMatrix nlMvCalcEdgeA nlMvCalcEdgeB nlMvClipEdge nlMvPutPolygon nlMvGetFaceVerts nlMvSendFace1 nlMvSendFace3 FUN_0c079fc0 FUN_0c06734e nlMvPutStrip FUN_0c07a2c0 nlMvSendTriangle FUN_0c07a380 nlMvSendFan3 nlMvEndList
+170	sdk	184	0C0734E0	0C07485C	4988	49	0	36	2030	inf	__nl_sysver_include__ sys_init frameFlip nlSetVertexMode nlSysInitStripContextVtx nlSysInitStripContextBG nlSetBackColor nlCreateVertexBuffer_clx16 nlInitLibrary0 nlInitLibraryDC nlSetFogVertexColor thunk_kmSetFogTable setBorderColor nlSetUserTileClip nlSetUserTileClipMode nlFlushTileClip nlSetDisplayConfig nlGetCurrentScanLine nl_system_config_init nlSysSetTextureSize nlSysUseLatency2V nlSysSetDirectListTypeLatency2V nlSysCreatePunchBuffer nlSysSetVertexBufferBaseAddress nlCreateVertexBuffer_clx22 nlCreateVertexBuffer nlSysTextureWaitDMA nlSysTextureNoWaitDMA nlSysMetricsInit nlSysMetricsInitSetClock getSystemMetrics nlSysMetricsGetFrameBuffer nlSysMetricsGetFrameBufferUser nlSysMetricsReadTimer nlSysMetricsScaleTime nlSysMetricsDiffTime nlSysMetricsCpuPowerStart nlSysMetricsCpuPowerGet nlSysMetricsCpuPowerEnd nlSetColorClampValue nlSetTrnslMode nlFatalErrorTrap nlFatalErrorReturn nlSetFatalErrorMode nlSysMetricsGetRenderTimeOutCount nlSysMetricsGetVertexTimeOutCount nlSysSetTimeOutCount discardVertexBuffer nlSetBackColorZ	FUN_0c03182a sys_init FUN_0c06f240 nlSysInitStripContextVtx nlSysInitStripContextBG FUN_0c06f550 nlCreateVertexBuffer_clx16 FUN_0c06f880 FUN_0c06f920 FUN_0c06f980 FUN_0c06fa70 nl_system_config_init FUN_0c06fbd0 nlSysUseLatency2V nlSysSetDirectListTypeLatency2V FUN_0c018d0c nlCreateVertexBuffer_clx22 nlCreateVertexBuffer nlSysMetricsInit FUN_0c070080 nlSysMetricsGetFrameBuffer FUN_0c0702b0 FUN_0c0702c0 FUN_0c0702d0 FUN_0c0702e0 FUN_0c0702f0 FUN_0c070310 FUN_0c070330 nlFatalErrorTrap FUN_0c061baa FUN_0c070430 FUN_0c070480 FUN_0c070490 FUN_0c0704a0 FUN_0c0704b0 FUN_0c0704c0
+171	sdk	230	0C07C6A0	0C07DB1C	5244	18	0	0	0	inf	nlInitSprite nlSpriteLoadTextureOnce_Sub nlObjPutSetReplaceTextureDirName nlSpriteLoadTextureGI nlSpriteSetGarbagedTextureOnce_Sub nlSpriteSetGarbagedTexture nlSpriteSetGarbagedTextureGI nlSpriteFreeTextureOnce_Sub nlSpriteFreeTexture nlSpriteFreeTextureGI nlSpriteSetImaginaryScreenSize nlSpriteGetImaginaryScreenSize nlSetPalette nlSprPutPosSet nlSpriteF2ARGB nlSpriteSetVtxContext nlSpriteGetNextSpriteIndex nlSpriteClearSpriteIndex	-
+173	sdk	231	0C07DB1C	0C07FA7C	8032	48	0	1	8	inf	nlsndBlockMove nlsndBlockMoveStatus nlsndCheckPackLoadError nlsndPackLoadInit nlsndCheckPackFreeError nlsndPackFreeInit nlsndInit nlsndPackLoad nlsndPackLoadBG nlsndPackLoadLockBG nlsndPackLoad_Write nlsndPackLoadStatus nlsndPackFree nlsndPackFreeBG nlsndSystemControl nlsndControlChange nlsndIcsControl nlsndFxControl nlsndGdControl nlsndSeqRequest nlsndDriverMidiReqNum nlsndDriverStatus nlsndRemainMem nlsndVersion nlsndStreamInit nlsndStreamGetHdInfo nlsndStreamSetHdInfo nlsndStreamGetBufInfo nlsndStreamGetFreq nlsndStreamGetBitSize nlsndStreamGetPlayPos nlsndStreamOpen nlsndStreamClose nlsndStreamStart nlsndStreamStop nlsndStreamGenerateHdInfo nlsndStreamSetHdOctFns nlsndStreamSetHdChs nlsndStreamSetHdVol nlsndStreamSetHdPan nlsndStreamSetHdBitSize nlsndStreamSetHdFx nlsndStreamSetHdGain nlsndStreamGetParam nlsndStreamChgVol nlsndStreamChgVolBias nlsndStreamChgPan nlsndStreamTranspose	buGetVersion
+174	game	52	0C0307F0	0C030868	120	2	2	0	0	0.017	InitLandmark SetLandmark	-
+175	game	179	0C071FA4	0C0721B8	532	7	74	4	180	0.104	Voice_Init Voice_Clear Voice_Execute Voice_ExecuteChannel Voice_Request Voice_ShutUp Voice_CancelToNext	FUN_0c058e82 Voice_Execute Voice_ShutUp Voice_CancelToNext
+177	game	35	0C02BAD8	0C02BBD4	252	3	31	0	0	0.123	AdvStateTitle2Init AdvStateTitle2 AdvExecState	-
+178	game	69	0C03793C	0C037A18	220	5	42	1	54	0.153	setObjPieceExec setObjPieceExecSleep ResetSBoardFlag ReturnBreakSBoardNum ReturnBreakSBoard	FUN_0c0300d8
+179	game	117	0C04E178	0C04E298	288	1	46	0	0	0.160	Put_Build_Patch	-
+180	game	44	0C02D330	0C02D438	264	7	67	6	120	0.174	DispCredit Chk_DispCredit Start_chk initPlayer execPlayerADV initPlayerADV execPlayer	DispCredit FUN_0c01e42c FUN_0c01e43c FUN_0c01bdde FUN_0c0272de FUN_0c031138
+182	game	173	0C06D4AC	0C06D5F4	328	1	60	0	0	0.183	psgFrameState0	-
+183	game	64	0C0354FC	0C035848	844	9	315	9	744	0.198	GetAng4Mat MultiRot4Vec GetRotVec GetRotVec4Ang CalcShadow4Normal CalcShadow2Matrix CalcHomingVector CalcHomingAngle InitHomingVector	GetAng4Mat MultiRot4Vec GetRotVec GetRotVec4Ang CalcShadow4Normal CalcShadow2Matrix CalcHomingVector CalcHomingAngle FUN_0c02deca
+184	game	96	0C042C54	0C042DF0	412	2	136	1	226	0.213	carMultiCollision carColliReflection	carMultiCollision
+185	game	36	0C02BBD4	0C02BD84	432	1	95	0	0	0.220	req_load	-
+186	game	59	0C034888	0C034A88	512	1	219	1	478	0.221	PutGridPoly	PutGridPoly
+187	game	76	0C038388	0C038610	648	2	150	0	0	0.231	InitMV PutMVObj	-
+188	game	84	0C03DAE8	0C03DC94	428	2	101	0	0	0.236	windowCardDriveError windowSaveOff	-
+189	game	148	0C05FC1C	0C05FD58	316	2	100	1	92	0.245	pfCrazyBoxRecordDistPut pfCrazyBoxRecordComboPut	pfCrazyBoxRecordComboPut
+190	game	127	0C057A80	0C057B5C	220	1	100	1	166	0.259	Model_Put_Sprite	FUN_0c053668
+191	game	128	0C057B5C	0C057C38	220	1	100	1	166	0.259	Model_Put_Sprite2	FUN_0c05370e
+192	game	94	0C0428F0	0C042A14	292	1	78	0	0	0.267	carSteering	-
+193	game	129	0C057C38	0C057D40	264	1	125	1	202	0.268	Model_Put_Sprite3D	Model_Put_Sprite3D
+194	game	109	0C048AA0	0C048B80	224	6	81	3	76	0.270	extRandomSeed extRand extRandom usedCpuPowerCheck getGoiToolFlag getGoiToolSelect	FUN_0c046498 usedCpuPowerCheck FUN_0c0464de
+195	game	40	0C02C6B8	0C02C810	344	1	94	0	0	0.273	Initialize_Replay_Part	-
+196	game	82	0C039994	0C03A490	2812	58	927	27	558	0.275	BupInit vmuExit BupGetInfo BupSave BupErrStrBusy BupErrStrInvalidParameter BupErrStrIllegalDisk BupErrStrUnknownDisk BupErrStrNoDisk BupErrStrUnformat BupErrStrDiskFull BupErrStrFileNotFound BupErrStrFileExist BupErrStrCannotOpen BupErrStrCannotCreate BupErrStrExecutableFileExist BupErrStrCannotDelete BupErrStrAccessDenied BupErrStrVerifyError BupErrStrWriteError BupErrStrFileBroken BupErrStrBupfileCrc BupErrStrBupfileIllegal BupErrStrGenericError BupErrStrUnknownError BupOpStrMounted BupOpStrUnmounted BupOpStrFormatDisk BupOpStrCloseFile BupOpStrReadFile BupOpStrWriteFile BupOpStrDeleteFile BupOpStrRenameFile BupOpStrDefragDisk BupOpStrSetFileAttr BupOpStrLoadFile BupOpStrSaveFile BupOpStrSaveExecFile BupOpStrLoadFileEx BupOpStrReadImage BupOpStrWriteImage BupOpStrDeleteFileEx BupOpStrConnect BupOpStrRemove BupOpStrRewriteExecFile BupGetOperationString __init_dteapi_cc_f BupCompleteCallback BupProgressCallback DispBackupHeadInfo saveBufferInit rtcGetSeconds CopyBackupBuffer CompBackupBuffer LoadBackupData SaveBackupData MakeBackupHeadInfo SaveVMSicon	FUN_0c03155a BupSave FUN_0c0316e0 FUN_0c0316e6 FUN_0c031738 FUN_0c03173e FUN_0c031744 FUN_0c03174a FUN_0c031750 FUN_0c031756 FUN_0c03175c FUN_0c031762 FUN_0c031768 FUN_0c03176e FUN_0c031774 FUN_0c03177a FUN_0c031780 FUN_0c031786 FUN_0c03178c FUN_0c031792 FUN_0c031824 FUN_0c0318a2 DispBackupHeadInfo saveBufferInit rtcGetSeconds FUN_0c031aee CompBackupBuffer
+197	game	50	0C0301A4	0C03022C	136	2	38	0	0	0.279	ChangeObjGroup PatchPolygon	-
+198	game	32	0C02B48C	0C02B788	764	5	229	1	22	0.291	AdvStateReplayInit AdvStateReplay AdvStateReplay2Init AdvStateReplay2 TitleWaitSet	FUN_0c01bde2
+199	game	147	0C05FAF4	0C05FC1C	296	1	87	0	0	0.294	pfCrazyBoxRecordTimePut	-
+201	game	38	0C02C296	0C02C4F4	606	8	199	2	44	0.306	gameState2 gameState3 gameState8 gameState9 gameState10 gameState11 gameState4 gameState5	FUN_0c01d336 FUN_0c01d368
+202	game	177	0C0714B8	0C07160C	340	2	106	0	0	0.312	LetsPlayTennis DrawTennisPlayers	-
+203	game	134	0C059FC4	0C05A4CC	1288	7	484	4	222	0.321	Result_Wobble Init_RS_Light Init_RS_Fog Result_Light Result_SetFog Result_SetBackColor Result_Insert_Rank	Result_Wobble FUN_0c057624 FUN_0c05763e CarSel_SetLight
+204	game	33	0C02B788	0C02B84C	196	1	67	0	0	0.342	init_Title2	-
+205	game	115	0C04C7A4	0C04DB8E	5098	6	1781	0	0	0.349	PutCourse_Init PutCourse PutCourse_Sky findSplineSection getPieceWindow PutCourse_CheckPiece	-
+206	game	48	0C02FE80	0C03006C	492	12	189	2	32	0.361	SetLight GetLightVector SetLightAmbience GetLightAmbience ResetLight SetFadeColorBase SetFadeColorOffset SetFadeColorMulti SetFadeColorBaseMulti SetFadeColorOffsetMulti ResetFadeColor LightEffect	FUN_0c026bd6 FUN_0c0503fa
+207	game	60	0C034A88	0C034B88	256	2	93	0	0	0.363	ExecKyakuArea InitKyakuStopArea	-
+208	game	62	0C034EC8	0C035024	348	2	211	1	226	0.368	CheckKyakuArea MakeKyakuTakeArea	MakeKyakuTakeArea
+209	game	175	0C071260	0C0713E8	392	2	145	0	0	0.370	Sound_Init Sound_Request	-
+210	game	123	0C054A18	0C054C00	488	2	211	1	78	0.373	hudDrawJudgement hudJudgementWobble	Wobble_Record_Window
+211	game	56	0C033374	0C033578	516	1	198	0	0	0.384	InitColliWall	-
+212	game	178	0C07160C	0C071FA4	2456	11	950	0	0	0.387	HesLate breathFrameTime breathResetOne breathSteer breathMove breathPut breathExecOne KeepYourBreath AreYouBreathing LetsMakeAquarium ShallWeHaveSomeRelaxation	-
+213	game	41	0C02C810	0C02CC04	1012	4	419	1	48	0.395	exec_loop_Replay gameState12 gameState13 GameExecState	gameState13
+214	game	78	0C038948	0C0389B8	112	1	45	0	0	0.402	PutShotLandmark	-
+215	game	104	0C047668	0C04795C	756	1	305	0	0	0.403	cableCarExec	-
+216	game	119	0C04F410	0C04FDCC	2492	12	1048	2	76	0.408	Init_nd_StartWait nd_StartWait_InitSprite Exec_nd_StartWait nd_StartWait_MoveCar nd_StartWait_PutCar nd_StartWait_PutDriver nd_StartWait_PutKyaku nd_StartWait_PutMessage nd_StartWait_Camera nd_StartWait_Stub nd_StartWait_SetLight nd_StartWait_SetFog	FUN_0c02274c FUN_0c059d88
+217	game	37	0C02BD84	0C02C296	1298	3	546	1	36	0.409	game_init gameState0 gameStateDrive	game_init
+218	game	74	0C0380B4	0C038260	428	1	176	0	0	0.411	setObjHitScatter	-
+219	game	34	0C02B84C	0C02BAD8	652	1	269	0	0	0.413	AdvStateTitle	-
+220	game	90	0C03E7E0	0C03EEB0	1744	5	730	0	0	0.419	windowGotBike menuSetMode menuGoBack menuRecordViewHandler menuControllerHandler	-
+221	game	66	0C035884	0C036A40	4540	14	2047	5	332	0.420	InitEffect Put2DObj Put2DObjUp ExecEffectSmoke ExecEffectSpray SetEffect ExecBubble SetBubble ExecEffect PutCollisionEffect MoveHelicopter SetHelicopter InitHelicopter ExecHelicopter	Put2DObj Put2DObjUp PutCollisionEffect SetHelicopter FUN_0c02f096
+222	game	131	0C057E24	0C0580B8	660	3	300	1	48	0.424	Put_SEGA_LOGO2 SEGA_LOGO_SetColor SEGA_LOGO_SetFog	SEGA_LOGO_SetColor
+223	game	93	0C0427AC	0C0428E8	316	2	134	0	0	0.424	padStepIndex getSteering	-
+224	game	21	0C026768	0C02693C	468	1	200	0	0	0.427	initCamera	-
+225	game	80	0C039718	0C039978	608	2	260	0	0	0.428	InitEndRoll ExecEndRoll	-
+226	game	70	0C037A18	0C037D90	888	3	388	0	0	0.437	setObjHitSplitSleep setObjHitBreakSet setObjHitBreakCount	-
+227	game	79	0C0389B8	0C039718	3424	13	1562	0	0	0.456	num2char char2num CheckXWord PutNameEntryScreen PutNameEntryRank PutNameEntryDrum PutNameEntryName CheckNameEntryPad ExecNameEntrySelect ExecNameEntryScroll ExecNameEntryDecide gameState14 gameState15	-
+228	game	43	0C02CDF0	0C02D330	1344	8	697	4	166	0.462	GS_GameOver GS_GuestIn GS_GuestResult GS_GuestOut GS_GuestEject GS_TripMetor init_GameSystem exec_GameSystem	GS_GuestResult GS_GuestEject FUN_0c01e13c exec_GameSystem
+229	game	160	0C06381C	0C064D8C	5488	15	2535	0	0	0.462	camPlayScript KyaCamera camSave camRestore camGetOnScript camGetOnSelect camGetOnNear camGetOnMid camGetOnFar camGetOnReturn camGetOffScript camGetOffSelect camGetOffShot1 camGetOffShot2 camGetOffShot3	-
+230	game	114	0C04C5EC	0C04C7A4	440	4	294	2	196	0.462	table search Reflection General_Key_Control	FUN_0c04906c FUN_0c0490e6
+231	game	139	0C05DA94	0C05E0BC	1576	7	729	0	0	0.463	Init_Balloon Exec_Crazy_Balloons Set_Balloon Init_Balloon_Obj Exec_Balloon_Event Exec_Balloon Move_Balloon	-
+232	game	172	0C06CB98	0C06D4AC	2324	4	1087	0	0	0.468	Psg_Execute psgSetCurrent GetPsgPos psgFrame	-
+233	game	159	0C0636A0	0C06381C	380	2	178	0	0	0.468	drvPredictPath Drv_PickSomeoneUp	-
+234	game	31	0C02B2D0	0C02B48C	444	3	212	0	0	0.477	AdvNextCourseMode AdvStateStart AdvStateLogo	-
+235	game	157	0C061088	0C061328	672	4	321	0	0	0.478	Drv_Init Drv_StartAction Drv_CallActionStart Drv_StartDrive	-
+236	game	130	0C057D40	0C057E24	228	1	109	0	0	0.478	Put_Motion2D	-
+237	game	166	0C06A1FC	0C06A394	408	7	213	1	32	0.484	SetNewClippingAngle CheckClipping CheckClippingProject3D rinRandomSeed rinRand rinRandGetSeed Bezier	FUN_0c05be8a
+238	game	42	0C02CC04	0C02CDF0	492	2	239	0	0	0.486	GS_StartWait GS_GameMain	-
+239	game	171	0C06BAD8	0C06CB98	4288	3	2107	0	0	0.491	psgEnterState4 psgEnterState5 psgEnterState6	-
+240	game	57	0C033578	0C034694	4380	11	2584	5	874	0.492	CheckColliWall CheckColliWallBox CheckColliWallSegment CheckColliWallEdge CheckColliWallPole CheckColliPoleEdge ReflectColliWallBox PutColliWall PutColliPole ViewColliWall ColliWallTest	CheckColliWallEdge CheckColliWallPole CheckColliPoleEdge ViewColliWall ColliWallTest
+241	game	169	0C06A8F8	0C06AFFC	1796	2	885	0	0	0.493	psgEnterState1 psgEnterState2	-
+242	game	71	0C037D90	0C037E98	264	1	131	0	0	0.496	setObjHitShed	-
+243	game	155	0C060CE8	0C060F7C	660	3	328	0	0	0.497	Chat_Iraira Chat_PickSomeoneUp Chat_HeyTaxi	-
+244	game	97	0C042DF0	0C043E08	4120	8	2054	0	0	0.499	carBoxVertexInit carBalanceRoll carBalance putCarModel putTrainModel carEntry entryCarPut carListShiftBack	-
+245	game	162	0C065008	0C065BB0	2984	1	1492	0	0	0.500	FcvPlay	-
+246	game	85	0C03DC94	0C03E148	1204	4	604	0	0	0.502	windowPause windowTryAgain windowRecordEntry windowNameSelect	-
+247	game	67	0C036A40	0C036ED0	1168	4	597	1	8	0.508	InitSpark ExecSpark SetSpark ResetSpark	FUN_0c02f698
+248	game	68	0C036ED0	0C03793C	2668	7	1424	1	114	0.512	SetObjFly setObjPlace setObjGroupExec setObjGroupOpen ExecSetObject InitSetObject MoveDefPosTbl	setObjGroupOpen
+249	game	51	0C03022C	0C0307EC	1472	18	891	10	268	0.512	InitProportionalText pfSetFont pfLocate pfSetZ pfSize pfSetAspectRatio pfColor pfOffsetColor pfOffsetOff pfLength pfCleanString pfAddChar pfAddString pfAddNumber pfPutc pfPuts pfSetFilterMode pfPutSEGALogo	FUN_0c027fbe pfSize FUN_0c02802a FUN_0c02803a FUN_0c028058 FUN_0c028196 FUN_0c0281a4 FUN_0c0281b6 FUN_0c02877a pfPutSEGALogo
+250	game	87	0C03E270	0C03E354	228	1	117	0	0	0.513	windowNameEntry	-
+251	game	24	0C029120	0C02937C	604	1	310	0	0	0.513	ExecStartCamera	-
+252	game	72	0C037E98	0C037FC4	300	1	154	0	0	0.513	setObjHitBreakSide	-
+253	game	105	0C04795C	0C047D64	1032	1	531	0	0	0.515	trailerExec	-
+254	game	118	0C04E298	0C04F410	4472	14	2312	0	0	0.517	nd_peopleInitialize crowdSpawn crowdCreate crowdTask pedSpawn pedInit pedUpdate pedDodgeCheck pedGetSubwayFlag pedCarNotInSubway pedIsSpecialModel pedDraw pedStand pedPickIdle	-
+255	game	140	0C05E0C0	0C05EB08	2632	13	1453	3	160	0.520	nd_Init_Puru2 ndPuru2Check ndPuru2Start nd_Exec_Puru2 ndPuru2Stop ndPuru2Reset ndInitPeripheralPack ndGetPeripheral ndPeriCheck ndPeriCheck2 ndCheckButtonFrame ndGetButtonFrame ndCurrentPeriCheck	ndPuru2Check ndPuru2Reset FUN_0c058000
+256	game	154	0C060704	0C060CE8	1508	3	791	0	0	0.525	Chat_Direction Chat_Crush Chat_Choin	-
+257	game	95	0C042A14	0C042C54	576	1	305	0	0	0.530	carResistance	-
+258	game	113	0C04C328	0C04C5EC	708	8	477	4	188	0.532	Set_AD AngleR_Set general_spline_point Current_to_Target_angleY Current_to_Target_angleX HomingPos1 HomingPosX HomingPosXY	Current_to_Target_angleY FUN_0c048f5e HomingPos1 FUN_0c048fd6
+259	game	106	0C047D64	0C0487FC	2712	3	1450	0	0	0.535	getCourseDistPoint trainCarExec trainExec	-
+260	game	102	0C0465B8	0C04757C	4036	7	2174	0	0	0.539	trainCarDrive CableControlInit trainControlInit TrainCarInit TrailerInit TrainInit cableControlExec	-
+262	game	164	0C066FB4	0C0689D4	6688	5	3651	0	0	0.546	SklPlay SklIpPlay SklSfPlay fcvRotate sklRotate	-
+264	game	13	0C0200E4	0C020A10	2348	4	1289	0	0	0.549	putPlayerCarByView putPlayerCar carRumble init_CarSound	-
+265	game	73	0C037FC4	0C0380B4	240	1	133	0	0	0.554	setObjHitBreakOff	-
+266	game	107	0C0487FC	0C048984	392	1	219	0	0	0.559	signalInit	-
+267	game	101	0C046280	0C0465B8	824	1	464	0	0	0.563	cableCarDrive	-
+268	game	99	0C044C30	0C0460C4	5268	13	3172	2	150	0.585	calcColliCheck calcCheck calcCheckExec pcarEnd dropOutCheck technicalCheck PcarEvInit PcarInit StopingCarInit ParkingCarInit pcarExec stopingCarExec parkingCarExec	calcColliCheck FUN_0c0436f6
+269	game	100	0C0460C4	0C04627C	440	1	258	0	0	0.586	RailroadAreaCheck	-
+270	game	98	0C043E08	0C044C30	3624	5	2127	0	0	0.587	pcarTurnSelect pcarLaneChange pcarRejoinLane calcCurvePoint pcarDrive	-
+271	game	54	0C030CC4	0C031BEC	3880	16	2566	4	488	0.587	InitCollision GetCollision GetCollisionFirst FindCollisionHit CheckCollisionPoly GetCollision2D GetCollision2DHeight Check2DArea Check2DAreaEdge Check2DAreaDX isPosInArea CheckAreaGrid getAreaFromPos MakeCollisionCellList PutCollisionObj PutGrid	Check2DAreaDX isPosInArea getAreaFromPos PutCollisionObj
+272	game	55	0C031BEC	0C033374	6024	13	3679	3	202	0.591	colliBoxShapeInit InitColliObj CleanColliObj colliNodeAlloc ExecColliObj SetColliObj KillColliObj ChangeColliObj colliObjPairHit colliBoxAhead colliSphereSphere colliBoxBox colliBoxSphere	colliNodeAlloc KillColliObj colliBoxAhead
+273	game	110	0C048B80	0C04AE88	8968	21	5352	1	88	0.591	GoiTool screenOutCheck DispVector convergeFloat convergeRot convergeRotLimit getYXZrot getNearLineIndexAll getNearLineIndex getNearCoursePoint getNearLinkedLine getCoursePointMove getShortRootPoint getRootDistance goiToolPointEntry goiToolCourseMap goiToolCoursePoint goiToolLight goiToolCamera goiToolCamData setReplayType	screenOutCheck
+274	game	63	0C035024	0C0354FC	1240	2	735	0	0	0.593	InitArrow ExecArrow	-
+275	game	14	0C020A10	0C0210D4	1732	3	1031	0	0	0.595	exec_CarSound carEngineTorque carGearbox	-
+276	game	165	0C0689D4	0C06A1FA	6182	5	3705	0	0	0.599	humanDraw VSklIpPlay VSklSfPlay vsklRotate GetAverageAngle	-
+277	game	103	0C04757C	0C047668	236	1	143	0	0	0.606	trainControlExec	-
+278	game	16	0C022410	0C0227B8	936	1	581	0	0	0.621	carAngularMotion	-
+279	game	121	0C051254	0C051350	252	1	158	0	0	0.627	nd_CarSel_PutCar	-
+280	game	161	0C064D8C	0C065008	636	2	400	0	0	0.629	camGetOffShot4 camGetOffEnd	-
+282	game	152	0C06010C	0C060490	900	1	589	0	0	0.654	Chat_Getoff	-
+283	game	61	0C034B88	0C034EC8	832	1	572	0	0	0.688	PutKyakuStopArea	-
+284	game	49	0C030150	0C0301A4	84	1	59	0	0	0.702	TggleObjShadow	-
+285	game	180	0C0721B8	0C072B04	2380	10	1695	0	0	0.712	BigOneResetState BigOnePut BigOneFollowTaxi BigOneSwimMove BigOneKeyValue BigOneRotate BigOneHomeAngle LoadBigOne thunk_BigOneResetState BigOneSwims	-
+286	game	156	0C060F7C	0C061088	268	2	192	0	0	0.716	Chat_DamnIt Chat_DontPass	-
+287	game	176	0C0713E8	0C0714B8	208	1	162	0	0	0.779	Sound_Execute	-
+288	game	108	0C048984	0C048AA0	284	1	237	0	0	0.835	signalExec	-
+289	held	27	0C02A808	0C02A814	12	1	0	0	0	inf	thunk_MainLoop	-
+290	held	142	0C05EF3C	0C05EF68	44	1	0	0	0	inf	Start_CrazyBox_Voice	-
+291	held	167	0C06A394	0C06A3D4	64	2	0	0	0	inf	PatchMotion motionClearRootZ	-
+292	held	149	0C05FD58	0C05FDD8	128	1	0	0	0	inf	LoadGroupTexture	-
+293	held	18	0C0230BC	0C0231B0	244	1	0	0	0	inf	carBodyTilt	-
+294	held	89	0C03E6C8	0C03E7E0	280	1	0	0	0	inf	windowBoxAdvice	-
+295	held	75	0C038260	0C038388	296	7	111	2	74	inf	ResetPinFlag ReturnBreakPinNum ReturnBreakPin setObjHitPin ResetBreakBeachFlag ReturnBreakBeachFlag setObjHitBeach	FUN_0c060022 setObjHitBeach
+296	held	86	0C03E148	0C03E270	296	2	94	0	0	inf	windowNameDelete windowNameErase	-
+297	held	151	0C05FFD4	0C06010C	312	2	158	0	0	inf	Chat_Execute Chat_Geton	-
+299	held	39	0C02C4F4	0C02C6B8	452	1	0	0	0	inf	Initialize_Replay	-
+300	held	150	0C05FDD8	0C05FFD0	504	4	18	0	0	inf	Act_Init Act_Execute RinAqua_Init RinAqua_Execute	-
+301	held	144	0C05F5E8	0C05F820	568	9	157	3	46	inf	Init_LCD Exec_LCD LCDAccessOK DO_NOT_LCDAccess Set_LCDLogoFlag EndVM_CTLogo Exec_LCDLogoDemo Start_LoadSave End_LoadSave	FUN_0c0584e2 FUN_0c0584ea FUN_0c058688
+302	held	153	0C060490	0C060704	628	1	0	0	0	inf	Chat_TellDestination	-
+303	held	29	0C02AF70	0C02B1EC	636	1	0	0	0	inf	navi_GetRouteTbl	-
+304	held	77	0C038610	0C038948	824	10	228	4	106	inf	InitRenderTexture1st InitRenderTexture2nd MotionBlurOn MotionBlurOff SetMotionBlurStrength SetMotionBlurColor PutRenderTexture ExecRenderTexture1st ExecRenderTexture2nd ShotLandmarkStub	FUN_0c030e54 FUN_0c030eb4 SetMotionBlurStrength ExecRenderTexture1st
+305	held	88	0C03E354	0C03E6C0	876	3	0	0	0	inf	windowNameConfirm windowNameSet windowNameExists	-
+306	held	25	0C02937C	0C0296FC	896	11	346	6	518	inf	nlInitHeapMemory nlMalloc nlFree nlInitEvent set_event nlSetEventBefore nlSetEventNext nlCloseEvent nlExecuteEvent nlEventNumber nlWorkNumber	nlInitHeapMemory nlFree nlInitEvent set_event nlCloseEvent nlExecuteEvent
+307	held	141	0C05EB08	0C05EF3C	1076	8	461	1	4	inf	Proposal_Initialize Start_Proposal Const_Proposal Set_ProposalWalker Init_ProposalWalker Exec_ProposalWalker Put_ProposalWalker Move_ProposalWalker	FUN_0c05bb34
+308	held	53	0C030868	0C030CC4	1116	2	618	0	0	inf	PutLandmark SetLandmarkDist	-
+309	held	116	0C04DBA8	0C04E178	1488	6	491	0	0	inf	CourseObj_Init Put_Course_Obj_Dist SetMVObjShadow Put_Course_Obj_Sound Put_Transporter Put_Course_Obj_Fcv	-
+310	held	143	0C05EF68	0C05F5E8	1664	8	0	0	0	inf	Init_Fog Start_Fog Exec_Fog Exec_FogDensity Exec_FogColor Exec_SeaFog IsSeaFog Check_FogArea	-
+311	held	28	0C02A814	0C02AF70	1884	3	0	0	0	inf	navi_GetRouteDataC navi_GetRouteDataB navi_GetRouteYa	-
+312	held	23	0C028960	0C029120	1984	7	629	0	0	inf	InitAdvCamera ExecAdvCamera ExecAdvCameraChase ExecAdvCameraRandom ExecAdvCameraFixed SetAdvCamera SetStartCamera	-
+313	held	136	0C05C3EC	0C05CC60	2164	11	644	0	0	inf	Exec_DCmini_Game8 Exec_DCmini_Game9 Start_PoleMarriageKiss Put_PoleMarriageKiss Exec_DCmini_Game7 Count_Remain_Drop Start_Party_Remain_Voice Exec_Remain_Arrow Init_Remain_Arrow Start_Remain_Icon_Flash Put_Remain_Icon	-
+314	held	17	0C0227C8	0C0230BC	2292	1	0	0	0	inf	carWheelCollision	-
+315	held	124	0C054C00	0C055524	2340	8	888	2	96	inf	hudDrawPassRanking hudRankPanelSlide hudStepRankRoll hudScaleRankPanel hudUpdateRankDrum hudDrawRankDrum Put_Combo_Entry Init_Combo_Entry	Put_Combo_Entry FUN_0c051844
+316	held	46	0C02DDF4	0C02E722	2350	11	807	2	280	inf	gdc_CourseBlockInit gdc_CourseBlockFind gdc_CourseBlockReset gdc_CourseBlockReadNext gdc_CourseLoadExec gdc_CoursePut gdc_CourseReq gdc_CourseLoadWait gdc_CoursePointLoadReq gdc_CoursePointChk gdc_CourseStartLoadReq	FUN_0c01efc0 gdc_CoursePointChk
+317	held	45	0C02D438	0C02DDF4	2492	32	254	20	1078	inf	gdc_Err gdc_FileLoad gdc_StreamInit gdc_StreamPlayF gdc_GetStreamStat gdc_SetStreamAFS adxStartAfs1 gdc_StopStreamSongAll gdc_GetStreamSongTotalTime gdc_GetStreamSongPlayTime gdc_GetStreamSongRemainTime volumeToDb gdc_GetVolGainMute gdc_VolStreamSong gdc_PlayStreamSong gdc_FadeStopStreamSong gdc_FadeManStreamSong gdc_InitStreamSongDisk gdc_PlayStreamSongDisk gdc_StopStreamSongDisk gdc_ExecStreamSongDisk gdc_GetStreamVoiceStat gdc_GetStreamVoiceStat2 gdc_StopStreamVoice gdc_StopStreamVoiceAll gdc_GetStreamVoiceTotalTime gdc_GetStreamVoicePlayTime gdc_GetStreamVoiceRemainTime adxStartAfs2 gdc_StreamVoiceVol gdc_StreamVoicePan fsInit	gdc_StreamInit FUN_0c01e6f0 gdc_GetStreamSongTotalTime FUN_0c01e742 gdc_GetStreamSongRemainTime FUN_0c01e83e gdc_VolStreamSong gdc_PlayStreamSong FUN_0c01e9e2 gdc_FadeManStreamSong gdc_InitStreamSongDisk FUN_0c01ec32 gdc_GetStreamVoiceStat2 FUN_0c01ec7a gdc_StopStreamVoiceAll FUN_0c01e706 FUN_0c01ed38 FUN_0c01e772 FUN_0c01edbc gdc_StreamVoiceVol
+318	held	170	0C06AFFC	0C06BAD8	2780	1	0	0	0	inf	psgEnterState3	-
+319	held	138	0C05CDB0	0C05DA94	3300	8	961	0	0	inf	Exec_Check_Point execMiniLight Start_Record_Window End_Record_Window Put_Record_Window Wobble_Record_Window Put_Window_SpriteXandY Put_Window_SpriteXtoY	-
+320	held	26	0C0296FC	0C02A808	4364	15	1260	6	334	inf	InitNaolib car_texload padInitAnalog padToAnalog padReadSlot ConvertSwitch ConvertSwitch2 getSwitch TaxiBlankInterrupt usr_gd_err_func usr_adx_err_func InitSys NextGame Warning MainLoop	padInitAnalog ConvertSwitch2 FUN_0c01a7a4 FUN_0c01a9f4 FUN_0c01af9e Warning
+321	held	126	0C0568A4	0C057A80	4572	23	1909	9	916	inf	Init_Adv_Sprite Init_Adv_Global_Parm Init_Adv_Title_LOGO Init_Adv_Standard Init_SEGA_LOGO Init_Ranking Start_Ranking End_Ranking Advtise Start_Adv_Title_LOGO End_Adv_Title_LOGO execAdvSprite Put_Adv_Logo_Sprite Put_Adv_FreePlay Put_Adv_InsertCoin Put_Adv_InsertMoreCoin Put_Press_Start Put_Adv_Credits Put_Adv_Rating Put_Ranking Put_Ranking_Header Reset_Ranking_Wave Check_Digit_Disp	Init_Adv_Global_Parm FUN_0c052f8c End_Adv_Title_LOGO Put_Adv_FreePlay FUN_0c05332a FUN_0c053360 FUN_0c053396 FUN_0c053456 FUN_0c053510
+322	held	15	0C0210D4	0C02240C	4920	12	2491	4	352	inf	carSteerWheels carSpreadWheelLoad carLoadTransfer carCorneringForce carSlipRatio carSpeedGripScale carGripCurve carWheelForces carInitDriveSplit carWheelSlip carFlipTravelDir carCalcInertia	carSpeedGripScale carGripCurve carFlipTravelDir carCalcInertia
+323	held	125	0C055528	0C0568A4	4988	20	2027	6	488	inf	Exec_Combo_Entry Put_Max_Combo Put_GearBox Put_Pass_Time Count_Down_Clock Put_Time_Bonus Put_Time_Bonus_Sprite Start_Time_Sparks Init_Time_Spark Exec_Time_Spark Put_Time_Spark thunk_nlCloseEvent Put_ReverseDriving Put_PickUp_Nag Put_OverArea Put_Stop_and_Brake Put_TimeUp Put_GameOver2 Money_Array nd_SprPut	Put_Time_Bonus_Sprite Put_Time_Spark thunk_mwRnaSetOutVol FUN_0c0525d8 FUN_0c052722 FUN_0c052dba
+324	held	163	0C065BB0	0C066FB4	5124	12	2910	0	0	inf	FcvStoreBuffer FcvStorePartsBuffer FcvInterpolateBuffer FcvInterpolateBuffer3op FcvPlayBuffer fcvCalcPosition fcvCalcAngle fcvTranslateCurve fcvRotateCurve fcvHermite fcvHermiteAngle fcvSolveIK	-
+326	held	120	0C04FDCC	0C051254	5256	29	2334	3	178	inf	nd_CarSelInit nd_CarSelExec CarSel_SetBackColor CarSel_Time_Count DC_Chari_Command_Check DC_Reverse_Command_Check CarSel_IO CarSel_ChangeCar CarSel_Select CarSel_GotoMotion selectDrawDriver selectSetDriverFace selectPlayPickMotion CarSel_SetLight CarSel_SetFog CarSel_Camera selectLoadAxes selectInitSprites selectInitBarSprite selectInitPanelSprite selectInitIconSprite selectInitTileSprite selectInitFrontSprite selectDrawSprites selectDrawBar selectDrawPanels selectDrawCarIcons selectDrawDriverTiles selectPutHelpBar	selectLoadAxes FUN_0c04f4d8 FUN_0c05407e
+327	held	19	0C0231B4	0C0246FC	5448	3	1706	0	0	inf	carGroundCheck init_CarMain exec_CarMain	-
+328	held	92	0C04118C	0C0427AC	5664	14	2805	2	74	inf	courseCarType pcarSpawn stopingCarSpawn courseStatusInit courseStatusEntry courseStatusGet pointEventGet parkingControl trafficControl TrafficLevelChange trafficLevelControl trafficSectionControl setTechnicalBonus technicalBonusExec	FUN_0c03fbbc TrafficLevelChange
+329	held	47	0C02E722	0C02FE7C	5978	25	746	3	152	inf	gdc_LandmarkInit gdc_FileLoadInitAll gdc_LandmarkReq gdc_LandmarkLoadExec gdc_CourseObjTexLoad gdc_CourseObjGroupSet gdc_CourseTexLoad gdc_CourseTexFreeOnce gdc_CourseTexFree gdc_CourseSet gdc_CourseSetupAll loadCity gdc_CarSoundLoad gdc_FileLoadExec gdc_FileLoadStop gdc_FileLoadInit gdc_FileLoadSetup gdc_SpriteSetInit gdc_SpriteSetMenu gdc_SpriteSetGame gdc_SpriteSetMode4 gdc_SpriteSetMBox gdc_SpriteSetAdv InitAdvLogoSprite PutAdvLogoSprite	gdc_CourseTexFreeOnce FUN_0c02022a PutAdvLogoSprite
+330	held	132	0C0580B8	0C059D14	7260	28	3070	3	220	inf	Init_Result Result_Drop_Lowest_Rank Init_Result_Standard_Sprite Init_Result_Parm Init_DramRoll Exec_Result Level_Calc Result_Skip Result_Next_State Result_Voice Result_Sprite_Put Result_Title_Put Result_Face_Put Result_Name_Put Result_Customer_Count_Put DramRoll_Anime Result_Earned_Text_Put Result_Score_Line_Put Result_Money_Put Result_Money_Digit_Put Result_Check_Digit_Disp Result_Class_Text_Put Result_Class_Line_Put Result_Class_Put Result_Class_Shadow_Put Result_Crazy_Put Result_Awesome_Put Result_Ranking_Text_Put	Init_Result_Standard_Sprite Exec_Result Result_Face_Put
+331	held	135	0C05A4CC	0C05C308	7740	30	2579	1	72	inf	Init_DCmini Init_DCmini_Standard_Sprite Init_Window_Sprite Init_DCmini_CarPos execDCmini Start_JumpDistance Reset_JumpDistance Start_Excellent End_Excellent Start_Fault thunk_callTryAgain Put_ReadySetGo Put_JumpDistance Exec_Excellent Exec_Fault Set_Record_Time Exec_Crazy_Jump Exec_DCmini_Game4 Exec_DCmini_Game1 Exec_Crazy_Bowling Put_Pin_Count Exec_Bowling_Pins Exec_Bowling_Arrow Get_Bowling_Gate Check_Bowling_Pins Start_Bowling_Message Put_Bowling_Message Reset_Bowling_Timer Put_Bowling_Pins Check_DCmini_End	FUN_0c04fdb4
+333	held	20	0C024710	0C026768	8280	14	2516	2	226	inf	kyakuResetDropCount kyakuTaskStart kyakuTaskExec kyakuInitStops GetStopPosCenter kyakuStopAllowed kyakuStopAreaVisible kyakuMiniGameAreaOk kyakuInDestArea kyakuInDestArea2 IsBoyFriend init_KyakuMain exec_KyakuMain kyakuTaskPut	FUN_0c0584da GetStopPosCenter
+334	held	91	0C03EEB0	0C04118C	8924	42	3756	5	112	inf	menuRuleHandler menuCrazyBoxHandler menuOptionHandler menuRecordsHandler menuSaveLoadHandler menuTopHandler menuModeInit menuDrawTree callPause callTryAgain callRecordEntry callNameEntry callNameDelete callBoxAdvice callLoadData callSaveData callWarnning callGoBackAdvertise CheckBoxFlag padPortAConnected CheckSetDrive CheckDrive PutVMSMessage sysCfgRead GetNowLanguage SetAudio SetSEvolume CheckSoftReset EditEntryName InsertRankRecord SetTotalRecords SeachRankTotal CheckRanking AnnounceSecretFlag CheckSecretFlag Pause_ExecRenderTexture1st Pause_ExecRenderTexture2nd GetMenuMode SetMenuClass GotoMenu InitMenu Menu	FUN_0c03e776 Pause_ExecRenderTexture2nd FUN_0c03f154 FUN_0c0293d4 GotoMenu
+335	held	158	0C06132C	0C0636A0	9076	38	4003	1	56	inf	Drv_StartReverse Drv_StartGetOn Drv_StartSeated Drv_StartGetOff Drv_StartPickUp Drv_StartReady Drv_StartPsgReact Drv_StartChoin Drv_StartHorn Drv_StartBikePedal Drv_StartBikeReverse Drv_StartBikeGuest Drv_StartBikeReady Drv_SetMotion Drv_Execute Drv_ExecDrive Drv_DriveFrame Drv_ExecReverse Drv_ReverseFrame Drv_ExecGetOn Drv_FacePsgFrame Drv_ExecSeated Drv_ExecGetOff Drv_ExecPickUp Drv_ExecReady Drv_ExecPsgReact Drv_ExecChoin Drv_ExecHorn Drv_ExecBikePedal Drv_BikePedalStep Drv_ExecBikeReverse Drv_ExecBikeGuest Drv_ExecBikeReady Drv_CheckSideClear Drv_ExecBlend Drv_Put drvJolt drvUpdatePartTracks	FUN_0c05fcf2
+337	held	122	0C051350	0C054A18	14024	79	6013	17	758	inf	Init_nd_Sprite hudInit hudLoadRanking Init_Standard Init_Time_Count Init_sprCombo Init_Remain_Time Init_TotalDrum Init_Pass_Time Init_RankDrum Init_Drum_Fare Init_Pass_Fare Init_Shift Init_TimeUp Init_GameOver hudDraw Start_Time_Count End_Time_Count Start_Here_We_Go End_Here_We_Go Start_Default2_Sprite End_Default2_Sprite Start_Default_Sprite End_Default_Sprite Start_Pass_Default2_Sprite End_Pass_Default2_Sprite Start_Pass_Default_Sprite PTime_Pos_Set PTime_Scale_Set PTime_Color_Set Pass_Rideoff Pass_Angry Start_Time_Bonus End_Time_Bonus Start_Time_Plus End_Time_Plus Start_Pass_Judgement2 End_Pass_Judgement2 Start_Pass_Judgement End_Pass_Judgement Add_Sec Add_Sec_End Start_Pass_Ranking End_Pass_Ranking rankingInsert rankingCalcDigitRoll Start_ReverseDriving End_ReverseDriving hudShowPickUpNag hudHidePickUpNag Start_OverArea End_OverArea Start_TimeUp End_TimeUp Put_Time_Count Put_Here_We_Go Put_Default2_Sprite Put_Default_Sprite Put_Remain_Time Put_Remain_Time_Mode2 Put_Remain_Time_Gauge Put_Remain_Time_Flash Put_Remain_Time_Frame Put_Remain_Time_Add Put_TotalDrum_Update Put_TotalDrum_SetDigits Put_TotalDrum Put_TotalDrum_Roll Put_TotalDrum_Digits Put_TotalDrum_Meter Put_TotalDrum_Money hudDrawTime hudUpdateFareState hudSplitFareDigits hudDrawFare hudStepFareRoll hudDrawFareDigits hudDrawFareFrame hudDrawJudgement2	Init_Standard FUN_0c04fcf4 Init_Pass_Time Init_Shift Init_TimeUp FUN_0c050440 FUN_0c050448 FUN_0c05045a FUN_0c0504ea FUN_0c050538 Start_Pass_Judgement FUN_0c050596 FUN_0c05063e FUN_0c050720 Start_TimeUp Put_Remain_Time_Add hudDrawJudgement2
+338	held	174	0C06D5F4	0C07125C	15464	36	7842	2	118	inf	psgFrameState1 psgFrameState2 psgFrameState3 psgJolt drvAccelDot psgFrameState4 psgFrameState5 psgFrameState6 Psg_SetPosVal Psg_SetPosPtr Psg_SetPosPtrSet Psg_SetMoveSpeed Psg_IsMotionSetA Psg_CheckCharaBit4 Psg_GetCharaKind psgPickExitSide psgAllocIpBuff psgFreeIpBuff psgPutShadow psgSeatMatrix psgFaceTaxi psgFaceBoyFriend psgPlayBlend psgStepBlend psgRunToPoint psgUpdatePartTracks psgTimeDispInit psgTimeDispExec psgRoadCheck psgPutMarker Psg_ChoinIt EndPsg_Start EndPsg_Kill EndPsg_ClearIpBuff EndPsg_Execute EndPsg_CrushReact	FUN_0c018d02 psgTimeDispInit

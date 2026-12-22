@@ -1,0 +1,108 @@
+/* Straight-line functions with calls and guards (batch gen_afk): generated from the code and checked by tests. Calls are
+   to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
+
+int Exec_Remain_Arrow(void);
+int Put_Remain_Icon(int, int);
+int Sound_Request(int, int);
+int Start_Excellent(void);
+int Start_Fault(int);
+int Exec_DCmini_Game7(int a4, int a5, int a6, int a7);
+struct o0_int { int v; };
+struct o0_uint { unsigned int v; };
+struct o20_int { char p[0x20]; int v; };
+struct o28_float { char p[0x28]; float v; };
+
+
+int Exec_DCmini_Game7(int a4, int a5, int a6, int a7)
+{
+    int t7;
+    float u28;
+    int stk[4];
+
+    int R0;
+    int R1;
+    int R2;
+    int R3;
+    int R4;
+    int R5;
+    int R7;
+    int R9;
+    int R10;
+    int R11;
+    int R12;
+    int R13;
+    int R14;
+    float F1;
+    float F2;
+    float F3;
+    int T_;
+    R4 = a4;
+    R5 = a5;
+    R7 = a7;
+    L_C05D556:;
+    R13 = (0xC2A991C);
+    R14 = (0xC1EE214);
+    if ((((((struct o20_int *)0xC2A98FC)->v)) != 0)) goto L_C05D648;
+    goto L_C05D566;
+    L_C05D566:;
+    if (((*(int *)0xC1EE794) != 0)) goto L_C05D5BC;
+    goto L_C05D56E;
+    L_C05D56E:;
+    Start_Fault(0x1);
+    goto L_C05D626;
+    L_C05D626:;
+    *(unsigned int *)((R13 + 0x0)) = 0x1;
+    (((struct o0_uint *)0xC179120)->v) = 0x0;
+    goto L_C05D648;
+    L_C05D648:;
+    t7 = *(int *)((R14 + 0x0));
+    R0 = (t7);
+    if ((t7 != 11)) goto L_C05D65A;
+    goto L_C05D64E;
+    L_C05D64E:;
+    Put_Remain_Icon(R4, R5);
+    return Exec_Remain_Arrow();
+    L_C05D65A:;
+    return R0;
+    L_C05D5BC:;
+    if ((!(((((struct o28_float *)0xC179120)->v)) > 0.0f))) goto L_C05D636;
+    goto L_C05D5C8;
+    L_C05D5C8:;
+    if (((*(int *)((R14 + 0x0))) != 11)) goto L_C05D5D8;
+    goto L_C05D5CE;
+    L_C05D5CE:;
+    if (((int)(*(int *)0xC1794D0) >= (int)0x7)) goto L_C05D5E8;
+    goto L_C05D5D8;
+    L_C05D5D8:;
+    if (((*(int *)((R14 + 0x0))) == 11)) goto L_C05D648;
+    goto L_C05D5DE;
+    L_C05D5DE:;
+    if (((int)(*(int *)0xC1794D0) < (int)0x1)) goto L_C05D648;
+    goto L_C05D5E8;
+    L_C05D5E8:;
+    if (((*(int *)((R14 + 0x0))) != 11)) goto L_C05D618;
+    goto L_C05D5EE;
+    L_C05D5EE:;
+    R2 = (0xC1790CC);
+    if ((!(0.14999999f > _builtin_fabsf((*(float *)0xC179228))))) goto L_C05D618;
+    goto L_C05D5FE;
+    L_C05D5FE:;
+    u28 = 16.0f;
+    F1 = (u28);
+    if ((!(u28 > _builtin_fabsf((float)(*(short *)((R2 + 0x198))))))) goto L_C05D618;
+    goto L_C05D610;
+    L_C05D610:;
+    if ((((((struct o0_int *)0xC2A98FC)->v)) == 6)) goto L_C05D620;
+    goto L_C05D618;
+    L_C05D618:;
+    if (((*(int *)0xC1EE214) == 11)) goto L_C05D648;
+    goto L_C05D620;
+    L_C05D620:;
+    Start_Excellent();
+    goto L_C05D626;
+    L_C05D636:;
+    Start_Fault(0x2);
+    *(unsigned int *)((R13 + 0x0)) = 0x1;
+    Sound_Request(0x10FA9, 0x0);
+    goto L_C05D648;
+}

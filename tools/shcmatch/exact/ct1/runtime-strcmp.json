@@ -1,8 +1,0 @@
-{
-  "source": "tools/shcmatch/exact/ct1/src/runtime-strcmp.c",
-  "compiler": "shc-v5.1r03",
-  "flags": ["-pic=1"],
-  "code": ["0C0875F4", "0C087608"],
-  "entries": {"strcmp": "0C0875F4"},
-  "imports": {"_slow_strcmp1": "0C087E9C"}
-}

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The CT2 US matching queue: every open Sega-file hypothesis, in the order we match them. Stdlib only. Read-only.
+"""The US matching queue of one game: every open Sega-file hypothesis, in the order we match them. Stdlib only. Read-only.
+Written for CT2; for CT1 add --ct1 and give the CT1 tree: ct2queue.py build/ct1-us-match /tmp/gp-ct1.tsv --ct1
 
 Run in WSL from the repo root, after groups.py --pool-aware and score.sh ct2:
 
@@ -33,26 +34,32 @@ def inside(a, rs):
 TWINS = os.path.join('build', 'work', 'ct1_vs_ct2', 'ct1_vs_ct2_matches.tsv')
 
 
-def twins():
-    tw = {}
+def twins(ct1=False):
+    """Address in this game -> sizes and names of its byte-equal functions in the other game; and this game's library functions."""
+    tw, name, lib = {}, {}, set()
     if not os.path.exists(TWINS):
         sys.exit('[ERROR] %s missing: run tools/ct1_vs_ct2_match.py first' % TWINS)
     for l in open(TWINS):
         p = l.rstrip('\n').split('\t')
+        me, other = (p[:4], p[4:8]) if ct1 else (p[4:8], p[:4])
+        if len(p) > 8 and me[3] == 'sdk':
+            lib.add(int(me[0], 16))
         if len(p) > 8 and p[8] in ('EXACT_ASM', 'RELOC_ASM'):
-            tw.setdefault(int(p[4], 16), []).append(int(p[1]))
-    return tw
+            tw.setdefault(int(me[0], 16), []).append(int(other[1]))
+            name.setdefault(int(me[0], 16), []).append(other[2])
+    return tw, name, lib
 
 
-def main(ct2, hyp):
-    tw = twins()
+def main(ct2, hyp, ct1=False):
+    game = 'ct1' if ct1 else 'ct2'
+    tw, twname, lib = twins(ct1)
     funcs = {}
-    for l in open(os.path.join(W, 'ws-ct2', 'functions.txt')):
+    for l in open(os.path.join(W, 'ws-' + game, 'functions.txt')):
         p = l.split()
         if len(p) >= 4 and p[0] == 'F':
             funcs.setdefault(p[3], int(p[1], 16))
     score = {}
-    for l in open(os.path.join(W, 'score-ct2-shc-v5.1r03.tsv')):
+    for l in open(os.path.join(W, 'score-%s-shc-v5.1r03.tsv' % game)):
         p = l.rstrip('\n').split('\t')
         if len(p) == 3 and p[2].lstrip('-').isdigit():
             score[p[1]] = int(p[2])
@@ -61,8 +68,8 @@ def main(ct2, hyp):
         m = HEAD.match(open(c, errors='replace').readline())
         if m:
             done.append((int(m.group(1), 16), int(m.group(2), 16)))
-    sdk_r, sdk_f = [], set()
-    for l in open(os.path.join(ct2, 'sdk.txt')):
+    sdk_r, sdk_f = [], lib if ct1 else set()      # CT1's sdk.txt holds European addresses: use the match table's scope
+    for l in [] if ct1 else open(os.path.join(ct2, 'sdk.txt')):
         p = l.split()
         if p and p[0] == 'range':
             sdk_r.append((int(p[1], 16), int(p[2], 16)))
@@ -91,15 +98,16 @@ def main(ct2, hyp):
         tf = sum(len(tw.get(a, [])) for a in addrs)
         tb = sum(sum(tw.get(a, [])) for a in addrs)
         dens = float('inf') if any(v is None for v in sc) else tot / (e - s + tb)   # unscored: last in its lane
-        rows.append((lane, dens, e - s, p[0], s, e, len(names), tot, tf, tb, ' '.join(names)))
+        rows.append((lane, dens, e - s, p[0], s, e, len(names), tot, tf, tb, ' '.join(names), ' '.join(n for a in addrs for n in twname.get(a, [])) or '-'))
     rows.sort(key=lambda r: (LANES.index(r[0]), r[1], r[2]))
-    print('order\tlane\thyp\tstart\tend\tbytes\tfuncs\tscore\ttwin_funcs\ttwin_bytes\tdensity\tnames')
+    print('order\tlane\thyp\tstart\tend\tbytes\tfuncs\tscore\ttwin_funcs\ttwin_bytes\tdensity\tnames\ttwin_names')
     for i, r in enumerate(rows, 1):
-        lane, dens, size, h, s, e, n, tot, tf, tb, names = r
-        print('%d\t%s\t%s\t%08X\t%08X\t%d\t%d\t%d\t%d\t%d\t%.3f\t%s' % (i, lane, h, s, e, size, n, tot, tf, tb, dens, names))
+        lane, dens, size, h, s, e, n, tot, tf, tb, names, tn = r
+        print('%d\t%s\t%s\t%08X\t%08X\t%d\t%d\t%d\t%d\t%d\t%.3f\t%s\t%s' % (i, lane, h, s, e, size, n, tot, tf, tb, dens, names, tn))
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
+    a = [x for x in sys.argv[1:] if x != '--ct1']
+    if len(a) != 2:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(*a, ct1='--ct1' in sys.argv)

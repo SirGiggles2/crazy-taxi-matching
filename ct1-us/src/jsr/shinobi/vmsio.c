@@ -1,0 +1,3 @@
+/* @unit 0C16DFE0-0C16E59E +r13 +jsrsizeflags +csym=0C1746C8 +dsym=0C17649C +abs=__divls=0C0806D4,__vm=0C2EBE2C,_buVmsDrive=0C2EBE30,_kdDevGetStorageInfo=0C160194,_kdGetDevice=0C15FE34,_kdGetDeviceInfo=0C15FE46,_kdGetStatus=0C15FE62,_kdIsChanged=0C16010E,_kdRecognizeChanged=0C160114,_kdSetBlockRead=0C15FFA0,_kdSetBlockWrite=0C15FFCC,_kdSetGetLastError=0C160000,_kdSetGetMediaInfo=0C15FF5A,_vmsfb_sleep=0C16DFB2,_vmsfs_memcpyl=0C16DF44 +inc=sdk_jsr/sdk/sofdec +inc=sdk_jsr/sdk/shinobi +inc=sdk_jsr/sdk +inc=sdk_jsr/sdk/include */
+/* reshaped Jet Set Radio, see sdk_jsr/ORIGIN.md. */
+#include "shinobi/vmsio.c"

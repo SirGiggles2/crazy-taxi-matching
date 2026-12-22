@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""After a build that says DIFFERS: every 32-bit word that is wrong.  python3 tools/shcmatch/whatdiffers.py [ct2-us]"""
+"""After a build that says DIFFERS: every 32-bit word that is wrong.  python3 tools/shcmatch/whatdiffers.py [ct2-us or ct1-us]"""
 import os, struct, sys
 
 os.chdir(sys.argv[1] if len(sys.argv) > 1 else 'ct2-us')

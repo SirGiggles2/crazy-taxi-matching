@@ -1,0 +1,3 @@
+/* @unit 0C14C38C-0C14CA50 +r13 +jsrnearestflags +bsym=0C2B623C +csym=0C172C4C +abs=__modls=0C080830,_kdDevGetControllerInfo=0C16014A,_kdExitSystem=0C15FDCE,_kdGetDevice=0C15FE34,_kdGetDeviceInfo=0C15FE46,_kdGetDriverMode=0C160432,_kdGetGunLatchedPort=0C1604B2,_kdGetGunPosition=0C1604A6,_kdInitSystem=0C15F8AC,_kdInitSystemEx=0C15F906,_kdSetDriverMode=0C16038A,_kdSetGunCallback=0C1604C0,_kdSetGunTrigger=0C1604B8,_kdSetHandler=0C1604C6,_memset=0C080C1C +inc=sdk_jsr/sdk/sofdec +inc=sdk_jsr/sdk/shinobi +inc=sdk_jsr/sdk +inc=sdk_jsr/sdk/include */
+/* reshaped Jet Set Radio, see sdk_jsr/ORIGIN.md. */
+#include "shinobi/pdmain.c"

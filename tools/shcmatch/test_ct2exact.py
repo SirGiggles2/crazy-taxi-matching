@@ -9,7 +9,14 @@ def tree(files):
         p = os.path.join(d, 'src', rel)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, 'w').write(head + '\nint x;\n')
+    os.makedirs(os.path.join(d, 'build'))
+    for f in ('1ST_READ.BIN', 'build/out.bin'):
+        open(os.path.join(d, f), 'wb').write(b'game')
     return d
+
+
+def run(d, game):
+    return subprocess.run([sys.executable, '-I', ct2exact.__file__, '--game', game, d], capture_output=True, text=True)
 
 
 class T(unittest.TestCase):
@@ -20,6 +27,20 @@ class T(unittest.TestCase):
         result = subprocess.check_output(
             [sys.executable, '-I', ct2exact.__file__, '--game', 'ct1', d], text=True)
         self.assertIn('exact code 24 data 0 of 1468208', result)
+
+    def test_no_count_without_a_match(self):
+        for game in ('ct1', 'ct2'):
+            d = tree({'one.c': '/* @unit 0C010000-0C010010 */'})
+            self.addCleanup(shutil.rmtree, d)
+            open(os.path.join(d, 'build', 'out.bin'), 'wb').write(b'gamf')
+            self.assertEqual(run(d, game).returncode, 1)
+
+    def test_no_count_from_a_stale_build(self):
+        for game in ('ct1', 'ct2'):
+            d = tree({'one.c': '/* @unit 0C010000-0C010010 */'})
+            self.addCleanup(shutil.rmtree, d)
+            os.utime(os.path.join(d, 'build', 'out.bin'), (1, 1))
+            self.assertEqual(run(d, game).returncode, 1)
 
     def test_sums_code_and_data(self):
         d = tree({'a.c': '/* @unit 0C010000-0C010010 -size */',

@@ -1,0 +1,102 @@
+/* Straight-line functions with calls and guards (batch gen_aev): generated from the code and checked by tests. Calls are
+   to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
+
+int nlsndSeqRequest(int);
+int menuChangeValue(int a4, int a5, int a6);
+
+/* manual: three integer arguments: r7 is written before it is read */
+int menuChangeValue(int a4, int a5, int a6)
+{
+    int t8;
+    int t32;
+    int stk[5];
+
+    int R0;
+    int R1;
+    int R2;
+    int R3;
+    int R4;
+    int R5;
+    int R6;
+    int R7;
+    int R14;
+    int T_;
+    R4 = a4;
+    R5 = a5;
+    R6 = a6;
+    L_C03BEA0:;
+    *(unsigned int *)(((int)stk + 4)) = ((signed char)((short)R4 * (short)0x1C) + 0xC2A11D8);
+    R14 = (0x0);
+    R7 = (0x0);
+    if (((*(int *)0xC2A1214) != 1)) goto L_C03BEC6;
+    goto L_C03BEC2;
+    L_C03BEC2:;
+    if ((R4 == 0)) goto L_C03BF36;
+    goto L_C03BEC6;
+    L_C03BEC6:;
+    if ((((*(int *)(((*(int *)(((int)stk + 4))) + 0x14))) & 4) == 0)) goto L_C03BF22;
+    goto L_C03BECE;
+    L_C03BECE:;
+    t8 = *(int *)((R5 + 0x0));
+    R4 = (t8);
+    if (((int)t8 < 0)) goto L_C03BED8;
+    goto L_C03BED4;
+    L_C03BED4:;
+    if (((int)R4 < (int)R6)) goto L_C03BEDA;
+    goto L_C03BED8;
+    L_C03BED8:;
+    *(unsigned int *)((R5 + 0x0)) = R7;
+    goto L_C03BEDA;
+    L_C03BEDA:;
+    R4 = (0xC2A11CC);
+    R7 = (0x20);
+    if ((((*(int *)0xC2A11CC) & 0x20) != 0)) goto L_C03BEF0;
+    goto L_C03BEE4;
+    L_C03BEE4:;
+    if (((*(int *)((R4 + 0x8))) != 0)) goto L_C03BEFE;
+    goto L_C03BEEA;
+    L_C03BEEA:;
+    if ((((*(int *)((R4 + 0x4))) & R7) == 0)) goto L_C03BEFE;
+    goto L_C03BEF0;
+    L_C03BEF0:;
+    if (((int)(*(int *)((R5 + 0x0))) <= 0)) goto L_C03BEFE;
+    goto L_C03BEF6;
+    L_C03BEF6:;
+    *(unsigned int *)((R5 + 0x0)) = ((*(int *)((R5 + 0x0))) - 1);
+    R14 = ((R14 + 0x1));
+    goto L_C03BEFE;
+    L_C03BEFE:;
+    R7 = (0x40);
+    if ((((*(int *)((R4 + 0x0))) & 0x40) != 0)) goto L_C03BF12;
+    goto L_C03BF06;
+    L_C03BF06:;
+    if (((*(int *)((R4 + 0x8))) != 0)) goto L_C03BF22;
+    goto L_C03BF0C;
+    L_C03BF0C:;
+    if ((((*(int *)((R4 + 0x4))) & R7) == 0)) goto L_C03BF22;
+    goto L_C03BF12;
+    L_C03BF12:;
+    t32 = (int)(*(int *)((R5 + 0x0))) >= (int)(R6 - 1);
+    R6 = ((R6 - 1));
+    if (t32) goto L_C03BF22;
+    goto L_C03BF1A;
+    L_C03BF1A:;
+    *(unsigned int *)((R5 + 0x0)) = ((*(int *)((R5 + 0x0))) + 0x1);
+    R14 = ((R14 + 0x1));
+    goto L_C03BF22;
+    L_C03BF22:;
+    if ((R14 == 0)) goto L_C03BF36;
+    goto L_C03BF26;
+    L_C03BF26:;
+    nlsndSeqRequest(0x504A9);
+    if ((R14 == 0)) goto L_C03BF36;
+    goto L_C03BF32;
+    L_C03BF32:;
+    R0 = (0x1);
+    goto L_C03BF38;
+    L_C03BF38:;
+    return R0;
+    L_C03BF36:;
+    R0 = (0x0);
+    goto L_C03BF38;
+}

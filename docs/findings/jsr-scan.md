@@ -26,7 +26,7 @@ The learning pilot created its benchmark after the original scan. Comparing only
 
 ## Linked byte check
 
-The byte report checks all 1,387 candidate spans below. A span runs from a function entry for the length in the first scan. A function can use a pool outside that span. Prefer complete code sections for integration.
+The [byte report](jsr-bytes.tsv) checks all 1,387 candidate spans below. A span runs from a function entry for the length in the first scan. A function can use a pool outside that span. Prefer complete code sections for integration.
 
 | Game | Equal spans without external addresses | Equal with inferred addresses | Different | Entire code sections equal | Section bytes |
 |---|---:|---:|---:|---:|---:|

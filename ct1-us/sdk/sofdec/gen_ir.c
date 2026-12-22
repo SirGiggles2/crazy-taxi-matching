@@ -1,0 +1,168 @@
+/* Straight-line functions with calls and guards (batch gen_ir): generated from the code and checked by tests. Calls are
+   to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
+
+int mwRnaErrCallFunc(int, ...);
+int mwRnaSetBitPerSmpl(int, int);
+int mwRnaSetSfreq(int, int);
+int mwRnaSetStmHdInfo(int a4, int a5, int a6);
+struct o40_int { char p[0x40]; int v; };
+struct o44_int { char p[0x44]; int v; };
+struct o48_int { char p[0x48]; int v; };
+struct o60_uint { char p[0x60]; unsigned int v; };
+struct o64_uint { char p[0x64]; unsigned int v; };
+struct o68_uint { char p[0x68]; unsigned int v; };
+struct o6C_uint { char p[0x6C]; unsigned int v; };
+struct o70_uint { char p[0x70]; unsigned int v; };
+struct o7C_uint { char p[0x7C]; unsigned int v; };
+struct o80_uint { char p[0x80]; unsigned int v; };
+
+
+int mwRnaSetStmHdInfo(int a4, int a5, int a6)
+{
+    int t1;
+    int t2;
+    int t3;
+    int t4;
+    int t5;
+    int t6;
+    int t7;
+    int t8;
+    int t9;
+    int t11;
+    int t12;
+    int t13;
+    int t14;
+    int t15;
+    int t16;
+    int t17;
+    int t18;
+    int t19;
+    int t20;
+    int t21;
+    int t22;
+    int t23;
+    int t24;
+    int t25;
+    int t26;
+    int t27;
+    int t28;
+    int t29;
+    int t30;
+    int t31;
+    int t32;
+    int t33;
+    int t34;
+    int t35;
+    int t36;
+    int t37;
+    int t38;
+    int t39;
+    int t40;
+    int t41;
+    int t43;
+    int t45;
+    int t46;
+    int t47;
+    int t48;
+    int t49;
+    int t50;
+    int t51;
+    int t52;
+    int t53;
+    int t60;
+    int stk[18] = {0};
+    int R1008;
+    int R1012;
+    int R1016;
+
+    R1008 = *(int *)((int)stk + 8);
+    R1012 = *(int *)((int)stk + 12);
+    R1016 = *(int *)((int)stk + 16);
+
+    *(unsigned int *)(((int)stk + 36)) = a5;
+    R1008 = a6;
+    if (a4 == 0) {
+        t60 = mwRnaErrCallFunc(0xC176680);
+    } else {
+        t1 = *(int *)((a4 + 0x38));
+        R1012 = t1;
+        t2 = *(int *)((t1 + 0x0));
+        t3 = *(int *)(((int)stk + 36));
+        t4 = (((struct o44_int *)(t2))->v);
+        t5 = ((int (*)(int, int, int, int))(t4))(t1, 0x4, t3, 0x0);
+        t6 = *(int *)((a4 + 0x38));
+        R1012 = t6;
+        t7 = *(int *)((t6 + 0x0));
+        t8 = R1008;
+        t9 = (((struct o48_int *)(t7))->v);
+        t60 = ((int (*)(int, int, int, int))(t9))(t6, 0x4, t8, (((int)stk + 8) + 0x24));
+        t11 = R1008;
+        t12 = *(int *)((t11 + 0x0));
+        if ((int)t12 > 0) {
+            t13 = *(int *)((a4 + 0x38));
+            R1008 = t13;
+            t14 = *(int *)((t13 + 0x0));
+            t15 = *(int *)((t14 + 0x30));
+            t16 = ((int (*)(int))(t15))(t13);
+            R1012 = t16;
+            t17 = *(int *)((a4 + 0x38));
+            R1008 = t17;
+            t18 = *(int *)((t17 + 0x0));
+            t19 = *(int *)((t18 + 0x28));
+            t20 = ((int (*)(int))(t19))(t17);
+            *(unsigned int *)(((int)stk + 48)) = t20;
+            t21 = *(int *)((a4 + 0x38));
+            R1008 = t21;
+            t22 = *(int *)((t21 + 0x0));
+            t23 = *(int *)((t22 + 0x38));
+            t24 = ((int (*)(int))(t23))(t21);
+            R1008 = t24;
+            *(unsigned int *)(((int)stk + 36)) = (((int)stk + 8) + 0x2C);
+            t25 = *(int *)((a4 + 0x38));
+            *(unsigned int *)(((int)stk + 40)) = t25;
+            t26 = *(int *)((t25 + 0x0));
+            t27 = (((struct o40_int *)(t26))->v);
+            t28 = ((int (*)(int, int))(t27))(t25, 0x0);
+            *(unsigned int *)(((((int)stk + 8) + 0x2C) + 0x0)) = t28;
+            *(unsigned int *)(((int)stk + 40)) = (((int)stk + 8) + 0x30);
+            t29 = *(int *)((a4 + 0x38));
+            R1016 = t29;
+            t30 = *(int *)((t29 + 0x0));
+            t31 = (((struct o40_int *)(t30))->v);
+            t32 = ((int (*)(int, int))(t31))(t29, 0x1);
+            *(unsigned int *)(((((int)stk + 8) + 0x30) + 0x0)) = t32;
+            t33 = *(int *)((a4 + 0x38));
+            R1016 = t33;
+            t34 = *(int *)((t33 + 0x0));
+            t35 = (((struct o48_int *)(t34))->v);
+            t36 = ((int (*)(int, int, int, int))(t35))(t33, 0x0, (((int)stk + 8) + 0x14), (((int)stk + 8) + 0x18));
+            t37 = *(int *)((a4 + 0x38));
+            R1016 = t37;
+            t38 = *(int *)((t37 + 0x0));
+            t39 = (((struct o48_int *)(t38))->v);
+            t40 = ((int (*)(int, int, int, int))(t39))(t37, 0x3, (((int)stk + 8) + 0xC), (((int)stk + 8) + 0x10));
+            t41 = R1012;
+            mwRnaSetBitPerSmpl(a4, t41);
+            t43 = *(int *)(((int)stk + 48));
+            mwRnaSetSfreq(a4, t43);
+            t45 = R1008;
+            (((struct o60_uint *)(a4))->v) = t45;
+            t46 = *(int *)(((int)stk + 36));
+            t47 = *(int *)((t46 + 0x0));
+            (((struct o64_uint *)(a4))->v) = t47;
+            t48 = *(int *)(((int)stk + 40));
+            t49 = *(int *)((t48 + 0x0));
+            (((struct o68_uint *)(a4))->v) = t49;
+            t50 = *(int *)(((int)stk + 28));
+            (((struct o6C_uint *)(a4))->v) = t50;
+            t51 = *(int *)(((int)stk + 32));
+            (((struct o70_uint *)(a4))->v) = t51;
+            t52 = *(int *)(((int)stk + 20));
+            (((struct o7C_uint *)(a4))->v) = t52;
+            t53 = *(int *)(((int)stk + 24));
+            (((struct o80_uint *)(a4))->v) = t53;
+            t60 = 0x80;
+        }
+    }
+    return t60;
+}

@@ -1,0 +1,4 @@
+/* @unit 0C145AE0-0C145C88 +r13 +sa2sdkflags +res00 +csym=- +dsym=- +abs=__BSG_BGN=0C16DC5C,__BSG_END=0C16DC68,__B_BGN=0C096BE4,__B_END=0C096BF0,__DSGLH_BGN=0C16DC34,__DSG_BGN=0C16DC4C,__DSG_END=0C16DC58,__DSG_ROM=0C16DC44,__D_BGN=0C096BD0,__D_END=0C096BDC,__D_ROM=0C096BC8,__POSTSG_BGN=0C096BFC,__POSTSG_END=0C096C00,__POST_BGN=0C096C0C,__POST_END=0C096C10,__PRESG_BGN=0C096BF4,__PRESG_END=0C096BF8,__PRE_BGN=0C096C04,__PRE_END=0C096C08,___0ShinobiVersion=0C16DDD0,_main=0C01B214,_ovMdlDeleteTbl=0C147FA6,_ovMdlEntryTbl=0C147F4E +inc=sdk_sa2/sdk/include +inc=sdk_sa2/sdk */
+/* sdk/shinobi/strt2.c from reshaped's Sonic Adventure 2 decomp, unchanged (sdk_sa2/ORIGIN.md). Built with SA2's route for it:
+   SHC 5.1 R13, -cpu=sh4 -endian=little -fpu=single -round=nearest -define=DREAMCAST -size -macsave=0. The C, D and B sections stay where the original link put them (+csym/+dsym/+bsym). */
+#include "shinobi/strt2.c"

@@ -6,7 +6,7 @@ set -euo pipefail
 G="${1:?usage: workspace.sh ct1|ct2}"
 R="$(pwd)"; W="${SHCWORK:-$HOME/shcmatch-work}"
 case "$G" in
-  ct1) D="$R/crazy-taxi-decomp"; EXE="$D/us_1ST_READ.BIN"; MAP="$R/tools/usport/out/ct1/eu2us.tsv";;
+  ct1) if [ -d "$R/ct1-us" ]; then D="$R/ct1-us"; EXE="$D/1ST_READ.BIN"; MAP=""; else D="$R/crazy-taxi-decomp"; EXE="$D/us_1ST_READ.BIN"; MAP="$R/tools/usport/out/ct1/eu2us.tsv"; fi;;
   ct2) D="$R/ct2-us"; EXE="$D/1ST_READ.BIN"; MAP="$R/tools/usport/out/eu2us.tsv";;
   *) echo "game must be ct1 or ct2"; exit 1;;
 esac
@@ -15,7 +15,7 @@ cp -r "$D/tools" "$D/src" "$D/BASE" "$O/"
 cp "$EXE" "$O/1ST_READ.BIN"
 # GCC-only line (__attribute__((...)) before a global): SHC cannot parse it. Stripped in this private copy only.
 sed -i -E 's/__attribute__\(\((weak, )?section\("[^"]*"\)\)\) ?//' "$O"/src/*.c
-if [ "$G" = ct2 ]; then
+if [ "$G" = ct2 ] || [ -z "$MAP" ]; then
   # ct2-us/functions.txt is at US addresses (tools/shcmatch/ct2ustable.py: map rows checked against the US bytes,
   # ct2-pinned.txt, the matched units' own lines).
   grep '^F ' "$D/functions.txt" > "$O/functions.txt"

@@ -48,16 +48,15 @@ if __name__ == '__main__':
     args = parser.parse_args()
     if args.include_recipes and args.game != 'ct1':
         parser.error('standalone recipes are only available for CT1')
-    root = args.root or ('ct2-us' if args.game == 'ct2' else 'build/ct1-us-match')
+    root = args.root or ('ct2-us' if args.game == 'ct2' else 'ct1-us' if Path('ct1-us').is_dir() else 'build/ct1-us-match')
     if not (Path(root) / 'src').is_dir():
         parser.error(f'no src directory in {root}')
     built, retail = Path(root) / 'build' / 'out.bin', Path(root) / '1ST_READ.BIN'
-    if args.game == 'ct2' and not (built.is_file() and retail.is_file() and built.read_bytes() == retail.read_bytes()):
+    if not (built.is_file() and retail.is_file() and built.read_bytes() == retail.read_bytes()):
         parser.exit(1, '[ERROR] no count: build/out.bin is missing or differs from 1ST_READ.BIN. Bytes count only after MATCH.\n')
-    if args.game == 'ct2':
-        newer = [str(f) for f in (Path(root) / 'src').rglob('*.c') if f.stat().st_mtime > built.stat().st_mtime]
-        if newer:
-            parser.exit(1, '[ERROR] no count: %s changed after the last finished build. Build again first.\n' % newer[0])
+    newer = [str(f) for f in (Path(root) / 'src').rglob('*.c') if f.stat().st_mtime > built.stat().st_mtime]
+    if newer:
+        parser.exit(1, '[ERROR] no count: %s changed after the last finished build. Build again first.\n' % newer[0])
     size = FILE_SIZE if args.game == 'ct2' else 1468208
     ranges = units(root)
     if args.include_recipes:

@@ -1,0 +1,105 @@
+/* Small functions in the gaps between proven ones: empty bodies and constants. */
+
+
+void Psg_SetPosPtr(int a, float *v);
+int GetCollision2D(int a, float b);
+void FUN_0c070aa6(void);
+
+void Psg_SetPosVal(int a, float x, float y, float z)
+{
+    float v[3];
+
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+    Psg_SetPosPtr(a, v);
+}
+
+
+int CheckClippingProject3D(float *v, float k)
+{
+    float a;
+
+    a = v[0] < 0.0f ? -v[0] : v[0];
+    return (k * *(float *)0xC13EEC0 - v[2]) > a * *(float *)0xC13EEC4;
+}
+
+void exec_GameSystem(void)
+{
+    void (*f)(void);
+
+    f = ((void (**)(void))0xC08AF88)[*(int *)0xC1EE7EC % 3];
+    if (f != 0) {
+        f();
+    }
+}
+
+
+int pedCarNotInSubway(void)
+{
+    int *hit;
+
+    hit = (int *)GetCollision2D(0xC1790CC + 120, 20.0f);
+    return hit[7] != 21;
+}
+
+typedef struct {
+    int a;
+    int b;
+    int c;
+} Vec12;
+
+typedef struct {
+    short a;
+    short b;
+    short c;
+} Angles6;
+
+int CheckSetDrive(int, int);
+
+int BupProgressCallback(int a, int b, int c, int d)
+{
+    int *e;
+
+    e = (int *)(0xC291E50 + (short)((short)a * 76));
+    e[2] = c;
+    e[3] = d;
+    e[4] = b;
+    if (b == 1) {
+        CheckSetDrive(a, b);                                 /* the drive and the operation, as the library gave them */
+    }
+    return 0;
+}
+
+void camSave(void)
+{
+    *(int *)0xC2AD550 = *(int *)0xC179860;
+    *(Vec12 *)0xC2AD554 = *(Vec12 *)0xC179840;
+    *(Vec12 *)0xC2AD560 = *(Vec12 *)0xC17984C;
+    *(Angles6 *)0xC2AD56C = *(Angles6 *)0xC179858;
+}
+
+typedef struct {
+    int v[2];
+} Words2;
+
+typedef struct {
+    int v[7];
+} Words7;
+
+void KyaCamera(int a)
+{
+    Words2 t;
+
+    t = *(Words2 *)0xC0D5278;
+    ((void (*)(int, int *))t.v[a])(a, t.v);
+}
+
+void psgCallEnter(int a, int b, int c)
+{
+    Words7 t;
+
+    t = *(Words7 *)0xC0D5A98;
+    ((void (*)(int, int, int *))t.v[b])(a, c, t.v);
+}
+

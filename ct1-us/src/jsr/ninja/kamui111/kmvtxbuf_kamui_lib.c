@@ -1,0 +1,3 @@
+/* @unit 0C149180-0C14AA64 +r13 +jsrkamuiflags +bsym=0C2B60E0 +csym=0C1729F0 +dsym=0C175804 +abs=_kmActivateFrameBuffer=0C157FB6,_kmCreateFrameBufferSurface=0C1574E0,_kmiDMAtoTARequest=0C153280,_kmiDeviceExtension=0C2E7B1C,_kmiFBfreeEx=0C153FA0,_kmiFBinit=0C1537C0,_kmiGetDisplayData=0C1576C0,_kmiGetProfileInt=0C156100,_kmiGlobalWork=0C176084,_kmiMemCopy4=0C15661E,_kmiMemCopy8=0C156600,_kmiQueryFinishDMA=0C1535D8,_kmiReadRegister=0C1578B6,_kmiSetTAEnvironment=0C15CF06,_kmiTAallocEx=0C153B20,_kmiWriteRegister=0C157884 +inc=sdk_jsr/sdk/sofdec +inc=sdk_jsr/sdk/shinobi +inc=sdk_jsr/sdk +inc=sdk_jsr/sdk/include */
+/* reshaped Jet Set Radio, see sdk_jsr/ORIGIN.md. */
+#include "ninja/kamui111/kmvtxbuf_kamui_lib.c"

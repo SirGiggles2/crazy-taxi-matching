@@ -1,0 +1,93 @@
+/* Straight-line functions with calls and guards (batch gen_zz): generated from the code and checked by tests. Calls are
+   to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
+
+int BupSave(int, int, int, int);
+int buCalcBackupFileSize(int, int, int);
+int buMakeBackupFileImage(int, int);
+int buStat(int);
+int memmove(int, int, int);
+int memset(int, int, int);
+int nlFree(int);
+int nlMalloc(int);
+int strcpy(int, int);
+int MakeBackupHeadInfo(int a4, int a5, int a6, int a7);
+
+int MakeBackupHeadInfo(int a4, int a5, int a6, int a7)
+{
+    int t5;
+    int t8;
+    int t9;
+    int t13;
+    int t18;
+    int stk[33];
+
+    int R0;
+    int R2;
+    int R3;
+    int R4;
+    int R5;
+    int R6;
+    int R7;
+    int R11;
+    int R12;
+    int R13;
+    int R14;
+    int T_;
+    R4 = a4;
+    R5 = a5;
+    R6 = a6;
+    R7 = a7;
+    L_C03AF70:;
+    *(unsigned int *)(((int)stk + 8)) = R5;
+    *(unsigned int *)(((int)stk + 4)) = R6;
+    *(unsigned int *)(((int)stk + 12)) = R7;
+    memset((((int)stk + 4) + 0xC), 0x0, 0x60);
+    strcpy((((int)stk + 4) + 0xC), 0xC09DB5C);
+    strcpy((((int)stk + 4) + 0x1E), 0xC09DB6C);
+    memmove((((int)stk + 4) + 0x40), 0xC0EEC73, 0x10);
+    *(unsigned int *)(((int)stk + 84)) = 0xC0EEC83;
+    *(unsigned int *)(((int)stk + 88)) = 0xC0EECA3;
+    *(unsigned short *)(((int)stk + 92)) = 0x3;
+    *(unsigned short *)(((int)stk + 94)) = 0x2;
+    *(unsigned int *)(((int)stk + 96)) = 0x0;
+    *(unsigned short *)(((int)stk + 100)) = 0x0;
+    *(unsigned int *)(((int)stk + 104)) = (*(int *)(((int)stk + 4)));
+    t5 = *(int *)(((int)stk + 12));
+    *(unsigned int *)(((int)stk + 108)) = t5;
+    t8 = buCalcBackupFileSize((unsigned short)(*(short *)(((int)stk + 92))), (unsigned short)(*(short *)(((int)stk + 100))), t5);
+    *(unsigned int *)(((int)stk + 4)) = t8;
+    t9 = nlMalloc(((t8 << 8) << 1));
+    R13 = (R4);
+    R14 = (t9);
+    if ((t9 == 0)) goto L_C03B028;
+    goto L_C03B004;
+    L_C03B004:;
+    t13 = buMakeBackupFileImage(R14, (((int)stk + 4) + 0xC));
+    R12 = (0xC02948C);
+    R7 = (t13);
+    if (((int)t13 <= 0)) goto L_C03B024;
+    goto L_C03B016;
+    L_C03B016:;
+    t18 = BupSave(R13, (*(int *)(((int)stk + 8))), R14, R7);
+    R4 = (t18);
+    if ((t18 == 0)) goto L_C03B02C;
+    goto L_C03B024;
+    L_C03B024:;
+    nlFree(R14);
+    goto L_C03B028;
+    L_C03B028:;
+    R0 = (0xFFFFFFFF);
+    goto L_C03B03C;
+    L_C03B03C:;
+    return R0;
+    L_C03B02C:;
+    R11 = (0xC150B14);
+    goto L_C03B02E;
+    L_C03B02E:;
+    if (((buStat(R13)) == -1)) goto L_C03B02E;
+    goto L_C03B036;
+    L_C03B036:;
+    nlFree(R14);
+    R0 = (0x0);
+    goto L_C03B03C;
+}

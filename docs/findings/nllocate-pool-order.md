@@ -23,7 +23,7 @@ Run in WSL from the project root. The verifier uses SHC and the pinned US execut
 python3 -I -B tools/shcmatch/exact/ct2/verify_nllocate.py
 ```
 
-Source: [nllocate.c](../../tools/shcmatch/exact/ct2/nllocate.c). The start is pinned for the two measured ranges. Earlier function addresses and bytes can differ.
+Source: nllocate.c. The start is pinned for the two measured ranges. Earlier function addresses and bytes can differ.
 
 ## Isolated matching tries
 
