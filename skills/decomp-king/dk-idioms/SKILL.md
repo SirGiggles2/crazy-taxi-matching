@@ -160,6 +160,11 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   - `if (a || b) return K;` <-> two ifs with the same return (nlCosec 4 -> 0, nlLog 2 -> 0);
   - `if (c) return A; return B;` <-> `if (c) return A; else return B;` (nlRoundUp 6 -> 0 with else, CT1 nlArcSec 4 -> 0 without);
   - `if (c) { body } return x;` <-> `if (!c) return x; body` (nlFloor 32 -> 0, nlSin 7 -> 0).
+- **An empty branch emits no code but moves r1-r3 for what follows**: `if (x == 0) {} else return;` instead of `if (x != 0) return;`, or a
+  `default: break;`. In CT1 Put_Pass_Time it took eight zero tests in a row from 12 wrong words to one register. 2026-12-22.
+- **Setting a variable inside the condition** fixes registers and pool order: `if (mode = CourseMode, mode == 0)` or `if ((mode = X) == 0)` instead of
+  `mode = X; if (mode == 0)` (InitEffect, exact, both games, 2026-12-22).
+- `if (++D > 100)` as `D = D + 1; if (D > 100)` (0C046466, 21 -> 0); separate ifs as an `else if` chain with returns (0C046724, 6 -> 0). 2026-12-22.
 
 ## Arithmetic and constants [arith] [float-lit]
 
@@ -181,8 +186,15 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   Sega's load and `fsub` order (nlLocate, CT2 grp_97, 2026-12-11).
 - **Chained `A = B = x`** to two fixed addresses gave Sega's one shared shift temp and store order; two separate
   statements did not (`QACR0 = QACR1 = p >> 24`, FUN_0c030f66 43 -> 29, 2026-12-11).
+- `x *= c;` instead of `x = x * c;`, and `sy = sx = v;` in Sega's store order, both move float registers. 2026-12-22.
+- `d + num` as `to - from + num` when `d` is only a shorthand (convergeRot 0 at once, 0C04707E 4 -> 0). 2026-12-22.
+- `/ 32768.0f` as `* 3.0517578125e-05f` (0C046498, 2 -> 0). Count shifts before reading a factor: three `shll2` and one `shll` are x128. 2026-12-22.
 
 ## Loops [loop]
+
+- **Two arrays cleared in one loop**: `do { a[i] = b[i] = 0; i++; } while (i < 4);` with both indexed. A pointer local for one of them loaded the two
+  addresses in the wrong order (CT2 InitEffect, 2 -> 0, 2026-12-22). CT1 matches with a plain `for`.
+- `x[++side & 1]` instead of `side++; x[side & 1]` (0C046D8C 153 -> 56, 0C046FDE 2 -> 0). Give each loop its own counter and pointer. 2026-12-22.
 
 - A plain `for (i = 0; i < 8; i++)` with no temp and no final `return` (FUN_0c05f834, FUN_0c058e82, wave 6).
 - A loop over a byte pointer with a plain `for` (FUN_0c07d298, wave 7).
@@ -214,8 +226,14 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   `v = *y; tx = ty; tx -= v;` in that order (HomingPosXY, 8 -> 0). 2026-12-22.
 - **Splitting `x = (float)n * size` into `x = (float)n; x *= size;`** moved two floats to Sega's registers (PutGridPoly, 170 -> 133,
   not finished, 2026-12-22).
+- `(*D).f` and `D[0].f` give a pointer different register priority. Try both. 2026-12-22.
+- Swap the order of two struct locals early: `VEC w, v;` for `VEC v, w;` took 0C04739A from 62 to 14 (codediff), while `fcmp` called it worse. 2026-12-22.
+- **Calls to a function in the same file, too far for `bsr`, load the address again each time.** An extern called three or more times is kept in a saved
+  register. So repeated loads of one callee mean it is in the same Sega file (road network, 2026-12-22).
 
 ## Compiler options [flags]
+
+- **Check `-extra=a=400` before rewording a CT1 function.** extRand had been given up on after 22 wordings; the option alone fixed it (2026-12-22).
 
 - **CT1 game code needs `-extra=a=400`** (undocumented SHC option): it puts a `nop` after every `mov Rm,r0`.
   Header: `/* @unit <start>-<end> -extra=a=400 */` (crazy-taxi-decomp/docs/engine.md "The compiler"; its exact psg.c
@@ -282,6 +300,10 @@ comment saying why it is there (`/* @hack pool: ... */`), and log it in the ledg
   matching CT2 Kamui code.
 
 ## Open (do not burn tries; log `open` and move on)
+
+- **Two float constants swapped between fr12 and fr13** (CT2 ExecEffect 0C02E7A6: `-0.4f` and `1.0f`; Put_Pass_Time 0C051E22: 252/255 and 143/255; 2026-12-22).
+  Everything else in both functions agrees. Tried without any effect: at least 1,800 and 2,200 automatic wordings (literal spellings, float locals and their order,
+  operand order, arm order, `switch`) and 16 option sets on 5.1r01, 5.1r03 and 5.0r32. The Crazy Taxi 1 versions match. Not tried: the functions earlier in the file.
 
 - **The nlPerspective family** (CT2 0C0745B0 and 0C074EB0; w5 and w6, about 175 tries, 2026-12-22): the wrong callee-saved register holds the nlTan, cosine and
   ArcTan pointers. Best so far 22, with a `#pragma inline` helper for `nlArcTan(1.0f / x)` in the else arm only. Not tried: a permuter that only adds,
