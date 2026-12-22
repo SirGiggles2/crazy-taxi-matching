@@ -20,6 +20,25 @@ description: Choose the next Crazy Taxi functions or units to match, ranked by e
 Refresh the score tables after any sweep or new matches; stale scores send workers to done work.
 For CT1, `unitscore-ct1.tsv` and `poolscan-ct1.tsv` may not exist yet: build them with dk-setup step 2.
 
+## Check the edges before assigning
+
+The queue's start and end are guesses. For each file check, with `shdis.py`:
+- **Code the table misses**: add up the sizes in `functions.txt`. If much of the range is not covered, there are unnamed functions in it
+  (0C076A20 listed 1 function; it holds at least 6 and runs past its listed end).
+- **Pools across the edge**: a `mov.l @(disp,pc)` that lands after the end, or one from before the start that lands inside, means the
+  real file is longer. Give the worker the bigger range.
+
+- Follow the code when you look for such loads. A plain scan also decodes pool data as `mov.l` and raises false alarms: the "5 loads past the end" of
+  0C074EB0 were data. 0C076A20, 0C074670 and 0C070E30 did have a wrong edge, and all four files had functions missing from the table (2026-12-22).
+- **Look for hand-written assembly inside the range** (`fschg`, `pref` between `ftrv`). C cannot make it, and SHC emits a `bra` only to a function in the same
+  file, so such a file cannot match from C alone (0C075580, called from 0C074E20). Do not assign it before the owner decides on `+asmfunc`.
+
+## Pick by bytes, not by count
+
+Most open bytes are in files of 2,000 to 8,000 bytes (56%, 2026-12-22); files under 600 bytes hold 9%. Prefer files of 1,500 to
+4,500 bytes made of many small functions, with no function over about 700 bytes, and with most of their bytes alike in the other game
+(`docs/findings/shared-code.tsv`): one solution then pays twice. A file counts only when every function in it is exact.
+
 ## Ranking (highest first)
 
 1. **Whole units close to an exact proof**. Use saved candidates and prioritize units that can verify the most bytes.

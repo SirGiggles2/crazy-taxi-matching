@@ -52,7 +52,17 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - A function-pointer cast turns `bsr` into `jsr` (wave 4). `bsr` only reaches functions in the same source file: if Sega
   has `bsr` and you have `jsr`, the callee belongs in your unit (`tools/shcmatch/groups.py`).
 
+- **Small structs by value** (2026-12-22, all first try): a function returning three shorts is `SVEC f(short, short, short)` with a
+  local and `return v;` (`_slow_mvn` through the hidden pointer on the stack); two vectors passed by value,
+  `f(VEC a, VEC b)`, give `mov r15,rN; add #N` (FUN_0c048f04, FUN_0c048f5e).
+- Two zero stores `x = 0.0f; z = 0.0f;` give an extra `fldi0`; `x = z = 0.0f;` does not (Current_to_Target_angleY).
+
 ## Return value and temps [no-temp]
+
+- **An expression written out at each use is not the same as a local**, and either can be Sega's: `ang >> 1` written out moved nlPerspective_L
+  124 -> 94, `(int)fov` in both calls nlPerspective 316 -> 306. Try both ways (not finished, 2026-12-22).
+- A big argument expression that reads a parameter: put it in a local first, `v = EXPR(p); g(v);`. It removes a dead stack save of the
+  parameter (Cosh, 13 -> 0, 2026-12-22).
 
 - A generated function that returns the value it just stored can be `void`: the int version left an extra
   `mov r0,r5` before `rts` (pedStand, wave 8).
@@ -63,6 +73,14 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - Do not end a void function with `return;` copied from Ghidra.
 
 ## Field and global access [field] [global-ptr]
+
+- A global struct as an array: `extern MSTACK D[]; D[0].cur` instead of `extern MSTACK D; D.cur` (four nlMake* functions in two files, 8/10/8/8 -> 0, 2026-12-22).
+- **Read a global struct by name, not through a pointer local**: `glob.x`, not `p = &glob; p->x` (Init_Ranking 38 -> 0, Put_Ranking_Header 4 -> 0, 2026-12-22).
+- A struct array as a plain table, `int tbl[n][3]` with `tbl[i][k]` (FUN_0c053c98, 28 -> 0, 2026-12-22).
+- `(i - 2) * 128 + C` instead of `i * 128 - 256 + C`; two adjacent tables as one, `tbl[i + 6]` (execAdvSprite, 138 -> 95 -> exact, 2026-12-22).
+- **Small float arrays are structs**: `float v[4]` as `struct { float x, y, z, w; }` (nlFastScreenPoint 22 -> 0, nlScreenPoint 59 -> 10, nlProjectScreen 75 -> 25),
+  `out[0]`, `out[1]` as `out->x`, `out->y` (nlProjectScreen 25 -> 0). 2026-12-22.
+- `if (x >= G.width) x = G.width;` with the global read twice, not through a `max` local (clip function 0C07528A, 214 -> same code, both games, 2026-12-22).
 
 - **CT1 workspace C holds JP/EU addresses**, not US (wave 8: game_p, gen_rb, gen_vb, gen_cm, gen_ot, gen_aht, gen_alr,
   gen_f; JP minus US was 0x2280, 0x22F8, 0x8A0). fcmp masks them. Take every address from `shdis.py --func`'s pool.
@@ -95,6 +113,11 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - A whole-word bit field (`unsigned int f : 32`) when Sega stores through a computed address
   (`mov.w off,r2; add rP,r2; mov.l rX,@r2`) (ct2-us AGENTS).
 
+- **Header words written through a stepped pointer**: `int *q = (int *)area; *q++ = 12; *q = v; q += 40; *q = 0;`. The
+  post-increment gives Sega's r3/r2; a separate `q++;` swaps them; struct members give no stepped address (MakeKyakuTakeArea,
+  12 -> 0, 2026-12-22).
+- `p->voice++` on a pointer to a 12-byte struct gives `add #12` (Voice_ExecuteChannel, first try, 2026-12-22).
+
 ## Store and load order [store-order] [reload]
 
 - Store the pointer back before the byte store, then read it again: `*(*(char **)G)++ = c; **(char **)G = 0;`
@@ -118,7 +141,28 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - **A dead `tst Rn,Rn` before a final store** = the same statement written in both arms of `if (Rn)`: SHC merges the
   arms and keeps the test (FUN_0c030f66, 166 -> 85, 2026-12-11).
 
+- **An explicit `default: break;` as the last label of a switch** changes the registers of the loads after the switch: with
+  it Sega's r3, r2, r2, without it r2, r3, r3 (Voice_Request, CT2 0C059520, 2026-12-22).
+- **`if (a) X; else { if (b) X; else Y; }` instead of `if (a || b) X; else Y;`**: the float constant moved from fr3 to
+  Sega's fr5, and SHC still merges the two X arms (MakeKyakuTakeArea, 22 -> 12, 2026-12-22).
+
+- `if (a && b)` <-> nested ifs: try both. Nested won in FUN_0c053158 (63 -> 51), `&&` in Put_Ranking (314 -> 234). 2026-12-22.
+- **A separate `if (...) return` restarts SHC's r3/r2 (fr3/fr2) choice; `||` and `else` go on with it.** This explained most register-only
+  differences in the nl math library (CT2 0C070E30, 38 functions, 2026-12-22). So try, both ways:
+  - `if (a || b) return K;` <-> two ifs with the same return (nlCosec 4 -> 0, nlLog 2 -> 0);
+  - `if (c) return A; return B;` <-> `if (c) return A; else return B;` (nlRoundUp 6 -> 0 with else, CT1 nlArcSec 4 -> 0 without);
+  - `if (c) { body } return x;` <-> `if (!c) return x; body` (nlFloor 32 -> 0, nlSin 7 -> 0).
+
 ## Arithmetic and constants [arith] [float-lit]
+
+- `x = x - f*A + f*B;` as `x -= f*A; x += f*B;` gives Sega's `fmac` (nlSinfReduce, 8 -> 0, 2026-12-22).
+- `t / (y + 1) + C` as `y += 1; t /= y;` in their own statements (nlArcTan, 45 -> 0, 2026-12-22).
+- `*p = (*p & A) | B;` as `*p &= A; *p |= B;` with the other operand in a local (nlLdexpf, 58 -> 36, 2026-12-22).
+- `x <= 0.0f` is one compare, or two when Sega wrote `x < 0` and `x == 0` apart (nlLog, 2026-12-22).
+- The place of a float parameter in the prototype counts: before the pointers (nlScreenPoint, 10 -> 0), or third (Put_Motion2D, 2 -> 0). Try every place. 2026-12-22.
+- `unsigned short` angle variables passed to an `int` parameter (four functions of CT2 0C0534D8, 7 -> 0, 2026-12-22).
+- `w = width(s);` alone in a float local before the arithmetic (Init_Adv_Global_Parm 91 -> 0, FUN_0c053456 11 -> 0, 2026-12-22).
+- Absolute value is `_builtin_fabsf(x)`, not `fabsf(x)` (US_0c074790, 27 -> 0, 2026-12-22).
 
 - Plain signed `/ 2` matched the `shar/addc` sequence; an unsigned shift trick did not (pilot 1).
 - Write floats as float literals so SHC puts them in the function's own pool (pilot 1).
@@ -135,12 +179,31 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - A loop over a byte pointer with a plain `for` (FUN_0c07d298, wave 7).
 - Our generated byte-copy loops are often struct copies (see Struct copies).
 
+- `if (x == K) continue;` instead of `if (x != K) { ... }` around the rest of a loop body (Put_Ranking, 234 -> 146 changed instructions, 2026-12-22).
+- Set a stepped pointer right before the `for` (FUN_0c052fcc, 44 -> 0, 2026-12-22).
+- Try a plain `for` first: nlTan went 23 -> 0 with it (together with its return shape, 2026-12-22). The next one is for when it fails.
+- **Sega enters the loop with a `bra` to a test at the bottom, and `i * K` stays a `mul.l`**: `i = 0; goto test; do { ...
+  test: ; } while (i < 12);`. Plain `for`, `while` and an all-goto loop did not give it (MakeKyakuTakeArea, 67 -> 26, 2026-12-22).
+- Loop steps come out in reverse: `i++; p++;` gives the `add` of `p` first (MakeKyakuTakeArea, 2026-12-22).
+- Use the literal bound in the store and in the test, not a variable `n` (MakeKyakuTakeArea, 24 -> 22, 2026-12-22).
+- `for (i = 0; i <= 255; i++) tab[i] = len;` gives a stepped pointer with `cmp/hi` (FUN_0c048ff8, first try, 2026-12-22).
+
 ## Locals and registers [scope]
 
 - A block-scoped temporary can stay in a register where a function-scoped one spills (ct2-us AGENTS).
-- Local declaration order does not change stack slots; if/else order does (ct2-us AGENTS).
+- Local declaration order does not change stack slots; if/else order does (ct2-us AGENTS). **Not so for float locals**: their order changed the
+  score and which value stays in a register (nlPerspective_L 52 -> 66, nlPerspectiveX 243 -> 254, 2026-12-22).
+- Order of initialised locals counts: `int i = 1` before `float s = 0.0f` (nlLog, 6 -> 2, 2026-12-22).
 - **A float local can cost a register**: `f += off` made SHC keep a third address in a register; writing the
   `(float)(w * a4)` conversion inside each branch kept Sega's two (nlLocate, 2026-12-11).
+
+- **Start every rewrite of generated C by dropping `register` from the locals**: it brought 578 functions closer, more than
+  any other rule (learn-step2.md, 2026-12-22).
+- **Changing a parameter instead of using a new local** decides float registers: `v = *x; target -= v; v += target * rate;
+  *x = v;` gives `fmac` with the difference in fr0; `v += (target - v) * rate` puts the rate there (FUN_0c048fd6, 4 -> 0).
+  `v = *y; tx = ty; tx -= v;` in that order (HomingPosXY, 8 -> 0). 2026-12-22.
+- **Splitting `x = (float)n * size` into `x = (float)n; x *= size;`** moved two floats to Sega's registers (PutGridPoly, 170 -> 133,
+  not finished, 2026-12-22).
 
 ## Compiler options [flags]
 
@@ -163,6 +226,9 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   functions, 5.0r26/r28 lose 52. Every `-extra` value that changes game code makes it worse; `a=1000` is not Sega's
   (retail loads 16-bit constants from pools 1,631 times). The old "r04-r13 lost 58" came from failed compiles
   (r04-r13 at `-size` write nothing for `gen_a.c`) and from `hyb/shc-v5.1r13` being 5.0r32 (fetch.sh bug, fixed).
+- **`-macsave=1` shows only in functions that use MACL**: `sts.l macl,@-r15` anywhere in a file means the whole file was built with it.
+  123 open CT2 functions have it and none of our old C did. Needed by 0C066234, 0C02D750 and CT1 0C034EC8 (2026-12-22).
+  CT2 game files usually want `+res00` as well.
 - **CT2 `nl*` library (0C07A000-0C080000): `-extra=a=400` per unit, only where retail shows it.** 42 of 92
   `mov Rm,r0` there have the `nop`; game code 1 of 535; 0C080000 up 0 of 501. Decide per unit from the retail scan.
 - **Hidden `-extra` keys** (reshaped's SA docs, collected in ct2-hidden-options.md): reg, temp, asm, pep, gen, back,
@@ -173,6 +239,19 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - **Katana SDK code: use reshaped's SA2 routes, not ours.** SA2 builds SDK C with real 5.1r13: `-size` (most),
   Kamui `-speed -noloop -extra=a=800`, backup `-optimize=0`. See dk-sweeps and
   [sa2-sdk-vs-ct2](../../../docs/findings/sa2-sdk-vs-ct2.md).
+
+- **CT1 game code: try `+r01` (SHC 5.1r01) and `-round=zero` first.** Over 1,176 open CT1 functions 5.1r01 beats 5.1r03 on 55, loses on 9, and loses no
+  score-0 function (-837 points; 5.0r32: 83 better, 190 worse, 5 zeros lost). The sign in Sega's code: an array offset is narrowed,
+  `shll2 rN` ... `exts.b rN,rN` or `extu.b`; in a probe 5.1r03 to r13 never did that. It narrows by the declared array size, so give tables their real size
+  (`tbl[2]`, not `tbl[]`). Needed by CT1 0C0568A4 and 0C057E24; four files beside them match with either. The guide for CT2 (5.1r03) does not
+  change. `build.sh` needs `SDK_R01_PATH` in `ct1-us/.env` (start.sh writes it). `fcmp.py` follows `+r01` and `+r32` too. 2026-12-22.
+- **CT1's nl math library is SHC 5.0r31 or r32, not 5.1r03, with `-round=zero`**: `+r32 -align16 -macsave=1 -round=zero` (CT1 0C074860, same output
+  from both, 2026-12-22). With 5.1r03 17 of 38 functions matched, with 5.0r32 26, before any CT1 edits. Signs: 2.0 and -1.0 come from the pool instead of
+  `fldi1` + `fadd` or `fneg`, and pool constants are cut off, not rounded (pi*2 = 40C90FDA). Exact constants then need all their digits
+  (`1.57080078125f`). Run
+  `python3 tools/shcmatch/whichshc.py ct1 <start> <end>` before the first try: it finds these signs in Sega's code. In CT1 every game function with a sign
+  looks like 5.1, and 21 of 24 in 0C074000-0C07C000 look like 5.0 (nlLUDecomp, nlMirrorDouble and nlRotateV look like 5.1). In CT2 only 0C079000-0C07B000 (the nlMv file)
+  looks like 5.0: 4 functions, not compiled yet.
 
 ## Pool placement [pool-place]
 
@@ -193,6 +272,14 @@ comment saying why it is there (`/* @hack pool: ... */`), and log it in the ledg
   matching CT2 Kamui code.
 
 ## Open (do not burn tries; log `open` and move on)
+
+- **The nlPerspective family** (CT2 0C0745B0 and 0C074EB0; w5 and w6, about 175 tries, 2026-12-22): the wrong callee-saved register holds the nlTan, cosine and
+  ArcTan pointers. Best so far 22, with a `#pragma inline` helper for `nlArcTan(1.0f / x)` in the else arm only. Not tried: a permuter that only adds,
+  removes and reorders float locals.
+
+- **A parameter saved on the stack and copied to r6 before the call**: Sega does `mov r4,r6` first, SHC stores r4 and reloads it
+  (HomingPos1, CT2 0C048DB0, 4 words, both games; 41 variants, 2026-12-22). Closest: `p = pos; q = p;` gives the early copy but
+  keeps `pos` in r14. The rest of 0C048D0C is exact.
 
 - **Mixed group units move the shared pool**: matching Drv_CallActionStart (small_c) moved the unit's pool into
   carSpeedGripScale (36 to 79). small_c mixes functions of different Sega files. Use units from

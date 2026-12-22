@@ -51,6 +51,9 @@ Do not commit. Do not edit ct2-us/src or crazy-taxi-decomp. Create your private 
 Deliver: the dk-match report, with the full path of your final C file.
 ```
 
+If the wave needs separate project copies, make one per worker, set the git name there, and rebuild every result from a clean clone before
+it counts. `build.sh` can hang inside wibo: run it under `timeout`.
+
 ## Report to the owner
 
 - Skill fixes made this wave (one line each).
