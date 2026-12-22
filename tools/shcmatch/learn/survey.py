@@ -56,7 +56,7 @@ def open_functions():
                 core.guard(fn)
             except core.Locked:
                 continue
-            o = img.code(a, size)
+            o = core.sega(fn)[0]
             out.append((u, fn, r['fns'][fn], o, s, core.spots(r['fns'][fn], o)))
     return fs, out
 

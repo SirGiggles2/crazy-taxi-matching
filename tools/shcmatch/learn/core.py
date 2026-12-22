@@ -55,12 +55,119 @@ class Image:
         return tuple(ws[:n])
 
 
+def flow(ws):
+    """The instructions a function can reach, in address order, without its literal pools. None when it jumps through a table.
+
+    Image.code() stops at the first pool, so everything after a pool in the middle was invisible and our longer code always
+    looked wrong. Both sides go through this, so the two streams are cut the same way."""
+    seen, todo, n = set(), [0], len(ws)
+    while todo:
+        j = todo.pop()
+        while 0 <= j < n and j not in seen:
+            seen.add(j)
+            w = ws[j]
+            if w & 0xF0FF in (0x0023, 0x0003):                       # braf (a table) and bsrf (a call)
+                if w & 0xF0FF == 0x0023:
+                    return None
+            if w >> 8 in (0x89, 0x8B, 0x8D, 0x8F):                   # bt bf bt/s bf/s
+                d = w & 0xFF
+                todo.append(j + 2 + (d - 0x100 if d & 0x80 else d))
+            elif w >> 12 == 0xA:                                     # bra
+                d = w & 0xFFF
+                seen.add(j + 1)
+                todo.append(j + 2 + (d - 0x1000 if d & 0x800 else d))
+                break
+            elif w == 0x000B or w & 0xF0FF == 0x402B or w == 0x002B:  # rts, jmp, rte
+                seen.add(j + 1)
+                break
+            j += 1
+    return [ws[j] for j in sorted(seen) if j < n]
+
+
+def effects(ws):
+    """(calls, stores outside the stack)."""
+    calls = sum(w & 0xF0FF in (0x400B, 0x402B, 0x0003) or w >> 12 == 0xB for w in ws)
+    st = 0
+    for w in ws:
+        t, rn, lo = w >> 12, w >> 8 & 15, w & 15
+        st += rn != 15 and (t == 1 or t == 2 and lo < 3 or t == 0 and lo in (4, 5, 6) or t == 15 and lo in (7, 10)) \
+            or w >> 8 in (0xC0, 0xC1, 0xC2) or w >> 8 in (0x80, 0x81) and w >> 4 & 15 != 15
+    return calls, st
+
+
+def lost(before, after, orig):
+    """True when a rewrite dropped a call or a store that Sega has: a better score that way is not progress."""
+    return any(a < b and a < o for b, a, o in zip(effects(before), effects(after), effects(orig)))
+
+
 def ct2_image():
     return Image(os.path.join(WS, '1ST_READ.BIN'), int(open(os.path.join(WS, 'BASE')).read().strip(), 16))
 
 
 def ct1_image():
     return Image(os.path.join(REPO, 'crazy-taxi-decomp', 'us_1ST_READ.BIN'), 0x0C010000)
+
+
+def ct2_words(fn, _c={}):
+    """All of Sega's words for one function, pools included."""
+    if not _c:
+        _c['img'], _c['fns'] = ct2_image(), ct2_functions()
+    a, size = _c['fns'][fn]
+    off = a - _c['img'].base
+    return struct.unpack_from('<%dH' % (max(0, min(size, len(_c['img'].data) - off)) // 2), _c['img'].data, off)
+
+
+def sega(fn, _c={}):
+    """(instructions, whole): whole is False for a jump-table function, where only the part up to the first pool is compared."""
+    if fn not in _c:
+        w = ct2_words(fn)
+        f = flow(w)
+        a, size = ct2_functions_cached()[fn]
+        _c[fn] = (tuple(f), True) if f is not None else (_image().code(a, size), False)
+    return _c[fn]
+
+
+def _image(_c=[]):
+    if not _c:
+        _c.append(ct2_image())
+    return _c[0]
+
+
+def ct2_functions_cached(_c=[]):
+    if not _c:
+        _c.append(ct2_functions())
+    return _c[0]
+
+
+def ours(fn, words):
+    f = flow(words) if sega(fn)[1] else None
+    return tuple(f) if f is not None else tuple(words)
+
+
+_dist = {}
+
+
+def distance(fn, mine):
+    """Instructions the two sides do not have in common, addresses masked, over the whole function."""
+    k = (fn, mine)
+    if k not in _dist:
+        a, b = mask(mine), mask(sega(fn)[0])
+        _dist[k] = len(a) + len(b) - 2 * sum(x[2] for x in difflib.SequenceMatcher(None, a, b, autojunk=False).get_matching_blocks())
+    return _dist[k]
+
+
+def judge(r):
+    """compile_unit's result with whole-function numbers: 'fns' without pools, 'score' as distance(). fcmp's own stay in 'fcmp'."""
+    if 'fcmp' in r:
+        return r
+    out = dict(r, fcmp=r['score'], fns={}, score={})
+    for fn, n in r['score'].items():
+        # fcmp prints no listing for a full match: what it compared is Sega's code up to the first pool
+        w = r['fns'].get(fn) or (_image().code(*ct2_functions_cached()[fn]) if n == 0 else None)
+        if w:
+            out['fns'][fn] = ours(fn, w)
+            out['score'][fn] = distance(fn, out['fns'][fn])
+    return out
 
 
 def ct2_functions():
@@ -151,6 +258,11 @@ def _dir():
 
 
 def compile_unit(text):
+    """Compile through the cache and judge whole functions."""
+    return judge(_compile(text))
+
+
+def _compile(text):
     """{'ok', 'fns': {name: [words]}, 'score': {name: n}, 'secs', 'cached'}; secs is the time of the real compile."""
     k = key(text)
     p = os.path.join(L, 'cache', k[:2], k + '.json')

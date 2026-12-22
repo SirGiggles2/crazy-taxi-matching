@@ -3,12 +3,18 @@
 
     python3 tools/shcmatch/learn/baseline.py       (WSL, repo root)
 """
-import concurrent.futures as CF, glob, os, time
+import concurrent.futures as CF, glob, os, re, time
 import core
 
 
+def scorable(text):
+    """False for a solved @unit that is only a wrapper around an SDK include: nothing is open there and the key cannot hold includes."""
+    return not (re.match(r'\s*/\*\s*@unit\s', text) and re.search(r'^\s*#\s*include', text, re.M))
+
+
 def files():
-    return {os.path.basename(p)[:-2]: open(p, encoding='latin1').read() for p in sorted(glob.glob(os.path.join(core.WS, 'src', '*.c')))}
+    fs = {os.path.basename(p)[:-2]: open(p, encoding='latin1').read() for p in sorted(glob.glob(os.path.join(core.WS, 'src', '*.c')))}
+    return {k: v for k, v in fs.items() if scorable(v)}
 
 
 def all_units(jobs=12):

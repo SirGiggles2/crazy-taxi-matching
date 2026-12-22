@@ -1,3 +1,5 @@
 {"t": "2026-12-22T00:09:51-06:00", "what": "sweep pilot1", "tries": 3358, "wall_s": 307, "compile_s": 2978, "ai_tokens": 0}
 {"t": "2026-12-22T00:15:10-06:00", "what": "sweep pilot2", "tries": 3583, "wall_s": 98, "compile_s": 158, "ai_tokens": 0}
 {"t": "2026-12-22T00:32:24-06:00", "what": "sweep pilot3", "tries": 3453, "wall_s": 36, "compile_s": 18, "ai_tokens": 0}
+{"t": "2026-12-22T11:54:41-06:00", "what": "sweep step2a", "tries": 14134, "wall_s": 837, "compile_s": 7150, "ai_tokens": 0}
+{"t": "2026-12-22T12:03:39-06:00", "what": "sweep step2b", "tries": 15089, "wall_s": 279, "compile_s": 1359, "ai_tokens": 0}
