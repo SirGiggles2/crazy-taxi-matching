@@ -78,4 +78,14 @@ one pass, one rule at a time from today's C):
 | split-sum | 0 | 0 | removed, in dk-idioms |
 
 Together 52 functions better, 283 score points, but 22 more difference spots (net). The removed two fit C written by hand; the generated C
-almost never has their shape. The practice benchmark has not been run with the new rules.
+almost never has their shape. 
+Practice benchmark at the end of round 2 (tag `round2`), beside `step2b` without the two new rules:
+
+| Set | step2b: better / at 0 / points / net spots | round2 |
+|---|---|---|
+| solved_test (105 tested) | 52 / 6 / 985 / -25 | 54 / 6 / 991 / -27 |
+| open_test (82 tested) | 50 / 1 / 818 / -91 | 50 / 1 / 821 / -95 |
+
+So the two new rules add almost nothing on unseen functions: 6 and 3 points, no new function at 0. The gain of round 2 came from fresh C.
+
+Round 2 workers: 16,540 exact bytes for 1,138,302 tokens, about 69,000 per 1,000 bytes (round 1: about 337,000). Main session tokens: unknown.

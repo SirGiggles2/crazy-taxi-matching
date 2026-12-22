@@ -14,3 +14,7 @@
 {"t": "2026-12-22T12:04:03-06:00", "tag": "step2b", "set": "solved_test", "side": "permute", "tested": 105, "compiles": 611, "better": 29, "at_zero": 0, "spots_fixed": -25, "points": 305}
 {"t": "2026-12-22T12:04:15-06:00", "tag": "step2b", "set": "open_test", "side": "rules", "tested": 82, "compiles": 494, "better": 50, "at_zero": 1, "spots_fixed": -91, "points": 818}
 {"t": "2026-12-22T12:04:15-06:00", "tag": "step2b", "set": "open_test", "side": "permute", "tested": 82, "compiles": 462, "better": 30, "at_zero": 0, "spots_fixed": -73, "points": 288}
+{"t": "2026-12-22T12:48:47-06:00", "tag": "round2", "set": "solved_test", "side": "rules", "tested": 105, "compiles": 716, "better": 54, "at_zero": 6, "spots_fixed": -27, "points": 991}
+{"t": "2026-12-22T12:48:47-06:00", "tag": "round2", "set": "solved_test", "side": "permute", "tested": 105, "compiles": 645, "better": 30, "at_zero": 0, "spots_fixed": -25, "points": 307}
+{"t": "2026-12-22T12:48:57-06:00", "tag": "round2", "set": "open_test", "side": "rules", "tested": 82, "compiles": 535, "better": 50, "at_zero": 1, "spots_fixed": -95, "points": 821}
+{"t": "2026-12-22T12:48:57-06:00", "tag": "round2", "set": "open_test", "side": "permute", "tested": 82, "compiles": 503, "better": 31, "at_zero": 0, "spots_fixed": -72, "points": 292}
