@@ -192,8 +192,8 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 
 ## Loops [loop]
 
-- **Two arrays cleared in one loop**: `do { a[i] = b[i] = 0; i++; } while (i < 4);` with both indexed. A pointer local for one of them loaded the two
-  addresses in the wrong order (CT2 InitEffect, 2 -> 0, 2026-12-22). CT1 matches with a plain `for`.
+- **Two arrays cleared in one loop**: index both, `for (i = 0; i < 4; i++) a[i] = b[i] = 0;`. A pointer local for one of them loaded the two addresses in the
+  wrong order (InitEffect, exact with a plain `for` in both games, 2026-12-22).
 - `x[++side & 1]` instead of `side++; x[side & 1]` (0C046D8C 153 -> 56, 0C046FDE 2 -> 0). Give each loop its own counter and pointer. 2026-12-22.
 
 - A plain `for (i = 0; i < 8; i++)` with no temp and no final `return` (FUN_0c05f834, FUN_0c058e82, wave 6).
