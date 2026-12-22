@@ -3,3 +3,4 @@
 {"t": "2026-12-22T00:32:24-06:00", "what": "sweep pilot3", "tries": 3453, "wall_s": 36, "compile_s": 18, "ai_tokens": 0}
 {"t": "2026-12-22T11:54:41-06:00", "what": "sweep step2a", "tries": 14134, "wall_s": 837, "compile_s": 7150, "ai_tokens": 0}
 {"t": "2026-12-22T12:03:39-06:00", "what": "sweep step2b", "tries": 15089, "wall_s": 279, "compile_s": 1359, "ai_tokens": 0}
+{"t": "2026-12-22T12:36:55-06:00", "what": "sweep round2new", "tries": 588, "wall_s": 37, "compile_s": 166, "ai_tokens": 0}

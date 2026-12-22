@@ -64,3 +64,18 @@ The final exam was not run. The benchmark was run twice this round, once per sco
 - Scores mask addresses. A score of 0 still needs US addresses, real callees and a `MATCH` build.
 - Not checked by a second agent yet.
 - The full try log (`learn-ct2.jsonl`, 67 MB) stays out of git.
+
+## Round 2 rules (2026-12-22)
+
+Four rewrites that worker w7 used by hand on the nl math library, tried on 1,743 open functions (588 tries, 37 s, no AI, tag `round2new`,
+one pass, one rule at a time from today's C):
+
+| Rule | Tries | Better, unseen functions | Decision |
+|---|---|---|---|
+| swap-returns | 221 | 35 | kept |
+| else-return | 366 | 18, one at score 0 (28 bytes) | kept |
+| split-or | 1 | 0 | removed, in dk-idioms |
+| split-sum | 0 | 0 | removed, in dk-idioms |
+
+Together 52 functions better, 283 score points, but 22 more difference spots (net). The removed two fit C written by hand; the generated C
+almost never has their shape. The practice benchmark has not been run with the new rules.

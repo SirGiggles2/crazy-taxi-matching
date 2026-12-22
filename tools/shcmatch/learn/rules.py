@@ -372,16 +372,6 @@ def _leaves(block):
     return bool(re.search(r'(?:^|[;{}])\s*return\b[^;{}]*;\s*$', block))
 
 
-def _split_top(cond, op):
-    out, d, a = [], 0, 0
-    for i, ch in enumerate(cond):
-        d += (ch == '(') - (ch == ')')
-        if d == 0 and cond.startswith(op, i):
-            out.append(cond[a:i].strip())
-            a = i + len(op)
-    return out + [cond[a:].strip()]
-
-
 def _each(c, edits):
     """edits: [(start, end, new text)], none overlapping. All of them at once, and each alone when there are several."""
     def put(es):
@@ -399,17 +389,6 @@ def _each(c, edits):
     if len(kept) > 1:
         for i, e in enumerate(kept[:6]):
             yield 'one %d' % i, put([e])
-
-
-def split_or(c):
-    """`if (a || b) { return K; }` as two ifs. A separate return restarts SHC's r3/r2 choice, || goes on with it."""
-    out = []
-    for a, ind, cond, block, z in _ifs(c.body):
-        parts = _split_top(cond, '||')
-        if len(parts) > 1 and re.fullmatch(r'\s*return\b[^;{}]*;\s*', block) \
-                and not re.match(r'\s*else\b', c.body[z:]) and len(_split_top(cond, '&&')) == 1:
-            out.append((a, z, ''.join('\n%sif (%s) {%s}' % (ind, x, block) for x in parts)))
-    yield from _each(c, out)
 
 
 def else_return(c):
@@ -441,23 +420,6 @@ def swap_returns(c):
         r = re.match(r'(\s*return\b[^;{}]*;)(?=\s*\})', c.body[z:])
         if r and _leaves(block):
             out.append((a, z + r.end(), '\n%sif (!(%s)) {%s\n%s}%s' % (ind, cond, r.group(1), ind, block.rstrip())))
-    yield from _each(c, out)
-
-
-def split_sum(c):
-    """`x = x - a + b;` as `x = x - a; x = x + b;`: gives Sega's fmac order."""
-    out = []
-    for m in re.finditer(r'(\n[ \t]*)(\w+) = \(\(?\2 ([-+]) ([^;]*)\);', c.body):
-        t, op, rest, d = m.group(2), m.group(3), m.group(4), 0
-        if c.body[m.end(2) + 3:].startswith('(('):                    # ((x op a) op2 b)
-            for i, ch in enumerate(rest):
-                d += (ch == '(') - (ch == ')')
-                if d < 0:
-                    q = re.match(r'\) ([-+]) (.*)$', rest[i:], re.S)
-                    a, b = rest[:i], q and q.group(2)
-                    if q and _balanced(b) and not (_uses(a, t) or _uses(b, t) or _calls(a) or _calls(b)):
-                        out.append((m.start(), m.end(), '%s%s = (%s %s %s);%s%s = (%s %s %s);' % (m.group(1), t, t, op, a, m.group(1), t, t, q.group(1), b)))
-                    break
     yield from _each(c, out)
 
 
@@ -513,10 +475,6 @@ RULES = {
         fn=macsave, source='AGENTS.md: Tricks that finished 0C066234',
         when='Sega pushes MACL',
         never='a file where any neighbour gets worse', learned_from=set()),
-    'split-or': dict(
-        fn=split_or, source='round 2 worker w7, nl math library, 2026-12-22',
-        when='`if (a || b) { return K; }`',
-        never='an else, or a condition that also has &&', learned_from={'FUN_0c070780', 'nlLog'}),
     'else-return': dict(
         fn=else_return, source='round 2 worker w7, nl math library, 2026-12-22',
         when='an if block that ends in return, with or without an else after it',
@@ -525,10 +483,6 @@ RULES = {
         fn=swap_returns, source='round 2 worker w7, nl math library, 2026-12-22',
         when='`if (c) { ... return A; } return B;`',
         never='-', learned_from={'nlSin', 'nlFloor', 'nlRoundOff'}),
-    'split-sum': dict(
-        fn=split_sum, source='round 2 worker w7, nl math library, 2026-12-22',
-        when='`x = ((x - a) + b);`',
-        never='a or b reads x, or holds a call', learned_from={'nlSinfReduce'}),
 }
 
 
