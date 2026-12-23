@@ -1,7 +1,7 @@
 /* Partial, not a build unit yet: 0C02F34C-0C02FE80, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Crazy Taxi 1 US 0C02F34C-0C02FE80: loading a city: sounds, tables, textures; sprite sets; the logo sprite.
  * The end of ct1_0c02d438.c: Sega's code calls gdc_CourseTexFree with bsr and never keeps the address of gdc_FileLoad. Score it only behind that
- * file's code (join the two), alone it looks worse. Open there: loadCity 26, gdc_FileLoadStop 14; all others 0. */
+ * file's code (join the two), alone it looks worse. Every function there is at 0 in codediff, but loadCity is 3 halfwords off in port.py. */
 
 typedef struct { int w; } ADXF;
 typedef struct {
@@ -79,7 +79,13 @@ void loadCity(int city, int old)
     void *buf = LOAD_BUF;
     unsigned int size = 0x8000;
 
-    if (old != -1) gdc_FileLoadStop();
+    switch (old) {
+    case -1:
+        break;
+    default:
+        gdc_FileLoadStop();
+        break;
+    }
     nlSetCommonTextureOffset(2000);
     switch (city) {
     case 0:
@@ -87,9 +93,13 @@ void loadCity(int city, int old)
         nlsndPackFree(4);
         gdc_FileLoad(buf, D_0c08ca74, 0);
         nlsndPackLoad(buf, 4);
-        if (D_0c1ebf30 == 2 && D_0c177208 < 4) gdc_FileLoad(buf, D_0c08ca80, 0);
-        else gdc_FileLoad(buf, D_0c08ca8c, 0);
-        nlsndPackLoad(buf, 5);
+        if (D_0c1ebf30 == 2 && D_0c177208 < 4) {
+            gdc_FileLoad(buf, D_0c08ca80, 0);
+            nlsndPackLoad(buf, 5);
+        } else {
+            gdc_FileLoad(buf, D_0c08ca8c, 0);
+            nlsndPackLoad(buf, 5);
+        }
         gdc_FileLoad(buf, D_0c08ca98, 0);
         gdc_FileLoad((void *)0xc5e0000, D_0c08caa4, 0);
         if (old != -1) gdc_CourseTexFree();
@@ -173,11 +183,14 @@ void gdc_FileLoadExec(void)
     }
 }
 
+void FUN_0c02f65c(void)
+{
+    D_0c26bea0 = 1;
+}
+
 void gdc_FileLoadStop(void)
 {
-    int off = 0;
-
-    D_0c26bea0 = off;
+    D_0c26bea0 = 0;
     if (D_0c26be18 == 1) {
         if (D_0c26a2fc[D_0c26be14].state == 3) {
             ADXF_Stop(D_0c26a2f8);
@@ -203,6 +216,10 @@ void gdc_FileLoadSetup(int city)
     gdc_CourseBlockReset();
     gdc_FileLoadInitAll(city);
     D_0c26bea0 = 1;
+}
+
+void FUN_0c02f766(void)
+{
 }
 
 void gdc_SpriteSetInit(void)
