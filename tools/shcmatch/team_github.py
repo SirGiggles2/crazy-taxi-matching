@@ -30,7 +30,8 @@ class GitHub:
             args += ["-H", "Accept: application/vnd.github.raw+json"]
         if data is not None:
             args += ["--input", "-"]
-        done = subprocess.run(args, input=json.dumps(data).encode() if data is not None else None,
+        # Always give gh its own input. Otherwise it eats the rest of a script piped into bash.
+        done = subprocess.run(args, input=json.dumps(data).encode() if data is not None else b"",
                               capture_output=True, timeout=35)
         if done.returncode:
             error = done.stderr.decode("utf8", "replace")
