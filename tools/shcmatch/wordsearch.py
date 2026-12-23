@@ -14,7 +14,7 @@ Line 1 gives the compiler options: `/* @unit <start>-<end> <options> */`, or `/*
 Score = (instructions that differ without literal pools, as codediff.py; then halfwords that differ with branches left out), (0, 0) is best.
 (0, 0) is not a match: link it. Swapped registers: ask tools/shcdbg/webs.py first. Stop when two one-minute runs bring nothing.
 """
-import argparse, concurrent.futures, itertools, os, random, re, shutil, subprocess, sys, tempfile, threading, time
+import argparse, concurrent.futures, itertools, os, random, re, shutil, signal, subprocess, sys, tempfile, threading, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(ROOT, 'tools/shcmatch'), os.path.join(ROOT, 'tools/shcmatch/learn')]
@@ -59,7 +59,18 @@ def halfwords(listing):
     return ours, sega
 
 
+def run(command, seconds=30, **where):
+    """The output of a command, or None when it takes too long. Then its children stop too: SHC can hang, and wibo outlives a killed parent."""
+    p = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors='replace', start_new_session=True, **where)
+    try:
+        return p.communicate(timeout=seconds)
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL); p.communicate()
+        return None
+
+
 def main():
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))           # `timeout` sends this: still remove the work folders
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument('game', choices=('ct1', 'ct2')); a.add_argument('template'); a.add_argument('function')
     a.add_argument('-s', type=float, default=60); a.add_argument('-j', type=int, default=3); a.add_argument('-o'); a.add_argument('--seed', type=int, default=1)
@@ -83,13 +94,9 @@ def main():
         path = '%s/%d.c' % (work, local.n)
         open(path, 'w', encoding='latin1', newline='\n').write(text)
         env = dict(os.environ, FCMP_DIR='build/%s_%d' % (os.path.basename(work), local.n))
-        try:
-            r = subprocess.run([sys.executable, 'tools/fcmp.py', os.path.relpath(path, tree), a.function, '--score', '-v'], cwd=tree, env=env,
-                               capture_output=True, text=True, errors='replace', timeout=30)
-            words = halfwords(r.stdout)
-            if words is None: failed[:] = (r.stdout + r.stderr).strip().splitlines()[-3:]
-        except subprocess.TimeoutExpired:
-            words = None
+        out = run([sys.executable, 'tools/fcmp.py', os.path.relpath(path, tree), a.function, '--score', '-v'], cwd=tree, env=env)
+        words = out and halfwords(out[0])
+        if words is None: failed[:] = ''.join(out).strip().splitlines()[-3:] if out else ['the compiler hangs on this wording']
         if words is None: s = (9999, 0)
         elif not words[0]: s = (0, 0)
         else:

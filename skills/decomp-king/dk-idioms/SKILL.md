@@ -134,6 +134,9 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   matched `pfAddChar` (ghidra-pilot).
 - Re-read from memory versus reuse the stored value: `if ((e->prev = p->prev) == 0)` (ct2-us AGENTS).
 - `volatile` on a store keeps Sega's store-then-load order (syRtcFinish, wave 5).
+- **Sega loads a global again that your code keeps in a register:** in CT1 ExecNameEntrySelect SHC kept it unless the later test could also be reached
+  by a second path with a store on it. So look for a `case` that falls through, or two tests in a row instead of `else`. Two dead `goto`s
+  proved the rule (45 -> 7) but are not Sega's wording. `volatile` made it worse (65 -> 118). 2026-12-23, function still open.
 - `a += b` instead of `a = a + b` can change load order. A zero stored through a local `z = 0` can move `mov #0,rN`
   earlier (pilot 1).
 
@@ -220,6 +223,8 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - **Unprototyped callee `int CheckClipping();`** reproduces retail's mixed `float` (`fr4`) and `unsigned short` (`r5` `extu.w`) call sites in the same file (CT1 `crowdSpawn`, 2026-12-22).
 - One `float d1 = 300.0f;` local plus literal `300.0f` reproduces `fmov.s @r0,fr6; fmov fr6,fr7` (CT1 `pedDraw` 41 -> 20, 2026-12-22).
 - `float *p = D[i];` (2D `float[][4]` row pointer) hoists `p+1..p+3` into `r9/r12/r13` instead of indexed `@(r0,rN)` (CT1 `carBoxVertexInit`, 2026-12-22).
+- A constant a few units off a round decimal can be a product: `0.1366666f * 2.1f`, not `0.287f` (CT2 0C02F1C8; 2.1 is a CT2 speed factor).
+  codediff says 0 either way, only the link shows it.
 - `void *lightL[8]` indexed as `lightL[lod * 4 + l]` emits one `shll2` for `lod` instead of two (CT1 `putCarModel`, 2026-12-22).
 - `0.0001f * 0.0001f` gives `0x322BCC76` under `-round=zero` (CT1 `carBalanceRoll`, 2026-12-22).
 ## Loops [loop]
@@ -284,6 +289,13 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 
 - **Start every rewrite of generated C by dropping `register` from the locals**: it brought 578 functions closer, more than
   any other rule (learn-step2.md, 2026-12-22).
+- **Exception: `register` on a group.** It adds 65,535 to a local's priority. Marking the loop counter *and* `room`, a local used only before the
+  loop, took SetSpark 177 -> 104; the counter alone gave 174. Look for it when loop parameters are on the stack while constants used once
+  have registers. CT1 0C036A40 and its CT2 twin, 2026-12-23.
+- **An assignment inside a condition can keep a local in memory** (`webs.py --raw` prints "MEMORY ALLOCATED": it never competes for a register).
+  Nested ifs with `n = (n + 1) >> 1;` as its own statement: SetSpark 104 -> 0 (both parts changed together).
+- **Give one local a second name for a group of its uses.** `first = area;` at the top, used only after the loop: Check2DAreaDX 6 -> 0. Splitting
+  a local in FUN_0c02e7a6: 6 -> 0, after thousands of other wordings. `nudge.py` tries all of these (dk-match section 6).
 - **Changing a parameter instead of using a new local** decides float registers: `v = *x; target -= v; v += target * rate;
   *x = v;` gives `fmac` with the difference in fr0; `v += (target - v) * rate` puts the rate there (FUN_0c048fd6, 4 -> 0).
   `v = *y; tx = ty; tx -= v;` in that order (HomingPosXY, 8 -> 0). 2026-12-22.
@@ -425,6 +437,8 @@ Each line was scored on the function named; the number is instructions that diff
 - A big expression written out in both calls (macro `ANGLE(deg)`) gives the dead stack save and shared stack temp (25 to 0).
 - A global array of unknown size, `D[0].push` written twice, gives a dead `mov.l r5,@r15` (padStepIndex 6 to 0).
 - Float parameter position matters: try it first, last and between the pointers (Bezier, HomingPos1, nlGetAverageVector, PutVM_Message).
+  `floatpos.py ct1 <file.c>` tries every place for every callee. A wrong place can show as one swapped instruction in the caller:
+  `getCourseDistPoint(int dir, float dist, VEC *from, ...)`, trainExec 4 -> 0.
 - `s = sqrt(x); s = 1.0f / s;` with one variable (carSteering 38 to 0).
 - `&p->field` is computed again at each use, `&p[1]` is kept: use a struct of two members for a pair (LetsPlayTennis 32 to 0).
 - Separate locals, not an array, when each use rebuilds `mov r15,rN; add #k` (drvPredictPath 119 to 37). `&D[i], &D[i] - 1` shares one
