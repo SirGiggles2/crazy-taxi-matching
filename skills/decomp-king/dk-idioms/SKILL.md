@@ -333,6 +333,11 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   locals: 4 -> 0.
 - Linked list insert as one chained store, `tail[kind] = tail[kind]->next = p;`: ChangeColliObj 20 -> 0. `if ((p = alloc()) == 0) { return 0; } else { ...; return 1; }`:
   SetColliObj 50 -> 0. A shape table as `float [n][4]` walked by a `float *`, not a struct: colliBoxShapeInit 36 -> 0.
+- **Float parameter first:** `HomingAngle1(float rate, int goal, int *ang)` 44 -> 28; `t` as second parameter, SklSfPlay 3 -> 0.
+- A callee outside your unit that Sega loads again at every call: take its address from an `extern int` object. SklPlay alone 545 -> 62. A plain extern keeps it in a register.
+  In the real file the callee sits more than 4 KB away in the same source, so leave the stand-in out of a unit.
+- Model addresses as scalar externs used with `&`, one per model, not an array: SklPlay 907 -> 288. One-case `switch` for `kind == 35`: 142 -> 62.
+- Matrix cells through an int cast, `*(float *)((int)&D + n)`: sklRotate 10 -> 0. Locals in the order sx, sy, sz, cx, cy, cz: 50 -> 10.
 - **Put neighbouring drafts into one file before you tune them.** getNearLineIndex 12 -> 0, getNearCoursePoint 8 -> 0, getRootDistance 8 -> 0 with no other change.
 - **Drop pointer locals to global arrays:** `D[0].on` written at each use took goiToolLight 35 -> 0, `D[1].push & a ... D[1].push & b` took goiToolCourseMap 22 -> 10.
 - `if ((l = p->next[side]) == 0)` in one expression: getNearLinkedLine 4 -> 0. No `break` after the last case: getNearCoursePoint 12 -> 8. CT1 0C049612 and
