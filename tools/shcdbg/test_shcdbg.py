@@ -72,6 +72,15 @@ def main():
         finally:
             os.unlink(f.name)
         check('allocsim %s' % options, 'replay exact' in r.stdout and re.search(r'r1[0-4] .* n$', r.stdout, re.M) is not None, (r.stdout + r.stderr)[-600:])
+    with tempfile.NamedTemporaryFile('w', suffix='.c', delete=False) as f:      # 0.0f is listed as value=0, an extern scalar as NUMBER
+        f.write('/* @unit 0C010000-0C010040 +res00 */\nextern int G;\nextern int g(int);\nvoid zero(float *q)\n{\n'
+                '    q[0] = 0.0f; g(G); q[1] = 0.0f; g(G); q[2] = 0.0f; g(G); q[3] = 0.0f; g(G);\n}\n')
+    try:
+        r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'allocsim.py'), f.name], capture_output=True, text=True, timeout=300)
+    finally:
+        os.unlink(f.name)
+    check('allocsim 0.0f is the float, not the extern', re.search(r' float .*value=0$', r.stdout, re.M) is not None
+          and re.search(r' r\d+ .*&G$', r.stdout, re.M) is not None, (r.stdout + r.stderr)[-600:])
     after = {d for d in os.listdir(WORK) if d.startswith('shcdbg-')}
     check('no temp folder left', after <= before, 'left: %s' % sorted(after - before))
     print('%d failed' % fails)

@@ -503,6 +503,9 @@ Each line was scored on the function named; the number is instructions that diff
 - `D[0].field = x` with an array of unknown size gives `mov #off,r0; mov.l rN,@(r0,rM)` (GS_StartWait 14 to 0, Exec_Crazy_Balloons 7 to 0).
 - An address literal `((char *)0x0C30C000)` used twice as an argument stays in a saved register; an `extern` does not (req_load 80 to 24).
 - `switch (x) { case 2: A(); break; default: B(); }` instead of nested `if` moves the r2/r3 rotation (req_load 16 to 0).
+- **Only r2/r3 swapped in a sum or load from a table? Try the extern as a plain scalar.** `extern int mot;` with `x += (float)mot` takes r3 before r2,
+  `extern int mot[];` with `(float)*mot` takes r2 before r3 (psgEnterState4 12 to 0, linked MATCH). Tables of addresses then hold `&mot`.
+- `default:` written first in a `switch` moves the same rotation, but also in the comparisons in front of it (12 to 4, not the answer there).
 - A pointer local for a global (`TRI *t = &D;`) keeps the address in r14 through many calls (PutGridPoly 313 to 195).
 - Constants: with `-round=zero` write the plain decimal (`0.8f`, `0.995f`). For two pi write `6.28318531f`; `6.283185f` is one bit low.
 - The order of a constant product counts too: km/h is `x * 0.01666667f * 0.2777778f`, the other way round is one bit off. codediff does not see it, only the
