@@ -463,13 +463,12 @@ int isPosInArea(VEC *pos, VEC2 *area)
     p = &area[3];
     x0 = p->x - pos->x;
     z0 = p->z - pos->z;
-    for (i = 4; i != 0; i--) {
-        x1 = area->x;
-        x1 -= pos->x;
+    for (i = 4; i != 0; i = i - 1) {
+        x1 = area->x - pos->x;
         z1 = area->z - pos->z;
         z0 = z0 * x1;
         x0 = x0 * z1;
-        if (0.0f > x0 - z0) {
+        if (x0 - z0 < 0.0f) {
             return 0;
         }
         x0 = x1;
