@@ -77,6 +77,11 @@ def main():
                 '    q[0] = 0.0f; g(G); q[1] = 0.0f; g(G); q[2] = 0.0f; g(G); q[3] = 0.0f; g(G);\n}\n')
     try:
         r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'allocsim.py'), f.name], capture_output=True, text=True, timeout=300)
+        zero = re.search(r'^ *(\d+) .* float ', r.stdout, re.M)
+        for want, says in (('0=fr4', 'not simulated'), ('999=r4', 'there is no web 999'), ('0=999', 'there is no web 999'), ('0', 'write WEB='),
+                           ('%s=r4' % (zero[1] if zero else 'x'), 'float register')):
+            x = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'allocsim.py'), f.name, '--want', want], capture_output=True, text=True, timeout=300)
+            check('allocsim --want %s' % want, x.returncode == 1 and says in x.stderr and 'Traceback' not in x.stderr, x.stderr[-600:])
     finally:
         os.unlink(f.name)
     check('allocsim 0.0f is the float, not the extern', re.search(r' float .*value=0$', r.stdout, re.M) is not None

@@ -764,3 +764,6 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **Constants can live in variables, and `register` can sit on only some locals.** nlFreePalette went from 35 to 0 with `register` on the two pointers and on `one`,
   `one = 1` and `lim = 0x10000` as locals, and `bit = one; map++;` in that order. Signs in the target: a pool constant loaded long before its first use, and a constant
   register reused for unrelated jobs. The same idea took nlSetPaletteMap from 21 to 10. It is not a cure-all: 12 other near misses did not move.
+- **`register` on a float local does not swap fr4 and fr5.** windowGotBike (`ct1_0c03e7e0.c`, 6 halfwords, `f` and `D_0c29f7bc.z` swapped) stayed at 12 through
+  385 declaration orders and `register` mixes, about 2,350 wordings of its divisions and 265 forms of its externs. Do not repeat these; look at the types or a neighbour
+  in the same file instead (2026-12-23).
