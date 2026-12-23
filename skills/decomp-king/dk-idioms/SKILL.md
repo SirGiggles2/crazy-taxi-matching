@@ -578,6 +578,33 @@ Each line was scored on the function named (instructions that differ, before and
 - **A function in the listing's next file is called with `jsr`, one in the same file with `bsr`.** Take the unit's end from that (Chat_Init is not in the
   Act_Init file).
 
+## CT1 lessons, 2026-12-23, second batch [ct1-round9]
+The number is instructions that differ in codediff.py, before and after. "Same file" lessons were proven with stand-in bodies only.
+- **Two locals for one value.** `k = X; pad = k;`, first use reads `k`, later uses read `pad`: the long-lived copy moves to a callee-saved
+  register (Exec_FogColor 31 to 0, windowTryAgain 12 to 0).
+- `A = 0; B = A;`, copying the global just stored, gives the odd `mov` and the right order (Init_Fog 17 to 0).
+- **The order of float and int parameters in the prototype decides the order the arguments are loaded.** Try every order:
+  `PutVM_Message(int, float, float, int, PLAYER *)` (windowNameErase 6 to 0), `putString(int, float, float, float, char *)`
+  (windowBoxAdvice 10 to 0).
+- **Write the address-of expression again instead of a pointer local**: `(&D[1])->pos[(&D[1])->depth]`, or `D[0] = x; f(&D[0]);`. Sega's address temp
+  comes from this (Chat_Geton 36 to 0). In windowTryAgain the pointer local was right, so try both.
+- `register` on ONE float local chooses fr4 or fr5: `c = D.x; d = T.x; d -= c; c += d * T.rate; D.x = c;` (Exec_FogDensity 25 to 0).
+- **Callee address loaded again for each call, never kept: the callee is in the same source file.** Put stand-in bodies for all such callees, plus over 4 KB
+  of code, in front of your function. windowRecordEntry 68 to 36, windowBoxAdvice 14 to 10; after giving the save array its real size, windowRecordEntry 36 to 16. The stand-ins never go into a build unit.
+- `a = b = c = 0;` as one chain fixes which register holds 0. The order in the chain matters.
+- No local for a repeated value: write `no % 5`, `no / 5` or the global itself each time.
+- `D[no] = f(); if (D[no] != 0)` becomes `if ((D[no] = f()) != 0)`.
+- Two neighbouring option bytes as members of one struct fix the order of a float expression (gdc_VolStreamSong 10 to 0).
+- Heap code: `(char *)&p->prev + size` keeps `add #4` apart (nlMalloc 8 to 0); `(BLOCK *)((char *)&b->next + size)` for the neighbour (nlFree 47 to 0).
+- Retry loops with `retry:` and `goto retry;`, and `else { return 0; }` (gdc_FileLoad 75 to 0). An `if` with an empty body and the work in `else`
+  (gdc_CourseBlockReadNext 12 to 0).
+- `1U << n` gives `shld`, `1 << n` gives `shad`.
+- A loop counter used in the body stops SHC from making a `dt` loop.
+- `float zero = 0.0f;` passed in a loop gives `fldi0 fr15`.
+- `first = no; last = no + 1;`, in that order (LoadGroupTexture 2 to 0).
+- Constant tables on the stack: a local array with an initialiser plus `@data`, not a struct copy (Chat_Geton).
+- **A struct of chars is copied by `_slow_mvn`, a struct of ints by `_quick_mvn`.** codediff.py does not show this; the link does.
+
 ### Longword pool in a separately compiled suffix
 
 CT1 `SJUNI_IsGetChunk` starts at `0C1697BE`. SHC aligns the pool relative to the unit,

@@ -36,6 +36,9 @@ Several workers may share one Windows scratch folder: keep all your files in a s
 - **Ledger**: `python3 tools/shcmatch/team.py learn "<name>" --live`. Do not repeat a logged try.
 - **Baseline**: `FCMP_DIR=build/fc python3 $FC src/$U.c --score` for every function of the unit. Keep it.
 
+**A function missing from `functions.txt` makes codediff.py wrong.** The row in front of it then covers both, and exact code looks different (Exec_Fog hid ExecFogChange). When a size
+is larger than the code up to its `rts` and pool, fix the rows first.
+
 **After a pull or merge that changes `functions.txt`, split `asm/` again** (`python3 tools/1-2-baseline/split_asm.py` in the game folder). With the old split a correct
 main fails to link with undefined names such as `__bfslu`.
 ## 3. The try loop

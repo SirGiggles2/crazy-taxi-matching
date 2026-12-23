@@ -165,28 +165,19 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 285	game	180	0C0721B8	0C072B04	2380	10	1695	0	0	0.712	BigOneResetState BigOnePut BigOneFollowTaxi BigOneSwimMove BigOneKeyValue BigOneRotate BigOneHomeAngle LoadBigOne thunk_BigOneResetState BigOneSwims	-
 288	game	108	0C048984	0C048AA0	284	1	237	0	0	0.835	signalExec	-
 289	held	27	0C02A808	0C02A814	12	1	0	0	0	inf	thunk_MainLoop	-
-291	held	167	0C06A394	0C06A3D4	64	2	0	0	0	inf	PatchMotion motionClearRootZ	-
-292	held	149	0C05FD58	0C05FDD8	128	1	0	0	0	inf	LoadGroupTexture	-
 293	held	18	0C0230BC	0C0231B0	244	1	0	0	0	inf	carBodyTilt	-
 294	held	89	0C03E6C8	0C03E7E0	280	1	0	0	0	inf	windowBoxAdvice	-
-296	held	86	0C03E148	0C03E270	296	2	94	0	0	inf	windowNameDelete windowNameErase	-
-297	held	151	0C05FFD4	0C06010C	312	2	158	0	0	inf	Chat_Execute Chat_Geton	-
 302	held	153	0C060490	0C060704	628	1	0	0	0	inf	Chat_TellDestination	-
 303	held	29	0C02AF70	0C02B1EC	636	1	0	0	0	inf	navi_GetRouteTbl	-
 304	held	77	0C038610	0C038948	824	10	228	4	106	inf	InitRenderTexture1st InitRenderTexture2nd MotionBlurOn MotionBlurOff SetMotionBlurStrength SetMotionBlurColor PutRenderTexture ExecRenderTexture1st ExecRenderTexture2nd ShotLandmarkStub	FUN_0c030e54 FUN_0c030eb4 SetMotionBlurStrength ExecRenderTexture1st
 305	held	88	0C03E354	0C03E6C0	876	3	0	0	0	inf	windowNameConfirm windowNameSet windowNameExists	-
-306	held	25	0C02937C	0C0296FC	896	11	346	6	518	inf	nlInitHeapMemory nlMalloc nlFree nlInitEvent set_event nlSetEventBefore nlSetEventNext nlCloseEvent nlExecuteEvent nlEventNumber nlWorkNumber	nlInitHeapMemory nlFree nlInitEvent set_event nlCloseEvent nlExecuteEvent
-307	held	141	0C05EB08	0C05EF3C	1076	8	461	1	4	inf	Proposal_Initialize Start_Proposal Const_Proposal Set_ProposalWalker Init_ProposalWalker Exec_ProposalWalker Put_ProposalWalker Move_ProposalWalker	FUN_0c05bb34
 308	held	53	0C030868	0C030CC4	1116	2	618	0	0	inf	PutLandmark SetLandmarkDist	-
-309	held	116	0C04DBA8	0C04E178	1488	6	491	0	0	inf	CourseObj_Init Put_Course_Obj_Dist SetMVObjShadow Put_Course_Obj_Sound Put_Transporter Put_Course_Obj_Fcv	-
 310	held	143	0C05EF68	0C05F5E8	1664	8	0	0	0	inf	Init_Fog Start_Fog Exec_Fog Exec_FogDensity Exec_FogColor Exec_SeaFog IsSeaFog Check_FogArea	-
 311	held	28	0C02A814	0C02AF70	1884	3	0	0	0	inf	navi_GetRouteDataC navi_GetRouteDataB navi_GetRouteYa	-
 312	held	23	0C028960	0C029120	1984	7	629	0	0	inf	InitAdvCamera ExecAdvCamera ExecAdvCameraChase ExecAdvCameraRandom ExecAdvCameraFixed SetAdvCamera SetStartCamera	-
 313	held	136	0C05C3EC	0C05CC60	2164	11	644	0	0	inf	Exec_DCmini_Game8 Exec_DCmini_Game9 Start_PoleMarriageKiss Put_PoleMarriageKiss Exec_DCmini_Game7 Count_Remain_Drop Start_Party_Remain_Voice Exec_Remain_Arrow Init_Remain_Arrow Start_Remain_Icon_Flash Put_Remain_Icon	-
 314	held	17	0C0227C8	0C0230BC	2292	1	0	0	0	inf	carWheelCollision	-
 315	held	124	0C054C00	0C055524	2340	8	888	2	96	inf	hudDrawPassRanking hudRankPanelSlide hudStepRankRoll hudScaleRankPanel hudUpdateRankDrum hudDrawRankDrum Put_Combo_Entry Init_Combo_Entry	Put_Combo_Entry FUN_0c051844
-316	held	46	0C02DDF4	0C02E722	2350	11	807	2	280	inf	gdc_CourseBlockInit gdc_CourseBlockFind gdc_CourseBlockReset gdc_CourseBlockReadNext gdc_CourseLoadExec gdc_CoursePut gdc_CourseReq gdc_CourseLoadWait gdc_CoursePointLoadReq gdc_CoursePointChk gdc_CourseStartLoadReq	FUN_0c01efc0 gdc_CoursePointChk
-317	held	45	0C02D438	0C02DDF4	2492	32	254	20	1078	inf	gdc_Err gdc_FileLoad gdc_StreamInit gdc_StreamPlayF gdc_GetStreamStat gdc_SetStreamAFS adxStartAfs1 gdc_StopStreamSongAll gdc_GetStreamSongTotalTime gdc_GetStreamSongPlayTime gdc_GetStreamSongRemainTime volumeToDb gdc_GetVolGainMute gdc_VolStreamSong gdc_PlayStreamSong gdc_FadeStopStreamSong gdc_FadeManStreamSong gdc_InitStreamSongDisk gdc_PlayStreamSongDisk gdc_StopStreamSongDisk gdc_ExecStreamSongDisk gdc_GetStreamVoiceStat gdc_GetStreamVoiceStat2 gdc_StopStreamVoice gdc_StopStreamVoiceAll gdc_GetStreamVoiceTotalTime gdc_GetStreamVoicePlayTime gdc_GetStreamVoiceRemainTime adxStartAfs2 gdc_StreamVoiceVol gdc_StreamVoicePan fsInit	gdc_StreamInit FUN_0c01e6f0 gdc_GetStreamSongTotalTime FUN_0c01e742 gdc_GetStreamSongRemainTime FUN_0c01e83e gdc_VolStreamSong gdc_PlayStreamSong FUN_0c01e9e2 gdc_FadeManStreamSong gdc_InitStreamSongDisk FUN_0c01ec32 gdc_GetStreamVoiceStat2 FUN_0c01ec7a gdc_StopStreamVoiceAll FUN_0c01e706 FUN_0c01ed38 FUN_0c01e772 FUN_0c01edbc gdc_StreamVoiceVol
 318	held	170	0C06AFFC	0C06BAD8	2780	1	0	0	0	inf	psgEnterState3	-
 319	held	138	0C05CDB0	0C05DA94	3300	8	961	0	0	inf	Exec_Check_Point execMiniLight Start_Record_Window End_Record_Window Put_Record_Window Wobble_Record_Window Put_Window_SpriteXandY Put_Window_SpriteXtoY	-
 320	held	26	0C0296FC	0C02A808	4364	15	1260	6	334	inf	InitNaolib car_texload padInitAnalog padToAnalog padReadSlot ConvertSwitch ConvertSwitch2 getSwitch TaxiBlankInterrupt usr_gd_err_func usr_adx_err_func InitSys NextGame Warning MainLoop	padInitAnalog ConvertSwitch2 FUN_0c01a7a4 FUN_0c01a9f4 FUN_0c01af9e Warning
