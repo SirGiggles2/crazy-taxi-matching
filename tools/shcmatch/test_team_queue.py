@@ -523,6 +523,13 @@ class Queue(unittest.TestCase):
         self.run_queue(9)
         self.assertEqual(self.answer(2)["status"], "submitted")
 
+    def test_submit_before_the_pr_is_read_waits(self):
+        lease = self.lease()
+        self.hub.remaining = 300   # too low to read new PRs
+        self.follow(lease, "submit", 1, pr=self.hub.pull(self.unit))
+        self.run_queue()
+        self.assertEqual(self.answer(1)["status"], "wait")
+
     def test_gh_errors(self):
         api = GitHub.__new__(GitHub)
         api.gh, api.left = "gh", 9
@@ -668,6 +675,9 @@ class Queue(unittest.TestCase):
         self.hub.issues[n]["state"] = "closed"
         client.publish([ask(1)])
         self.assertEqual(json.loads(self.hub.issues[n + 1]["body"])[0]["id"], "q1")
+        self.hub.gone.add(f"issues/{n + 1}")
+        client.publish([ask(3)])
+        n += 1
         self.hub.issues[n + 1]["user"]["id"] = 5
         with self.assertRaisesRegex(ValueError, "not ours"):
             client.publish([ask(2)])

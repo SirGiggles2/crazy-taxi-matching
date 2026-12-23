@@ -123,8 +123,8 @@ class Board:
             return dict(status="released")
         if r["op"] == "submit":
             pr = self.pulls.get(str(r["pr"]))
-            if pr and pr.get("moved"):
-                return dict(status="wait", reason="That PR just changed. Try again in ten minutes")
+            if pr and (pr.get("moved") or not pr["read"]):
+                return dict(status="wait", reason="That PR is new or just changed. Try again in ten minutes")
             if not pr or pr["actor"] != item["actor"] or not any(
                     conflict(scope(item), held) for held in pr["ranges"]):
                 raise ValueError("Wrong PR author or range")
@@ -164,8 +164,8 @@ class Board:
             if r.get("pr") is not None:
                 exclude = str(r["pr"])
                 pr = self.pulls.get(exclude)
-                if pr and pr.get("moved"):
-                    return dict(status="wait", reason="That PR just changed. Try again in ten minutes")
+                if pr and (pr.get("moved") or not pr["read"]):
+                    return dict(status="wait", reason="That PR is new or just changed. Try again in ten minutes")
                 if not pr or pr["actor"] != actor or not any(conflict(scope(r), x) for x in pr["ranges"]):
                     raise ValueError("Only its author can adopt a PR that covers this range")
             why = self.busy(scope(r), exclude)

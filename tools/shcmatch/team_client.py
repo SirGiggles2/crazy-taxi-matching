@@ -7,7 +7,7 @@ import sys
 import time
 import uuid
 
-from team_github import GitHub, INBOX
+from team_github import GitHub, Gone, INBOX
 from team_state import NAME, WAIT, clean_summary, ident
 
 POLL = 12
@@ -68,7 +68,10 @@ class Client:
         path = self.home / "mailbox.json"
         box = read(path) if path.exists() else {}
         if box.get("number"):
-            issue = self.api.call(f"issues/{box['number']}")
+            try:
+                issue = self.api.call(f"issues/{box['number']}")
+            except Gone:
+                issue = dict(state="closed", title=box["title"], user={"id": self.actor})
             if issue["user"]["id"] != self.actor or issue["title"] != box["title"]:
                 raise ValueError(f"Mailbox #{box['number']} is not ours any more. Delete {path} and retry.")
             if issue["state"] != "open":
