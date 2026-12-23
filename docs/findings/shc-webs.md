@@ -97,7 +97,9 @@ solve when its replay is not exact). The rules it uses:
 
 It tries every group of up to five locals without compiling. On the unsolved CT2 SetSpark (score 166) it names three groups in half a second, and the first,
 `i, room`, is the one that matched. The replay also learned to tell float locals from the declarations: on 121 functions of 23 matched CT2 files it is now exact
-for 106 (79 before). For CT1 (5.1r01) take the answer as a hint.
+for 106 (79 before). The tools read the release from line 1 of the file: with `+r01` they run SHC 5.1r01, whose register sort is the same code at another address
+(compared instruction by instruction, 2026-12-23). On 93 functions of 24 matched CT1 files the r01 replay is exact for 91. Answers for CT1 noted
+before that date came from the r03 model and can be wrong: ask again. `--func` takes a name.
 
 **Is it only a tie?** `allocsim.py ... --want ... --order` tells which web, created earlier or later, or which one extra web gives the wanted registers.
 Webs are created block by block in order of first use, so `q = sq = x;` instead of `sq = x; q = sq;` moves sq behind the next loop (CT1 pfPutc; seen in one

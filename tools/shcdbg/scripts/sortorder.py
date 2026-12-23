@@ -1,11 +1,19 @@
-# shcdbg script: log the order in which shcmdl.exe 5.1r03 hands the webs to its register sort. Used by tools/shcdbg/allocsim.py.
-SORT, PRE = 0x41623C, 0x416241          # before and after the call of the quicksort at 0x417850
-COUNT, ARRAY = 0x452688, 0x44A684       # number of webs, array of web pointers; profit is at +8 of a web
+# shcdbg script: log the order in which shcmdl.exe 5.1r03 or 5.1r01 hands the webs to its register sort. Used by tools/shcdbg/allocsim.py.
+# The sort is the same code in both (r03 0x417850, r01 0x417620), compared instruction by instruction on 2026-12-23.
+PLACES = ((0x41623C, 0x417850, 0x452688, 0x44A684), (0x41600D, 0x417620, 0x452678, 0x44A674))      # call, sort, number of webs, web pointers
+COUNT = ARRAY = None                                        # profit is at +8 of a web
 
 
 def on_start(ctx):
-    ctx.bp(SORT, 'in')
-    ctx.bp(PRE, 'out')
+    global COUNT, ARRAY
+    for call, sort, count, array in PLACES:
+        if ctx.read(call, 5) == b'\xe8' + (sort - call - 5).to_bytes(4, 'little', signed=True):
+            COUNT, ARRAY = count, array
+            ctx.bp(call, 'in')
+            ctx.bp(call + 5, 'out')
+            return
+    ctx.log('[sortorder] not shcmdl.exe 5.1r03 or 5.1r01')
+    ctx.stop()
 
 
 def on_hit(ctx, addr, label):

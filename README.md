@@ -24,7 +24,7 @@ Then tell your agent: **"Read AGENTS.md and take one file from the queue."**
 
 | | Exact bytes | Done |
 |---|---|---|
-| Crazy Taxi 1 (1,468,208 bytes) | 219,670 | 15.0% |
+| Crazy Taxi 1 (1,468,208 bytes) | 223,386 | 15.2% |
 | Crazy Taxi 2 (1,452,148 bytes) | 247,762 | 17.1% |
 | Both | 436,144 | 14.9% |
 
