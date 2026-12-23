@@ -1,7 +1,7 @@
 /* Partial, not a build unit yet: 0C06132C-0C0636A0, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Constant data 0C0D3B54-0C0D40D8. The original is one source file with ct1_0c061088.c and ct1_0c0636a0.c: Drv_ExecHorn and
  * Drv_ExecBikePedal are exact only when Drv_StartAction is defined in the same file (10 and 4 without). Join the three to link. Open:
- * Drv_StartGetOff 11, drvJolt 32. */
+ * drvJolt 32. */
 /* The driver: one entry (Drv_Start*) and one exec function (Drv_Exec*) for each action, then drawing, the jolt of the
  * upper body, and the path the car will take. Actions 0-9 are the car's, 10-18 the bike's. */
 
@@ -564,6 +564,7 @@ void Drv_StartGetOff(int step)
     PASSENGER *psg = TaxiDriver.psg;
     int rnd = rinRand();
     int *motion;
+    int *last;
 
     switch (TaxiDriver.step) {
     case 0:
@@ -709,6 +710,7 @@ void Drv_StartGetOff(int step)
         } else {
             switch (psg->b9) {
             case 0:
+                last = D_0c8ea2f4;
                 switch ((int)D_0c2ab7e0[1]) {
                 case 0x0C9A0194:
                     motion = D_0c8b0ba0;
@@ -727,7 +729,7 @@ void Drv_StartGetOff(int step)
                     break;
                 case 0x0C9F33E4:
                 default:
-                    motion = D_0c8ea2f4;
+                    motion = last;
                     TaxiDriver.trackL = D_0c0d3950;
                     TaxiDriver.trackR = D_0c0d3968;
                     break;
