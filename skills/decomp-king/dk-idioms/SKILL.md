@@ -559,7 +559,7 @@ Each line was scored on the function named (instructions that differ, before and
 - Follow the solved functions next to yours in the same file: camGetOffShot4 matched on the first try.
 - **Give an extern array its real size: `extern BUFFER D[9];`, not `D[]`.** From the size SHC knows how large the index can get, and then it
   multiplies with `muls.w`/`mulu.w` plus `exts.w`/`extu.b` or `exts.b`, and does not turn the loop into pointer steps. Those instructions in the
-  listing mean: a sized array. Read the size from the loop bound or from the distance to the next symbol (Act_Init 96 to 0 with nothing else changed).
+  listing mean: a sized array. Read the size from the loop bound or from the distance to the next symbol (Act_Init went from 96 to 0 in codediff.py with nothing else changed).
 - Neighbour symbols whose distances equal count * size (`D+4`, `D+4+9*4`, ...) can be one struct, but separate sized arrays matched here: Sega
   loads each address from the pool. One struct loads one address and adds.
 - `do { n--; *--p = 0; } while (n > 0);` or the `while` form, with `n` declared before `p`, gives the `cmp/pl` loop (ResetPinFlag 2 to 0). A pointer one past
