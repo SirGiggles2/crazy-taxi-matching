@@ -619,10 +619,8 @@ void psgSeatMatrix(tagPASSENGER *p)
 {
     NLpoint3 v;
     int car;
-    NLpoint3 *seat;
 
-    nlMultiMatrix(D_0c176e4c[0].mat);
-    seat = D_0c0d4424;
+    nlMultiMatrix(&D_0c176e4c[0].mat[0]);
     car = D_0c177208;
     if ((CourseMode == 2 && MiniGame_No == 11) || MiniGame_No == 14) {
         if (MiniGame_No == 11)
@@ -631,7 +629,7 @@ void psgSeatMatrix(tagPASSENGER *p)
             nlAddVector3op(&v, &D_0c0d4424[car], &D_0c13e0c4[p->rideon]);
         nlTranslateV(&v);
     } else {
-        nlTranslateV(seat + car);
+        nlTranslateV(&D_0c0d4424[0] + car);
     }
     nlRotateAY(0x8000);
     nlGetTranslate(&p->pos);
