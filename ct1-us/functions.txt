@@ -987,7 +987,7 @@ F 0c05b7e6 194 Exec_DCmini_Game4
 F 0c05b8fc 126 Exec_DCmini_Game1
 F 0c05b97a 68 Exec_Crazy_Bowling
 F 0c05b9ec 204 Put_Pin_Count
-F 0c05bab8 1934 Exec_Bowling_Pins
+F 0c05bab8 342 Exec_Bowling_Pins
 F 0c05bc0e 276 Exec_Bowling_Arrow
 F 0c05bd22 6 Get_Bowling_Gate
 F 0c05bd50 564 Check_Bowling_Pins
@@ -996,6 +996,7 @@ F 0c05bfb4 84 Put_Bowling_Message
 F 0c05c008 8 Reset_Bowling_Timer
 F 0c05c034 530 Put_Bowling_Pins
 F 0c05c246 138 Check_DCmini_End
+D 0c05c308 0 data_0c05c308
 F 0c05c3ec 82 Exec_DCmini_Game8
 F 0c05c45e 516 Exec_DCmini_Game9
 F 0c05c662 18 Start_PoleMarriageKiss
