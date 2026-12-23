@@ -162,6 +162,10 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - `y < ground` and `ground > y` are the same compare, but the right side is loaded first. 2026-12-22.
 - `v = c ? a & X : a & Y; w = v + k;` with the whole sum written in both arms: SHC merges the tails (ParkingCarInit, exact, 2026-12-22).
 - `if (a && b)` <-> nested ifs: try both. Nested won in FUN_0c053158 (63 -> 51), `&&` in Put_Ranking (314 -> 234). 2026-12-22.
+- **One wrong scratch register inside an `if (a && b) { ... }`: try `if (a) { if (b) { ... } }`.** The branches are the same, but the registers picked
+  inside the body change (AdvStateLogo, callee r2 to r1, 4 to 0 after 18 other spellings, 2026-12-23).
+- **A bad `fcmp` score can be an exact function.** AdvStateTitle scored 172 and cableCarExec 176 only because their literal pools sit in the middle.
+  Run `codediff.py` on every parked draft before you change C, then link (2026-12-23).
 - **A separate `if (...) return` restarts SHC's r3/r2 (fr3/fr2) choice; `||` and `else` go on with it.** This explained most register-only
   differences in the nl math library (CT2 0C070E30, 38 functions, 2026-12-22). So try, both ways:
   - `if (a || b) return K;` <-> two ifs with the same return (nlCosec 4 -> 0, nlLog 2 -> 0);

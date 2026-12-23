@@ -201,7 +201,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 231	game	139	0C05DA94	0C05E0BC	1576	7	729	0	0	0.463	Init_Balloon Exec_Crazy_Balloons Set_Balloon Init_Balloon_Obj Exec_Balloon_Event Exec_Balloon Move_Balloon	-
 232	game	172	0C06CB98	0C06D4AC	2324	4	1087	0	0	0.468	Psg_Execute psgSetCurrent GetPsgPos psgFrame	-
 233	game	159	0C0636A0	0C06381C	380	2	178	0	0	0.468	drvPredictPath Drv_PickSomeoneUp	-
-234	game	31	0C02B2D0	0C02B48C	444	3	212	0	0	0.477	AdvNextCourseMode AdvStateStart AdvStateLogo	-
 235	game	157	0C061088	0C061328	672	4	321	0	0	0.478	Drv_Init Drv_StartAction Drv_CallActionStart Drv_StartDrive	-
 236	game	130	0C057D40	0C057E24	228	1	109	0	0	0.478	Put_Motion2D	-
 237	game	166	0C06A1FC	0C06A394	408	7	213	1	32	0.484	SetNewClippingAngle CheckClipping CheckClippingProject3D rinRandomSeed rinRand rinRandGetSeed Bezier	FUN_0c05be8a
