@@ -1,14 +1,18 @@
-# shcdbg script: turn on the register allocator's own printout in shcmdl.exe 5.1r03 (bit 2 of the byte at 0x449c67).
+# shcdbg script: turn on the register allocator's own printout in shcmdl.exe 5.1r03 or 5.1r01 (bit 2 of one byte, FLAG).
 # Used by tools/shcdbg/webs.py. The printout goes to the compiler's stdout.
-FLAG, TEST = 0x449C67, 0x403C21          # TEST: `test byte [FLAG],3`, before the first use
+PLACES = ((0x403C21, 0x449C67), (0x403BE1, 0x449C57))      # TEST, FLAG in 5.1r03 and 5.1r01. TEST: `test byte [FLAG],3`, before the first use
+FLAG = None
 
 
 def on_start(ctx):
-    if ctx.read(TEST, 7) != bytes.fromhex('f605679c440003'):
-        ctx.log('[webs] not shcmdl.exe 5.1r03: use --exe shcmdl.exe --release shc-v5.1r03')
-        ctx.stop()
-        return
-    ctx.bp(TEST, 'webs')
+    global FLAG
+    for test, flag in PLACES:
+        if ctx.read(test, 7) == b'\xf6\x05' + flag.to_bytes(4, 'little') + b'\x03':
+            FLAG = flag
+            ctx.bp(test, 'webs')
+            return
+    ctx.log('[webs] not shcmdl.exe 5.1r03 or 5.1r01: use --exe shcmdl.exe --release shc-v5.1r03')
+    ctx.stop()
 
 
 def on_hit(ctx, addr, label):

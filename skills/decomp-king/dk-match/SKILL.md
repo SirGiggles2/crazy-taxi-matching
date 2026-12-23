@@ -136,6 +136,9 @@ after a change of tool. **The count never restarts.**)
 - A caller whose callee is in the same file but not written yet: compile a stand-in body at its real distance. If the caller then scores 0, its C is right
   (CT2 GoiTool, 24 -> 0). Too close, SHC writes `bra` for `jmp`.
 - codediff.py now stops on a `partial` line 1 it cannot read: with the default options exact functions had looked wrong (crowdSpawn 133, really 0).
+- **For CT1 the simulator now runs the right compiler.** `allocsim.py <file.c> --func <name>`: `+r01` on line 1 selects SHC 5.1r01.
+- Scores of later functions depend on the size of the earlier ones (pool distance): fix a function of the wrong size first. colliObjPairHit went from 146
+  to 46 when ExecColliObj in front of it got its right size.
 - `nudge.py ... --register` offers only `register`; with up to nine locals `wordsearch.py -s 60` then tries every combination. Done on 2026-12-23 for the open
   near misses outside CT1 0C030CC4 and CT2 0C02BE74: none got better (10 of 16 functions had places to try), so do not repeat it on the same wording.
 - Read the winning wording before you believe it: `wordsearch.py` also accepts C that reads a variable before it is set, and that can score low.

@@ -63,6 +63,15 @@ def main():
         out = shcdbg(rel, 'pooldump.py', POOL, exe='shcpep.exe')
         dumps = re.findall(r'\]\s+(\d+)\s+\d+ (\w+)\s+\d+\s+\d+\s+\d+\s+(\d+)\s+(\d+)\s+-?\d+\s+DUMP', out)
         check('%s pooldump before f37' % rel, ('38', 'f37', '988', '972') in dumps, 'got %s' % dumps)
+    for options in ('+res00', '+r01 -round=zero -extra=a=400'):     # the allocator tools: release and options come from line 1
+        with tempfile.NamedTemporaryFile('w', suffix='.c', delete=False) as f:
+            f.write('/* @unit 0C010000-0C010040 %s */\nextern int g(int);\nint first(int a)\n{\n    return a;\n}\n'
+                    'int second(int a, int b)\n{\n    int i, n = 0;\n    for (i = 0; i < b; i++) n += g(a + i);\n    return n;\n}\n' % options)
+        try:
+            r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'allocsim.py'), f.name, '--func', 'second'], capture_output=True, text=True, timeout=300)
+        finally:
+            os.unlink(f.name)
+        check('allocsim %s' % options, 'replay exact' in r.stdout and re.search(r'r1[0-4] .* n$', r.stdout, re.M) is not None, (r.stdout + r.stderr)[-600:])
     after = {d for d in os.listdir(WORK) if d.startswith('shcdbg-')}
     check('no temp folder left', after <= before, 'left: %s' % sorted(after - before))
     print('%d failed' % fails)

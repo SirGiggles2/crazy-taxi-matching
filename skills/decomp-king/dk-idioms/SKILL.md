@@ -321,6 +321,14 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - `if (half) d = a * h * 0.5f; else d = a * h;` written out: pfSize 15 -> 0, pfPutSEGALogo 28 -> 0. `if (!(z > 0.0f)) return;`: pfSetZ 10 -> 0.
   `*((p = header) + 2) &= x; *(p + 2) |= y;`: pfSetFont 24 -> 0. A hardware header as `int[8]`, not a struct: pfSetFilterMode 8 -> 0.
 - **The CT2 twin may have other constants:** the far distance is 1000000.0f in CT1 and FLT_MAX in CT2. codediff sees no difference, `port.py` does.
+- **`for` with `continue` puts the loop's constants in the wrong block? Write `while` with `i++;` at the end and `i++; continue;` in the early path.**
+  putCourseCity 63 -> 10, putCourseSpline 315 -> 12 (there together with nested `if` for `&&`).
+- `do { nlPopMatrix(1); return; } while (0);` in ONE of two equal arms keeps SHC from joining the arms before it picks registers: PutCourse_Sky 6 -> 0.
+- Ranges that all return: no `else` between them. PutCourse_CheckPiece 270 -> 14. Float parameters before the ints there: 376 -> 270.
+- `if ((sec = f(...)) == -1) return;` swaps two stack slots (putCourseSpline 12 -> 4); `int i = 0;` as an initialiser at the right place among the
+  locals: 4 -> 0.
+- Linked list insert as one chained store, `tail[kind] = tail[kind]->next = p;`: ChangeColliObj 20 -> 0. `if ((p = alloc()) == 0) { return 0; } else { ...; return 1; }`:
+  SetColliObj 50 -> 0. A shape table as `float [n][4]` walked by a `float *`, not a struct: colliBoxShapeInit 36 -> 0.
 - **Put neighbouring drafts into one file before you tune them.** getNearLineIndex 12 -> 0, getNearCoursePoint 8 -> 0, getRootDistance 8 -> 0 with no other change.
 - **Drop pointer locals to global arrays:** `D[0].on` written at each use took goiToolLight 35 -> 0, `D[1].push & a ... D[1].push & b` took goiToolCourseMap 22 -> 10.
 - `if ((l = p->next[side]) == 0)` in one expression: getNearLinkedLine 4 -> 0. No `break` after the last case: getNearCoursePoint 12 -> 8. CT1 0C049612 and
