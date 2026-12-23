@@ -600,6 +600,30 @@ Each line was scored on the function named (instructions that differ, before and
 - **A function in the listing's next file is called with `jsr`, one in the same file with `bsr`.** Take the unit's end from that (Chat_Init is not in the
   Act_Init file).
 
+## CT1 lessons, 2026-12-23, fifth batch [ct1-round12]
+The number is instructions that differ in codediff.py, before and after. All are in linked, byte-equal files.
+- **Try "this global is an array" before any other search.** Write `extern CAR D_0c176e4c[];` and `D_0c176e4c[0].pos` in place of the plain struct, and
+  `extern int D[];` with `D[0]++` in place of a plain counter. SHC keeps the address of an array as an address constant, but the address of a scalar as a
+  number, and hands out registers differently. It costs one compile per global. Exec_Remain_Arrow 26 to 0, Exec_Bowling_Pins 122 to 0, Check_DCmini_End
+  47 to 0, Result_Money_Put 24 to 0, Result_Crazy_Put 81 to 8 to 0, Result_Awesome_Put 85 to 12 to 0, Result_Earned_Text_Put 10 to 0. Thousands of blind
+  rewrites had failed on some of these.
+- **The player car `0C176E4C` is such an array in the Crazy Box code.** It is not one everywhere: Init_DCmini_CarPos matches with `CAR *car = &D_0c176e4c;`
+  and has the wrong pool order as an array.
+- **A table of pairs can be `int t[10][2]` instead of a struct of x and y.** `t[i][0], t[i][1]` makes SHC compute the row address once and keep it in a temp.
+  Put_Bowling_Pins 48 to 21, with no pointer in the source at all. A pointer that Sega's code moves in the middle of a loop (`add #8; store; add #-8`)
+  can be the compiler's own loop pointer put on the stack. Do not write `*p++` for it.
+- **Then let the allocator say what is missing.** `allocsim.py` showed that one constant and one temp were tied for r8, and that one more local would break
+  the tie. A local for the third argument (`{ b = 0.0f; f(1.0f, 1.0f, b); }`) in both branches took Put_Bowling_Pins 21 to 0.
+- **A low score can be nonsense.** `f((q = t[i])[0], q[1])` scored 3, but SHC works out the last argument first, so it read `q` from the round before.
+  codediff.py forgives registers and offsets. Check that the C still means the same before you climb from it.
+- Give arrays their real size. `t[7][10]` indexes with `exts.w` and `VEC g[7]` with `exts.b`, as Sega's code does.
+- `{ int zz; zz = no - 1; i = zz; }`, a temp for the first value of a loop counter, took Init_Window_Sprite 14 to 0.
+- Look at the function table when a score is far off. Init_Window_Sprite started 2 bytes later than the table said, and Exec_Bowling_Pins was listed with
+  1,934 bytes instead of 342.
+- Swap the parameters in a prototype (`ExecArrow(float len, int a)`) to swap which argument is loaded in the `jsr` slot (Exec_Bowling_Arrow 4 to 0).
+- Write the plain C first. Result_Customer_Count_Put (664 bytes), Result_Money_Digit_Put (562 bytes) and Check_Bowling_Pins (564 bytes) matched at the
+  first try.
+
 ## CT1 lessons, 2026-12-23, fourth batch [ct1-round11]
 The number is instructions that differ in codediff.py, before and after. All are in linked, byte-equal files.
 - **A repeated float constant gets a name before the loop.** `d = 1.0f / 6.0f;` in front of the loop, used four times, sets the load order and the float
