@@ -128,9 +128,8 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 188	game	84	0C03DAE8	0C03DC94	428	2	101	0	0	0.236	windowCardDriveError windowSaveOff	-
 199	game	147	0C05FAF4	0C05FC1C	296	1	87	0	0	0.294	pfCrazyBoxRecordTimePut	-
 201	game	38	0C02C296	0C02C4F4	606	8	199	2	44	0.306	gameState2 gameState3 gameState8 gameState9 gameState10 gameState11 gameState4 gameState5	FUN_0c01d336 FUN_0c01d368
-205	game	115	0C04C7A4	0C04DB8E	5098	6	1781	0	0	0.349	PutCourse_Init PutCourse PutCourse_Sky findSplineSection getPieceWindow PutCourse_CheckPiece	-
+357	game	115	0C04C7A4	0C04D01C	2168	4	0	0	0	0.349	PutCourse_Init PutCourse putCourseSpline putCourseCity	-
 211	game	56	0C033374	0C033578	516	1	198	0	0	0.384	InitColliWall	-
-212	game	178	0C071750	0C071FA4	2132	8	0	0	0	inf	breathSteer breathMove breathPut breathExecOne KeepYourBreath AreYouBreathing LetsMakeAquarium ShallWeHaveSomeRelaxation	-
 213	game	41	0C02C810	0C02CC04	1012	4	419	1	48	0.395	exec_loop_Replay gameState12 gameState13 GameExecState	gameState13
 214	game	78	0C038948	0C0389B8	112	1	45	0	0	0.402	PutShotLandmark	-
 217	game	37	0C02BD84	0C02C296	1298	3	546	1	36	0.409	game_init gameState0 gameStateDrive	game_init
@@ -140,7 +139,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 233	game	159	0C0636A0	0C06381C	380	2	178	0	0	0.468	drvPredictPath Drv_PickSomeoneUp	-
 235	game	157	0C061088	0C061328	672	4	321	0	0	0.478	Drv_Init Drv_StartAction Drv_CallActionStart Drv_StartDrive	-
 238	game	42	0C02CC04	0C02CDF0	492	2	239	0	0	0.486	GS_StartWait GS_GameMain	-
-239	game	171	0C06BAD8	0C06CB98	4288	3	2107	0	0	0.491	psgEnterState4 psgEnterState5 psgEnterState6	-
 240	game	57	0C033578	0C033CEC	1908	3	0	0	0	inf	CheckColliWall CheckColliWallBox CheckColliWallSegment	-
 241	game	169	0C06A8F8	0C06AFFC	1796	2	885	0	0	0.493	psgEnterState1 psgEnterState2	-
 245	game	162	0C065008	0C065BB0	2984	1	1492	0	0	0.500	FcvPlay	-
@@ -150,19 +148,18 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 256	game	154	0C060704	0C060CE8	1508	3	791	0	0	0.525	Chat_Direction Chat_Crush Chat_Choin	-
 260	game	102	0C0465B8	0C046A5C	1188	2	0	0	0	inf	trainCarDrive CableControlInit	-
 262	game	164	0C066FB4	0C0689D4	6688	5	3651	0	0	0.546	SklPlay SklIpPlay SklSfPlay fcvRotate sklRotate	-
-264	game	13	0C0200E4	0C020A10	2348	4	1289	0	0	0.549	putPlayerCarByView putPlayerCar carRumble init_CarSound	-
 269	game	100	0C0460C4	0C04627C	440	1	258	0	0	0.586	RailroadAreaCheck	-
 271	game	54	0C030CC4	0C031BEC	3880	16	2566	4	488	0.587	InitCollision GetCollision GetCollisionFirst FindCollisionHit CheckCollisionPoly GetCollision2D GetCollision2DHeight Check2DArea Check2DAreaEdge Check2DAreaDX isPosInArea CheckAreaGrid getAreaFromPos MakeCollisionCellList PutCollisionObj PutGrid	Check2DAreaDX isPosInArea getAreaFromPos PutCollisionObj
-272	game	55	0C031BEC	0C033374	6024	13	3679	3	202	0.591	colliBoxShapeInit InitColliObj CleanColliObj colliNodeAlloc ExecColliObj SetColliObj KillColliObj ChangeColliObj colliObjPairHit colliBoxAhead colliSphereSphere colliBoxBox colliBoxSphere	colliNodeAlloc KillColliObj colliBoxAhead
+358	game	55	0C031EE4	0C033374	5264	9	0	0	0	0.591	ExecColliObj SetColliObj KillColliObj ChangeColliObj colliObjPairHit colliBoxAhead colliSphereSphere colliBoxBox colliBoxSphere	-
 273	game	110	0C048B80	0C049612	2706	12	0	0	0	inf	GoiTool screenOutCheck DispVector convergeFloat convergeRot convergeRotLimit getYXZrot getNearLineIndexAll getNearLineIndex getNearCoursePoint getNearLinkedLine getCoursePointMove	-
 341	game	110	0C04A1DC	0C04AE88	3244	2	0	0	0	inf	goiToolCamData setReplayType	-
 274	game	63	0C035024	0C0354FC	1240	2	735	0	0	0.593	InitArrow ExecArrow	-
 275	game	14	0C020A10	0C0210D4	1732	3	1031	0	0	0.595	exec_CarSound carEngineTorque carGearbox	-
-276	game	165	0C0689D4	0C06A1FA	6182	5	3705	0	0	0.599	humanDraw VSklIpPlay VSklSfPlay vsklRotate GetAverageAngle	-
 278	game	16	0C022410	0C0227B8	936	1	581	0	0	0.621	carAngularMotion	-
 283	game	61	0C034B88	0C034EC8	832	1	572	0	0	0.688	PutKyakuStopArea	-
 284	game	49	0C030150	0C0301A4	84	1	59	0	0	0.702	TggleObjShadow	-
-285	game	180	0C0721B8	0C072B04	2380	10	1695	0	0	0.712	BigOneResetState BigOnePut BigOneFollowTaxi BigOneSwimMove BigOneKeyValue BigOneRotate BigOneHomeAngle LoadBigOne thunk_BigOneResetState BigOneSwims	-
+359	game	180	0C0721B8	0C072A4C	2196	6	0	0	0	0.712	BigOneResetState BigOnePut BigOneFollowTaxi BigOneSwimMove BigOneKeyValue BigOneRotate	-
+360	game	180	0C072A7E	0C072B04	134	3	0	0	0	0.712	LoadBigOne thunk_BigOneResetState BigOneSwims	-
 288	game	108	0C048984	0C048AA0	284	1	237	0	0	0.835	signalExec	-
 289	held	27	0C02A808	0C02A814	12	1	0	0	0	inf	thunk_MainLoop	-
 293	held	18	0C0230BC	0C0231B0	244	1	0	0	0	inf	carBodyTilt	-
@@ -173,7 +170,8 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 308	held	53	0C030868	0C030CC4	1116	2	618	0	0	inf	PutLandmark SetLandmarkDist	-
 311	held	28	0C02A814	0C02AF70	1884	3	0	0	0	inf	navi_GetRouteDataC navi_GetRouteDataB navi_GetRouteYa	-
 312	held	23	0C028960	0C029120	1984	7	629	0	0	inf	InitAdvCamera ExecAdvCamera ExecAdvCameraChase ExecAdvCameraRandom ExecAdvCameraFixed SetAdvCamera SetStartCamera	-
-313	held	136	0C05C3EC	0C05CC60	2164	11	644	0	0	inf	Exec_DCmini_Game8 Exec_DCmini_Game9 Start_PoleMarriageKiss Put_PoleMarriageKiss Exec_DCmini_Game7 Count_Remain_Drop Start_Party_Remain_Voice Exec_Remain_Arrow Init_Remain_Arrow Start_Remain_Icon_Flash Put_Remain_Icon	-
+361	held	136	0C05C3EC	0C05C8B0	1220	6	0	0	0	inf	Exec_DCmini_Game8 Exec_DCmini_Game9 Start_PoleMarriageKiss Put_PoleMarriageKiss Exec_DCmini_Game7 Count_Remain_Drop	-
+362	held	136	0C05CA88	0C05CC60	472	1	0	0	0	inf	Put_Remain_Icon	-
 314	held	17	0C0227C8	0C0230BC	2292	1	0	0	0	inf	carWheelCollision	-
 315	held	124	0C054C00	0C054E10	528	3	888	2	96	inf	hudDrawPassRanking hudRankPanelSlide hudStepRankRoll	Put_Combo_Entry FUN_0c051844
 353	held	124	0C054F94	0C055524	1424	4	888	2	96	inf	hudUpdateRankDrum hudDrawRankDrum Put_Combo_Entry Init_Combo_Entry	Put_Combo_Entry FUN_0c051844
@@ -181,7 +179,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 319	held	138	0C05CDB0	0C05DA94	3300	8	961	0	0	inf	Exec_Check_Point execMiniLight Start_Record_Window End_Record_Window Put_Record_Window Wobble_Record_Window Put_Window_SpriteXandY Put_Window_SpriteXtoY	-
 320	held	26	0C0298A0	0C02A808	3944	14	0	0	0	inf	car_texload padInitAnalog padToAnalog padReadSlot ConvertSwitch ConvertSwitch2 getSwitch TaxiBlankInterrupt usr_gd_err_func usr_adx_err_func InitSys NextGame Warning MainLoop	-
 322	held	15	0C021244	0C02240C	4552	10	0	0	0	inf	carLoadTransfer carCorneringForce carSlipRatio carSpeedGripScale carGripCurve carWheelForces carInitDriveSplit carWheelSlip carFlipTravelDir carCalcInertia	-
-323	held	125	0C055528	0C0561F8	3280	8	2027	6	488	inf	Exec_Combo_Entry Put_Max_Combo Put_GearBox Put_Pass_Time Count_Down_Clock Put_Time_Bonus Put_Time_Bonus_Sprite Start_Time_Sparks	Put_Time_Bonus_Sprite Put_Time_Spark thunk_mwRnaSetOutVol FUN_0c0525d8 FUN_0c052722 FUN_0c052dba
 324	held	163	0C065BB0	0C066FB4	5124	12	2910	0	0	inf	FcvStoreBuffer FcvStorePartsBuffer FcvInterpolateBuffer FcvInterpolateBuffer3op FcvPlayBuffer fcvCalcPosition fcvCalcAngle fcvTranslateCurve fcvRotateCurve fcvHermite fcvHermiteAngle fcvSolveIK	-
 326	held	120	0C04FDCC	0C051254	5256	29	2334	3	178	inf	nd_CarSelInit nd_CarSelExec CarSel_SetBackColor CarSel_Time_Count DC_Chari_Command_Check DC_Reverse_Command_Check CarSel_IO CarSel_ChangeCar CarSel_Select CarSel_GotoMotion selectDrawDriver selectSetDriverFace selectPlayPickMotion CarSel_SetLight CarSel_SetFog CarSel_Camera selectLoadAxes selectInitSprites selectInitBarSprite selectInitPanelSprite selectInitIconSprite selectInitTileSprite selectInitFrontSprite selectDrawSprites selectDrawBar selectDrawPanels selectDrawCarIcons selectDrawDriverTiles selectPutHelpBar	selectLoadAxes FUN_0c04f4d8 FUN_0c05407e
 327	held	19	0C0231B4	0C0246FC	5448	3	1706	0	0	inf	carGroundCheck init_CarMain exec_CarMain	-

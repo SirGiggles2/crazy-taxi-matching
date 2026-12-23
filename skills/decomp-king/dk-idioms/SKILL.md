@@ -605,10 +605,10 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **Try "this global is an array" before any other search.** Write `extern CAR D_0c176e4c[];` and `D_0c176e4c[0].pos` in place of the plain struct, and
   `extern int D[];` with `D[0]++` in place of a plain counter. SHC keeps the address of an array as an address constant, but the address of a scalar as a
   number, and hands out registers differently. It costs one compile per global. Exec_Remain_Arrow 26 to 0, Exec_Bowling_Pins 122 to 0, Check_DCmini_End
-  47 to 0, Result_Money_Put 24 to 0, Result_Crazy_Put 81 to 8 to 0, Result_Awesome_Put 85 to 12 to 0, Result_Earned_Text_Put 10 to 0. Thousands of blind
+  47 to 0, Result_Money_Put 24 to 0, Result_Crazy_Put 81 to 8 to 0, Result_Awesome_Put 85 to 12 to 0, Result_Earned_Text_Put to 0. Thousands of blind
   rewrites had failed on some of these.
-- **The player car `0C176E4C` is such an array in the Crazy Box code.** It is not one everywhere: Init_DCmini_CarPos matches with `CAR *car = &D_0c176e4c;`
-  and has the wrong pool order as an array.
+- **The player car `0C176E4C` is such an array in the Crazy Box code.** Init_DCmini_CarPos also needs a local pointer (`CAR *car`). With the pointer, array and
+  scalar both match. Without it, both have the wrong pool order.
 - **A table of pairs can be `int t[10][2]` instead of a struct of x and y.** `t[i][0], t[i][1]` makes SHC compute the row address once and keep it in a temp.
   Put_Bowling_Pins 48 to 21, with no pointer in the source at all. A pointer that Sega's code moves in the middle of a loop (`add #8; store; add #-8`)
   can be the compiler's own loop pointer put on the stack. Do not write `*p++` for it.
