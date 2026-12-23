@@ -1,7 +1,7 @@
 /* Partial, not a build unit yet: 0C073200-0C073460, options +r32 -align16 -macsave=1 -round=zero. */
 /* Crazy Taxi 1 US 0C073200-0C073460: the nl library's palettes, 8 byte entries that own runs of 16 colours in a 64 bit map.
-   Exact alone: nlFreePaletteAll, nlFreePalette, nlGetPaletteID, nlReloadPalette8888.
-   Open: nlInitPalette (7), nlReloadPalette (8), nlSearchPalette (90), nlSetPaletteMap (10). */
+   Exact alone: nlFreePaletteAll, nlFreePalette, nlGetPaletteID, nlReloadPalette, nlReloadPalette8888.
+   Open: nlInitPalette (7), nlSearchPalette (90), nlSetPaletteMap (10). */
 
 typedef struct { short start; signed char bank; unsigned char num; short ref, id; } PALETTE;
 typedef struct { char mode, table; short pad; short num; char pad2[16]; PALETTE *pal; } PALETTES;
@@ -78,7 +78,7 @@ void nlReloadPalette(int no, void *data)
 
     p = D_0c2b5060.pal;
     p += no;
-    if (p->ref != 0) {
+    if (p->ref) {
         start = p->start;
         num = p->num;
         nlSetPaletteData(start << 4, data, num << 4);

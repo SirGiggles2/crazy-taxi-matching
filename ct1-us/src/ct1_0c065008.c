@@ -1,5 +1,6 @@
 /* Partial, not a build unit yet: 0C065008-0C066FB4, options +r01 -round=zero -extra=a=400. */
-/* Motion curves: draw a 16-joint character from Hermite curves, or from a buffer of positions and angles made from them. */
+/* Motion curves: draw a 16-joint character from Hermite curves, or from a buffer of positions and angles made from them.
+   fcvSolveIK is also linked, from ct1_0c066de8.c: change both. */
 typedef struct { float x, y, z; } VEC;
 typedef struct { int x, y, z; } IROT;
 typedef int OBJ;
