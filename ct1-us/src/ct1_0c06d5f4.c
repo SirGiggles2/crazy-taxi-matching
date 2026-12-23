@@ -3,7 +3,7 @@
  * This cannot link alone. Sega's file starts at 0C06A6C8 or before and goes on in ct1_0c06f8b0.c (bsr into it). SHC keeps the address of
  * an unknown function in a register and loads that of a function defined in the same file again at each call. So states 1, 2 and 4 are
  * exact only with psgSetState and psgEnterState1 to 5 DEFINED in front: git show 841a68c:ct1-us/src/ct1_0c06d5f4.c has stand-ins for that.
- * Still missing in C: 0C06A8F8-0C06BAD8 (psgEnterState1 to 3) and 0C06CB98-0C06D4AC (Psg_Execute to psgFrame).
+ * Still missing in C: 0C06A8F8-0C06BAD8 (psgEnterState1 to 3). Psg_Execute to psgFrame are a draft in ct1_0c06cb98.c.
  * Open: psgFrameState3 (r10 and r11, two loads) and psgJolt (instructions right, registers and the first loads not). */
 
 typedef struct tagNLpoint3 { float x, y, z; } NLpoint3;
