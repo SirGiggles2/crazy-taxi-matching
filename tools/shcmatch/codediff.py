@@ -19,7 +19,9 @@ import shdis
 
 def with_options(text):
     """The text with a Partial line 1 turned into the @unit line fcmp.py reads its options from; None when line 1 is neither."""
-    m = re.match(r'/\* Partial, not a build unit yet: (\w+-\w+), options ((?:[-+][\w=,]+ ?)*)', text)
+    m = re.match(r'/\* Partial, not a build unit yet: (\w+-\w+), options ((?:[-+]\w[\w=]*(?:,[\w=]+)* ?)+)', text)
+    if not m and re.match(r'\s*/\*\s*partial\b', text, re.I):       # the default options would make exact functions look wrong
+        sys.exit('[ERROR] line 1 is a Partial line without readable options; write: /* Partial, not a build unit yet: <start>-<end>, options <options>. */')
     if m:
         return '/* @unit %s %s */' % m.groups() + text[text.index('\n'):]
     return text if re.match(r'\s*/\*\s*@unit ', text) else None

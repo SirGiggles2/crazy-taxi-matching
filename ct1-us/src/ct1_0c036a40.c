@@ -1,4 +1,4 @@
-/* Partial, not a build unit yet: 0C036A40-0C036ED0, options +r01 -round=zero -extra=a=400 -macsave=1. Only SetSpark differs (registers in the loop). */
+/* @unit 0C036A40-0C036ED0 +r01 -round=zero -extra=a=400 -macsave=1 */
 /* Crazy Taxi 1 US 0C036A40-0C036ED0: sparks */
 
 typedef struct { float x, y, z; } VEC;
@@ -122,7 +122,7 @@ next:
 void SetSpark(VEC *pos, VEC *vel, int n)
 {
     VEC v;
-    int room, i;
+    register int room, i;
     float speed;
 
     room = 90 - D_0c2734d8;
@@ -130,11 +130,16 @@ void SetSpark(VEC *pos, VEC *vel, int n)
     if (speed < 0.2f) {
         return;
     }
-    if (n > room && (n = (n + 1) >> 1) > room) {
-        D_0c2734d8 = 90;
-        D_0c2734dc += n - room;
-        if (D_0c2734dc >= 90) {
-            D_0c2734dc -= 90;
+    if (n > room) {
+        n = (n + 1) >> 1;
+        if (n > room) {
+            D_0c2734d8 = 90;
+            D_0c2734dc += n - room;
+            if (D_0c2734dc >= 90) {
+                D_0c2734dc -= 90;
+            }
+        } else {
+            D_0c2734d8 += n;
         }
     } else {
         D_0c2734d8 += n;

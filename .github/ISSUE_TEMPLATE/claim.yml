@@ -1,0 +1,20 @@
+name: Claim a range
+description: Reserve one US address range before you start. No tools needed.
+title: "claim CT1 START-END"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Put the game and range in the title, for example `claim CT2 0C010000-0C010010`. The end is excluded.
+        Use CT1 or CT2. Free ranges are in `docs/findings/ct1-queue.tsv` and `ct2-queue.tsv`.
+        Wait for a comment that says **Reserved** before you start.
+  - type: input
+    id: worker
+    attributes:
+      label: Worker name
+      description: Any short public name. Handy if you run several workers.
+  - type: textarea
+    id: plan
+    attributes:
+      label: Plan
+      description: What you will try first. Leave out game bytes, disassembly and private paths.

@@ -5,7 +5,7 @@ description: Worker playbook for byte-matching one Crazy Taxi unit or function w
 
 # dk-match: match one unit
 
-You own one claimed unit (dk-triage). You do not commit and you do not check your own result: dk-check does.
+Verify the public claim per docs/coordination.md before editing. You own one claimed unit (dk-triage). You do not commit and you do not check your own result: dk-check does.
 Read dk-idioms and dk-ghidra before the first try.
 
 ## 1. Private copy (WSL)
@@ -33,9 +33,11 @@ Several workers may share one Windows scratch folder: keep all your files in a s
 
 - **Asm**: `python3 $SD --func <name>`. Pool loads show their values; calls show their targets.
 - **Ghidra draft**: dk-ghidra.
-- **Ledger**: `grep -E '"fn": *"<name>"' "/path/to/crazy-taxi-matching/tools/shcmatch/ledger/$G.jsonl"`. Do not repeat a logged try.
+- **Ledger**: `python3 tools/shcmatch/team.py learn "<name>" --live`. Do not repeat a logged try.
 - **Baseline**: `FCMP_DIR=build/fc python3 $FC src/$U.c --score` for every function of the unit. Keep it.
 
+**After a pull or merge that changes `functions.txt`, split `asm/` again** (in the game folder: `python3 tools/1-2-baseline/split_asm.py 1ST_READ.BIN "$(cat BASE)" functions.txt .`). With the old split a correct
+main fails to link with undefined names such as `__bfslu`.
 ## 3. The try loop
 
 ```bash
@@ -105,7 +107,8 @@ the unit to dk-check. Exact coverage requires a linked, unmasked byte comparison
 
 ## 5. Ledger (every try)
 
-Append one JSON line to `tools/shcmatch/ledger/<game>.jsonl` in the repo:
+Make the folder first if it is missing (`mkdir -p tools/shcmatch/ledger/notes`).
+Append one JSON line to `tools/shcmatch/ledger/notes/<game>-<start>-<issue>-<worker>.jsonl` in the repo:
 
 ```json
 {"t": "2026-12-09T22:10:00", "game": "ct1", "unit": "grp_12", "fn": "pfAddChar", "agent": "codex-3", "try": 4, "idea": "store pointer back before byte store", "score_before": 3, "score_after": 0, "result": "candidate", "idiom": "store-order"}
@@ -121,6 +124,33 @@ and go on with the next function. Come back only when the rest of the file is do
 overran because they counted a batch as one try. Round 3: three of four overran again, up to 59 tries, because they restarted the count at each better score or
 after a change of tool. **The count never restarts.**)
 
+**Instructions right, only registers or order wrong?** Before hand tries, let two scripts look (no tokens, about a minute each):
+
+- `python3 -W ignore tools/shcmatch/floatpos.py ct1|ct2 <file.c>`: every place for the float parameters of the functions it calls.
+- `python3 -W ignore tools/shcmatch/nudge.py <file.c> <function> -o t.c`, then `wordsearch.py` on `t.c`: second names for locals, `register` groups,
+  `i = i + 1`. Checked on 2026-12-23: it solves FUN_0c02e7a6 and Check2DAreaDX from their old near misses in under 5 seconds, takes SetSpark only from 177
+  to 86, and brought nothing on 8 other near misses. If the shape of the code is wrong it cannot help.
+- **Every function at codediff 0 and the link still differs in pool words: move the statement that loads the constant first.** codediff does not see the
+  order of a pool. pfPutc: `p = header;` behind `q = sq = queue;` instead of in front of it, still 0, and 808 more bytes linked. Check such variants with
+  `port.py`, which counts the real differences.
+- A caller whose callee is in the same file but not written yet: compile a stand-in body at its real distance. If the caller then scores 0, its C is right
+  (CT2 GoiTool, 24 -> 0). Too close, SHC writes `bra` for `jmp`.
+- codediff.py now stops on a `partial` line 1 it cannot read: with the default options exact functions had looked wrong (crowdSpawn 133, really 0).
+- **For CT1 the simulator now runs the right compiler.** `allocsim.py <file.c> --func <name>`: `+r01` on line 1 selects SHC 5.1r01.
+- Scores of later functions depend on the size of the earlier ones (pool distance): fix a function of the wrong size first. colliObjPairHit went from 146
+  to 46 when ExecColliObj in front of it got its right size.
+- `nudge.py ... --register` offers only `register`; with up to nine locals `wordsearch.py -s 60` then tries every combination. Done on 2026-12-23 for the open
+  near misses outside CT1 0C030CC4 and CT2 0C02BE74: none got better (10 of 16 functions had places to try), so do not repeat it on the same wording.
+- Read the winning wording before you believe it: `wordsearch.py` also accepts C that reads a variable before it is set, and that can score low.
+- **All at 0 but nothing links? Take the code in front or behind and join.** A `bsr`, a tail `bra` or a shared pool that leaves your file proves one source file. The fare display
+  (0C053F48) had eight finished functions and 0 linked bytes; with the functions in front written too, 0C05296C-0C054A18 matched on the first link (+5,740 bytes, about 70,000 tokens).
+- A codediff score in a draft depends on the length of the functions around it: a small score can come and go although that function did not change.
+- Wrong argument registers or load order at a call: put the float parameters first in the prototype (HomingPosX, fcvCalcPosition) before you tune registers.
+- `port.py <game folder> <file.c>` also reads a Partial file. Run it before you call a function done: ndPeriCheck2 had codediff 0 with wrong registers, and
+  nd_Exec_Puru2 had 24 with equal code.
+
+**What codediff cannot see:** a wrong branch target or constant scores 0, and after a constant pool in the middle of a function it can list differences
+that are not there. Link, then `port.py`.
 **Down to a few words? Let a script try the combinations:** `python3 -W ignore tools/shcmatch/wordsearch.py ct1|ct2 <template.c> <function> -s 60 -o best.c`
 (repo root). Copy the C file and mark 2 to 8 wordings at each place near the difference, `{{i++||i = i + 1}}`. If a wording holds C's own `||`,
 put `|||` between all wordings of that place. One minute gives about 1,000 tries and costs no

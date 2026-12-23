@@ -63,6 +63,29 @@ def main():
         out = shcdbg(rel, 'pooldump.py', POOL, exe='shcpep.exe')
         dumps = re.findall(r'\]\s+(\d+)\s+\d+ (\w+)\s+\d+\s+\d+\s+\d+\s+(\d+)\s+(\d+)\s+-?\d+\s+DUMP', out)
         check('%s pooldump before f37' % rel, ('38', 'f37', '988', '972') in dumps, 'got %s' % dumps)
+    for options in ('+res00', '+r01 -round=zero -extra=a=400'):     # the allocator tools: release and options come from line 1
+        with tempfile.NamedTemporaryFile('w', suffix='.c', delete=False) as f:
+            f.write('/* @unit 0C010000-0C010040 %s */\nextern int g(int);\nint first(int a)\n{\n    return a;\n}\n'
+                    'int second(int a, int b)\n{\n    int i, n = 0;\n    for (i = 0; i < b; i++) n += g(a + i);\n    return n;\n}\n' % options)
+        try:
+            r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'allocsim.py'), f.name, '--func', 'second'], capture_output=True, text=True, timeout=300)
+        finally:
+            os.unlink(f.name)
+        check('allocsim %s' % options, 'replay exact' in r.stdout and re.search(r'r1[0-4] .* n$', r.stdout, re.M) is not None, (r.stdout + r.stderr)[-600:])
+    with tempfile.NamedTemporaryFile('w', suffix='.c', delete=False) as f:      # 0.0f is listed as value=0, an extern scalar as NUMBER
+        f.write('/* @unit 0C010000-0C010040 +res00 */\nextern int G;\nextern int g(int);\nvoid zero(float *q)\n{\n'
+                '    q[0] = 0.0f; g(G); q[1] = 0.0f; g(G); q[2] = 0.0f; g(G); q[3] = 0.0f; g(G);\n}\n')
+    try:
+        r = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'allocsim.py'), f.name], capture_output=True, text=True, timeout=300)
+        zero = re.search(r'^ *(\d+) .* float ', r.stdout, re.M)
+        for want, says in (('0=fr4', 'not simulated'), ('999=r4', 'there is no web 999'), ('0=999', 'there is no web 999'), ('0', 'write WEB='),
+                           ('%s=r4' % (zero[1] if zero else 'x'), 'float register')):
+            x = subprocess.run([sys.executable, '-I', os.path.join(HERE, 'allocsim.py'), f.name, '--want', want], capture_output=True, text=True, timeout=300)
+            check('allocsim --want %s' % want, x.returncode == 1 and says in x.stderr and 'Traceback' not in x.stderr, x.stderr[-600:])
+    finally:
+        os.unlink(f.name)
+    check('allocsim 0.0f is the float, not the extern', re.search(r' float .*value=0$', r.stdout, re.M) is not None
+          and re.search(r' r\d+ .*&G$', r.stdout, re.M) is not None, (r.stdout + r.stderr)[-600:])
     after = {d for d in os.listdir(WORK) if d.startswith('shcdbg-')}
     check('no temp folder left', after <= before, 'left: %s' % sorted(after - before))
     print('%d failed' % fails)

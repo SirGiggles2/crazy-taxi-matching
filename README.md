@@ -24,9 +24,9 @@ Then tell your agent: **"Read AGENTS.md and take one file from the queue."**
 
 | | Exact bytes | Done |
 |---|---|---|
-| Crazy Taxi 1 (1,468,208 bytes) | 193,908 | 13.2% |
-| Crazy Taxi 2 (1,452,148 bytes) | 247,348 | 17.0% |
-| Both | 441,256 | 15.1% |
+| Crazy Taxi 1 (1,468,208 bytes) | 243,696 | 16.6% |
+| Crazy Taxi 2 (1,452,148 bytes) | 252,426 | 17.4% |
+| Both | 496,122 | 17.0% |
 
 Your builds print these numbers. Most of it so far is Sega's library code, solved by reshaped's
 [Sonic Adventure](https://github.com/reshaped/sonic-adventure),
@@ -36,11 +36,12 @@ decomps and used here with credit. The games' own code is mostly still open. Tha
 ## How to help
 
 1. **Focus on Crazy Taxi 1 (`ct1-us`) first.** Pick a file from the [Crazy Taxi 1 queue](docs/findings/ct1-queue.tsv) (or a CT1 file that is also [in both games](docs/findings/shared-code.tsv); `python3 tools/shcmatch/shared.py` lists what is solved in one game and still open in the other). Check existing `@unit` ranges in `ct1-us/src/` before starting, as the queue may lag recent merges.
-2. Open an issue named `claim CT1 0Cxxxxxx` or `claim CT2 0Cxxxxxx` so two people don't do the same one.
+2. **[Claim the full range](docs/coordination.md)** before editing. Run `python3 tools/shcmatch/team.py board` to see active work and `team.py free ct1` for open files.
+   Search earlier wins and failures with `python3 tools/shcmatch/team.py learn FUNCTION --live`.
 3. Write it, get `MATCH`, send a pull request with only your files. Partly finished files are welcome too: say so in the title.
 4. Someone else rebuilds it before it counts.
 
-Already taken: `0C030CC4` and `0C033578` in Crazy Taxi 1; `0C02BE74`, `0C03AF3C`, `0C03CBA2` in Crazy Taxi 2.
+Already taken: `0C03AF3C-0C03CB40`, `0C03CBA2-0C03F584` in Crazy Taxi 2.
 
 Never post game files, disassembly, or tables of bytes copied from the game. Pull requests with them are closed.
 

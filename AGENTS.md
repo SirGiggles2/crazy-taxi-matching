@@ -16,6 +16,12 @@ that part; this file wins.
 
 ## Take a file
 
+Follow [the shared claim protocol](docs/coordination.md) first. The lead or worker claims
+the entire US range and verifies priority before editing. Use a distinct worker name.
+If `team.py board` says `Queue on`, use [the coordinator](docs/coordinator.md) and renew every 15 minutes.
+Search `python3 tools/shcmatch/team.py learn FUNCTION --live` for prior attempts.
+Log wins and failures in a worker-owned ledger file. Link the claim in the PR.
+
 **Prioritize Crazy Taxi 1 (`ct1-us`) first.** `docs/findings/ct1-queue.tsv` (and `ct2-queue.tsv`) list files you may take: US start and end, size, function names, and the names of
 their byte-equal twins in the other game. Solved and locked files are already removed (check `ct1-us/src/` `@unit` headers too, since the queue can lag recent merges). Lanes: `game` is the game's own code, start here;
 `held` means a function has no old C or score, which is fine for fresh C; `sdk` is library code nobody has matched yet; `bank` looks
@@ -65,7 +71,7 @@ For Crazy Taxi 1, use `ct1-us` and `ct1_`, and `ct2exact.py --game ct1`.
 ```bash
 python3 tools/shcmatch/addunit.py ct2-us/src/ct2_<start>.c     # adds symbols and boundaries (repo root)
 ( cd ct2-us && bash build.sh )                                  # MATCH, or DIFFERS
-python3 tools/shcmatch/whatdiffers.py                           # which words are wrong
+python3 tools/shcmatch/whatdiffers.py ct2-us                    # which words are wrong
 python3 tools/shcmatch/ct2exact.py ct2-us                       # the new count
 ```
 

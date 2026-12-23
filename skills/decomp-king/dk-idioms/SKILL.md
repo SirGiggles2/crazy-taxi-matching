@@ -75,6 +75,7 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 ## Field and global access [field] [global-ptr]
 
 - A global struct as an array: `extern MSTACK D[]; D[0].cur` instead of `extern MSTACK D; D.cur` (four nlMake* functions in two files, 8/10/8/8 -> 0, 2026-12-22).
+- The same for copying a whole struct: `extern GRID D[]; x = D[0];` (CT1 InitCollision, 2 -> 0, 2026-12-23).
 - **Read a global struct by name, not through a pointer local**: `glob.x`, not `p = &glob; p->x` (Init_Ranking 38 -> 0, Put_Ranking_Header 4 -> 0, 2026-12-22).
 - A struct array as a plain table, `int tbl[n][3]` with `tbl[i][k]` (FUN_0c053c98, 28 -> 0, 2026-12-22).
 - `(i - 2) * 128 + C` instead of `i * 128 - 256 + C`; two adjacent tables as one, `tbl[i + 6]` (execAdvSprite, 138 -> 95 -> exact, 2026-12-22).
@@ -134,6 +135,12 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   matched `pfAddChar` (ghidra-pilot).
 - Re-read from memory versus reuse the stored value: `if ((e->prev = p->prev) == 0)` (ct2-us AGENTS).
 - `volatile` on a store keeps Sega's store-then-load order (syRtcFinish, wave 5).
+- **Sega loads a global again that your code keeps in a register:** in CT1 ExecNameEntrySelect SHC kept it unless the later test could also be reached
+  by a second path with a store on it. So look for a `case` that falls through, or two tests in a row instead of `else`. The match uses two
+  never-taken jumps right after the store, `while (0) goto a; if (0) goto b;` (45 -> 7 -> 0). With `if (0)` for both, one test stayed in the code.
+  They are probably not Sega's wording: try the natural forms first. `volatile` made it worse (65 -> 118). 2026-12-23.
+- **Stores to a global record: only r1/r2/r3 differ, and Sega loads the store's address before the value? Try `volatile` on the record.** The other sign is
+  a chain `a = b = -1` that loads a's address first. CT1 GetCollision 18 -> 4 after ten other spellings of the same address, 2026-12-23 (not linked yet).
 - `a += b` instead of `a = a + b` can change load order. A zero stored through a local `z = 0` can move `mov #0,rN`
   earlier (pilot 1).
 
@@ -216,6 +223,8 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - **Unprototyped callee `int CheckClipping();`** reproduces retail's mixed `float` (`fr4`) and `unsigned short` (`r5` `extu.w`) call sites in the same file (CT1 `crowdSpawn`, 2026-12-22).
 - One `float d1 = 300.0f;` local plus literal `300.0f` reproduces `fmov.s @r0,fr6; fmov fr6,fr7` (CT1 `pedDraw` 41 -> 20, 2026-12-22).
 - `float *p = D[i];` (2D `float[][4]` row pointer) hoists `p+1..p+3` into `r9/r12/r13` instead of indexed `@(r0,rN)` (CT1 `carBoxVertexInit`, 2026-12-22).
+- A constant a few units off a round decimal can be a product: `0.1366666f * 2.1f`, not `0.287f` (CT2 0C02F1C8; 2.1 is a CT2 speed factor).
+  codediff says 0 either way, only the link shows it.
 - `void *lightL[8]` indexed as `lightL[lod * 4 + l]` emits one `shll2` for `lod` instead of two (CT1 `putCarModel`, 2026-12-22).
 - `0.0001f * 0.0001f` gives `0x322BCC76` under `-round=zero` (CT1 `carBalanceRoll`, 2026-12-22).
 ## Loops [loop]
@@ -280,6 +289,55 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 
 - **Start every rewrite of generated C by dropping `register` from the locals**: it brought 578 functions closer, more than
   any other rule (learn-step2.md, 2026-12-22).
+- **Exception: `register` on a group.** It adds 65,535 to a local's priority. Marking the loop counter *and* `room`, a local used only before the
+  loop, took SetSpark 177 -> 104; the counter alone gave 174. Look for it when loop parameters are on the stack while constants used once
+  have registers. CT1 0C036A40 and its CT2 twin, 2026-12-23.
+- **An assignment inside a condition can keep a local in memory** (`webs.py --raw` prints "MEMORY ALLOCATED": it never competes for a register).
+  Nested ifs with `n = (n + 1) >> 1;` as its own statement: SetSpark 104 -> 0 (both parts changed together).
+- **Give one local a second name for a group of its uses.** `first = area;` at the top, used only after the loop: Check2DAreaDX 6 -> 0. Splitting
+  a local in FUN_0c02e7a6: 6 -> 0, after thousands of other wordings. `nudge.py` tries all of these (dk-match section 6).
+- **Two assignments in one comma list are not the same as two statements.** `for (z0 = p->z - pos->z, i = 4; i != 0; i--)`: Check2DArea 4 -> 0. The two
+  values overlap for the allocator. Setting `t`, `i` and `found` in the `for` header, with `D[i]` in place of a stepping pointer: FindCollisionHit 6 -> 0.
+- **Two float products with swapped operands:** GetCollision2DHeight went 62 -> 28 with `register` on `x1, z1`, -> 8 with `z1 = p->z; z1 -= pos->z;`, -> 0 with
+  `x0, z0` declared before `x1, z1`. One function only, 2026-12-23.
+- **The order in which float locals are declared picks the operand of a product that gets copied:** the local declared first comes first. Seen in two
+  functions (GetCollision2DHeight 8 -> 0, CheckColliPoleEdge 29 -> 20 with only `s` declared before `ex` and `ez`). `webs.py --raw` on both
+  versions, then a diff, shows it directly.
+- **`if (x) { ...; return 2; } else { return 0; }` is not the same as an early `return 0;`.** With both arms written out it took CheckColliPoleEdge from
+  9 to 0, together with the normal scaled in two steps, `nx = dz; nz = dx; nz *= inv; nx *= inv;` (one search, not tested apart). 2026-12-23.
+- **Constants loaded at the top of a function, ours later?** Write the statement that uses them in both branches in front (nd_Exec_Puru2: `pdVibStart(...)` in both
+  mode branches, 36 -> 30). SHC merges the copies, but the leftover block pulls the loads up. `webs.py --raw` shows them as `NO_DOM`.
+- **A callee's address stays in a saved register though it is called only twice? One call is inside a loop.** `for (;;) { if (buStat(d) != -1) { nlFree(b); return 0; } }`
+  in place of `while (buStat(d) == -1); nlFree(b); return 0;`: SaveVMSicon 11 -> 0, SaveBackupData 89 -> 44 (then `break` before the last call and `int`
+  parameters in a prototype: 0). CT1 0C039994, linked, 2026-12-23.
+- `f(size = n * 512)` puts the local on the stack (SaveVMSicon 55 -> 11). `err = n; if (n != 23)` with the result in its own local first: LoadBackupData 4 -> 0,
+  where `if ((err = f()) != 23)` stayed at 4. `if (op == 1)` in place of a one-case `switch`: BupProgressCallback 4 -> 0.
+- Two zero bytes after a string where one is enough: the source has an explicit `\0`, as in `"OK\0"`.
+- Many tiny "functions" in a row that each load one address can be the arms of one `switch` (the error texts of the save file: 45 rows of `functions.txt`, two real functions).
+- **Several exits with the same clean-up: write the clean-up and `return;` in every arm,** no shared goto. SHC merges the copies and the address loads at the
+  top come in Sega's order. CT1 pedDraw 12 -> 0; without the `return` in each arm 96 shapes stayed at 56 or more.
+- `else { dist = 1200.0f; if (z > dist) ... }`: a float local used again for a constant gives the constant that local's register. crowdTask 8 -> 6. Counters
+  set to zero where they are used, `spawned = 0; car = ...; for (i = empty = 0; ...)`: 6 -> 0.
+- `if (half) d = a * h * 0.5f; else d = a * h;` written out: pfSize 15 -> 0, pfPutSEGALogo 28 -> 0. `if (!(z > 0.0f)) return;`: pfSetZ 10 -> 0.
+  `*((p = header) + 2) &= x; *(p + 2) |= y;`: pfSetFont 24 -> 0. A hardware header as `int[8]`, not a struct: pfSetFilterMode 8 -> 0.
+- **The CT2 twin may have other constants:** the far distance is 1000000.0f in CT1 and FLT_MAX in CT2. codediff sees no difference, `port.py` does.
+- **`for` with `continue` puts the loop's constants in the wrong block? Write `while` with `i++;` at the end and `i++; continue;` in the early path.**
+  putCourseCity 63 -> 10, putCourseSpline 315 -> 12 (there together with nested `if` for `&&`).
+- `do { nlPopMatrix(1); return; } while (0);` in ONE of two equal arms keeps SHC from joining the arms before it picks registers: PutCourse_Sky 6 -> 0.
+- Ranges that all return: no `else` between them. PutCourse_CheckPiece 270 -> 14. Float parameters before the ints there: 376 -> 270.
+- `if ((sec = f(...)) == -1) return;` swaps two stack slots (putCourseSpline 12 -> 4); `int i = 0;` as an initialiser at the right place among the
+  locals: 4 -> 0.
+- Linked list insert as one chained store, `tail[kind] = tail[kind]->next = p;`: ChangeColliObj 20 -> 0. `if ((p = alloc()) == 0) { return 0; } else { ...; return 1; }`:
+  SetColliObj 50 -> 0. A shape table as `float [n][4]` walked by a `float *`, not a struct: colliBoxShapeInit 36 -> 0.
+- **Put neighbouring drafts into one file before you tune them.** getNearLineIndex 12 -> 0, getNearCoursePoint 8 -> 0, getRootDistance 8 -> 0 with no other change.
+- **Drop pointer locals to global arrays:** `D[0].on` written at each use took goiToolLight 35 -> 0, `D[1].push & a ... D[1].push & b` took goiToolCourseMap 22 -> 10.
+- `if ((l = p->next[side]) == 0)` in one expression: getNearLinkedLine 4 -> 0. No `break` after the last case: getNearCoursePoint 12 -> 8. CT1 0C049612 and
+  0C048E4A, 2026-12-23.
+- `fill.py` says "cannot reach" and the unit starts 2 bytes past a longword: try `+align-long-pools` on line 1.
+- **Try the types of shared globals on every function of the file.** `int` in place of `unsigned int` for one global opened nd_Exec_Puru2, and all earlier tries on
+  ndPuru2Start had been made with the wrong type (13 -> 6 after the change).
+- **No value on the way out?** If Sega sets r0 on one path only, the source may have no final `return` (ndPuru2Stop 5 -> 0, TrainCarInit). Check the callers and
+  say so in a comment. Never drop a value that Sega does return.
 - **Changing a parameter instead of using a new local** decides float registers: `v = *x; target -= v; v += target * rate;
   *x = v;` gives `fmac` with the difference in fr0; `v += (target - v) * rate` puts the rate there (FUN_0c048fd6, 4 -> 0).
   `v = *y; tx = ty; tx -= v;` in that order (HomingPosXY, 8 -> 0). 2026-12-22.
@@ -433,6 +491,8 @@ Each line was scored on the function named; the number is instructions that diff
 - A big expression written out in both calls (macro `ANGLE(deg)`) gives the dead stack save and shared stack temp (25 to 0).
 - A global array of unknown size, `D[0].push` written twice, gives a dead `mov.l r5,@r15` (padStepIndex 6 to 0).
 - Float parameter position matters: try it first, last and between the pointers (Bezier, HomingPos1, nlGetAverageVector, PutVM_Message).
+  `floatpos.py ct1 <file.c>` tries every place for every callee. A wrong place can show as one swapped instruction in the caller:
+  `getCourseDistPoint(int dir, float dist, VEC *from, ...)`, trainExec 4 -> 0.
 - `s = sqrt(x); s = 1.0f / s;` with one variable (carSteering 38 to 0).
 - `&p->field` is computed again at each use, `&p[1]` is kept: use a struct of two members for a pair (LetsPlayTennis 32 to 0).
 - Separate locals, not an array, when each use rebuilds `mov r15,rN; add #k` (drvPredictPath 119 to 37). `&D[i], &D[i] - 1` shares one
@@ -455,6 +515,15 @@ Each line was scored on the function named; the number is instructions that diff
 - `D[0].field = x` with an array of unknown size gives `mov #off,r0; mov.l rN,@(r0,rM)` (GS_StartWait 14 to 0, Exec_Crazy_Balloons 7 to 0).
 - An address literal `((char *)0x0C30C000)` used twice as an argument stays in a saved register; an `extern` does not (req_load 80 to 24).
 - `switch (x) { case 2: A(); break; default: B(); }` instead of nested `if` moves the r2/r3 rotation (req_load 16 to 0).
+- **Only r2/r3 swapped in a sum or load from a table? Try the extern as a plain scalar.** `extern int mot;` with `x += (float)mot` takes r3 before r2,
+  `extern int mot[];` with `(float)*mot` takes r2 before r3 (psgEnterState4 12 to 0, linked MATCH). Tables of addresses then hold `&mot`.
+- **Last branch the wrong way round (ours `bf` + `bra`, Sega `bt` + `bra`)?** `if (a || b) break; else x = 0;` with the `else` kept. Two ifs give the other
+  branch, and without the `else` the second load takes r1 instead of r3 (carRumble 2 to 0, linked MATCH, after 1,000 forms without that `else`).
+- One local fewer can fix three registers at once: float steps such as `model = model + 1` as their own statement, `char` read into an int in its own statement
+  before a call (`int v = (char)(...)`, init_CarSound 24 to 0).
+- **Only r0 to r3 differ? Run `tools/shcmatch/externs.py <game> <file.c> <function>` before trying wordings.** It tries the function's externs as scalar, array and
+  struct member, in runs of neighbours. Put_Pass_Time needed seven externs as arrays at once, in one `&&` chain; 7,700 other wordings had failed.
+- `default:` written first in a `switch` moves the same rotation, but also in the comparisons in front of it (12 to 4, not the answer there).
 - A pointer local for a global (`TRI *t = &D;`) keeps the address in r14 through many calls (PutGridPoly 313 to 195).
 - Constants: with `-round=zero` write the plain decimal (`0.8f`, `0.995f`). For two pi write `6.28318531f`; `6.283185f` is one bit low.
 - The order of a constant product counts too: km/h is `x * 0.01666667f * 0.2777778f`, the other way round is one bit off. codediff does not see it, only the
@@ -479,3 +548,6 @@ and CT2 `buGetVersion` have identical short bodies. The CT1 read targets a sound
 register. Build it with `nlsndSeqRequest` so SHC places the constants together.
 In `ct1_0c07ea8c.c` the two comment-only markers affect SHC's pool placement
 without emitting instructions. See [the port notes](../../../docs/findings/sonic-shared-ports.md).
+- **`register` on a float local does not swap fr4 and fr5.** windowGotBike (`ct1_0c03e7e0.c`, 6 halfwords, `f` and `D_0c29f7bc.z` swapped) stayed at 12 through
+  385 declaration orders and `register` mixes, about 2,350 wordings of its divisions and 265 forms of its externs. Do not repeat these; look at the types or a neighbour
+  in the same file instead (2026-12-23).

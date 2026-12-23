@@ -91,6 +91,28 @@ solve when its replay is not exact). The rules it uses:
 | `p->x = p->x * k` for `p->x *= k` | `p` +2 |
 | names, declaration order, `*(a + i)` for `a[i]`, `++i`, `i += 1` | nothing |
 
+**Which locals does Sega's code declare `register`? Ask instead of trying:**
+
+    python3 -I tools/shcdbg/allocsim.py t.c --func -1 --want i=r14 --want 14=r12 --register
+
+It tries every group of up to five locals without compiling. On the unsolved CT2 SetSpark (score 166) it names three groups in half a second, and the first,
+`i, room`, is the one that matched. The replay also learned to tell float locals from the declarations: on 121 functions of 23 matched CT2 files it is now exact
+for 106 (79 before). The tools read the release from line 1 of the file: with `+r01` they run SHC 5.1r01, whose register sort is the same code at another address
+(compared instruction by instruction, 2026-12-23). On 93 functions of 24 matched CT1 files the r01 replay is exact for 91. Answers for CT1 noted
+before that date came from the r03 model and can be wrong: ask again. `--func` takes a name.
+
+**Is it only a tie?** `allocsim.py ... --want ... --order` tells which web, created earlier or later, or which one extra web gives the wanted registers.
+Webs are created block by block in order of first use, so `q = sq = x;` instead of `sq = x; q = sq;` moves sq behind the next loop (CT1 pfPutc; seen in one
+function only).
+
+SHC lists constants by value modulo 128 and addresses by their symbol number in the function, and ties go by that order. So one local more or less can swap the
+registers of two constants (CT1 goiToolCourseMap: 5.0 and 2.0 as float locals set before the loop, 5.0 first, 10 -> 0).
+
+**Reading a constant's name.** `value=85 &D_0c0d1ec8` is line 85 of the compiler's own name table. An extern scalar is listed as NUMBER, like a real number, so it
+reads `value=76 or &D_0c1ebf30`. `0.0f` is listed as `value=0`. Until 2026-12-23 allocsim.py could take such a `0.0f` for an integer and the extern next to it for the
+float; "no single change does it" from before that date is worth asking again when the function uses `0.0f`. psgEnterState4 (CT1 0C06BAD8) was given up at 62 with that
+answer. Asked again, `n` one lower was enough: `p->rideon == 0 || p->rideon == 1 ...` without the local `n`, 62 -> 12.
+
 ### 4. Stack slots go by use count
 
 Webs with no register share stack colours. The compiler adds up the uses in each colour (one use counts 1, 2 in a loop, 3 in a nested loop)

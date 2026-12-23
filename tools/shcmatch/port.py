@@ -17,7 +17,8 @@ WIBO = os.path.join(env['DC_WIBO'], 'wibo')
 BASE = int(open('BASE').read().strip(), 16)
 exe = open('1ST_READ.BIN', 'rb').read()
 text = open(src, encoding='latin1').read()
-head = re.match(r'/\* @unit (\w+)-(\w+)(.*?)\*/', text)
+head = re.match(r'/\* (?:@unit|Partial, not a build unit yet:) (\w+)-(\w+)(?:, options)?(.*?)\.?\s*\*/', text)
+if not head: sys.exit('[ERROR] line 1 of %s has no @unit or Partial range' % src)
 START, opts = int(head[1], 16), [o for o in head[3].split() if not re.match(r'\+(abs|[cdb]sym)=', o)]
 tmp = tempfile.mkdtemp(prefix='port_')
 dos = lambda p: 'Z:' + p.replace('/', '\\')
@@ -136,11 +137,15 @@ if diff and '-q' not in sys.argv:
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes():
         if tag != 'equal' and not (i1 == len(A) and tag == 'insert'):
             print('  %-28s ours %08X [%s] | sega %08X [%s]' % (where_f(START + 2 * i1), START + 2 * i1, lst(ours, i1, i2), START + 2 * j1, lst(far, j1, j2)))
+known = {l.split()[1] for l in open('symbols.txt') if len(l.split()) > 1}
+missing = sorted({n for n in re.findall(r'\bD_0c[0-9a-f]{6}\b', text) if n not in known})
+if missing: print('build.sh cannot link it yet: not in symbols.txt: %s (addunit.py adds them)' % ', '.join(missing))
 h = '/* @unit %08X-%08X' % (START, END)
 rest = [o for o in opts if o[0] == '+'] + ['+%ssym=%08X' % (k.lower(), v) if v != 0x0C000000 else '+%ssym=-' % k.lower() for k, v in secs.items()]
 if eq: rest.append('+abs=' + ','.join('%s=%08X' % i for i in eq.items()))
 h = ' '.join([h] + rest + [o for o in opts if o[0] == '-']) + ' */'
-if '-w' in sys.argv:
+if '-w' in sys.argv and '@unit' not in head[0]: print('not written: a Partial file gets its @unit line when every function is exact')
+elif '-w' in sys.argv:
     open(src, 'w', encoding='latin1', newline='\n').write(h + text[head.end():])
 subprocess.run(['rm', '-r', tmp])
 sys.exit(1 if diff else 0)
