@@ -968,7 +968,7 @@ F 0c05a168 124 Result_SetBackColor
 F 0c05a1e4 732 Result_Insert_Rank
 F 0c05a4cc 828 Init_DCmini
 F 0c05a870 72 Init_DCmini_Standard_Sprite
-F 0c05a8b6 154 Init_Window_Sprite
+F 0c05a8b8 152 Init_Window_Sprite
 F 0c05a950 78 Init_DCmini_CarPos
 F 0c05a9d8 422 execDCmini
 F 0c05abb8 30 Start_JumpDistance
