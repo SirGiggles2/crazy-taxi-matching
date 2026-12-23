@@ -144,6 +144,10 @@ def _patch_header(file):
     lines = patch.splitlines()
     if not lines:
         return None
+    # GitHub may truncate a patch even when its first hunk looks complete.
+    for key, prefix in (("additions", "+"), ("deletions", "-")):
+        if key in file and sum(line.startswith(prefix) for line in lines) != file[key]:
+            return None
     if lines[0].startswith("@@"):
         if not re.match(r"^@@ -\d+(?:,\d+)? \+1(?:,\d+)? @@", lines[0]):
             return None
@@ -163,6 +167,8 @@ def pull_ranges(files, fetch):
     if len(files) >= 3000:
         raise ValueError("PR file list may be truncated at GitHub's 3000-file limit.")
     for file in files:
+        if not isinstance(file, dict):
+            raise ValueError("Invalid PR file entry.")
         path = file.get("filename")
         if not isinstance(path, str) or not path:
             raise ValueError("Missing PR filename.")

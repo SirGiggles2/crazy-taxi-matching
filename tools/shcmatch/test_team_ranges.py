@@ -87,6 +87,7 @@ class PullFiles(unittest.TestCase):
         for details in [{}, {"patch": "@@ -10 +10 @@\n+" + self.header},
                         {"patch": "+/* @unit 0c010010-0c010020 @data 0c0100"},
                         {"patch": "+" + self.header, "truncated": True},
+                        {"patch": "+" + self.header, "additions": 75},
                         {"patch": "+" + self.header, "status": "renamed",
                          "previous_filename": "ct1-us/src/old.c"}]:
             fetch = Mock(return_value=self.header)
