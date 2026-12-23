@@ -179,6 +179,7 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - Bit flags as bit fields (`unsigned b6 : 1`) give `tst #imm,r0`: Chat_DontPass 39 to 4. Not for a 2-bit field that is
   cleared or set to 2 (TggleObjShadow got worse, 20 to 42).
 - Two tests with separate `if (...) break;` and the bit test in its own local first: getGoiToolSelect 42 to 0.
+- Separate `case 1: x = 4; break; case 2: x = 4; break;` hoists `mov #4,r6` across `_bfxlu`; fallthrough `case 1: case 2:` does not (CT1 `camGetOffSelect`, 2026-12-22).
 ## Arithmetic and constants [arith] [float-lit]
 
 - A CT1 constant a few units below the decimal value can be a product cut off by `-round=zero`: 3D968729 is `0.735f * 0.1f`, not `0.0735f` (2026-12-22).
@@ -206,6 +207,9 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - `tbl[x << 1]` and `tbl[x * 2]` order the shifts differently (Chat_DontPass 4 to 0).
 - A constant loaded **before a call** and compared after it is a local set before the call: `on = 50; t = n % 60;`
   (DispCredit 4 to 0).
+- **Ternary multiply operand order**: `(cond ? 1.0f : -1.0f) * arr[i].x` evaluates `arr[i]` after the branch and emits `fmul fr2,fr3` instead of `fmul fr3,fr2` (CT1 `camGetOffShot1`, 2026-12-22).
+- **`dot *= -1.0f;`** emits `fldi1; fneg; fmul` whereas `dot = -dot;` emits `fneg` (CT1 `camGetOnMid`, 2026-12-22).
+- `nlGetAverageVector(a, b, wa, wb, dst)` (float weights before `dst`) matches delay-slot scheduling across callers (CT1 `0C06381C`, 2026-12-22).
 ## Loops [loop]
 
 - **Two arrays cleared in one loop**: index both, `for (i = 0; i < 4; i++) a[i] = b[i] = 0;`. A pointer local for one of them loaded the two addresses in the
@@ -242,6 +246,7 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - Neighbouring globals written as one struct or one array add a shared constant and shift every rank in the function (same doc).
 
 - A block-scoped temporary can stay in a register where a function-scoped one spills (ct2-us AGENTS).
+- **Block-scoped struct locals inside `switch` cases** (`case N: { NLpoint3 eye, tgt; ... } break;`): SHC reuses the exact same stack offsets across disjoint cases, but distinct per-block symbols stop `shcmdl` from tail-merging calls across cases before regalloc — preserving full callee `priori` (CT1 `camGetOffShot1` r8/r9 swap and `camGetOffShot3` regalloc + 16B merge, 2026-12-22).
 - Local declaration order does not change stack slots; if/else order does (ct2-us AGENTS). **Not so for float locals**: their order changed the
   score and which value stays in a register (nlPerspective_L 52 -> 66, nlPerspectiveX 243 -> 254, 2026-12-22).
 - **Two struct locals: the last one declared gets the lowest stack address** (three exec functions of CT2 0C043278, 2026-12-22).
@@ -402,4 +407,21 @@ Each line was scored on the function named; the number is instructions that diff
 - **fcmp cannot score a literal pool in the middle of a function** (it counts every pool word). If only `d000/0dea` lines differ, the code
   is equal: link it. A link that differs only in pool words is a wrong address in `functions.txt` (replayChangeControl was listed 2 bytes
   early, on the last function's delay slot).
-
+- **A function that restores `pr` and then runs straight into another prologue (or a leaf body) is two functions.** The first ends in a tail
+  call to the next one in the file, and SHC drops the jump. Split the row in `functions.txt` (Init_Balloon, Exec_Crazy_Balloons and
+  Exec_Balloon_Event, all to 0).
+- `if (x) f(p); else f(p);` leaves only the test: `mov.l @(r0,r14),r2; tst r2,r2; bsr f` (Exec_Balloon to 0).
+- An initialized local array or struct can hold function names too. It needs `@data START-END` right after the unit range, and a `D` row in
+  `functions.txt` at each end of the table (Drv_CallActionStart 25 to 0, initCamera, Move_Balloon).
+- Declaration order counts: `CAR *car = &D[no];` before `VEC front = {...};` computes the index before the copy (initCamera 28 to 0).
+- One struct for neighbouring vectors (`HOMING { pos, speed, old }`), not a `VEC[3]`, frees a register (initCamera 41 to 28).
+- `&D[i]` index width: known array size up to 127 bytes gives `exts.b`, up to 255 `extu.b`, larger `exts.w`; unknown size gives none.
+- `D[0].field = x` with an array of unknown size gives `mov #off,r0; mov.l rN,@(r0,rM)` (GS_StartWait 14 to 0, Exec_Crazy_Balloons 7 to 0).
+- An address literal `((char *)0x0C30C000)` used twice as an argument stays in a saved register; an `extern` does not (req_load 80 to 24).
+- `switch (x) { case 2: A(); break; default: B(); }` instead of nested `if` moves the r2/r3 rotation (req_load 16 to 0).
+- A pointer local for a global (`TRI *t = &D;`) keeps the address in r14 through many calls (PutGridPoly 313 to 195).
+- Constants: with `-round=zero` write the plain decimal (`0.8f`, `0.995f`). For two pi write `6.28318531f`; `6.283185f` is one bit low.
+- A pool that lands in the middle of a function is often a size error of 2 bytes in the function BEFORE it (Set_Balloon 56 to 0).
+- **`continue` in a `for` body keeps the loop's first test** (`bra test; mov #0,rN` at the entry) even when both sides are constants; an `if`
+  around the body lets SHC drop it (ExecEndRoll 156 to pool words only, linked MATCH).
+- Down to register names or order? Stop hand-trying: put the choices in the file as `{{a|||b}}` and run `tools/shcmatch/alts.py`.

@@ -1888,6 +1888,8 @@ F 0c089540 6 nlFastSin
 F 0c089548 8 nlFastCos
 F 0c089550 10 nlFastSinCos
 F 0c089560 294 nlObjPutCheapEnvMap
+D 0c0d40d8 0 data_0c0d40d8
+D 0c0d425c 0 data_0c0d425c
 D 0c0d48f8 0 data_0c0d48f8
 D 0c0d4990 0 data_0c0d4990
 D 0c148960 0 data_0c148960

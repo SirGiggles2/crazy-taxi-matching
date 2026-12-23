@@ -24,9 +24,9 @@ Then tell your agent: **"Read AGENTS.md and take one file from the queue."**
 
 | | Exact bytes | Done |
 |---|---|---|
-| Crazy Taxi 1 (1,468,208 bytes) | 167,932 | 11.4% |
+| Crazy Taxi 1 (1,468,208 bytes) | 175,004 | 11.9% |
 | Crazy Taxi 2 (1,452,148 bytes) | 234,646 | 16.2% |
-| Both | 402,578 | 13.8% |
+| Both | 409,650 | 14.0% |
 
 Your builds print these numbers. Most of it so far is Sega's library code, solved by reshaped's
 [Sonic Adventure 2](https://github.com/reshaped/sonic-adventure-2) and [Jet Set Radio](https://github.com/reshaped/jet-set-radio)
@@ -39,7 +39,7 @@ decomps and used here with credit. The games' own code is mostly still open. Tha
 3. Write it, get `MATCH`, send a pull request with only your files. Partly finished files are welcome too: say so in the title.
 4. Someone else rebuilds it before it counts.
 
-Already taken in Crazy Taxi 1: `0C030CC4`, `0C033578`, `0C036CBE`, `0C036ED0`, `0C0389B8`, `0C042DF0`, `0C043E08`, `0C046B08`, `0C05E0C0`. In Crazy Taxi 2: `0C02BE74`, `0C02F6F4`, `0C03AF3C`, `0C03CBA2`, `0C0424C0`, `0C044748`, `0C0459B4`.
+Already taken, all in Crazy Taxi 2: `0C02BE74`, `0C02F6F4`, `0C03AF3C`, `0C03CBA2`, `0C0424C0`, `0C044748`, `0C0459B4`.
 
 Never post game files, disassembly, or tables of bytes copied from the game. Pull requests with them are closed.
 
