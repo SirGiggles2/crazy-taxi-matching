@@ -600,6 +600,21 @@ Each line was scored on the function named (instructions that differ, before and
 - **A function in the listing's next file is called with `jsr`, one in the same file with `bsr`.** Take the unit's end from that (Chat_Init is not in the
   Act_Init file).
 
+## CT1 lessons, 2026-12-23, sixth batch [ct1-round13]
+The number is instructions that differ in codediff.py, before and after. All are in linked, byte-equal files.
+- **Split `if (a && b && c)` into nested ifs, one test at a time.** SHC keeps registers across `&&` but starts fresh at a nested `if`. The last test, or
+  the test that guards the body, was its own `if` in four functions: hudDrawRankDrum 22 to 0, hudUpdateRankDrum 22 to 0, Put_TotalDrum_Update 22 to 0,
+  Put_TotalDrum 4 to 0 (three nested ifs, each with its own else). Put_TotalDrum_SetDigits went the other way: one `&&` chain, 29 to 0.
+- **One split alone can look worse.** hudUpdateRankDrum went 22, then 43 with one split, then 0 with a second split in another place. Try pairs:
+  `tools/shcmatch/nestsweep.py FILE FUNCTION "python3 tools/shcmatch/codediff.py ct1" --pairs`.
+- **`h = v = expr` is not `v = expr; h = v;`.** The second form gives `fmov fr2,fr3` before the second store (rank drum, 74 to 44 for two functions).
+- **Give each clamped float its own `if/else` and its own local.** `t = x < 0 ? 0 : x * 5` kept the constant in a saved register; `if/else` with a
+  second local for the second clamp fixed Put_TotalDrum_Money, 180 to 0.
+- **Drop the local when the target computes in place.** `(int)((float)((i - 2) * 128 + 334) + D)` instead of a float local `x`: selectDrawDriverTiles 27 to 0.
+- **Check the last constant pool word when a unit is 4 bytes too long.** A `mova` near the end can reach one word past the end that `functions.txt` shows. The
+  unit then ends 4 bytes later (0C055528, not 0C055524).
+- **Read `bf`/`bt` twice.** Two of the last misses here were `== 9` written as `!= 9` and `== 2` as `!= 2`. codediff shows them as one flipped branch.
+
 ## CT1 lessons, 2026-12-23, fifth batch [ct1-round12]
 The number is instructions that differ in codediff.py, before and after. All are in linked, byte-equal files.
 - **Try "this global is an array" before any other search.** Write `extern CAR D_0c176e4c[];` and `D_0c176e4c[0].pos` in place of the plain struct, and
