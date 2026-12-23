@@ -86,6 +86,7 @@ class Function:
         value = [re.match(r'NUMBER CONST.*value=(-?\d+)', w['name']) for w in self.web]
         self.const = ['CONST' in w['name'] for w in self.web]
         self.float = [bool(v) and abs(int(v[1])) > 0x30000000 for v in value]
+        self.zero = [re.match(r'NUMBER CONST,\s*value=0$', w['name']) is not None for w in self.web]     # 0 or 0.0f, the list does not say
         self.learn()
         text = open(path, encoding='latin1').read()
         for i, w in enumerate(self.web):            # float locals look like any other web: the declaration tells
@@ -97,7 +98,7 @@ class Function:
         while wrong:                                # what is left, for example a float temp: the one that explains most
             start, best = list(self.float), None
             for i in range(len(self.web)):
-                if start[i] or self.const[i]: continue
+                if start[i] or self.const[i] and not self.zero[i]: continue
                 self.float = list(start); self.float[i] = True; self.learn()
                 if best is None or self.wrong() < best[0]: best = (self.wrong(), list(self.float))
             if not best or best[0] >= wrong: self.float = start; self.learn(); break
@@ -112,7 +113,11 @@ class Function:
         for i in self.order:
             used = {done[c] for c in self.clash[i] if c in done}
             reg = self.web[i]['reg']
-            if reg > 0 and reg in used:             # already taken by a clashing web: this one is in the float registers
+            if reg > 0 and reg in used:             # already taken by a clashing web: one of the two is in the float registers
+                zero = [c for c in self.clash[i] if done.get(c) == reg and self.zero[c]]
+                if zero and not self.zero[i]:
+                    self.float[zero[0]] = True
+                    return self.learn()
                 self.float[i] = True
             free[i] = [r for r in range(1, 12) if r not in used]
             if not self.float[i]:

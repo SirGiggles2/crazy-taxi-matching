@@ -46,8 +46,9 @@ def number(path, func):
 
 def parse(text):
     """The final list of each function: [{id: web}]."""
-    out = []
-    for part in text.split('[ LOGICAL REGISTER LIST ]')[1:]:
+    out, parts = [], text.split('[ LOGICAL REGISTER LIST ]')
+    for before, part in zip(parts, parts[1:]):
+        leaf = dict(re.findall(r'(?m)^\|\s*(\d+)\|\s*([A-Za-z_]\w*)\s*\|', before.split('[ LEAF TABLE ]')[-1]))
         webs = {}
         for b in re.split(r'\+-{20,}\n', part)[1:]:
             m = re.search(r'\(0x(\w+)\)lregno=(-?\d+),\s+pregno=(-?\d+),\s+set=(.*)', b)
@@ -59,6 +60,9 @@ def parse(text):
             nodes = re.search(r'chained nodes =([\d\s|]*)', b)
             clash = re.search(r'clashed lregs =([0-9a-f\s|]*)', b)
             life = re.findall(r'\{\s*(\d+),\s*(\d+)\}', b.split('exp area')[0])
+            const = what and re.match(r'(ADDRESS|NUMBER) CONST,\s*value=(\d+)\s*$', what[1])
+            if const and const[2] in leaf:          # the number is a line of the leaf table; an extern scalar is listed as NUMBER, like a real number
+                what = [0, what[1].strip() + (' &' if const[1] == 'ADDRESS' else ' or &') + leaf[const[2]]]
             webs[m[1]] = dict(lreg=int(m[2]), reg=int(m[3]), pri=int(p[1]), profit=int(p[2]),
                               name=(name[1] if name else '') or (what[1].strip() if what else '') or '(temp)',
                               nodes=len(re.findall(r'\d+', nodes[1])) if nodes else 0,
