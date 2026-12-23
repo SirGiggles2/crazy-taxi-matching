@@ -1,11 +1,6 @@
-/* Partial, not a build unit yet: 0C06BAD8-0C06CB98, options -macsave=1 -extra=a=400 -round=zero +r01. */
+/* @unit 0C06BAD8-0C06CB98 @data 0C0D4B20-0C0D4DC4 -macsave=1 -extra=a=400 -round=zero +r01 */
 /* Customers (tagPASSENGER): the entries of states 4 (getting off), 5 (Chat_Iraira) and 6 (Chat_DamnIt).
- * States 5 and 6 are exact. State 4 has the right size; 62 instructions differ, in three places:
- *   1. r9 and r10 are swapped (D_0c1ebf30 and D_0c0d1ec8);
- *   2. r8 holds &bagL1, Sega keeps &bagL2 there;
- *   3. r2 and r3 are swapped in the two runSpeed sums.
- * The three functions share their pools, so none can be linked before state 4 is exact. The extra literals in state 5's
- * first pool (psgenter56.c took them for removed code) are the ones of the end of state 4. */
+ * State 4 keeps two sets of motions per side of the car (L, R) and picks one by the kind of passenger and the ride. */
 
 typedef struct tagNLpoint3 { float x, y, z; } NLpoint3;
 
@@ -161,7 +156,7 @@ extern int mot_0c9b6078[];
 extern int mot_0c9b700c[];
 extern int mot_0c9bbd68[];
 extern int mot_0c9be3cc[];
-extern int mot_0c9c0a30[];
+extern int mot_0c9c0a30;           /* a plain int: as an array the sums at the end of state 4 take r2 before r3 */
 extern int mot_0c9c20a4[];
 extern int mot_0c9c6c40[];
 extern int mot_0c9c8c54[];
@@ -221,7 +216,7 @@ void psgEnterState4(tagPASSENGER *p, int arg)
     int *badR0[4] = { mot_0c99dbbc, mot_0c9b700c, mot_0c9a6d24, mot_0c9a8d2c };
     int *badR1[4] = { D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8 };
     int *badR2[4] = { D_0c0d1ec8, D_0c0d4808, D_0c0d4808, D_0c0d4820 };
-    int *goodL0[9] = { mot_0c97fcd8, mot_0c9828a0, mot_0c985948, mot_0c9891b0, mot_0c98cef8, mot_0c990460, mot_0c998e20, mot_0c9c0a30, mot_0c9bbd68 };
+    int *goodL0[9] = { mot_0c97fcd8, mot_0c9828a0, mot_0c985948, mot_0c9891b0, mot_0c98cef8, mot_0c990460, mot_0c998e20, &mot_0c9c0a30, mot_0c9bbd68 };
     int *goodL1[9] = { D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8, D_0c0d4868, D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8 };
     int *goodL2[9] = { D_0c0d4838, D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8, D_0c0d4880, D_0c0d4898, D_0c0d48c8, D_0c0d1ec8, D_0c0d1ec8 };
     int *goodR0[9] = { mot_0c9812bc, mot_0c9840f4, mot_0c98757c, mot_0c98b054, mot_0c98e9ac, mot_0c992634, mot_0c99ad04, mot_0c9c20a4, mot_0c9be3cc };
@@ -230,15 +225,14 @@ void psgEnterState4(tagPASSENGER *p, int arg)
     int nOk = 3;
     int nGood = 9;
     float rate[3] = { 185.0f, 115.0f, 105.0f };
-    int rnd, mode, n;
+    int rnd, mode;
     NLpoint3 v;                     /* not used, but Sega's stack frame has room for it below rate[] */
 
     switch (arg) {
     case 0:
         D_0c13dbec = 0;
         if (CourseMode == 2 && MiniGame_No == 14) {
-            n = p->rideon;
-            if (n == 0 || n == 1 || n == 3 || n == 5)
+if (p->rideon == 0 || p->rideon == 1 || p->rideon == 3 || p->rideon == 5)
                 p->b5 = 1;
             else
                 p->b5 = 0;
@@ -496,7 +490,7 @@ void psgEnterState4(tagPASSENGER *p, int arg)
             break;
         default:
             if (D_0c2ab7e0[1] == mot_0c9bbd68 || D_0c2ab7e0[1] == mot_0c9be3cc)
-                p->runSpeed += (float)*mot_0c9c0a30;
+                p->runSpeed += (float)mot_0c9c0a30;
             else
                 p->runSpeed += (float)*D_0c2ab7e0[1];
             break;

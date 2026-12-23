@@ -108,6 +108,11 @@ function only).
 SHC lists constants by value modulo 128 and addresses by their symbol number in the function, and ties go by that order. So one local more or less can swap the
 registers of two constants (CT1 goiToolCourseMap: 5.0 and 2.0 as float locals set before the loop, 5.0 first, 10 -> 0).
 
+**Reading a constant's name.** `value=85 &D_0c0d1ec8` is line 85 of the compiler's own name table. An extern scalar is listed as NUMBER, like a real number, so it
+reads `value=76 or &D_0c1ebf30`. `0.0f` is listed as `value=0`. Until 2026-12-23 allocsim.py could take such a `0.0f` for an integer and the extern next to it for the
+float; "no single change does it" from before that date is worth asking again when the function uses `0.0f`. psgEnterState4 (CT1 0C06BAD8) was given up at 62 with that
+answer. Asked again, `n` one lower was enough: `p->rideon == 0 || p->rideon == 1 ...` without the local `n`, 62 -> 12.
+
 ### 4. Stack slots go by use count
 
 Webs with no register share stack colours. The compiler adds up the uses in each colour (one use counts 1, 2 in a loop, 3 in a nested loop)
