@@ -761,3 +761,6 @@ The number is instructions that differ in codediff.py, before and after. All are
   function with the ones before it.
 - **A difference that prints the same on both sides is not a C problem.** getNearCoursePoint showed 8, all pairs alike: Sega's constant pool, filled by the
   functions before it, sits in the middle. The C was right. It needs the whole file, not more tries.
+- **Constants can live in variables, and `register` can sit on only some locals.** nlFreePalette went from 35 to 0 with `register` on the two pointers and on `one`,
+  `one = 1` and `lim = 0x10000` as locals, and `bit = one; map++;` in that order. Signs in the target: a pool constant loaded long before its first use, and a constant
+  register reused for unrelated jobs. The same idea took nlSetPaletteMap from 21 to 10. It is not a cure-all: 12 other near misses did not move.
