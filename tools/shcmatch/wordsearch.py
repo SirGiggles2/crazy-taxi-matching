@@ -7,6 +7,7 @@ The template is a normal C file with alternatives marked in it; the first one is
 
     {{i++||i = i + 1}}                 one place
     {{loc:float a, b;||float b, a;}}   a named place: every place with the same name takes the same number of alternative
+    {{if (a || b)|||if (b || a)}}      with ||| between them, an alternative may hold C's ||
 
 Line 1 gives the compiler options: `/* @unit <start>-<end> <options> */`, or `/* Partial, not a build unit yet: <start>-<end>, options <options>`.
 
@@ -26,7 +27,8 @@ def parse(text):
     pos = 0
     for n, m in enumerate(re.finditer(r'\{\{(.*?)\}\}(?!\})', text, re.S)):
         name = re.match(r'(\w+):(?!:)', m[1])
-        opts = (m[1][name.end():] if name else m[1]).split('||')
+        body = m[1][name.end():] if name else m[1]
+        opts = body.split('|||' if '|||' in body else '||')
         key = name[1] if name else '#%d' % n
         if len(opts) != len(alts.get(key, [opts])[0]):
             sys.exit('[ERROR] place %s has %d alternatives here and %d earlier' % (key, len(opts), len(alts[key][0])))
