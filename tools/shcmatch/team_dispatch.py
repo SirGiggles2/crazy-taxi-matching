@@ -15,9 +15,11 @@ sys.path.insert(0, str(ROOT / "tools/shcmatch"))
 import team
 from team_github import GitHub, Gone, INBOX, REF, REPO
 import team_ranges
+import team_learning
 from team_state import AGENT, HUMAN, WAIT, Board, clean_summary, conflict, drop, empty, scope
 
 FIELDS = {"op", "id", "worker", "run", "game", "start", "end", "human", "pr", "version", "summary"}
+FIELDS |= team_learning.COMMON | team_learning.CHECK | team_learning.REPORT
 PULL_READS = 4      # PRs to read per run. A new PR holds everything until it is read.
 PULL_FILES = 300    # a bigger PR needs a maintainer
 FILE_READS = 15     # clipped files to fetch per PR
@@ -285,7 +287,7 @@ def issue_claims(board, claims):
 def update(state, rows, pulls, base, now, paused, grants=True, release=None, root=ROOT):
     """Every decision of one run. No network."""
     boxes, claims = split_issues(rows)
-    state.update(paused=paused, main=base, holds=pulls)
+    state.update(paused=paused, main=base, holds=pulls, learning=1)
     refresh_issues(state, claims, pulls, now)
     requests = incoming(state, boxes, now)
     wants = any(r.get("op") == "next" for r in requests)

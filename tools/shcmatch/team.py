@@ -12,6 +12,7 @@ import sys
 import time
 from urllib.parse import quote
 import uuid
+import team_learning
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/shcmatch"))
@@ -354,11 +355,35 @@ def main():
         commands.choices[name].add_argument(
             "--reviewed", type=int, action="append", default=[], metavar="PR",
             help="you read this unclear PR yourself and it does not overlap")
+    for op in ("report", "verify-finding", "handoff"):
+        commands.add_parser(op, help="publish a finding or review").add_argument("--file", type=Path, required=True)
+    commands.add_parser("export").add_argument("--output", type=Path, required=True)
+    search.add_argument("--offline", type=Path, help="search an exported event log")
     a = parser.parse_args()
+    if a.cmd == "export":
+        text = team_learning.export_jsonl(Client().board(0))
+        with a.output.open("x", encoding="utf8") as f:
+            f.write(text)
+        return
+    if a.cmd in ("report", "verify-finding", "handoff"):
+        obj = json.loads(a.file.read_text(encoding="utf8"))
+        if not isinstance(obj, dict) or {"op", "actor", "id"}.intersection(obj):
+            raise ValueError("Send a record without op, actor or id")
+        client = Client()
+        if client.board(0).get("learning") != 1:
+            raise ValueError("Shared findings are not enabled on upstream yet")
+        return reply(client.send(dict(obj, op=a.cmd)))
     if a.cmd == "learn":
         learn(a.term)
         if a.live:
+            if queue():
+                for item in team_learning.search(Client().board(), a.term):
+                    print(json.dumps(item, sort_keys=True))
             search_live(a.term)
+        if a.offline:
+            offline = team_learning.import_jsonl(a.offline.read_text(encoding="utf8"))
+            for item in team_learning.search(offline, a.term):
+                print(json.dumps(item, sort_keys=True))
         return
     if a.cmd == "board":
         return show_board()
