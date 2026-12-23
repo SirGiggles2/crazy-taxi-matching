@@ -81,6 +81,8 @@ def main():
     text = codediff.with_options(text) or text
     parts, names, alts = parse(text)
     size = {k: len(v[0]) for k, v in alts.items()}
+    for k in alts:
+        if k[0] != '#' and sum(n[0] == k for n in names) == 1: print('[NOTE] place name "%s" is used once. If it is a C label, write a space before it: {{ %s: ...}}' % (k, k))
     if not size: sys.exit('[ERROR] no {{...||...}} in ' + a.template)
     tree = os.path.join(ROOT, a.game + '-us')
     work = tempfile.mkdtemp(prefix='ws_', dir=tree + '/src')       # fcmp.py takes only paths below the game folder
