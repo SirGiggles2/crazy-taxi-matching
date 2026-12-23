@@ -64,9 +64,8 @@ def main():
     a = a.parse_args()
     random.seed(a.seed)
     text = open(a.template, encoding='latin1').read()
-    partial = re.match(r'/\* Partial, not a build unit yet: (\w+-\w+), options ((?:[-+][\w=,]+ ?)*)', text)
-    if partial: text = '/* @unit %s %s */' % partial.groups() + text[text.index('\n'):]     # so fcmp.py takes its options
-    elif not text.startswith('/* @unit '): print('[WARN] no @unit or Partial line: compiled with the default options')
+    if codediff.with_options(text) is None: print('[WARN] no @unit or Partial line: compiled with the default options')
+    text = codediff.with_options(text) or text
     parts, names, alts = parse(text)
     size = {k: len(v[0]) for k, v in alts.items()}
     if not size: sys.exit('[ERROR] no {{...||...}} in ' + a.template)
