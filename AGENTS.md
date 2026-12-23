@@ -71,7 +71,7 @@ For Crazy Taxi 1, use `ct1-us` and `ct1_`, and `ct2exact.py --game ct1`.
 ```bash
 python3 tools/shcmatch/addunit.py ct2-us/src/ct2_<start>.c     # adds symbols and boundaries (repo root)
 ( cd ct2-us && bash build.sh )                                  # MATCH, or DIFFERS
-python3 tools/shcmatch/whatdiffers.py                           # which words are wrong
+python3 tools/shcmatch/whatdiffers.py ct2-us                    # which words are wrong
 python3 tools/shcmatch/ct2exact.py ct2-us                       # the new count
 ```
 

@@ -129,7 +129,10 @@ after a change of tool. **The count never restarts.**)
 - `python3 -W ignore tools/shcmatch/floatpos.py ct1|ct2 <file.c>`: every place for the float parameters of the functions it calls.
 - `python3 -W ignore tools/shcmatch/nudge.py <file.c> <function> -o t.c`, then `wordsearch.py` on `t.c`: second names for locals, `register` groups,
   `i = i + 1`. Checked on 2026-12-23: it solves FUN_0c02e7a6 and Check2DAreaDX from their old near misses in under 5 seconds, takes SetSpark only from 177
-  to 86, and brought nothing on 5 other near misses. If the shape of the code is wrong it cannot help.
+  to 86, and brought nothing on 8 other near misses. If the shape of the code is wrong it cannot help.
+- Read the winning wording before you believe it: `wordsearch.py` also accepts C that reads a variable before it is set, and that can score low.
+- `port.py <game folder> <file.c>` also reads a Partial file. Run it before you call a function done: ndPeriCheck2 had codediff 0 with wrong registers, and
+  nd_Exec_Puru2 had 24 with equal code.
 
 **What codediff cannot see:** a wrong branch target or constant scores 0, and after a constant pool in the middle of a function it can list differences
 that are not there. Link, then `port.py`.

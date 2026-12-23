@@ -43,6 +43,10 @@ class Search(unittest.TestCase):
         self.assertLess(out.index('a_1;'), out.index('p = &'))        # declarations stay above the first statement
         self.assertIn('{{|||register }}int i;', out)
 
+    def test_a_call_in_a_condition_is_not_the_definition(self):
+        out = self.nudge('void h(void)\n{\n    if (k && f(1, 2)) {\n        g();\n    }\n}\nint f(int a, int b)\n{\n    int i;\n\n    i = a + b;\n    g(i, a, b);\n    return i;\n}\n')
+        self.assertIn('{{|||register }}int i;', out)
+
 
 if __name__ == '__main__':
     unittest.main()
