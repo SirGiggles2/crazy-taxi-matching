@@ -59,7 +59,7 @@ extern int D_0c2a216c;
 extern int D_0c2a2b10;
 extern LANE *D_0c2a4350;
 extern int D_0c2a4354;                  /* lanes */
-extern int D_0c2a4c98;
+extern int D_0c2a4c98[];
 extern int D_0c0a0fd8[8];
 extern int D_0c0a0ff8[8];
 extern int D_0c0a1018[8];
@@ -408,8 +408,8 @@ void trafficControl(int mode)
         else D_0c29f7d8 = 900.0f;
     } else D_0c29f7d8 = 1700.0f;
     if (D_0c29f834 != 0) D_0c29f834--;
-    if (D_0c2a4c98 != 2) trafficLevelControl(1);
-    if (getGoiToolFlag(2) == 1 && D_0c2a4c98 != 2) trafficSectionControl(1, &D_0c29f7f0.pos, D_0c29f7d8);
+    if (D_0c2a4c98[0] != 2) trafficLevelControl(1);
+    if (getGoiToolFlag(2) == 1 && D_0c2a4c98[0] != 2) trafficSectionControl(1, &D_0c29f7f0.pos, D_0c29f7d8);
     parkingControl(1, &D_0c29f7f0.pos);
     RailroadAreaCheck(1, &D_0c1775c0);
     D_0c29f7f0.seg = D_0c29f7f0.car->seg;

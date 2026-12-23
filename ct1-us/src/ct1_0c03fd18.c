@@ -2,7 +2,7 @@
 /* Crazy Taxi 1 US: the functions of the menu file 0C03FA58-0C04118C that are not linked yet. The others are in ct1_0c03fa58.c, ct1_0c03ff20.c
  * and ct1_0c040d94.c. Only InsertRankRecord is not exact; callNameEntry, callSaveData, SetTotalRecords, CheckRanking and Menu reach it by bsr.
  * Measure it joined with those three files in address order: alone, CheckSoftReset, EditEntryName, SeachRankTotal and InitMenu call
- * functions that are not in this file, and score 4 to 33 for that reason only. */
+ * functions that are not in this file, and some score 3 to 33 for that reason only. */
 
 typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
 typedef struct MENUNODE {               /* row 0: drawing function and number of items; then one row for each item */
