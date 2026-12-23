@@ -53,3 +53,66 @@ was not learned from got better (`FUN_0c0620ac` 143 -> 139, `FUN_0c0698ac` 97 ->
 3. Look for a C spelling that gives that web one point more or less. Read the new priority with the tool; do not wait for the score.
 4. If nothing local works, count which shared constants Sega's code could have that yours lacks (or the reverse).
 5. Check the whole file at the end: fcmp's score does not show wrong addresses.
+
+## Second case: 23 of 24 functions done, and the last one "stuck on ties" (2026-12-22)
+
+`FUN_0c062bda` (CT2 `0C06291C-0C064F8C`, 9,840 bytes) had every instruction right and only registers and stack slots wrong, for thousands of
+tries. The plain C was already exact. **The test file was wrong.** What to take from it, most useful first.
+
+### 1. Cut the function out with its neighbours' definitions, not prototypes
+
+The one-function test file declared `int FUN_0c062bc6(NODE *, NODE *);`. The real file *defines* it just above, and our function passes its
+address. A prototype makes that address one more shared constant: 113 webs instead of 112, every average moves, and ties fall the other way.
+The natural C scored 43 lines off in the bad cut and 0 in the whole file. Before tuning any tie, check that the cut gives the same web list as
+the whole file.
+
+### 2. Replay the allocator instead of guessing
+
+`tools/shcdbg/allocsim.py` repeats the allocation outside the compiler and solves for the change you need:
+
+    python3 -I tools/shcdbg/allocsim.py t.c --func -1                            # numbered webs, in the order they were coloured
+    python3 -I tools/shcdbg/allocsim.py t.c --func -1 --want 3=r5 --want 6=r4    # which priori change gives these registers
+
+Checked on 145 functions of ten matched files: profit and sort order right on all 145, registers right on 112 (it says so and refuses to
+solve when its replay is not exact). The rules it uses:
+
+- Webs are sorted by profit with a quicksort that is **not stable** (`0x417850`), starting from the order they were made in: close to the
+  order of first use, constants last. So one point on any web can reorder ties far away from it.
+- Highest first, each web takes the first free register: r4 to r7 if its life crosses no call, else r14, r13, r12, r11, r10, r9, r8.
+- Nothing free: a variable gets a stack colour, a constant is loaded again at each use.
+
+### 3. What moves a priori by how much
+
+| C | effect (depth 1 loop) |
+|---|---|
+| using the pointer `p` or its copy `q` for one reference | 2 points from one to the other |
+| `if ((p = f()) != 0)` instead of `p = f(); if (p)` | `p` -2, but the test then reads r0 |
+| `i = i + 1` for `i++`; `i = i - 1` for `i--` | +2, +3 in a nested loop |
+| `p->x = p->x * k` for `p->x *= k` | `p` +2 |
+| names, declaration order, `*(a + i)` for `a[i]`, `++i`, `i += 1` | nothing |
+
+### 4. Stack slots go by use count
+
+Webs with no register share stack colours. The compiler adds up the uses in each colour (one use counts 1, 2 in a loop, 3 in a nested loop)
+and gives the busiest colour the lowest offset. `--raw` prints the parts as `setdata:1 pregno:-N lregno:L frequency:F`.
+
+### 5. Loops the compiler does not see
+
+A loop counts only if it is in the compiler's loop table (`--raw`). A loop drops out when a dead block hangs in it: after inlining a function
+that returns a value, or when the step is written before a `continue` and again at the end:
+
+    while (p) {
+        NODE *q = p;
+        if (skip) { p = next(p); continue; }
+        ...
+        p = next(p);
+    }
+
+Uses in such a loop count 1, and constants used after the dead block are loaded at the top of the function. If Sega loads a constant once at
+the top and yours is loaded per block, look for a loop of this shape. `for` with `continue` does not do it.
+
+### 6. Small ones that fixed code here
+
+- `(s + (int *)motion)[6]` and `(&row[0][j])[6]` add the constant offset last; `motion[3][s]` and `row[3][j]` fold it first.
+- `for (f(i), j = 0; ...)` puts the call before the `j = 0`.
+- An assignment inside its first use, `(row = pts)[0][j]`, keeps the address in a temp like Sega's.
