@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Why did SHC give this variable that register or stack slot? Prints the allocator's own table (SHC 5.1r03, WSL).
+"""Why did SHC give this variable that register or stack slot? Prints the allocator's own table (SHC 5.1r03 and 5.1r01, WSL).
 
     python3 -I tools/shcdbg/webs.py t.c                       # one line per web (a variable's life, or a shared constant)
     python3 -I tools/shcdbg/webs.py t.c --flip i o            # what would put the LAST web `i` ahead of the last web `o`
     python3 -I tools/shcdbg/webs.py t.c --raw > dump.txt      # everything the compiler printed
 
-Put ONE function in t.c (with its declarations); with several, --func N picks the N-th, counted from 0.
+With several functions in t.c, --func takes a name, or N for the N-th, counted from 0. Line 1 (`@unit` or `Partial`) gives the release and the options:
+`+r01` is SHC 5.1r01 (CT1 game code), else 5.1r03. --flags adds to them.
 
     profit = priori - floor(sum of the clashing webs' priori / number of clashing webs)
 
@@ -17,10 +18,30 @@ import argparse, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def command(path, flags, script):
+    """The shcdbg.py call for one script, with the release and options of the file's line 1."""
+    first = open(path, encoding='latin1').readline()
+    words = first.replace('*/', ' ').replace('. ', ' ').split() if re.match(r'\s*/\*\s*(@unit|Partial)\b', first) else []
+    release = 'shc-v5.1r01' if '+r01' in words else 'shc-v5.1r03'
+    flags = ' '.join([w for w in words if re.match(r'-[a-z]', w)] + ([flags] if flags else []))
+    cmd = [sys.executable, '-I', HERE + '/shcdbg.py', '--exe', 'shcmdl.exe', '--release', release, '--script', HERE + '/scripts/' + script]
+    return cmd + (['--flags=' + flags] if flags else []) + ['--compile', path]
+
+
 def dump(path, flags):
-    cmd = [sys.executable, '-I', HERE + '/shcdbg.py', '--exe', 'shcmdl.exe', '--script', HERE + '/scripts/webs.py']
-    r = subprocess.run(cmd + (['--flags=' + flags] if flags else []) + ['--compile', path], capture_output=True, text=True, errors='replace')
+    r = subprocess.run(command(path, flags, 'webs.py'), capture_output=True, text=True, errors='replace')
     return r.stdout + r.stderr
+
+
+def number(path, func):
+    """The place of a function in the file: a number as it is, a name looked up among the definitions that start in column 0."""
+    if re.fullmatch(r'-?\d+', func):
+        return int(func)
+    text = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m[0]), open(path, encoding='latin1').read(), flags=re.S)
+    names = [m[1] for m in re.finditer(r'^[A-Za-z_][\w \t*]*?\b(\w+)\s*\([^;{}]*\)\s*\{', text, re.M)]
+    if func not in names:
+        sys.exit('no function %s in %s; it has %s' % (func, path, ', '.join(names)))
+    return names.index(func)
 
 
 def parse(text):
@@ -80,11 +101,12 @@ def flip(webs, a, b):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('file')
-    p.add_argument('--func', type=int, default=0)
+    p.add_argument('--func', default='0', help='name, or place counted from 0')
     p.add_argument('--flags', default='')
     p.add_argument('--flip', nargs=2, metavar=('A', 'B'))
     p.add_argument('--raw', action='store_true')
     a = p.parse_args()
+    a.func = number(a.file, a.func)
     text = dump(a.file, a.flags)
     if a.raw:
         return print(text)

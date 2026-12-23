@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replay SHC's register allocation outside the compiler, and solve for the change that gives Sega's registers (SHC 5.1r03, WSL).
+"""Replay SHC's register allocation outside the compiler, and solve for the change that gives Sega's registers (SHC 5.1r03 and 5.1r01, WSL).
 
     python3 -I tools/shcdbg/allocsim.py t.c                          # every web in the order it was coloured; says if the replay is exact
     python3 -I tools/shcdbg/allocsim.py t.c --want 41=r5 --want 60=r4    # which priori changes (one web, then two) give these registers
@@ -12,7 +12,7 @@ has it already counts as without. A name in --want stands for all webs of that l
 it is first used, so `q = sq = x` for `sq = x; q = sq` moves sq), and which one extra web does (one more local or constant, live nowhere else).
 
 A web is named by its number in the printed list (the order SHC made the webs in, close to the order of first use). t.c is cut the same way
-as for webs.py, with --func N for the N-th function (-1 = the last). KEEP the definitions of functions whose address yours takes: a prototype in their place
+as for webs.py, with --func <name>, or N for the N-th function (-1 = the last). Line 1 gives release and options. KEEP the definitions of functions whose address yours takes: a prototype in their place
 adds a constant and shifts every tie. The replay: profit = priori - floor(clashing priori / clashes), SHC's own unstable quicksort, then each
 web takes the first free register (r4..r7 when no call is crossed, else r14 down to r8); nothing free = a stack colour, or a constant that is
 loaded each time. Method and worked example: docs/findings/shc-webs.md.
@@ -64,8 +64,7 @@ def quicksort(items):
 
 
 def created(path, flags, func):
-    cmd = [sys.executable, '-I', HERE + '/shcdbg.py', '--exe', 'shcmdl.exe', '--script', HERE + '/scripts/sortorder.py']
-    r = subprocess.run(cmd + (['--flags=' + flags] if flags else []) + ['--compile', path], capture_output=True, text=True, errors='replace')
+    r = subprocess.run(webs.command(path, flags, 'sortorder.py'), capture_output=True, text=True, errors='replace')
     rows = re.findall(r'SORT (in|out) (.*)', r.stdout + r.stderr)
     if not rows:
         sys.exit('no sort seen:\n' + (r.stdout + r.stderr)[-1500:])
@@ -229,13 +228,14 @@ def solve(f, wants, keep):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('file')
-    p.add_argument('--func', type=int, default=0)
+    p.add_argument('--func', default='0')
     p.add_argument('--flags', default='')
     p.add_argument('--want', action='append', default=[], metavar='WEB=REG|WEB')
     p.add_argument('--register', action='store_true', help='find the locals to declare register')
     p.add_argument('--order', action='store_true', help='find the web to create earlier or later, or one extra web')
     p.add_argument('--top', type=int, default=20)
     a = p.parse_args()
+    a.func = webs.number(a.file, a.func)
     f = Function(a.file, a.flags, a.func)
     got = f.colour(f.pri)
     bad = [i for i, (x, y) in enumerate(zip(got, f.actual)) if x != y]
