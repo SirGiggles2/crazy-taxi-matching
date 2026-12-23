@@ -38,6 +38,8 @@ Several workers may share one Windows scratch folder: keep all your files in a s
 
 **A function missing from `functions.txt` makes codediff.py wrong.** The row in front of it then covers both, and exact code looks different (Exec_Fog hid ExecFogChange). When a size
 is larger than the code up to its `rts` and pool, fix the rows first.
+`python3 tools/shcmatch/holes.py ct1 START-END` lists code without a row (149 stretches in CT1, 197 in CT2 on 2026-12-23). Run it on your range before any register work: an unlisted
+function in front hands other scratch registers to the next one. With its 8 bytes in the file, gdc_FileLoadStop went 20 -> 0 at the first plain wording; two sweeps before that found nothing.
 
 **After a pull or merge that changes `functions.txt`, split `asm/` again** (`python3 tools/1-2-baseline/split_asm.py 1ST_READ.BIN "$(cat BASE)" functions.txt .` in the game folder). With the old split a correct
 main fails to link with undefined names such as `__bfslu`.
