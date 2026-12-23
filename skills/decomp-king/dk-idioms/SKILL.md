@@ -845,5 +845,5 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **All pool loads are off by the same 4 bytes and the start address is 2 mod 4:** the function belongs to the file before it. CT1 `mwlSbTrnsDat` (0C170042) went to 0 when joined with the file that ends there.
 - **Library versions differ in small ways:** a check on the length of a name, an error text, a constant (`0x40000` or `0x40001`), a function that is empty. Read the texts in the game image first.
 - **A file that uses the library's headers:** give it our names with `#define their_name our_name` above the includes. Replacing the names in the text alone leaves the headers with the old ones ("Type mismatch").
-- **A name in `symbols.txt` can be wrong.** CT2 0C160598 was called `gdGdcGetCmdStat`; the code there is `ADXSTM_Start`.
+- **Names in `symbols.txt` can be wrong.** CT2 0C160598 was called `gdGdcGetCmdStat`; the code there is `ADXSTM_Start`. Nine more names right after it were wrong too, one of them on a constant pool.
 - **A long option list stops SHC 5.0.** The build now puts the options in a file (`-subcommand`).

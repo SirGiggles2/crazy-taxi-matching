@@ -157,15 +157,6 @@ F0140000 areaPolyTable
 0C1560B0 kmiNullCallback7
 0C1560F2 _kmyiDefaultPALEXTCallbackFunc
 51E20C15 kmiModuleInitialize
-0C160584 gdGdcReqCmd
-0C1605AC gdGdcExecServer
-0C1605D4 gdGdcGetDrvStat
-0C1605E8 gdGdcG1DmaEnd
-0C1605FC gdGdcReqDmaTrans
-0C160610 gdGdcCheckDmaTrans
-0C160638 gdGdcReset
-0C160688 kbCfgIni
-0C1606B0 kbCfgGetId
 0C16137E ADX_DecodeInfo
 0C1614DE ADX_DecodeInfoExLoop
 0C161868 ADXRNA_SetTransSw

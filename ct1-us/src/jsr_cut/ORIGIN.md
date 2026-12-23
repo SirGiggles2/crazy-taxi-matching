@@ -5,7 +5,7 @@ That code has no open license. The owner of this repo has permission to copy it 
 
 What we changed: `#define` lines at the top give functions the names this repo already uses. Also:
 
-- `rfiber.c`: the FPSCR value while fibers run is `0x40001`, not `0x40000`.
+- `rfiber.c`: the FPSCR value while fibers run is `0x40001`, not `0x40000`; the game calls `memmove` where the original calls `memcpy`, so one `#define` maps it.
 
 No inline assembly was copied.
 
