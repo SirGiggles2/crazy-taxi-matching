@@ -305,7 +305,7 @@ void ConvertSwitch(int no)
     } else if (type == 2) {
         v = per->x1 + 128;
         SMOOTH(p->sx, v, 0.35f);
-        if (per->r > 63) p->sr = 255; else p->sr = per->r << 2;
+        if (per->r > 63) p->sr = 255; else p->sr = per->r * 4;
         if (per->on & 2) p->sl = 255; else p->sl = 0;
         p->oldx2 = p->x2;
         p->oldy2 = p->y2;
