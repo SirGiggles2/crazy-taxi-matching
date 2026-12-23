@@ -836,3 +836,14 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **At a small score, let a script mix spellings.** One compile takes a fraction of a second; 100 to 1,900 mixes of 2 to 10 choices per place solved the last three functions of that driver.
 - **Outside help for SHC:** [kodachi](https://github.com/reshaped/kodachi) (the SHC compilers as readable C, with the register allocator),
   [shc-decomp-guide](https://github.com/FrescoFlacko/shc-decomp-guide) (look up a symptom in `SHC_DISCOVERIES.md`). We have not tested their claims on Crazy Taxi yet.
+
+## Library code from other decomps (24,000 bytes in one round)
+
+- **Compile first, read later.** Compile every library file of the other decomps with its own options and search for the bytes in both games. 150 files take under a minute. Look at C only where the bytes almost fit.
+- **Cut a file where a constant pool ends.** Functions that share a pool, or reach each other with `bsr`, must stay together. A file is one piece when its functions call each other.
+- **"Only a few words differ, all of them `bsr` or pool loads" means one function has another length.** Take each function on its own, let it slide, and the odd one shows up. CT2 `adx_fs.c`: one function that this version does not have. Without it 39 functions (5,012 bytes) fit at once.
+- **All pool loads are off by the same 4 bytes and the start address is 2 mod 4:** the function belongs to the file before it. CT1 `mwlSbTrnsDat` (0C170042) went to 0 when joined with the file that ends there.
+- **Library versions differ in small ways:** a check on the length of a name, an error text, a constant (`0x40000` or `0x40001`), a function that is empty. Read the texts in the game image first.
+- **A file that uses the library's headers:** give it our names with `#define their_name our_name` above the includes. Replacing the names in the text alone leaves the headers with the old ones ("Type mismatch").
+- **A name in `symbols.txt` can be wrong.** CT2 0C160598 was called `gdGdcGetCmdStat`; the code there is `ADXSTM_Start`.
+- **A long option list stops SHC 5.0.** The build now puts the options in a file (`-subcommand`).
