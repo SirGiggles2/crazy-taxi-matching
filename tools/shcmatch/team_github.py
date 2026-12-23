@@ -2,10 +2,15 @@
 import json
 import shutil
 import subprocess
+import sys
 
 REPO = "SirGiggles2/crazy-taxi-matching"
 REF = "coordination"
 INBOX = "Taxi requests "
+
+
+class Gone(ValueError):
+    """GitHub says this issue or PR no longer exists."""
 
 
 class GitHub:
@@ -25,9 +30,15 @@ class GitHub:
             args += ["-H", "Accept: application/vnd.github.raw+json"]
         if data is not None:
             args += ["--input", "-"]
-        out = subprocess.run(args, input=json.dumps(data).encode() if data is not None else None,
-                             stdout=subprocess.PIPE, timeout=35, check=True).stdout
-        return json.loads(out) if out.strip() else {}
+        done = subprocess.run(args, input=json.dumps(data).encode() if data is not None else None,
+                              capture_output=True, timeout=35)
+        if done.returncode:
+            error = done.stderr.decode("utf8", "replace")
+            if "(HTTP 404)" in error or "(HTTP 410)" in error:
+                raise Gone("GitHub has no " + path.split("?")[0])
+            print(error.strip()[:300], file=sys.stderr)
+            done.check_returncode()
+        return json.loads(done.stdout) if done.stdout.strip() else {}
 
     def pages(self, path, cap=30):
         sep = "&" if "?" in path else "?"

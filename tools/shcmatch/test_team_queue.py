@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import team
 import team_client
 import team_dispatch
-from team_github import GitHub, INBOX, REF
+from team_github import GitHub, Gone, INBOX, REF
 from team_state import Board, clean_summary, conflict, empty, scope
 
 START = 0x0C020000
@@ -43,7 +43,7 @@ class FakeGitHub(GitHub):
     def __init__(self):
         self.now, self.actor, self.main = 1700000000, 1, "a" * 40
         self.issues, self.pulls, self.comments, self.commits = {}, {}, [], []
-        self.said, self.slip = [], set()
+        self.said, self.slip, self.gone = [], set(), set()
         self.trees, self.calls, self.remaining, self.crash = {}, 0, 1000, None
         self.number, self.left, self.budget = 0, 400, 400
 
@@ -72,6 +72,8 @@ class FakeGitHub(GitHub):
         self.left -= 1
         if self.left < 0:
             raise ValueError("Request budget reached.")
+        if path in self.gone:
+            raise Gone(path)
         if self.crash and self.crash(path, method):
             raise failed()
         path, _, query = path.partition("?")
@@ -107,7 +109,9 @@ class FakeGitHub(GitHub):
         if part[0] == "issues":
             row = self.issues[int(part[1])]
             if part[-1] == "comments" and method == "GET":
-                return [dict(user={"id": a}, created_at=t) for m, a, t in self.said if m == row["number"]]
+                rows = [dict(user={"id": a}, created_at=t) for m, a, t in self.said if m == row["number"]]
+                page = int(query.rsplit("page=", 1)[1])
+                return rows[(page - 1) * 100:page * 100]
             if part[-1] == "comments":
                 self.comments.append((row["number"], data["body"]))
             elif method == "PATCH":
@@ -455,6 +459,79 @@ class Queue(unittest.TestCase):
         self.assertIn(f"Close issue #{n}", self.answer(1)["reason"])
         self.hub.slip.add(n)
         self.assertEqual(len(self.run_queue()["leases"]), 1)
+
+    def test_deleted_items_free_their_range(self):
+        n = self.human()
+        lease = self.lease(op="claim", **self.free[1])
+        p = self.hub.pull("/* @unit 0C020010-0C020020 */")
+        self.follow(lease, "submit", 1, pr=p)
+        self.assertEqual(len(self.run_queue()["leases"]), 2)
+        self.hub.slip |= {n, p}
+        self.hub.crash = lambda path, method: path in (f"issues/{n}", f"pulls/{p}")
+        self.assertEqual(len(self.run_queue(3000)["leases"]), 2)   # an error is not an answer
+        self.hub.gone |= {f"issues/{n}", f"pulls/{p}"}
+        self.assertEqual(len(self.run_queue()["leases"]), 0)
+
+    def test_many_prs_closing_together(self):
+        for i in range(120):
+            self.hub.pull("", files=[dict(filename="README.md", status="modified")])
+        self.run_queue()
+        self.hub.budget = 100
+        for row in self.hub.pulls.values():
+            row["state"] = "closed"
+        sizes = [len(self.run_queue(1)["holds"]) for _ in range(3)]
+        self.assertEqual(sizes, [70, 20, 0])
+
+    def test_one_clock_per_run(self):
+        n = self.human()
+        self.run_queue()
+        self.hub.said.append((n, 1, self.hub.iso()))
+        real = team_dispatch.read_pulls
+
+        def slow(*args):
+            self.hub.now += 2 * MINUTE
+            return real(*args)
+        self.hub.now += 2879 * MINUTE
+        with patch.object(team_dispatch, "read_pulls", side_effect=slow):
+            self.run_queue()
+        self.assertEqual(self.hub.issues[n]["state"], "open")
+
+    def test_comment_flood_does_not_extend_or_hide(self):
+        n = self.human()
+        self.run_queue()
+        self.hub.said = [(n, 2, self.hub.iso())] * 500
+        self.run_queue(2881)
+        self.assertEqual(self.hub.issues[n]["state"], "closed")
+        m = self.human("CT1 0C020040-0C020050")
+        self.run_queue()
+        self.hub.said = [(m, 2, self.hub.iso())] * 500 + [(m, 1, self.hub.iso())]
+        self.hub.now += 60 * MINUTE
+        self.hub.said[-1] = (m, 1, self.hub.iso())
+        self.run_queue(2821)
+        self.assertEqual(self.hub.issues[m]["state"], "open")
+
+    def test_submit_right_after_a_push_waits(self):
+        lease = self.lease()
+        n = self.hub.pull("", files=[dict(filename="README.md", status="modified")])
+        self.run_queue()
+        self.hub.pulls[n].update(head={"sha": "e" * 40}, files=[
+            dict(filename="ct1-us/src/x.c", status="added", patch="+" + self.unit)])
+        self.follow(lease, "submit", 1, pr=n)
+        self.run_queue(1)
+        self.assertEqual(self.answer(1)["status"], "wait")
+        self.follow(lease, "submit", 2, pr=n)
+        self.run_queue(9)
+        self.assertEqual(self.answer(2)["status"], "submitted")
+
+    def test_gh_errors(self):
+        api = GitHub.__new__(GitHub)
+        api.gh, api.left = "gh", 9
+        for text, kind in (("gh: Not Found (HTTP 404)", Gone), ("gh: Gone (HTTP 410)", Gone),
+                           ("gh: Bad gateway (HTTP 502)", subprocess.CalledProcessError)):
+            result = subprocess.CompletedProcess([], 1, b"", text.encode())
+            with patch("subprocess.run", return_value=result), redirect_stderr(io.StringIO()), \
+                 self.assertRaises(kind):
+                api.call("issues/1")
 
     # Trouble
 

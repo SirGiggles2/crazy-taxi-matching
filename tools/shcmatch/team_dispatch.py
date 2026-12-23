@@ -13,7 +13,7 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/shcmatch"))
 import team
-from team_github import GitHub, INBOX, REF, REPO
+from team_github import GitHub, Gone, INBOX, REF, REPO
 import team_ranges
 from team_state import AGENT, HUMAN, WAIT, Board, clean_summary, conflict, drop, empty, scope
 
@@ -22,6 +22,8 @@ PULL_READS = 4      # PRs to read per run. A new PR holds everything until it is
 PULL_FILES = 300    # a bigger PR needs a maintainer
 FILE_READS = 15     # clipped files to fetch per PR
 REPLIES = 20        # comments per run
+CONFIRM = 50        # vanished PRs or issues to ask about per run
+LOOKUPS = 5         # expiring issue claims to check for owner comments per run
 # Hourly requests left when we stop, serve only current owners, and stop reading PRs.
 STOP, SAVE, READ = 60, 250, 400
 
@@ -92,26 +94,43 @@ def choose(rows, holds, now):
     return [number for _, _, number in sorted(order)[:PULL_READS]]
 
 
-def read_pulls(api, state, reviewed, may_read=True):
+def confirm(api, kind, number):
+    """Ask about one item missing from a list. Returns its row, None if closed, or "unknown"."""
+    try:
+        row = api.call(f"{kind}/{number}")
+    except Gone:
+        return None
+    except subprocess.SubprocessError:
+        return "unknown"
+    # A transferred issue answers with its new number.
+    return row if row["state"] == "open" and row["number"] == number else None
+
+
+def read_pulls(api, state, reviewed, now, may_read=True):
     """Every open PR with its ranges. `reviewed` holds NUMBER@HEAD marks from a maintainer."""
     rows = {r["number"]: r for r in api.pages("pulls?state=open&sort=created&direction=asc")}
     # A PR can slip between two pages. Ask about each one that vanished before freeing its range.
     linked = {str(x["pr"]) for x in state["leases"].values() if "pr" in x}
-    for n in sorted(linked | set(state["holds"])):
-        if int(n) not in rows:
-            row = api.call(f"pulls/{n}")
-            if row["state"] == "open":
-                rows[int(n)] = row
-    now, pulls = int(time.time()), {}
+    missing = [n for n in sorted(state["holds"], key=lambda n: (n not in linked, int(n))) if int(n) not in rows]
+    pulls = {}
+    for i, n in enumerate(missing):
+        row = confirm(api, "pulls", int(n)) if i < CONFIRM else "unknown"
+        if row == "unknown":
+            pulls[n] = state["holds"][n]   # keep it and ask again in the next run
+        elif row:
+            rows[int(n)] = row
     todo = choose(rows.values(), state["holds"], now) if may_read else []
     for number, row in sorted(rows.items()):
         n, head = str(number), row["head"]["sha"]
         old = state["holds"].get(n)
-        if number in todo:
+        if number in todo and api.left >= 150:   # always keep enough to save
             ranges, unclear = read_pull(api, number)
             pr = dict(head=head, read=now, ranges=ranges, unclear=unclear)
         elif old and old["read"]:
-            pr = old   # keep the last known ranges until its turn
+            # Keep the last known ranges until its turn.
+            pr = {k: v for k, v in old.items() if k != "moved"}
+            if old["head"] != head:
+                pr["moved"] = True
         else:
             pr = dict(head=head, read=0, ranges=[], unclear=everything())
         marks = [m.split("@", 1)[1] for m in reviewed if m.startswith(n + "@")]
@@ -123,25 +142,40 @@ def read_pulls(api, state, reviewed, may_read=True):
     return pulls
 
 
-def read_issues(api, state):
+def read_issues(api, state, now):
     """Open issues. Checks leased ones that vanished, and owner comments on ones about to expire."""
     rows = {r["number"]: r for r in api.pages("issues?state=open&sort=created&direction=asc")}
-    now = int(time.time())
+    asked = looked = 0
     for item in state["leases"].values():
         n = item.get("issue")
         if n is None or "pr" in item:
             continue
         if n not in rows:
-            row = api.call(f"issues/{n}")
-            if row["state"] == "open":
+            asked += 1
+            row = confirm(api, "issues", n) if asked <= CONFIRM else "unknown"
+            if row == "unknown":
+                # Stand in for the issue, so this run neither frees nor extends it for long.
+                row = dict(number=n, title="claim " + team.hexes(scope(item)), user={"id": item["actor"]},
+                           updated_at=datetime.fromtimestamp(now, timezone.utc).isoformat())
+                item["expires"] = max(item["expires"], now + 900)
+            if row:
                 rows[n] = row
         if n in rows and item["expires"] <= now:
+            looked += 1
+            if looked > LOOKUPS:
+                item["expires"] = now + 900
+                continue
             since = datetime.fromtimestamp(now - HUMAN, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
             try:
-                last = [stamp(c, "created_at") for c in api.pages(f"issues/{n}/comments?since={since}", 3)
+                last = [stamp(c, "created_at") for c in api.pages(f"issues/{n}/comments?since={since}", 10)
                         if c["user"]["id"] == item["actor"]]
+            except Gone:
+                last = []
             except ValueError:
-                last = [now]   # a flood of comments must not hide the owner's
+                last = [now]   # over 1,000 comments in two days. Do not punish the owner.
+            except subprocess.SubprocessError:
+                item["expires"] = now + 900
+                continue
             item["expires"] = max([item["expires"], *(t + HUMAN for t in last)])
     return list(rows.values())
 
@@ -286,7 +320,7 @@ def deliver(api, state):
                 item["said"] = True
             if item["close"]:
                 api.call(f"issues/{number}", "PATCH", {"state": "closed", "state_reason": "not_planned"})
-        except subprocess.SubprocessError:
+        except (Gone, subprocess.SubprocessError):
             item["tries"] += 1
             if item["tries"] < 5:
                 continue
@@ -300,11 +334,12 @@ def cycle(api, paused, base, reviewed=(), release=None):
     left = api.call("/rate_limit")["resources"]["core"]["remaining"]
     if left < STOP:
         raise ValueError("GitHub requests are nearly used up. Waiting for the reset.")
+    now = int(time.time())   # one clock reading, so every step agrees on what expired
     parent, state = load(api)
     before = json.dumps(state, sort_keys=True)
-    rows = read_issues(api, state)
-    pulls = read_pulls(api, state, reviewed, left >= READ)
-    update(state, rows, pulls, base, int(time.time()), paused, left >= SAVE, release)
+    rows = read_issues(api, state, now)
+    pulls = read_pulls(api, state, reviewed, now, left >= READ)
+    update(state, rows, pulls, base, now, paused, left >= SAVE, release)
     if api.call("commits/main")["sha"] != base:
         raise ValueError("Main moved during the check. Nothing was granted.")
     if json.dumps(state, sort_keys=True) != before:

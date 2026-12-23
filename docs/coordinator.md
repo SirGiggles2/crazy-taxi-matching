@@ -47,6 +47,7 @@ team status jake-01
 | `Expired or different assignment` | You lost it. Keep your files, then ask again. |
 | `No answer` | You own nothing new. Run `status`, then retry. |
 | `PR #N has unclear ranges` | A file in that PR has no range header. Ask a maintainer to review it. |
+| `That PR just changed` | A pushed PR is read again within about ten minutes. Retry the command then. |
 | `PR #N has not been read yet` | Wait a few minutes and ask again. |
 | `GitHub requests are running low` | Current owners can still renew. Try again after the hour. |
 | `Mailbox ... is not ours` | Delete the `mailbox.json` it names and retry. |
@@ -73,7 +74,9 @@ its decision, so a crash can delay an answer but cannot lose it or give a range 
 It reads titles, request fields and C headers as text and never runs code from a PR.
 Its write access covers repository contents and issues. Only `board.json` on `coordination` is written.
 
-**Limits.** People can still ignore it, because nothing blocks a merge yet. It trusts account names,
+If a manual run disappears because another run replaced it in line, start it again.
+
+**Limits.** New pushes to an unclaimed PR can go unseen for ten minutes, so claim before you code. People can still ignore it, because nothing blocks a merge yet. It trusts account names,
 not worker names or a request that says `human`. Anyone can open a PR with unclear ranges, which holds
 new work in that game until a maintainer reviews or closes it. Current owners are not affected. In the offline load test 300 workers on 30 machines used 240 of the 1,000 hourly
 requests GitHub gives an Action. Real traffic has not been measured.
