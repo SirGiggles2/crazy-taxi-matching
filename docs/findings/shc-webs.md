@@ -105,6 +105,9 @@ before that date came from the r03 model and can be wrong: ask again. `--func` t
 Webs are created block by block in order of first use, so `q = sq = x;` instead of `sq = x; q = sq;` moves sq behind the next loop (CT1 pfPutc; seen in one
 function only).
 
+**"Create local X at place 0 to 2" (`--order`): turn X into a temp the compiler makes itself.** ShallWeHaveSomeRelaxation: `int no = 0;` and `D[no].x` at each
+use instead of `CAR *car = D;` went 264 -> 44, because the address is then created before the locals. Stack slots with equal use counts come out in reverse colour order.
+
 SHC lists constants by value modulo 128 and addresses by their symbol number in the function, and ties go by that order. So one local more or less can swap the
 registers of two constants (CT1 goiToolCourseMap: 5.0 and 2.0 as float locals set before the loop, 5.0 first, 10 -> 0).
 
@@ -112,6 +115,14 @@ registers of two constants (CT1 goiToolCourseMap: 5.0 and 2.0 as float locals se
 reads `value=76 or &D_0c1ebf30`. `0.0f` is listed as `value=0`. Until 2026-12-23 allocsim.py could take such a `0.0f` for an integer and the extern next to it for the
 float; "no single change does it" from before that date is worth asking again when the function uses `0.0f`. psgEnterState4 (CT1 0C06BAD8) was given up at 62 with that
 answer. Asked again, `n` one lower was enough: `p->rideon == 0 || p->rideon == 1 ...` without the local `n`, 62 -> 12.
+
+**Three ways to move a tie without a new local** (CT1 passenger file, 2026-12-23; both functions had been given up after 12 tries):
+
+- The compiler's own temps are created before named locals. psgSeatMatrix: no `seat` pointer, `&D_0c0d4424[0] + car` written out in the last arm, put r12 and r13 right.
+- An address's life is counted per condition expression. psgPutMarker: `if ((cam == 0 || ...) && !(... && IsBoyFriend(...) == 0))` instead of an `if` with the
+  call inside it. The address of `cam` then crosses the call and moves from r4 to r13, 10 -> 0.
+- `f(&x.mat[0])` instead of `f(x.mat)` turns r0 to r3 round by one: psgSeatMatrix 30 -> 0. The first change alone had made its score worse (16 -> 30),
+  so keep a change that puts r8 to r14 right even when the total rises.
 
 ### 4. Stack slots go by use count
 

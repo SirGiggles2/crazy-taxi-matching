@@ -1,5 +1,5 @@
-/* @unit 0C02B48C-0C02B788 -macsave=1 -extra=a=400 -round=zero +r01 */
-/* Crazy Taxi 1 US 0C02B48C-0C02B788: the two replays of the title loop
+/* @unit 0C02B48C-0C02B84C -macsave=1 -extra=a=400 -round=zero +r01 */
+/* Crazy Taxi 1 US 0C02B48C-0C02B84C: the two replays of the title loop, and the start of the title screen
  * First draft from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
 extern int D_0c1ebf2c;              /* course */
@@ -131,4 +131,35 @@ void TitleWaitSet(int on)
         D_0c0e4100 = 900;
     }
     D_0c2a2b14 = 0;
+}
+
+typedef struct { char c[6]; } NAME;
+extern NAME D_0c1ec498, D_0c08a49c;
+extern char D_0c12fac8[];
+void nlInitEvent(void);
+void Voice_Clear(void);
+void Init_Adv_Sprite(void);
+void Start_Adv_Title_LOGO(int a, int b);
+void gdc_FileLoadStop(void);
+void gdc_FileLoadInit(void);
+
+void init_Title2(void)
+{
+    D_0c1ebf60 = 0;
+    D_0c1ec054 = 17;
+    D_0c1ec498 = D_0c08a49c;
+    D_0c1ebf58++;
+    nlInitEvent();
+    gdc_StopStreamSongAll();
+    Voice_Clear();
+    Init_Adv_Sprite();
+    Start_Adv_Title_LOGO(1, 0);
+    if (D_0c0e4100 > 0) {
+        D_0c0e4100 = 900;
+        Voice_Request(D_0c12fac8, 0, 127, 0);
+    }
+    gdc_FileLoadStop();
+    gdc_FileLoadInit();
+    if (D_0c1ebf2c == 0) setReplayType(1);
+    else setReplayType(2);
 }
