@@ -18,7 +18,7 @@ extern CELL *D_0cdc1ec8[];
 extern CELL **D_0c26c0f8;
 extern GRID D_0c26c0fc;
 extern GRID D_0c08ec40;
-extern GRID D_0c08ef28;
+extern GRID D_0c08ef28[];
 extern GRID D_0c08f1f0[];
 extern CELL **D_0c0ec1b0[];
 extern int D_0c0ec1ec[];
@@ -86,7 +86,7 @@ void InitCollision(int a)
         break;
     case 1:
         D_0c26c0f8 = D_0cdc1ec8;
-        D_0c26c0fc = D_0c08ef28;
+        D_0c26c0fc = D_0c08ef28[0];
         InitColliWall(1);
         break;
     case 2:
@@ -179,7 +179,6 @@ int FindCollisionHit(VEC *pos, VEC *vel, HIT *hit, float radius)
 {
     QUERY q;
     VEC dir;
-    CELL **cur;
     CELL *cell;
     POLY **list;
     float len, t;
@@ -199,12 +198,8 @@ int FindCollisionHit(VEC *pos, VEC *vel, HIT *hit, float radius)
     nlRotateV(&dir, &D_0c08cfd0);
     nlTranslateNV(pos);
     MakeCollisionCellList(pos, vel);
-    t = hit->t;
-    found = 0;
-    i = 0;
-    cur = D_0c26c0a8;
-    for (; i < 10; i++) {
-        cell = *cur++;
+    for (t = hit->t, i = 0, found = 0; i < 10; i++) {
+        cell = D_0c26c0a8[i];
         if (cell == 0) {
             break;
         }
@@ -224,7 +219,7 @@ int FindCollisionHit(VEC *pos, VEC *vel, HIT *hit, float radius)
 
 int CheckCollisionPoly(QUERY *q, POLY *poly, HIT *hit)
 {
-    VEC *c0, *c1, *c2, *c3;
+    VEC *p;
     VEC a, b, c;
     float speed, t;
 
@@ -236,13 +231,12 @@ int CheckCollisionPoly(QUERY *q, POLY *poly, HIT *hit)
     if (!(hit->t > t) || q->radius / speed > t) {
         return 0;
     }
-    c0 = poly->p;
-    nlCalcPoint(c0, &a);
+    p = poly->p;
+    nlCalcPoint(p, &a);
     if (a.x * a.x + a.y * a.y > poly->r * poly->r) {
         return 0;
     }
-    c1 = c0 + 1;
-    nlCalcPoint(c1, &b);
+    nlCalcPoint(++p, &b);
     if (poly->nvert != 3) {
         if (a.x * b.y - a.y * b.x > 0.0f) {
             return 0;
@@ -251,13 +245,11 @@ int CheckCollisionPoly(QUERY *q, POLY *poly, HIT *hit)
         a.x = b.x;
         a.y = b.y;
     }
-    c2 = c1 + 1;
-    nlCalcPoint(c2, &c);
+    nlCalcPoint(++p, &c);
     if (b.x * c.y - b.y * c.x > 0.0f) {
         return 0;
     }
-    c3 = c2 + 1;
-    nlCalcPoint(c3, &b);
+    nlCalcPoint(++p, &b);
     if (c.x * b.y - c.y * b.x > 0.0f) {
         return 0;
     }
@@ -335,9 +327,9 @@ RESULT *GetCollision2D(VEC *pos, float tol)
         }
         below = best;
     }
-    D_0c26c180 = pos->x;
-    D_0c26c184 = D_0c26c198 = D_0c26c1c8[best];
-    D_0c26c188 = pos->z;
+    *(float *)0x0c26c180 = pos->x;          /* by address: this gives Sega's add #4 from x to y */
+    *(float *)0x0c26c184 = D_0c26c198 = D_0c26c1c8[best];
+    *(float *)0x0c26c188 = pos->z;
     D_0c26c18c = D_0c26c1a0[best]->n;
     D_0c26c19c = D_0c26c1a0[best]->kind;
     return (RESULT *)&D_0c26c180;
@@ -346,7 +338,9 @@ RESULT *GetCollision2D(VEC *pos, float tol)
 int GetCollision2DHeight(VEC *pos, POLY *poly, float *height)
 {
     VEC *p;
-    float z1, x1, x0, z0, z2, x2;
+    float x0, z0;
+    register float x1, z1;
+    float x2, z2;
 
     p = poly->p;
     x0 = p->x - pos->x;
@@ -356,21 +350,20 @@ int GetCollision2DHeight(VEC *pos, POLY *poly, float *height)
     }
     p++;
     x1 = p->x - pos->x;
-    z1 = p->z - pos->z;
+    z1 = p->z;
+    z1 -= pos->z;
     if (poly->nvert != 3) {
         if (0.0f > x0 * z1 - z0 * x1) {
             return 0;
         }
     } else {
-        z0 = z1;
         x0 = x1;
+        z0 = z1;
     }
     p++;
     x2 = p->x - pos->x;
     z2 = p->z - pos->z;
-    z1 *= x2;
-    x1 *= z2;
-    if (0.0f > x1 - z1) {
+    if (0.0f > x1 * z2 - z1 * x2) {
         return 0;
     }
     p++;
@@ -379,7 +372,9 @@ int GetCollision2DHeight(VEC *pos, POLY *poly, float *height)
     if (0.0f > x2 * z1 - z2 * x1) {
         return 0;
     }
-    if (0.0f > x1 * z0 - z1 * x0) {
+    z0 *= x1;
+    x0 *= z1;
+    if (0.0f > z0 - x0) {
         return 0;
     }
     *height = (-(poly->n.x * pos->x) - poly->n.z * pos->z - poly->d) / poly->n.y;
@@ -394,9 +389,7 @@ int Check2DArea(VEC *pos, VEC *area, int num)
 
     p = &area[num - 1];
     x0 = p->x - pos->x;
-    i = 4;
-    z0 = p->z - pos->z;
-    for (; i != 0; i--) {
+    for (z0 = p->z - pos->z, i = 4; i != 0; i--) {
         x1 = area->x - pos->x;
         z1 = area->z - pos->z;
         x0 *= z1;
@@ -430,9 +423,12 @@ int Check2DAreaEdge(VEC *pos, VEC *a, VEC *b)
 
 int Check2DAreaDX(VEC *pos, VEC *area, int num)
 {
-    VEC *p, *last;
+    VEC *p;
+    VEC *last;
+    VEC *first;
     int side, sum = 0;
 
+    first = area;
     p = area;
     for (num--; num; --num) {
         last = p;
@@ -443,7 +439,7 @@ int Check2DAreaDX(VEC *pos, VEC *area, int num)
         }
         sum += side;
     }
-    side = Check2DAreaEdge(pos, area, p);
+    side = Check2DAreaEdge(pos, first, p);
     if (side == 2) {
         return 1;
     }

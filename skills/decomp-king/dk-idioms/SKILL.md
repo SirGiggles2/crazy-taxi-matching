@@ -75,6 +75,7 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 ## Field and global access [field] [global-ptr]
 
 - A global struct as an array: `extern MSTACK D[]; D[0].cur` instead of `extern MSTACK D; D.cur` (four nlMake* functions in two files, 8/10/8/8 -> 0, 2026-12-22).
+- The same for copying a whole struct: `extern GRID D[]; x = D[0];` (CT1 InitCollision, 2 -> 0, 2026-12-23).
 - **Read a global struct by name, not through a pointer local**: `glob.x`, not `p = &glob; p->x` (Init_Ranking 38 -> 0, Put_Ranking_Header 4 -> 0, 2026-12-22).
 - A struct array as a plain table, `int tbl[n][3]` with `tbl[i][k]` (FUN_0c053c98, 28 -> 0, 2026-12-22).
 - `(i - 2) * 128 + C` instead of `i * 128 - 256 + C`; two adjacent tables as one, `tbl[i + 6]` (execAdvSprite, 138 -> 95 -> exact, 2026-12-22).
@@ -135,8 +136,11 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - Re-read from memory versus reuse the stored value: `if ((e->prev = p->prev) == 0)` (ct2-us AGENTS).
 - `volatile` on a store keeps Sega's store-then-load order (syRtcFinish, wave 5).
 - **Sega loads a global again that your code keeps in a register:** in CT1 ExecNameEntrySelect SHC kept it unless the later test could also be reached
-  by a second path with a store on it. So look for a `case` that falls through, or two tests in a row instead of `else`. Two dead `goto`s
-  proved the rule (45 -> 7) but are not Sega's wording. `volatile` made it worse (65 -> 118). 2026-12-23, function still open.
+  by a second path with a store on it. So look for a `case` that falls through, or two tests in a row instead of `else`. The match uses two
+  never-taken jumps right after the store, `while (0) goto a; if (0) goto b;` (45 -> 7 -> 0). With `if (0)` for both, one test stayed in the code.
+  They are probably not Sega's wording: try the natural forms first. `volatile` made it worse (65 -> 118). 2026-12-23.
+- **Stores to a global record: only r1/r2/r3 differ, and Sega loads the store's address before the value? Try `volatile` on the record.** The other sign is
+  a chain `a = b = -1` that loads a's address first. CT1 GetCollision 18 -> 4 after ten other spellings of the same address, 2026-12-23 (not linked yet).
 - `a += b` instead of `a = a + b` can change load order. A zero stored through a local `z = 0` can move `mov #0,rN`
   earlier (pilot 1).
 
@@ -292,6 +296,21 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   Nested ifs with `n = (n + 1) >> 1;` as its own statement: SetSpark 104 -> 0 (both parts changed together).
 - **Give one local a second name for a group of its uses.** `first = area;` at the top, used only after the loop: Check2DAreaDX 6 -> 0. Splitting
   a local in FUN_0c02e7a6: 6 -> 0, after thousands of other wordings. `nudge.py` tries all of these (dk-match section 6).
+- **Two assignments in one comma list are not the same as two statements.** `for (z0 = p->z - pos->z, i = 4; i != 0; i--)`: Check2DArea 4 -> 0. The two
+  values overlap for the allocator. Setting `t`, `i` and `found` in the `for` header, with `D[i]` in place of a stepping pointer: FindCollisionHit 6 -> 0.
+- **Two float products with swapped operands:** GetCollision2DHeight went 62 -> 28 with `register` on `x1, z1`, -> 8 with `z1 = p->z; z1 -= pos->z;`, -> 0 with
+  `x0, z0` declared before `x1, z1`. One function only, 2026-12-23.
+- **The order in which float locals are declared picks the operand of a product that gets copied:** the local declared first comes first. Seen in two
+  functions (GetCollision2DHeight 8 -> 0, CheckColliPoleEdge 29 -> 20 with only `s` declared before `ex` and `ez`). `webs.py --raw` on both
+  versions, then a diff, shows it directly.
+- **`if (x) { ...; return 2; } else { return 0; }` is not the same as an early `return 0;`.** With both arms written out it took CheckColliPoleEdge from
+  9 to 0, together with the normal scaled in two steps, `nx = dz; nz = dx; nz *= inv; nx *= inv;` (one search, not tested apart). 2026-12-23.
+- **Constants loaded at the top of a function, ours later?** Write the statement that uses them in both branches in front (nd_Exec_Puru2: `pdVibStart(...)` in both
+  mode branches, 36 -> 30). SHC merges the copies, but the leftover block pulls the loads up. `webs.py --raw` shows them as `NO_DOM`.
+- **Try the types of shared globals on every function of the file.** `int` in place of `unsigned int` for one global opened nd_Exec_Puru2, and all earlier tries on
+  ndPuru2Start had been made with the wrong type (13 -> 6 after the change).
+- **No value on the way out?** If Sega sets r0 on one path only, the source may have no final `return` (ndPuru2Stop 5 -> 0, TrainCarInit). Check the callers and
+  say so in a comment. Never drop a value that Sega does return.
 - **Changing a parameter instead of using a new local** decides float registers: `v = *x; target -= v; v += target * rate;
   *x = v;` gives `fmac` with the difference in fr0; `v += (target - v) * rate` puts the rate there (FUN_0c048fd6, 4 -> 0).
   `v = *y; tx = ty; tx -= v;` in that order (HomingPosXY, 8 -> 0). 2026-12-22.

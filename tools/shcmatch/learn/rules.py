@@ -26,7 +26,7 @@ class Ctx:
 
 
 def body_span(text, fn):
-    m = re.search(r'^[^\n;#]*\b%s\([^;{]*\)\s*\{.*?^\}' % re.escape(fn), text, re.M | re.S)
+    m = re.search(r'^\w[^\n;#{}]*\b%s\([^;{]*\)\s*\{.*?^\}' % re.escape(fn), text, re.M | re.S)
     return m.span() if m else None
 
 
