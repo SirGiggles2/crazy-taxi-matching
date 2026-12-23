@@ -429,8 +429,9 @@ comment saying why it is there (`/* @hack pool: ... */`), and log it in the ledg
 
 ## Open (do not burn tries; log `open` and move on)
 
-- **Two float constants swapped between fr12 and fr13** (CT2 ExecEffect 0C02E7A6: `-0.4f` and `1.0f`; Put_Pass_Time 0C051E22: 252/255 and 143/255; 2026-12-22).
-  Everything else in both functions agrees. Tried without any effect: at least 1,800 and 2,200 automatic wordings (literal spellings, float locals and their order,
+- **Two float constants swapped between fr12 and fr13** (CT2 Put_Pass_Time 0C051E22: 252/255 and 143/255; its twin in ExecEffect 0C02E7A6 is solved by second names
+  for one local, see `ct2_0c02dfa8.c`). The two constants have equal profit in `webs.py`; which goes first changed with functions defined earlier in the file
+  (measured on 0C02E7A6, 2026-12-23), so an edit that adds or removes a web can flip it. Everything else in the function agrees. Tried without any effect: at least 1,800 and 2,200 automatic wordings (literal spellings, float locals and their order,
   operand order, arm order, `switch`) and 16 option sets on 5.1r01, 5.1r03 and 5.0r32. The Crazy Taxi 1 versions match. Not tried: the functions earlier in the file.
 
 - **The nlPerspective family** (CT2 0C0745B0 and 0C074EB0; w5 and w6, about 175 tries, 2026-12-22): the wrong callee-saved register holds the nlTan, cosine and
@@ -773,3 +774,7 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **`if (p->ref)` and `if (p->ref != 0)` are not the same to SHC 5.0r32.** The first moved r0 to r3 round by one and took nlReloadPalette from 8 to 0. Try it for a flag test
   in front of a scratch register that is one off. In `switch` it changes the meaning, so never there.
 - **A float table that is one step low in the link:** SHC rounds some decimals down. Write the next few digits up (`6.2899434f` for 40C94737) and check the table bytes.
+- **Scores from before 2026-12-23 can be too low.** `codediff.py` blanked real instructions that, with the pools left out, sat where a pool had been. Some "0" were not 0
+  (CT2 FUN_0c044ba0 is 4, CT1 ndPeriCheck2 is 8) and some totals were too high (Drv_StartGetOff 11 is 3). Score a saved draft again before you trust its number.
+- **Look for solved units on other branches first.** `git grep -E "^/\* @unit" <branch> -- ct1-us/src ct2-us/src` over all remote branches found 5 linked units, 5,112 bytes, that
+  the current stack lacked. One had been listed as open here.

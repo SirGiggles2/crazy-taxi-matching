@@ -14,15 +14,23 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 
 
 def references(code, base, start, end):
-    """(from, to, is a call) for each pc-relative load and each bsr/bra of the functions [start, end)."""
+    """(from, to, is a call) for each pc-relative load and each bsr/bra in [start, end).
+    A pool comes after the code that loads it, so a word some earlier load reads is a constant, not an instruction."""
+    pool = set()
     for p in range(start, end, 2):
+        if p in pool:
+            continue
         op = struct.unpack_from('<H', code, p - base)[0]
         if op >> 12 in (0xA, 0xB):
             yield p, p + 4 + 2 * (((op & 0xFFF) ^ 0x800) - 0x800), True
         elif op >> 12 == 0xD or op >> 8 == 0xC7:
-            yield p, (p & ~3) + 4 + 4 * (op & 0xFF), False
+            to = (p & ~3) + 4 + 4 * (op & 0xFF)
+            pool.update((to, to + 2))
+            yield p, to, False
         elif op >> 12 == 9:
-            yield p, p + 4 + 2 * (op & 0xFF), False
+            to = p + 4 + 2 * (op & 0xFF)
+            pool.add(to)
+            yield p, to, False
 
 
 def runs(funcs, end, done, refs, linked, locked):
@@ -70,7 +78,7 @@ def main():
             return f, None, ((p.stderr or p.stdout).strip().splitlines() or ['no output'])[-1][:200], []
         done = {n for n, s in scores if s == '0'}
         funcs = [(x, n) for x, _, n in table if a <= x < b]
-        refs = [r for x, size, _ in table if a <= x < b for r in references(code, base, x, x + size)]
+        refs = list(references(code, base, a, b))       # in one go: a function's constants can sit inside the next one
         return f, len(funcs), sum(n in done for _, n in funcs), runs(funcs, b, done, refs, linked, locked)
 
     with ThreadPoolExecutor(8) as pool:

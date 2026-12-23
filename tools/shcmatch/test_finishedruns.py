@@ -27,6 +27,10 @@ class Runs(unittest.TestCase):
         code = struct.pack('<4H', 0xD301, 0xBFFE, 0x9001, 0xC700)
         self.assertEqual(list(f.references(code, 0, 0, 8)), [(0, 8, False), (2, 2, True), (4, 10, False), (6, 8, False)])
 
+    def test_constant_is_not_a_call(self):
+        code = struct.pack('<4H', 0xD300, 0x0009, 0xBE94, 0xAE94)      # a load of the long 0xAE94BE94
+        self.assertEqual(list(f.references(code, 0, 0, 8)), [(0, 4, False)])
+
 
 if __name__ == '__main__':
     unittest.main()

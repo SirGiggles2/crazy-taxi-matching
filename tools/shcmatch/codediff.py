@@ -69,7 +69,8 @@ def compare(mine, orig):
     a, b = core.flow(mine), core.flow(orig)
     ok = a is not None and b is not None
     a, b = (a, b) if ok else (mine, orig)
-    x, y = core.mask(tuple(a)), core.mask(tuple(b))
+    # word by word once the pools are out: mask() on the whole list would blank instructions that now sit where a pool was
+    x, y = [[core.mask((w,))[0] for w in s] for s in (a, b)] if ok else (core.mask(tuple(a)), core.mask(tuple(b)))
     ops = [o for o in difflib.SequenceMatcher(None, x, y, autojunk=False).get_opcodes() if o[0] != 'equal']
     return sum(o[2] - o[1] + o[4] - o[3] for o in ops), [(a[i:j], b[k:l], i) for _, i, j, k, l in ops], ok
 

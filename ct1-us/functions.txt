@@ -2312,6 +2312,7 @@ F 0c1510f8 28 ADXF_GetStat
 F 0c151114 62 adxf_ChkPrmGfr
 F 0c151152 210 ADXF_GetFileRange
 F 0c151224 6 ADXF_SetOcbiSw
+D 0c151234 0 data_0c151234
 F 0c151240 42 kmiBGPlaneSetPCW
 F 0c15126a 30 kmiBGPlaneCountWords
 F 0c151288 20 kmiBGPlanePutWord
