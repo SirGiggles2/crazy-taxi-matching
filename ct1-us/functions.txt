@@ -1311,6 +1311,7 @@ F 0c0732d0 52 nlReloadPalette
 F 0c073310 4 nlReloadPalette8888
 F 0c073320 196 nlSearchPalette
 F 0c0733f0 108 nlSetPaletteMap
+D 0c07345c 0 data_0c07345c
 F 0c073460 36 paletteUpload
 F 0c073490 22 paletteSetMode
 F 0c0734b0 6 nlPaletteDirectMode
@@ -1422,6 +1423,7 @@ F 0c075b00 58 nlFogTableColor
 F 0c075b40 8 njSetRenderWidth
 F 0c075b50 6 nlFogTableSet
 F 0c075b60 66 nlFogDensityF
+D 0c075bb4 0 data_0c075bb4
 F 0c075bc0 48 nlRenderTextureInit
 F 0c075bf0 16 nlRenderTextureSet
 F 0c075c00 16 nlRenderTextureSet_Stride
@@ -1436,11 +1438,13 @@ F 0c076180 24 nlCalcPoint4
 F 0c0761a0 24 nlCalcPoint44
 F 0c0761c0 24 nlCalcPoint
 F 0c0761e0 54 nlCalcPoints
+D 0c07621c 0 data_0c07621c
 F 0c076220 24 nlCalcVector
 F 0c076240 54 nlCalcVectors
 F 0c076280 26 nlClearMatrix
 F 0c0762a0 68 nlCopyMatrix
 F 0c0762f0 34 nlDetMatrix
+D 0c076328 0 data_0c076328
 F 0c076390 52 nlGetMatrix
 F 0c0763d0 48 nlGetMatrix33
 F 0c076400 52 nlGetMatrix33on44
@@ -1451,6 +1455,7 @@ F 0c076550 40 nlGetPushedMatrix
 F 0c076590 16 nlGetTranslate
 F 0c0765a0 58 nlInitMatrixStack
 F 0c0765e0 74 nlInitMatrix
+D 0c076648 0 data_0c076648
 F 0c076650 340 nlInvertMatrix
 F 0c0767fc 4 nlLoadMatrix33_tail_0c0777ec
 F 0c076840 4 nlLoadMatrix33on44_tail_0c077830
@@ -1488,6 +1493,7 @@ F 0c0773f0 54 nlRotate
 F 0c077430 44 nlRotateAX
 F 0c077460 40 nlRotateXSC
 F 0c077490 216 nlRotateAxe
+D 0c077574 0 data_0c077574
 F 0c077580 44 nlRotateAX_L
 F 0c0775b0 36 nlRotateXSC_L
 F 0c0775e0 40 nlRotateAY
@@ -1543,6 +1549,7 @@ F 0c078020 32 nlMakeModelViewMatrix
 F 0c078060 626 nlPerspective
 F 0c0782e0 632 nlPerspectiveX
 F 0c078560 422 nlPerspective_L
+D 0c07875c 0 data_0c07875c
 F 0c078760 422 nlPerspective_L_0c079730
 F 0c078910 126 nlProjectScreen
 F 0c078990 32 nlProjectScreen3D
@@ -1824,6 +1831,7 @@ F 0c080ce0 22 nlSetGP_FogControl
 F 0c080d00 22 nlSetGP_ColorClamp
 F 0c080d20 18 nlSetGP_MipMapAdjust
 F 0c080d40 28 nlSetGP_CullingReverse
+D 0c080d78 0 data_0c080d78
 F 0c080dca 4 prefetch
 F 0c080dce 54 memcpy8
 F 0c0832c0 266 displayStrip_tex_spd
@@ -3107,6 +3115,7 @@ F 0c1697be 114 SJUNI_IsGetChunk
 F 0c169830 30 SJUNI_GetNumChunk
 F 0c16984e 20 SJUNI_GetNumChainPool
 F 0c169868 44 SJ_SplitChunk
+D 0c169898 0 data_0c169898
 F 0c1698a0 80 kmiInitInterrupt
 F 0c1698f0 196 kmiUpdateRenderStatus
 F 0c169a20 682 kmiStartNextDMA
