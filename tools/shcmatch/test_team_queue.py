@@ -530,6 +530,17 @@ class Queue(unittest.TestCase):
         self.run_queue()
         self.assertEqual(self.answer(1)["status"], "wait")
 
+    def test_gh_never_reads_our_input(self):
+        api = GitHub.__new__(GitHub)
+        api.gh, api.left = "gh", 9
+        with patch("subprocess.run", return_value=subprocess.CompletedProcess([], 0, b"{}", b"")) as run:
+            api.call("issues/1")
+        self.assertEqual(run.call_args.kwargs["input"], b"")
+        with patch.object(team.shutil, "which", return_value="gh"), \
+             patch.object(team.subprocess, "check_output", return_value=b"{}") as out:
+            team.api("issues")
+        self.assertEqual(out.call_args.kwargs["stdin"], subprocess.DEVNULL)
+
     def test_gh_errors(self):
         api = GitHub.__new__(GitHub)
         api.gh, api.left = "gh", 9

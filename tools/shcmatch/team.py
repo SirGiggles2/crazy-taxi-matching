@@ -28,7 +28,8 @@ def api(endpoint, *args):
     gh = shutil.which("gh") or shutil.which("gh.exe")
     if not gh:
         raise ValueError("Install GitHub CLI and sign in with gh auth login.")
-    out = subprocess.check_output([gh, "api", f"repos/{REPO}/{endpoint}", *args])
+    out = subprocess.check_output([gh, "api", f"repos/{REPO}/{endpoint}", *args],
+                                  stdin=subprocess.DEVNULL)
     return json.loads(out)
 
 
@@ -261,7 +262,7 @@ def search_live(term):
         raise ValueError("Install GitHub CLI to search issue and PR discussions.")
     for kind in ("issues", "prs"):
         subprocess.run([gh, "search", kind, "--repo", REPO, "--match", "title,body,comments",
-                        "--limit", "20", "--", term], check=True)
+                        "--limit", "20", "--", term], check=True, stdin=subprocess.DEVNULL)
 
 
 def still_current(sha):
