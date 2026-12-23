@@ -78,6 +78,7 @@ def main():
     random.seed(a.seed)
     text = open(a.template, encoding='latin1').read()
     if codediff.with_options(text) is None: print('[WARN] no @unit or Partial line: compiled with the default options')
+    first = text.split('\n', 1)[0]                     # -o keeps the file's own line 1: an @unit line there would register a draft
     text = codediff.with_options(text) or text
     parts, names, alts = parse(text)
     size = {k: len(v[0]) for k, v in alts.items()}
@@ -139,7 +140,7 @@ def main():
     print('best %s after %d tries, %.0fs%s' % (best[0], len(seen), time.time() - began, ', every combination tried' if small and not todo else ''))
     for (key, i) in names:
         if best[1][key]: print('  %s: %s' % (key, alts[key][i][best[1][key]]))
-    if a.o: open(a.o, 'w', encoding='latin1', newline='\n').write(fill(parts, names, alts, best[1]))
+    if a.o: open(a.o, 'w', encoding='latin1', newline='\n').write(first + '\n' + fill(parts, names, alts, best[1]).split('\n', 1)[1])
 
 
 if __name__ == '__main__':

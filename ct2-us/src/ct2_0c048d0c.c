@@ -1,4 +1,5 @@
-/* partial, not in the build: HomingPos1 differs. To register, make line 1 an at-unit header with 0c048d0c-0c048e74 +res00 */
+/* Partial, not a build unit yet: 0C048D0C-0C048E74, options +res00. */
+/* HomingPos1 differs. */
 /* Crazy Taxi 2 US 0C048D0C-0C048E74: aim angles, homing positions, and the search skip table */
 
 typedef struct { float x, y, z; } VEC;

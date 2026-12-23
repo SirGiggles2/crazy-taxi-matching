@@ -1,5 +1,5 @@
-/* PARTIAL, not in the build: no unit header, so build.sh skips it. US range 0C02D188-0C02D388, PutGridPoly, fcmp 133.
-   To resume, make line 1 a unit header for that range with +res00. Only register allocation differs: Sega keeps x0, z0
+/* Partial, not a build unit yet: 0C02D188-0C02D388, options +res00. */
+/* PutGridPoly, fcmp 133. Only register allocation differs: Sega keeps x0, z0
    and bottom in fr14, fr12 and fr13 and leaves size and top on the stack; this C keeps x0, z0 and size in registers. */
 extern int D_0c272ce8[];
 void nlTriPutTextureInit(int *p, int v, int tex);
