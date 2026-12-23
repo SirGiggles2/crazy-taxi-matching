@@ -99,6 +99,10 @@ It tries every group of up to five locals without compiling. On the unsolved CT2
 `i, room`, is the one that matched. The replay also learned to tell float locals from the declarations: on 121 functions of 23 matched CT2 files it is now exact
 for 106 (79 before). For CT1 (5.1r01) take the answer as a hint.
 
+**Is it only a tie?** `allocsim.py ... --want ... --order` tells which web, created earlier or later, or which one extra web gives the wanted registers.
+Webs are created block by block in order of first use, so `q = sq = x;` instead of `sq = x; q = sq;` moves sq behind the next loop (CT1 pfPutc; seen in one
+function only).
+
 SHC lists constants by value modulo 128 and addresses by their symbol number in the function, and ties go by that order. So one local more or less can swap the
 registers of two constants (CT1 goiToolCourseMap: 5.0 and 2.0 as float locals set before the loop, 5.0 first, 10 -> 0).
 

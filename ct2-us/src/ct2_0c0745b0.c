@@ -1,4 +1,4 @@
-/* PARTIAL, not linked. To score or link it, make line 1 exactly:  @unit 0C0745B0-0C074EA4 -align16  (in a comment) */
+/* Partial, not a build unit yet: 0C0745B0-0C074EA4, options -align16. */
 /* Crazy Taxi 2 US 0C0745B0-0C074EA4: nl projection setup (frustum, perspective, combined matrices)
    Not linked yet: nlPerspective, nlPerspectiveX and nlPerspective_L still differ in register choice. */
 
