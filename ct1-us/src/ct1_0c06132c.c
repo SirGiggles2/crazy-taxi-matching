@@ -1,8 +1,9 @@
 /* Partial, not a build unit yet: 0C06132C-0C0636A0, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Constant data 0C0D3B54-0C0D40D8. The original is one source file with ct1_0c061088.c and ct1_0c0636a0.c: Drv_ExecHorn and
  * Drv_ExecBikePedal are exact only when Drv_StartAction is defined in the same file (10 and 4 without). Join the three to link.
- * All 38 score 0. In the joined link (@data 0C0D3AD8-0C0D40D8) 2 halfwords are still off, 0C063312 and 0C063316: the first two loads
- * of drvJolt, D_0c2aa720 and D_0c2aa678, change places. */
+ * In the joined file all functions score 0 except drvJolt (4), and the link (@data 0C0D3AD8-0C0D40D8) has 2 wrong halfwords,
+ * 0C063312 and 0C063316: the first two loads of drvJolt, D_0c2aa720 and D_0c2aa678, change places. With the plain name
+ * D_0c2aa720 in its three calls drvJolt scores 0, but then the pool words of the same two addresses change places (4 halfwords). */
 /* The driver: one entry (Drv_Start*) and one exec function (Drv_Exec*) for each action, then drawing, the jolt of the
  * upper body, and the path the car will take. Actions 0-9 are the car's, 10-18 the bike's. */
 
