@@ -1177,6 +1177,7 @@ F 0c0693d8 3392 VSklIpPlay
 F 0c06a118 72 VSklSfPlay
 F 0c06a160 38 vsklRotate
 F 0c06a186 116 GetAverageAngle
+D 0c06a1fa 0 data_0c06a1fa
 F 0c06a1fc 74 SetNewClippingAngle
 F 0c06a246 54 CheckClipping
 F 0c06a27c 32 CheckClippingProject3D
