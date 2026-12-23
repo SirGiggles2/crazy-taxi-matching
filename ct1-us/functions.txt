@@ -142,7 +142,9 @@ F 0c02a814 150 navi_GetRouteDataC
 F 0c02a8aa 232 navi_GetRouteDataB
 F 0c02a992 1486 navi_GetRouteYa
 F 0c02af70 636 navi_GetRouteTbl
-D 0c02b1ec 0 data_0c02b1ec
+F 0c02b1ec 4 FUN_0c02b1ec
+F 0c02b1f0 16 FUN_0c02b1f0
+F 0c02b200 12 FUN_0c02b200
 F 0c02b20c 60 HomingAngle1
 F 0c02b248 20 Fmod
 F 0c02b25c 68 TOANG
