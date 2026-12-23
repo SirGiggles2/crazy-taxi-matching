@@ -1,7 +1,9 @@
-/* Partial, not a build unit yet: 0C06F8B0-0C071260, options -macsave=1 -extra=a=400 -round=zero +r01. */
-/* Crazy Taxi 1 US 0C06F8B0-0C071260: customers (tagPASSENGER): the last two frame states, their place on the ground, motions and models,
+/* @unit 0C06F8B0-0C07125C @data 0C0D4E34-0C0D4F40 -macsave=1 -extra=a=400 -round=zero +r01 */
+/* Crazy Taxi 1 US 0C06F8B0-0C07125C: customers (tagPASSENGER): the last two frame states, their place on the ground, motions and models,
  * the marker, the time left on the screen, and the customer after the ride (EndPsg).
- * Sega's file starts further up (0C06D5F4 or before): ct1_0c06d5f4.c in front is not finished. */
+ * Sega's file starts further up (0C06D5F4 or before): ct1_0c06d5f4.c in front is not finished.
+ * Psg_SetMoveSpeed to psgPutShadow, psgTimeDispExec and psgRoadCheck were linked before as ct1_0c06fdbc.c and ct1_0c070770.c;
+ * first draft of the front of 0C06FDBC-0C070150 from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
 typedef struct tagNLpoint3 { float x, y, z; } NLpoint3;
 typedef struct { int x, y, z; } ANGLE;

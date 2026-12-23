@@ -1247,6 +1247,7 @@ F 0c070f68 32 EndPsg_Kill
 F 0c070f88 88 EndPsg_ClearIpBuff
 F 0c070fe0 404 EndPsg_Execute
 F 0c071174 224 EndPsg_CrushReact
+F 0c07125c 4 FUN_0c07125c
 F 0c071260 216 Sound_Init
 F 0c071338 176 Sound_Request
 F 0c0713e8 184 Sound_Execute
@@ -1947,6 +1948,7 @@ D 0c0d4e34 0 data_0c0d4e34
 D 0c0d4ec4 0 data_0c0d4ec4
 D 0c0d4edc 0 data_0c0d4edc
 D 0c0d4f04 0 data_0c0d4f04
+D 0c0d4f40 0 data_0c0d4f40
 D 0c0d4f88 0 data_0c0d4f88
 D 0c0d4f94 0 data_0c0d4f94
 D 0c148960 0 data_0c148960
