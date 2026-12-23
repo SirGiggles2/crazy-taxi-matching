@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+"""Tests for wordsearch.py, nudge.py and floatpos.py that need no compiler and no disc: python3 tools/shcmatch/test_search.py"""
+import os, subprocess, sys, tempfile, time, unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import floatpos, wordsearch
+
+
+class Search(unittest.TestCase):
+    def test_a_hanging_child_is_stopped(self):
+        with tempfile.TemporaryDirectory() as d:
+            began = time.time()
+            self.assertIsNone(wordsearch.run(['sh', '-c', 'sleep 60 & echo $! > pid; wait'], 1, cwd=d))
+            self.assertLess(time.time() - began, 10)
+            pid = open(d + '/pid').read().strip()
+        for _ in range(20):
+            state = subprocess.run(['ps', '-o', 'stat=', '-p', pid], capture_output=True, text=True).stdout.strip()
+            if not state or state[0] == 'Z': return
+            time.sleep(.1)
+        self.fail('the child still runs')
+
+    def test_output_comes_back(self):
+        self.assertEqual(wordsearch.run(['sh', '-c', 'echo a; echo b >&2']), ('a\n', 'b\n'))
+
+    def test_float_order_moves_prototype_and_call(self):
+        text = 'extern void f(int a, VEC *p, float d);\nvoid g(void) { f(1, &q[h(2, 3)], x); }\n'
+        self.assertEqual(floatpos.callees(text)['f'], [False, False, True])
+        self.assertIn('f(int a, float d, VEC *p);', floatpos.reorder(text, 'f', (0, 2, 1)))
+        self.assertIn('f(1, x, &q[h(2, 3)]);', floatpos.reorder(text, 'f', (0, 2, 1)))
+
+    def nudge(self, body):
+        with tempfile.TemporaryDirectory() as d:
+            open(d + '/a.c', 'w').write('/* @unit 0C000000-0C000010 +r01 */\ntypedef struct { float x; } VEC;\n' + body)
+            r = subprocess.run([sys.executable, '-W', 'ignore', HERE + '/nudge.py', d + '/a.c', 'f', '-o', d + '/t.c'], capture_output=True, text=True,
+                               cwd=os.path.dirname(os.path.dirname(HERE)))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return open(d + '/t.c').read()
+
+    def test_an_assignment_is_not_a_declaration(self):
+        out = self.nudge('int f(VEC *a, int n)\n{\n    VEC *p;\n    int i;\n\n    p = &a[n - 1];\n    i = 4;\n    for (; i != 0; i--) {\n        g(p, a);\n        g(a, p);\n    }\n    return i;\n}\n')
+        self.assertNotIn('register }}p =', out)
+        self.assertLess(out.index('a_1;'), out.index('p = &'))        # declarations stay above the first statement
+        self.assertIn('{{|||register }}int i;', out)
+
+
+if __name__ == '__main__':
+    unittest.main()

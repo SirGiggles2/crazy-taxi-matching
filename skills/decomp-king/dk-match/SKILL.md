@@ -36,6 +36,8 @@ Several workers may share one Windows scratch folder: keep all your files in a s
 - **Ledger**: `python3 tools/shcmatch/team.py learn "<name>" --live`. Do not repeat a logged try.
 - **Baseline**: `FCMP_DIR=build/fc python3 $FC src/$U.c --score` for every function of the unit. Keep it.
 
+**After a pull or merge that changes `functions.txt`, split `asm/` again** (`python3 tools/1-2-baseline/split_asm.py` in the game folder). With the old split a correct
+main fails to link with undefined names such as `__bfslu`.
 ## 3. The try loop
 
 ```bash
@@ -105,6 +107,7 @@ the unit to dk-check. Exact coverage requires a linked, unmasked byte comparison
 
 ## 5. Ledger (every try)
 
+Make the folder first if it is missing (`mkdir -p tools/shcmatch/ledger/notes`).
 Append one JSON line to `tools/shcmatch/ledger/notes/<game>-<start>-<issue>-<worker>.jsonl` in the repo:
 
 ```json
@@ -121,6 +124,15 @@ and go on with the next function. Come back only when the rest of the file is do
 overran because they counted a batch as one try. Round 3: three of four overran again, up to 59 tries, because they restarted the count at each better score or
 after a change of tool. **The count never restarts.**)
 
+**Instructions right, only registers or order wrong?** Before hand tries, let two scripts look (no tokens, about a minute each):
+
+- `python3 -W ignore tools/shcmatch/floatpos.py ct1|ct2 <file.c>`: every place for the float parameters of the functions it calls.
+- `python3 -W ignore tools/shcmatch/nudge.py <file.c> <function> -o t.c`, then `wordsearch.py` on `t.c`: second names for locals, `register` groups,
+  `i = i + 1`. Checked on 2026-12-23: it solves FUN_0c02e7a6 and Check2DAreaDX from their old near misses in under 5 seconds, takes SetSpark only from 177
+  to 86, and brought nothing on 5 other near misses. If the shape of the code is wrong it cannot help.
+
+**What codediff cannot see:** a wrong branch target or constant scores 0, and after a constant pool in the middle of a function it can list differences
+that are not there. Link, then `port.py`.
 **Down to a few words? Let a script try the combinations:** `python3 -W ignore tools/shcmatch/wordsearch.py ct1|ct2 <template.c> <function> -s 60 -o best.c`
 (repo root). Copy the C file and mark 2 to 8 wordings at each place near the difference, `{{i++||i = i + 1}}`. If a wording holds C's own `||`,
 put `|||` between all wordings of that place. One minute gives about 1,000 tries and costs no
