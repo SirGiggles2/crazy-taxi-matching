@@ -6,6 +6,9 @@ are shared by every fork. Use one issue per game and US range. Keep the issue
 open until the PR merges or you hand off the work. This is a cooperative protocol.
 GitHub still lets people bypass it.
 
+If `team board` starts with `Queue on`, the [coordinator](coordinator.md) hands out ranges.
+Follow that page to claim, renew and release. The learning rules below still apply.
+
 ## Contributors and maintainers
 
 Use your own GitHub account and a fork. Open claims on the upstream repo even

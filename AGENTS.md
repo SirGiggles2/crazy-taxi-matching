@@ -18,6 +18,7 @@ that part; this file wins.
 
 Follow [the shared claim protocol](docs/coordination.md) first. The lead or worker claims
 the entire US range and verifies priority before editing. Use a distinct worker name.
+If `team.py board` says `Queue on`, use [the coordinator](docs/coordinator.md) and renew every 15 minutes.
 Search `python3 tools/shcmatch/team.py learn FUNCTION --live` for prior attempts.
 Log wins and failures in a worker-owned ledger file. Link the claim in the PR.
 

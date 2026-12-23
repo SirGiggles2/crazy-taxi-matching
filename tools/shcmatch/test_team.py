@@ -34,6 +34,9 @@ class GitHubStub:
 
 class Claims(unittest.TestCase):
     def setUp(self):
+        off = patch.object(team, "queue", return_value=None)
+        off.start()
+        self.addCleanup(off.stop)
         self.task = team.parse("claim ct1 0c03165c-0c0316a6")
         self.other = team.parse("claim CT1 0C030CC4-0C031BEC")
 
@@ -83,6 +86,7 @@ class Claims(unittest.TestCase):
         team.verify_worker(rows, 1, "a")
         with self.assertRaisesRegex(ValueError, "Worker mismatch"):
             team.verify_worker(rows, 1, "b")
+        team.verify_worker([{"number": 1, "body": "### Worker name\n\nform-a\n\n### Plan"}], 1, "form-a")
 
     def test_main_moved(self):
         with patch.object(team, "api", return_value={"sha": "new"}):
