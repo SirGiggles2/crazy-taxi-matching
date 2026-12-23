@@ -48,5 +48,19 @@ class Search(unittest.TestCase):
         self.assertIn('{{|||register }}int i;', out)
 
 
+class Externs(unittest.TestCase):
+    def test_every_version_is_whole(self):
+        """Externs behind && are found, &x is left alone, and no version loses a brace."""
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import externs, wordsearch
+        text = 'extern int A;\nextern int B;\nextern int C;\nextern int D[];\nvoid f(int *p)\n{\n    if (A == 0 && B == 0) { g(&C); C = *D; }\n}\nint h(void) { return A; }\n'
+        out, used, count = externs.template(text, 'f')
+        self.assertEqual(used, ['A', 'B', 'D'])
+        parts, names, alts = wordsearch.parse(out)
+        versions = [wordsearch.fill(parts, names, alts, {k: i for k in alts}) for i in range(count)]
+        self.assertTrue(all(v.count('{') == v.count('}') for v in versions))
+        self.assertTrue(any('A__a[0] == 0 && B__a[0] == 0' in v and 'return A;' in v for v in versions))
+
+
 if __name__ == '__main__':
     unittest.main()

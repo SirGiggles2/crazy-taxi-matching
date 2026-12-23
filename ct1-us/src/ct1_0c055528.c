@@ -1,4 +1,4 @@
-/* Partial, not a build unit yet: 0C055528-0C0568A4, options -macsave=1 -extra=a=400 -round=zero +r01. */
+/* @unit 0C055528-0C0568A4 @data 0C0CF798-0C0CF82E -macsave=1 -extra=a=400 -round=zero +r01 */
 /* Crazy Taxi 1 US 0C055528-0C0568A4: combo counter, on-screen clock, time bonus and warning sprites */
 
 typedef struct { float x, y, z; } VEC;
@@ -70,13 +70,13 @@ extern int D_0c2a5240;
 extern int D_0c2a5244;
 extern int D_0c2a6410;
 extern int D_0c2a6464;
-extern int D_0c2a6468;
-extern int D_0c2a646c;
-extern int D_0c2a6470;
-extern int D_0c2a6474;
-extern int D_0c2a6478;
-extern int D_0c2a647c;
-extern int D_0c2a6480;
+extern int D_0c2a6468[];
+extern int D_0c2a646c[];
+extern int D_0c2a6470[];
+extern int D_0c2a6474[];
+extern int D_0c2a6478[];
+extern int D_0c2a647c[];
+extern int D_0c2a6480[];
 extern int D_0c2a6554;
 extern int D_0c2a6558;
 extern int D_0c2a655c;
@@ -146,13 +146,13 @@ void Exec_Combo_Entry(COMBO *p)
     pfSize(1.0f, 1.0f);
     switch (p->kind) {
     case 0:
-        w = pfLength("Crazy Through");
+        w = pfLength("Crazy Through!");
         if (D_0c2a6740 != p->kind) {
             pfLocate(-(w * 0.5f) + p->x + 530.0f, 136.0f);
         } else {
             pfLocate(530.0f - w * 0.5f, 136.0f);
         }
-        pfPuts("Crazy Through");
+        pfPuts("Crazy Through!");
         break;
     case 1:
         w = pfLength("Crazy Jump!");
@@ -161,7 +161,7 @@ void Exec_Combo_Entry(COMBO *p)
         } else {
             pfLocate(530.0f - w * 0.5f, 136.0f);
         }
-        pfPuts("Crazy Jump!!  ");
+        pfPuts("Crazy Jump!   ");
         break;
     case 2:
         w = pfLength("Crazy Drift!");
@@ -179,7 +179,7 @@ void Exec_Combo_Entry(COMBO *p)
         } else {
             pfLocate(530.0f - w * 0.5f, 136.0f);
         }
-        pfPuts("Crazy Finish!!");
+        pfPuts("Crazy Finish! ");
         break;
     default:
         break;
@@ -310,20 +310,12 @@ void Put_Pass_Time(void)
                 return;
             }
             if (D_0c2a6438 == 3) {
-            if (D_0c2a6464 != 0) return;
-            else if (D_0c2a6468 == 0) {} else return;
-            if (D_0c2a646c == 0) {} else return;
-            if (D_0c2a6470 == 0) {} else return;
-            if (D_0c2a6474 == 0) {} else return;
-            if (D_0c2a6478 == 0) {} else return;
-            if (D_0c2a647c == 0) {} else return;
-            if (D_0c2a6480 == 0) {
-            {
-                D_0c2a6438 = 4;
-                D_0c2a64ec = 0;
-                D_0c2a64e8 = 0;
-            }
-            } else return;
+                if (D_0c2a6464 == 0 && D_0c2a6468[0] == 0 && D_0c2a646c[0] == 0 && D_0c2a6470[0] == 0
+                    && D_0c2a6474[0] == 0 && D_0c2a6478[0] == 0 && D_0c2a647c[0] == 0 && D_0c2a6480[0] == 0) {
+                    D_0c2a6438 = 4;
+                    D_0c2a64ec = 0;
+                    D_0c2a64e8 = 0;
+                }
             }
         }
         return;

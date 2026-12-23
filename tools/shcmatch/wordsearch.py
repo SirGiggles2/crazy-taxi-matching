@@ -138,6 +138,8 @@ def main():
         shutil.rmtree(work)
         for n in range(a.j + 1): shutil.rmtree('%s/build/%s_%d' % (tree, os.path.basename(work), n), ignore_errors=True)
     print('best %s after %d tries, %.0fs%s' % (best[0], len(seen), time.time() - began, ', every combination tried' if small and not todo else ''))
+    bad = sum(s[0] == 9999 for s in seen.values())
+    if bad: print('[WARN] %d of them did not compile: %s' % (bad, ' / '.join(failed)[:200]))
     for (key, i) in names:
         if best[1][key]: print('  %s: %s' % (key, alts[key][i][best[1][key]]))
     if a.o: open(a.o, 'w', encoding='latin1', newline='\n').write(first + '\n' + fill(parts, names, alts, best[1]).split('\n', 1)[1])

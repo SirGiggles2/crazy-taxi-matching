@@ -518,6 +518,8 @@ Each line was scored on the function named; the number is instructions that diff
   branch, and without the `else` the second load takes r1 instead of r3 (carRumble 2 to 0, linked MATCH, after 1,000 forms without that `else`).
 - One local fewer can fix three registers at once: float steps such as `model = model + 1` as their own statement, `char` read into an int in its own statement
   before a call (`int v = (char)(...)`, init_CarSound 24 to 0).
+- **Only r0 to r3 differ? Run `tools/shcmatch/externs.py <game> <file.c> <function>` before trying wordings.** It tries the function's externs as scalar, array and
+  struct member, in runs of neighbours. Put_Pass_Time needed seven externs as arrays at once, in one `&&` chain; 7,700 other wordings had failed.
 - `default:` written first in a `switch` moves the same rotation, but also in the comparisons in front of it (12 to 4, not the answer there).
 - A pointer local for a global (`TRI *t = &D;`) keeps the address in r14 through many calls (PutGridPoly 313 to 195).
 - Constants: with `-round=zero` write the plain decimal (`0.8f`, `0.995f`). For two pi write `6.28318531f`; `6.283185f` is one bit low.
