@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tests for nestsweep.py. No compiler needed: python3 -I tools/shcmatch/test_nestsweep.py"""
-import os, sys, unittest
+import os, subprocess, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nestsweep as n
 
@@ -27,6 +27,26 @@ class Nest(unittest.TestCase):
         f = '{ if (a && b) { if (c) x(); } else y(); }'
         for r, t, _ in n.moves(f):
             self.assertEqual(t, '{ if (a) { if (b) { if (c) x(); } else y(); } else y(); }')
+
+    def test_ternary_test_is_left_alone(self):
+        self.assertIsNone(n.terms('a && b ? c : d'))
+
+    def test_comments_are_left_alone(self):
+        self.assertEqual(n.places('{ /* if (a && b) x(); */ if (c) y(); }'), [])
+
+    def test_bare_do_and_switch_are_left_alone(self):
+        self.assertEqual(n.places('{ if (a && b) do { x(); } while (c); }'), [])
+        self.assertEqual(n.places('{ if (a && b) switch (c) { case 1: x(); } }'), [])
+
+    def test_failing_score_command_is_an_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, 't.c'), 'w') as h:
+                h.write('void f(int a, int b)\n{\n    if (a && b) x();\n}\n')
+            r = subprocess.run([sys.executable, '-I', os.path.abspath(n.__file__), 't.c', 'f', sys.executable.replace('\\', '/') + ' --version'],
+                               cwd=d, capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0)
+            self.assertIn('no score', r.stderr)
+            self.assertEqual(os.listdir(os.path.join(d, 'build')), [])
 
 
 if __name__ == '__main__':

@@ -607,9 +607,9 @@ The number is instructions that differ in codediff.py, before and after. All are
   Put_TotalDrum 4 to 0 (three nested ifs, each with its own else). Put_TotalDrum_SetDigits went the other way: one `&&` chain, 29 to 0.
 - **One split alone can look worse.** hudUpdateRankDrum went 22, then 43 with one split, then 0 with a second split in another place. Try pairs:
   `tools/shcmatch/nestsweep.py FILE FUNCTION "python3 tools/shcmatch/codediff.py ct1" --pairs`.
-- **`h = v = expr` is not `v = expr; h = v;`.** The second form gives `fmov fr2,fr3` before the second store (rank drum, 74 to 44 for two functions).
-- **Give each clamped float its own `if/else` and its own local.** `t = x < 0 ? 0 : x * 5` kept the constant in a saved register; `if/else` with a
-  second local for the second clamp fixed Put_TotalDrum_Money, 180 to 0.
+- **`h = v = expr` is not `v = expr; h = v;`.** The second form gives `fmov fr2,fr3` before the second store (seen in the rank drum).
+- **Clamp floats with `if/else`, not `?:`.** In Put_TotalDrum_Money, putting `?:` back in seven ways gave 2 to 105 differences; `if/else` gives 0.
+  One local for both clamps or one each makes no difference.
 - **Drop the local when the target computes in place.** `(int)((float)((i - 2) * 128 + 334) + D)` instead of a float local `x`: selectDrawDriverTiles 27 to 0.
 - **Check the last constant pool word when a unit is 4 bytes too long.** A `mova` near the end can reach one word past the end that `functions.txt` shows. The
   unit then ends 4 bytes later (0C055528, not 0C055524).
