@@ -128,6 +128,16 @@ answer. Asked again, `n` one lower was enough: `p->rideon == 0 || p->rideon == 1
 same file is loaded again, or reached by `bsr`, at each call. So score with the neighbours *defined* (stand-in bodies will do), not only declared: the passenger states psgFrameState1,
 2 and 4 score 101, 65 and 244 alone and 0 with psgSetState and psgEnterState1 to 5 defined in front. Read the other way round, it tells which functions share a source file.
 
+**The statement border decides where a shared constant is loaded.** SHC loads a constant or address that is used more than once in front of the *statement* that needs it first. Join two
+statements with a comma and the load moves in front of both; the pool order does not change. So when the code is exact but for two loads that change places, or a constant loads a few
+instructions late, try the comma first:
+
+- drvJolt: `d1 = &v, d1->x = nlInnerProduct(&D[0], &axis);` in place of two statements. The only hit in about 2,500 wordings that compiled; it links 10 KB (0C061088-0C06381C).
+- ConvertSwitch: `if (t = to, (float)(t - d) > 0.0f)`: 0.9f loads before `t` is set, and 16 and 32 get the right registers. 16 -> 0.
+
+**A test that SHC folds late and that jumps back keeps a pointer alive without adding a use** (InitSys, `x = 1; if (x == 0) goto top;`). A dead read adds a use. The form used there is a stand-in,
+not Sega's known source.
+
 ### 4. Stack slots go by use count
 
 Webs with no register share stack colours. The compiler adds up the uses in each colour (one use counts 1, 2 in a loop, 3 in a nested loop)
