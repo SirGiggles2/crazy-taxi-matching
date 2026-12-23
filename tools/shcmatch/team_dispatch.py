@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The coordinator. A GitHub Action runs it from main. It reads issues and PRs as data only."""
-from datetime import datetime
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -18,9 +18,12 @@ import team_ranges
 from team_state import AGENT, HUMAN, WAIT, Board, clean_summary, conflict, drop, empty, scope
 
 FIELDS = {"op", "id", "worker", "run", "game", "start", "end", "human", "pr", "version", "summary"}
-NEW_PULLS = 5       # PRs to read per run. The rest stay on hold until a later run.
-FILE_READS = 30     # clipped files to fetch per PR
-STOP, SAVE = 60, 250  # requests left when we stop, and when we only serve current owners
+PULL_READS = 4      # PRs to read per run. A new PR holds everything until it is read.
+PULL_FILES = 300    # a bigger PR needs a maintainer
+FILE_READS = 15     # clipped files to fetch per PR
+REPLIES = 20        # comments per run
+# Hourly requests left when we stop, serve only current owners, and stop reading PRs.
+STOP, SAVE, READ = 60, 250, 400
 
 
 def load(api):
@@ -58,38 +61,61 @@ def read_pull(api, number):
             reads += 1
             if reads > FILE_READS:
                 raise ValueError("Too many clipped files.")
-        return api.call(path)
+        data = api.call(path)
+        if data.get("changed_files", 0) > PULL_FILES:
+            raise ValueError("Too many files.")
+        return data
 
     try:
         holds = team.pull_holds(number, read)
-    except (ValueError, subprocess.CalledProcessError):
+    except (ValueError, OSError, subprocess.SubprocessError):
         return [], everything()
     return ([list(s) for s, problem in holds if not problem],
             [list(s) for s, problem in holds if problem])
 
 
-def read_pulls(api, state, reviewed):
-    """Reuse a PR's ranges until its head or main moves. `reviewed` holds NUMBER@HEAD marks."""
-    rows = list(api.pages("pulls?state=open&sort=created&direction=asc"))
+def due(old, head, now):
+    """New pushes wait ten minutes and unclear PRs an hour, so nobody can spend our requests."""
+    if not old:
+        return True
+    return now - old["read"] >= (3600 if old["head"] == head else 600) and (
+        old["head"] != head or bool(old["unclear"]))
+
+
+def choose(rows, holds, now):
+    """Which PRs to read now. Take turns between authors, longest unread first."""
+    seen, order = {}, []
+    ready = [r for r in rows if due(holds.get(str(r["number"])), r["head"]["sha"], now)]
+    for row in sorted(ready, key=lambda r: holds.get(str(r["number"]), {"read": 0})["read"]):
+        turn = seen[row["user"]["id"]] = seen.get(row["user"]["id"], 0) + 1
+        order.append((turn, len(order), row["number"]))
+    return [number for _, _, number in sorted(order)[:PULL_READS]]
+
+
+def read_pulls(api, state, reviewed, may_read=True):
+    """Every open PR with its ranges. `reviewed` holds NUMBER@HEAD marks from a maintainer."""
+    rows = {r["number"]: r for r in api.pages("pulls?state=open&sort=created&direction=asc")}
+    # A PR can slip between two pages. Ask about each one that vanished before freeing its range.
+    linked = {str(x["pr"]) for x in state["leases"].values() if "pr" in x}
+    for n in sorted(linked | set(state["holds"])):
+        if int(n) not in rows:
+            row = api.call(f"pulls/{n}")
+            if row["state"] == "open":
+                rows[int(n)] = row
     now, pulls = int(time.time()), {}
-
-    def cached(row):
-        old = state["holds"].get(str(row["number"]))
-        return old if old and old["head"] == row["head"]["sha"] and old["read"] else None
-
-    todo = [r["number"] for r in rows if not cached(r)][:NEW_PULLS]
-    # A hold can come from a passing GitHub error, so retry one old one per run.
-    again = [r for r in rows if cached(r) and cached(r)["unclear"] and now - cached(r)["read"] >= 3600]
-    todo += [r["number"] for r in sorted(again, key=lambda r: cached(r)["read"])[:1]]
-    for row in rows:
-        n, head = str(row["number"]), row["head"]["sha"]
-        if row["number"] in todo:
-            ranges, unclear = read_pull(api, row["number"])
+    todo = choose(rows.values(), state["holds"], now) if may_read else []
+    for number, row in sorted(rows.items()):
+        n, head = str(number), row["head"]["sha"]
+        old = state["holds"].get(n)
+        if number in todo:
+            ranges, unclear = read_pull(api, number)
             pr = dict(head=head, read=now, ranges=ranges, unclear=unclear)
+        elif old and old["read"]:
+            pr = old   # keep the last known ranges until its turn
         else:
-            pr = cached(row) or dict(head=head, read=0, ranges=[], unclear=everything())
+            pr = dict(head=head, read=0, ranges=[], unclear=everything())
         marks = [m.split("@", 1)[1] for m in reviewed if m.startswith(n + "@")]
-        if pr["read"] and any(len(m) >= 7 and head.startswith(m) for m in marks):
+        if pr["read"] and any(len(m) >= 7 and pr["head"].startswith(m) for m in marks):
             pr = dict(pr, unclear=[])
         closes = re.findall(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#(\d+)\b",
                             row.get("body") or "", re.I)
@@ -97,8 +123,31 @@ def read_pulls(api, state, reviewed):
     return pulls
 
 
-def stamp(row):
-    return int(datetime.fromisoformat(row["updated_at"].replace("Z", "+00:00")).timestamp())
+def read_issues(api, state):
+    """Open issues. Checks leased ones that vanished, and owner comments on ones about to expire."""
+    rows = {r["number"]: r for r in api.pages("issues?state=open&sort=created&direction=asc")}
+    now = int(time.time())
+    for item in state["leases"].values():
+        n = item.get("issue")
+        if n is None or "pr" in item:
+            continue
+        if n not in rows:
+            row = api.call(f"issues/{n}")
+            if row["state"] == "open":
+                rows[n] = row
+        if n in rows and item["expires"] <= now:
+            since = datetime.fromtimestamp(now - HUMAN, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            try:
+                last = [stamp(c, "created_at") for c in api.pages(f"issues/{n}/comments?since={since}", 3)
+                        if c["user"]["id"] == item["actor"]]
+            except ValueError:
+                last = [now]   # a flood of comments must not hide the owner's
+            item["expires"] = max([item["expires"], *(t + HUMAN for t in last)])
+    return list(rows.values())
+
+
+def stamp(row, field="updated_at"):
+    return int(datetime.fromisoformat(row[field].replace("Z", "+00:00")).timestamp())
 
 
 def split_issues(rows):
@@ -137,7 +186,7 @@ def tell(state, number, text, close=False):
 
 
 def refresh_issues(state, claims, pulls, now):
-    """An issue claim lives while its issue is open and somebody posts within 48 hours."""
+    """An issue claim lives while its issue is open and its owner posts within 48 hours."""
     rows = {r["number"]: r for r in claims}
     for version, item in list(state["leases"].items()):
         if "issue" not in item or "pr" in item:
@@ -152,8 +201,13 @@ def refresh_issues(state, claims, pulls, now):
             drop(state, now, version, "issue closed")
         elif read_title(row) != scope(item):
             drop(state, now, version, "issue title changed")
-        else:
-            item["expires"] = max(item["expires"], stamp(row) + HUMAN)
+        elif item["expires"] <= now:
+            drop(state, now, version, "expired")
+            tell(state, item["issue"], QUIET, close=True)
+
+
+QUIET = ("Released after 48 hours without activity from its owner. Your notes stay here. "
+         "Reopen the issue to ask for the range again.")
 
 
 def read_title(row):
@@ -175,11 +229,10 @@ def issue_claims(board, claims):
             tell(state, n, "Not reserved. Name the issue `claim CT1 START-END` with two US hex "
                  "addresses, end excluded. Then reopen it.", close=True)
             continue
-        if state["paused"] or not board.grants:
-            continue
+        if state["paused"] or not board.grants or "not been read yet" in board.busy(area):
+            continue   # leave it open and answer in a later run
         if board.now - stamp(row) >= HUMAN:
-            tell(state, n, "Released after 48 hours without activity. Your notes stay here. "
-                 "Reopen the issue to ask for the range again.", close=True)
+            tell(state, n, QUIET, close=True)
             continue
         linked = next((int(k) for k, pr in board.pulls.items() if n in pr["closes"]
                        and pr["actor"] == row["user"]["id"]
@@ -223,15 +276,17 @@ def update(state, rows, pulls, base, now, paused, grants=True, release=None, roo
 
 
 def deliver(api, state):
-    """Post saved replies. A crash here repeats a comment at worst."""
-    for number, item in list(state["notices"].items()):
+    """Post saved replies, a few per run. A crash here repeats a comment at worst."""
+    for number, item in list(state["notices"].items())[:REPLIES]:
+        if api.left < 20:   # keep enough to save what was said
+            return
         try:
             if not item.get("said"):
                 api.call(f"issues/{number}/comments", "POST", {"body": item["text"]})
                 item["said"] = True
             if item["close"]:
                 api.call(f"issues/{number}", "PATCH", {"state": "closed", "state_reason": "not_planned"})
-        except subprocess.CalledProcessError:
+        except subprocess.SubprocessError:
             item["tries"] += 1
             if item["tries"] < 5:
                 continue
@@ -247,15 +302,15 @@ def cycle(api, paused, base, reviewed=(), release=None):
         raise ValueError("GitHub requests are nearly used up. Waiting for the reset.")
     parent, state = load(api)
     before = json.dumps(state, sort_keys=True)
-    rows = list(api.pages("issues?state=open&sort=created&direction=asc"))
-    pulls = read_pulls(api, state, reviewed)
+    rows = read_issues(api, state)
+    pulls = read_pulls(api, state, reviewed, left >= READ)
     update(state, rows, pulls, base, int(time.time()), paused, left >= SAVE, release)
     if api.call("commits/main")["sha"] != base:
         raise ValueError("Main moved during the check. Nothing was granted.")
     if json.dumps(state, sort_keys=True) != before:
         try:
             parent = persist(api, parent, state)
-        except subprocess.CalledProcessError:
+        except subprocess.SubprocessError:
             if api.tip() != parent:
                 return False
             raise

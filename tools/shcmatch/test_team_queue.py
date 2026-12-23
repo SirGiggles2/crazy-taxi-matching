@@ -43,8 +43,9 @@ class FakeGitHub(GitHub):
     def __init__(self):
         self.now, self.actor, self.main = 1700000000, 1, "a" * 40
         self.issues, self.pulls, self.comments, self.commits = {}, {}, [], []
+        self.said, self.slip = [], set()
         self.trees, self.calls, self.remaining, self.crash = {}, 0, 1000, None
-        self.number = 0
+        self.number, self.left, self.budget = 0, 400, 400
 
     def iso(self):
         return datetime.fromtimestamp(self.now, timezone.utc).isoformat().replace("+00:00", "Z")
@@ -59,7 +60,7 @@ class FakeGitHub(GitHub):
         self.number += 1
         files = files or [dict(filename=path, status="added", patch="@@ -0,0 +1 @@\n+" + header)]
         self.pulls[self.number] = dict(number=self.number, title="PR", body=body, user={"id": actor},
-                                       head={"sha": head or f"{self.number:040x}"},
+                                       head={"sha": head or f"{self.number:040x}"}, state="open",
                                        changed_files=len(files), files=files)
         return self.number
 
@@ -68,11 +69,13 @@ class FakeGitHub(GitHub):
 
     def call(self, path, method="GET", data=None, raw=False):
         self.calls += 1
+        self.left -= 1
+        if self.left < 0:
+            raise ValueError("Request budget reached.")
         if self.crash and self.crash(path, method):
             raise failed()
         path, _, query = path.partition("?")
         part = path.split("/")
-        first = "page=1" in query.split("&") or "page" not in query
         if path == "/user":
             return {"id": self.actor}
         if path == "/rate_limit":
@@ -98,11 +101,13 @@ class FakeGitHub(GitHub):
         if path == "issues" and method == "POST":
             return deepcopy(self.issues[self.issue(data["title"], data["body"], self.actor)])
         if path == "issues":
-            rows = [r for r in self.issues.values() if r["state"] == "open"]
+            rows = [r for r in self.issues.values() if r["state"] == "open" and r["number"] not in self.slip]
             page = int(query.rsplit("page=", 1)[1])
             return deepcopy(rows[(page - 1) * 100:page * 100])
         if part[0] == "issues":
             row = self.issues[int(part[1])]
+            if part[-1] == "comments" and method == "GET":
+                return [dict(user={"id": a}, created_at=t) for m, a, t in self.said if m == row["number"]]
             if part[-1] == "comments":
                 self.comments.append((row["number"], data["body"]))
             elif method == "PATCH":
@@ -112,10 +117,13 @@ class FakeGitHub(GitHub):
             row["updated_at"] = self.iso()
             return {}
         if path == "pulls":
-            return deepcopy(list(self.pulls.values())) if first else []
+            rows = [r for r in self.pulls.values() if r["state"] == "open" and r["number"] not in self.slip]
+            page = int(query.rsplit("page=", 1)[1])
+            return deepcopy(rows[(page - 1) * 100:page * 100])
         if part[0] == "pulls":
             row = self.pulls[int(part[1])]
-            return deepcopy(row["files"] if part[-1] == "files" else row)
+            page = int(query.rsplit("page=", 1)[1]) if query else 1
+            return deepcopy(row["files"][(page - 1) * 100:page * 100] if part[-1] == "files" else row)
         raise AssertionError((method, path, query))
 
 
@@ -131,6 +139,7 @@ class Queue(unittest.TestCase):
 
     def run_queue(self, minutes=0, **options):
         self.hub.now += minutes * MINUTE
+        self.hub.left = self.hub.budget   # each run starts with a new budget
         with redirect_stdout(io.StringIO()):
             self.assertTrue(team_dispatch.cycle(self.hub, options.pop("paused", False), self.hub.main, **options))
         self.no_overlap()
@@ -243,7 +252,11 @@ class Queue(unittest.TestCase):
         self.run_queue()
         self.assertIn("Reserved CT1 0C020000-0C020010", self.hub.comments[-1][1])
         self.run_queue(2000)
-        self.hub.issues[n]["updated_at"] = self.hub.iso()   # any comment
+        self.hub.said.append((n, 1, self.hub.iso()))
+        self.hub.now += 100 * MINUTE
+        self.hub.said.append((n, 2, self.hub.iso()))   # a stranger cannot extend it
+        self.hub.issues[n]["updated_at"] = self.hub.iso()
+        self.hub.now -= 100 * MINUTE
         self.run_queue(2879)
         self.assertEqual(len(self.hub.board()["leases"]), 1)
         self.run_queue(1)
@@ -292,7 +305,9 @@ class Queue(unittest.TestCase):
         self.run_queue()
         self.run_queue(9000)
         self.assertIn(lease["version"], self.hub.board()["leases"])
-        del self.hub.pulls[n]
+        self.hub.slip.add(n)   # lost between two pages, but still open
+        self.assertIn(lease["version"], self.run_queue()["leases"])
+        self.hub.pulls[n]["state"] = "closed"
         self.assertFalse(self.run_queue()["leases"])
 
     def test_strangers_pr_cannot_evict_or_submit(self):
@@ -361,7 +376,85 @@ class Queue(unittest.TestCase):
         self.assertLess(self.hub.calls - before, 100)
         self.run_queue(1)
         self.run_queue(1)
+        self.run_queue(1)
         self.assertTrue(all(pr["read"] for pr in self.hub.board()["holds"].values()))
+
+    # Hostile input
+
+    def test_junk_issues_drain(self):
+        lease = self.lease()
+        for _ in range(220):
+            self.human("CT1 START-END", actor=9)
+        self.follow(lease, "renew", 1)
+        for _ in range(11):
+            self.run_queue(1)
+        self.assertEqual(self.answer(1)["status"], "granted")
+        self.assertEqual(len(self.hub.comments), 220)
+        self.assertEqual(len({n for n, _ in self.hub.comments}), 220)
+        self.assertFalse(self.hub.board()["notices"])
+
+    def test_file_system_error_is_unclear(self):
+        self.hub.pull("", files=[dict(filename="ct1-us/src/" + "a" * 300 + ".c", status="added", patch="+int x;")])
+        self.hub.crash = lambda path, method: path.startswith("contents/ct1")
+        self.lease_wait(0)
+        self.hub.crash = None
+        self.hub.pull("int y;", path="ct1-us/src/b.c")
+        self.hub.call, real = (lambda path, *a, **k: {"encoding": "base64", "content": "aW50IHg7"}
+                               if path.startswith("contents/ct1") else real(path, *a, **k)), self.hub.call
+        with patch.object(team_dispatch.team_ranges, "reference", side_effect=OSError(36, "File name too long")):
+            self.run_queue(61)
+        self.assertTrue(all(pr["unclear"] for pr in self.hub.board()["holds"].values()))
+
+    def test_pushes_cannot_burn_requests_or_starve_others(self):
+        lease = self.lease()
+        big = [dict(filename=f"docs/{i}.md", status="added") for i in range(2999)]
+        noisy = [self.hub.pull("", actor=9, files=big) for _ in range(6)]
+        quiet = self.hub.pull(f"/* @unit {START + 4096:08X}-{START + 4112:08X} */", actor=3)
+        before = self.hub.calls
+        for minute in range(60):
+            for n in noisy:
+                self.hub.pulls[n]["head"] = {"sha": f"{minute:020x}{n:020x}"}
+            self.run_queue(1)
+            if minute == 0:
+                self.assertTrue(self.hub.board()["holds"][str(quiet)]["read"])
+            if minute == 30:
+                self.follow(lease, "renew", 1)
+        self.assertLess(self.hub.calls - before, 1000)
+        self.assertEqual(self.answer(1)["status"], "granted")
+
+    def test_unread_pr_leaves_people_waiting(self):
+        for _ in range(9):
+            self.hub.pull("", actor=9, files=[dict(filename="README.md", status="modified")])
+        n = self.human()
+        self.run_queue()
+        self.assertEqual((self.hub.issues[n]["state"], self.hub.comments), ("open", []))
+        self.run_queue(1)
+        self.run_queue(1)
+        self.assertIn("Reserved", self.hub.comments[0][1])
+
+    def test_low_requests_skip_pr_reads(self):
+        self.hub.pull(self.unit)
+        self.hub.remaining = 399
+        self.assertEqual(self.run_queue()["holds"]["1"]["read"], 0)
+
+    def test_size_limits(self):
+        def claim(i, start, size):
+            self.mail(ask(i, op="claim", game="ct1", start=START + start, end=START + start + size))
+        claim(0, 0, 16386)
+        for i in range(1, 14):
+            claim(i, 16384 * i, 16384)
+        self.run_queue()
+        self.assertEqual([self.answer(i)["status"] for i in range(14)], ["error"] + ["granted"] * 12 + ["wait"])
+
+    def test_issue_claim_is_released_by_its_issue(self):
+        n = self.human()
+        self.run_queue()
+        item, = self.hub.board()["leases"].values()
+        self.follow(item, "release", 1)
+        self.run_queue()
+        self.assertIn(f"Close issue #{n}", self.answer(1)["reason"])
+        self.hub.slip.add(n)
+        self.assertEqual(len(self.run_queue()["leases"]), 1)
 
     # Trouble
 

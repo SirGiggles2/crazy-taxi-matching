@@ -9,7 +9,7 @@ on any fork ask on this repository, and the Action answers. It is free and has n
 
 1. Open an issue with the **Claim a range** form. Name it `claim CT1 START-END`, end excluded.
 2. Wait for the comment that says **Reserved**. Anything else means the range is not yours.
-3. Comment at least every 48 hours. Put `Closes #ISSUE` in your PR. The range then stays
+3. Comment yourself at least every 48 hours. Other people's comments do not count. Put `Closes #ISSUE` in your PR. The range then stays
    yours while the PR is open.
 4. Close the issue to give the range back.
 
@@ -36,6 +36,7 @@ team status jake-01
 * `submit` keeps the range reserved until the PR closes. If it closes unmerged, the range is free again.
 * `claim --human` gives a person using the command line 48 hours. Agents must not use it.
 * Claim with `--pr NUMBER` to adopt an open PR you made before claiming.
+* One claim covers at most 16 KiB. One account can hold 32 assignments and 192 KiB of unsubmitted work.
 * Requests go through one public issue per machine named `Taxi requests ...`. Leave it open.
   Workers on the machine share it, so their renewals are sent together.
 
@@ -46,6 +47,7 @@ team status jake-01
 | `Expired or different assignment` | You lost it. Keep your files, then ask again. |
 | `No answer` | You own nothing new. Run `status`, then retry. |
 | `PR #N has unclear ranges` | A file in that PR has no range header. Ask a maintainer to review it. |
+| `PR #N has not been read yet` | Wait a few minutes and ask again. |
 | `GitHub requests are running low` | Current owners can still renew. Try again after the hour. |
 | `Mailbox ... is not ours` | Delete the `mailbox.json` it names and retry. |
 
@@ -72,6 +74,7 @@ It reads titles, request fields and C headers as text and never runs code from a
 Its write access covers repository contents and issues. Only `board.json` on `coordination` is written.
 
 **Limits.** People can still ignore it, because nothing blocks a merge yet. It trusts account names,
-not worker names. In the offline load test 300 workers on 30 machines used 240 of the 1,000 hourly
+not worker names or a request that says `human`. Anyone can open a PR with unclear ranges, which holds
+new work in that game until a maintainer reviews or closes it. Current owners are not affected. In the offline load test 300 workers on 30 machines used 240 of the 1,000 hourly
 requests GitHub gives an Action. Real traffic has not been measured.
 Run the tests with `python3 -I tools/shcmatch/test_team_queue.py`.

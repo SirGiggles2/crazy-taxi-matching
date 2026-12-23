@@ -9,6 +9,8 @@ AGENT, HUMAN = 3600, 48 * 3600   # seconds without a check-in
 REPLY = 2 * 3600                 # keep answers longer than any request can be replayed
 WAIT = 600                       # a worker stops waiting for an answer after this
 ACCOUNT_LIMIT = 32
+CLAIM_BYTES = 16 * 1024          # the largest queue row is 15,464 bytes
+ACCOUNT_BYTES = 192 * 1024       # unsubmitted work, enough for 32 of the largest rows
 
 
 def empty():
@@ -98,8 +100,10 @@ class Board:
         for num, pr in self.pulls.items():
             if num != exclude and any(conflict(area, held) for held in pr["ranges"]):
                 return f"Overlaps PR #{num}"
+        for num, pr in self.pulls.items():
             if num != exclude and any(conflict(area, held) for held in pr["unclear"]):
-                return f"PR #{num} has unclear ranges. A maintainer must review it"
+                return (f"PR #{num} has unclear ranges. A maintainer must review it" if pr["read"]
+                        else f"PR #{num} has not been read yet. Try again soon")
         return ""
 
     def apply(self, r):
@@ -110,6 +114,8 @@ class Board:
             raise ValueError("Expired or different assignment")
         if "pr" in item:
             raise ValueError("Under review")
+        if r["op"] == "release" and "issue" in item:
+            raise ValueError(f"Close issue #{item['issue']} to release it")
         if r["op"] == "release":
             why = clean_summary(r.get("summary", "")) or "released"
             self.state["cooldown"][repr(scope(item))] = self.now + 3600
@@ -148,6 +154,8 @@ class Board:
             if (game not in SIZES or type(a) is not int or type(b) is not int
                     or not BASE <= a < b <= BASE + SIZES[game] or (a | b) & 1):
                 raise ValueError("Invalid US range")
+            if b - a > CLAIM_BYTES:
+                raise ValueError(f"Claim at most {CLAIM_BYTES} bytes at a time")
             why = self.blocked(game, a, b)
             if why:
                 raise ValueError(why)
@@ -165,6 +173,9 @@ class Board:
                          and repr(scope(t)) not in s["cooldown"] and not self.busy(scope(t))), None)
             if not task:
                 return dict(status="wait", reason="no available range")
+        held = sum(x["end"] - x["start"] for x in active)
+        if held + task["end"] - task["start"] > ACCOUNT_BYTES:
+            return dict(status="wait", reason="account limit")
         human = r["op"] == "claim" and r.get("human") is True
         version = hashlib.sha256(f"{ident(r)}:{now}".encode()).hexdigest()[:24]
         item = dict(actor=actor, worker=worker, run=r["run"], version=version, base=self.base,

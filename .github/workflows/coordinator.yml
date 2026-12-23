@@ -14,9 +14,6 @@ on:
         description: Public reason for the release
         required: false
 permissions: {}
-concurrency:
-  group: coordinator
-  cancel-in-progress: false
 jobs:
   queue:
     if: >-
@@ -24,6 +21,10 @@ jobs:
       !github.event.repository.private && (vars.TAXI_QUEUE == 'on' || vars.TAXI_QUEUE == 'paused') &&
       (github.event_name != 'issues' || startsWith(github.event.issue.title, 'Taxi requests ') ||
       startsWith(github.event.issue.title, 'claim '))
+    # On the job, so a skipped run for somebody's unrelated issue cannot replace a waiting one.
+    concurrency:
+      group: coordinator
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

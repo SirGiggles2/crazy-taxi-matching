@@ -106,7 +106,7 @@ def pending_ranges(files, fetch):
         try:
             for scope in team_ranges.pull_ranges([f], fetch):
                 yield scope, ""
-        except (ValueError, subprocess.CalledProcessError) as e:
+        except (ValueError, OSError, subprocess.SubprocessError) as e:
             old = f.get("previous_filename") or path
             if isinstance(e, team_ranges.NoHeader) and team_ranges.reference(ROOT, old):
                 continue
@@ -294,7 +294,8 @@ def ask(a, scope=None):
         return reply(client.send(req))
     leases = client.board(0)["leases"]
     if a.cmd == "status":
-        mine = [x for x in leases.values() if x["actor"] == client.actor and x["worker"] == a.worker]
+        mine = [x for x in leases.values() if x["actor"] == client.actor and x["worker"] == a.worker
+                and ("pr" in x or x["expires"] > time.time())]
         print(json.dumps(mine, sort_keys=True))
         return 0
     item = leases.get(a.version)
