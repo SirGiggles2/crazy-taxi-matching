@@ -590,7 +590,7 @@ The number is instructions that differ in codediff.py, before and after. "Same f
   comes from this (Chat_Geton 36 to 0). In windowTryAgain the pointer local was right, so try both.
 - `register` on ONE float local chooses fr4 or fr5: `c = D.x; d = T.x; d -= c; c += d * T.rate; D.x = c;` (Exec_FogDensity 25 to 0).
 - **Callee address loaded again for each call, never kept: the callee is in the same source file.** Put stand-in bodies for all such callees, plus over 4 KB
-  of code, in front of your function. windowRecordEntry 68 to 36, windowBoxAdvice 14 to 10; after giving the save array its real size, windowRecordEntry 36 to 16. The stand-ins never go into a build unit.
+  of code, in front of your function. windowRecordEntry 68 to 36, windowBoxAdvice 14 to 10. The stand-ins never go into a build unit.
 - `a = b = c = 0;` as one chain fixes which register holds 0. The order in the chain matters.
 - No local for a repeated value: write `no % 5`, `no / 5` or the global itself each time.
 - `D[no] = f(); if (D[no] != 0)` becomes `if ((D[no] = f()) != 0)`.
@@ -599,6 +599,7 @@ The number is instructions that differ in codediff.py, before and after. "Same f
 - Retry loops with `retry:` and `goto retry;`, and `else { return 0; }` (gdc_FileLoad 75 to 0). An `if` with an empty body and the work in `else`
   (gdc_CourseBlockReadNext 12 to 0).
 - `1U << n` gives `shld`, `1 << n` gives `shad`.
+- A loop bound that Sega keeps in a register: its own local, `n = 6;` and `i < n`, with `for (i = 0, row = 0; ...)` (windowRecordEntry 36 to 16).
 - A loop counter used in the body stops SHC from making a `dt` loop.
 - `float zero = 0.0f;` passed in a loop gives `fldi0 fr15`.
 - `first = no; last = no + 1;`, in that order (LoadGroupTexture 2 to 0).
