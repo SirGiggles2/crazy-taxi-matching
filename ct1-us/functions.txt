@@ -1303,6 +1303,7 @@ F 0c0730d0 46 nlCreateTextureParam
 F 0c073100 118 nlFreeTextureAll
 F 0c073180 40 nlLoadDummyTexture
 F 0c0731b0 28 nlSetDummyTextureParameter
+D 0c0731f4 0 data_0c0731f4
 F 0c073200 58 nlInitPalette
 F 0c073240 10 nlFreePaletteAll
 F 0c073250 110 nlFreePalette

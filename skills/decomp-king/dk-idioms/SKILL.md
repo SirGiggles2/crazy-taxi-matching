@@ -846,4 +846,8 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **Library versions differ in small ways:** a check on the length of a name, an error text, a constant (`0x40000` or `0x40001`), a function that is empty. Read the texts in the game image first.
 - **A file that uses the library's headers:** give it our names with `#define their_name our_name` above the includes. Replacing the names in the text alone leaves the headers with the old ones ("Type mismatch").
 - **Names in `symbols.txt` can be wrong.** CT2 0C160598 was called `gdGdcGetCmdStat`; the code there is `ADXSTM_Start`. Nine more names right after it were wrong too, one of them on a constant pool.
+- **`bsrf` where your code has `jsr`, and nothing else is different: `-pic=1`.** Sega's C runtime (`printf`, float to text, multi-precision math) is built that way in both games. One option gave 17,700 bytes.
+- **Look at the kind of a difference before you change C.** Compare each library function alone with every open function, count pool loads and calls as equal, and list what is left. Then try every compiler release and option set on the small rests. Only what still differs after that needs other C.
+- **Two pool words in swapped order can be two swapped names.** SHC gives a pool slot to each name at its first use, so a wrong name in one function moves the slots of all functions that share the pool.
+- **Code after an endless loop:** `for (;;) ;` followed by a second loop with `if (0) break;` and a `return` keeps the second loop in the output (CT2 0C070A90).
 - **A long option list stops SHC 5.0.** The build now puts the options in a file (`-subcommand`).

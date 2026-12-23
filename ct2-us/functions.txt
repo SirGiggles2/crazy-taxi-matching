@@ -1621,6 +1621,7 @@ F 0c06f4c0 46 nlCreateTextureParam
 F 0c06f4f0 118 nlFreeTextureAll
 F 0c06f570 40 nlLoadDummyTexture
 F 0c06f5a0 28 FUN_0c06eea0
+D 0c06f5e4 0 data_0c06f5e4
 F 0c06f5f0 58 nlInitPalette
 F 0c06f640 110 nlFreePalette
 F 0c06f6c0 52 nlReloadPalette
@@ -1849,6 +1850,7 @@ F 0c074eb0 422 nlPerspective_L_0c079730
 F 0c075060 126 nlProjectScreen
 F 0c0750e0 32 nlProjectScreen3D
 F 0c075100 108 nlMakeProjConvMat
+D 0c0751d4 0 data_0c0751d4
 F 0c0751e0 170 nlSetWindowSize
 F 0c07528a 430 US_0c07528a
 F 0c075440 118 nlScreenPoint
@@ -2625,6 +2627,7 @@ F 0c0956c8 36 _app_sins
 D 0c0956ec 0 data_0c0956ec
 F 0c0957f0 278 _its
 F 0c095924 0 US_0c095924
+D 0c095c58 0 data_0c095c58
 F 0c095d34 30 _allzero
 D 0c095d52 0 data_0c095d52
 F 0c095d54 222 _calcnpw

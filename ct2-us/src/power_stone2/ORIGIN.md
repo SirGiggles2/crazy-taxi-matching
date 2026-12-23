@@ -8,6 +8,5 @@ No inline assembly was copied.
 
 | Address | Original file |
 |---|---|
-| `0C095620-0C095680` | [`src/sdk/runtime/decimal_digit_rounding.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/runtime/decimal_digit_rounding.c) |
 | `0C169950-0C169AD0` | [`src/sdk/adx/mwsnd_pcm_dma_transfer.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/mwsnd_pcm_dma_transfer.c) |
 | `0C169AD0-0C169B48` | [`src/sdk/adx/m8g_0c2dce0a.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/m8g_0c2dce0a.c) |
