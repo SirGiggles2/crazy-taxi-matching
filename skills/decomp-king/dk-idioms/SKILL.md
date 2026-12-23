@@ -180,6 +180,8 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   cleared or set to 2 (TggleObjShadow got worse, 20 to 42).
 - Two tests with separate `if (...) break;` and the bit test in its own local first: getGoiToolSelect 42 to 0.
 - Separate `case 1: x = 4; break; case 2: x = 4; break;` hoists `mov #4,r6` across `_bfxlu`; fallthrough `case 1: case 2:` does not (CT1 `camGetOffSelect`, 2026-12-22).
+- `return (a && b) || ...;` allocates `r3,r2` per range and emits `rts; mov #0,r0` before `mov #1,r0` (CT1 `pedIsSpecialModel` 32 -> 0, 2026-12-22).
+- `if (x == 0) goto ok; if (x != 1) return; ok:` flips the next call target from `r3` to `r2` (CT1 `pedInit` 12 -> 0, 2026-12-22).
 ## Arithmetic and constants [arith] [float-lit]
 
 - A CT1 constant a few units below the decimal value can be a product cut off by `-round=zero`: 3D968729 is `0.735f * 0.1f`, not `0.0735f` (2026-12-22).
@@ -210,6 +212,8 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - **Ternary multiply operand order**: `(cond ? 1.0f : -1.0f) * arr[i].x` evaluates `arr[i]` after the branch and emits `fmul fr2,fr3` instead of `fmul fr3,fr2` (CT1 `camGetOffShot1`, 2026-12-22).
 - **`dot *= -1.0f;`** emits `fldi1; fneg; fmul` whereas `dot = -dot;` emits `fneg` (CT1 `camGetOnMid`, 2026-12-22).
 - `nlGetAverageVector(a, b, wa, wb, dst)` (float weights before `dst`) matches delay-slot scheduling across callers (CT1 `0C06381C`, 2026-12-22).
+- **Unprototyped callee `int CheckClipping();`** reproduces retail's mixed `float` (`fr4`) and `unsigned short` (`r5` `extu.w`) call sites in the same file (CT1 `crowdSpawn`, 2026-12-22).
+- One `float d1 = 300.0f;` local plus literal `300.0f` reproduces `fmov.s @r0,fr6; fmov fr6,fr7` (CT1 `pedDraw` 41 -> 20, 2026-12-22).
 ## Loops [loop]
 
 - **Two arrays cleared in one loop**: index both, `for (i = 0; i < 4; i++) a[i] = b[i] = 0;`. A pointer local for one of them loaded the two addresses in the
