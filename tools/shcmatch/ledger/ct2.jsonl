@@ -1428,3 +1428,531 @@
 {"t": "2026-12-22T20:57:39", "game": "ct2", "unit": "ct2_0c02f1c8", "fn": "FUN_0c02f4ca", "agent": "w16", "try": 3, "idea": "continue before the wrap of the tail", "score_before": 166, "score_after": 190, "result": "worse", "idiom": "continue", "metric": "codediff"}
 {"t": "2026-12-22T20:57:39", "game": "ct2", "unit": "ct2_0c02f1c8", "fn": "FUN_0c02f4ca", "agent": "w16", "try": 4, "idea": "goto past the count += n line", "score_before": 166, "score_after": 193, "result": "worse", "idiom": "goto", "metric": "codediff"}
 {"t": "2026-12-22T20:57:39", "game": "ct2", "unit": "ct2_0c02f1c8", "fn": "FUN_0c02f4ca", "agent": "w16", "try": 5, "idea": "both; parked: allocsim says the counter needs priority 35 or more instead of 5 (about 16 uses) to get r14", "score_before": 166, "score_after": 192, "result": "parked", "idiom": "goto", "metric": "codediff"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "*", "agent": "fresh-180", "idea": "whole file fresh from asm", "score_before": 5554, "score_after": 3475, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "*", "agent": "fresh-180", "idea": "flags at 3C and FC as 1-bit bit fields; rnd()/is_multi()/car_dir() pragma inline", "score_before": 3475, "score_after": 2967, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "*", "agent": "fresh-180", "idea": "extern struct car as array D[]; locals for stacked copies", "score_before": 2961, "score_after": 2779, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c06634c", "agent": "fresh-180", "idea": "car pointer local at top", "score_before": 392, "score_after": 368, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c0667cc", "agent": "fresh-180", "idea": "row addresses as mtx.m[i] args, no local", "score_before": 24, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c0668c6", "agent": "fresh-180", "idea": "int i against unsigned sizeof count keeps the counter", "score_before": 265, "score_after": 211, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c066dd4", "agent": "fresh-180", "idea": "switch value in its own local", "score_before": 103, "score_after": 77, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "*", "agent": "fresh-180", "idea": "unit option -macsave=1: sts.l macl pushes (67804, 6823e, 683b0)", "score_before": 2651, "score_after": 2635, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c067494", "agent": "fresh-180", "idea": "joint matrices as members, not array elements", "score_before": 15, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c068304", "agent": "fresh-180", "idea": "bit field = 1 for word flag at 3C bit 31", "score_before": 8, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c067b14", "agent": "fresh-180", "idea": "index p->no ? 0 : 1 instead of p->no == 0", "score_before": 32, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c067898", "agent": "fresh-180", "idea": "(VEC *)((float *)&D[0].mtx + 4*n) keeps base add then +16; clamp written out on *s.pos", "score_before": 164, "score_after": 137, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c0683b0", "agent": "fresh-180", "idea": "side * dot() < 0 inline; FLT_MAX before -1; else after early return", "score_before": 368, "score_after": 365, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c065ba2", "agent": "fresh-180", "idea": "inline rnd() returns the call directly, no local", "score_before": 104, "score_after": 88, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c067c2c", "agent": "fresh-180", "idea": "inline rnd(); if (x) return 1; return 0;", "score_before": 323, "score_after": 319, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "FUN_0c067f60", "agent": "fresh-180", "idea": "volatile int * local; model table copied from extern struct at 0c10f580", "score_before": 173, "score_after": 161, "result": "better"}
+{"t": "2026-12-22T09:16:11", "game": "ct2", "unit": "fresh-180", "fn": "*", "agent": "fresh-180", "idea": "whole unit linked at 0c066234 with real addresses: 0 of 5626 halfwords differ; remaining score is masked pool words", "score_before": 2437, "score_after": 2437, "result": "candidate"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062466", "agent": "fresh-175", "idea": "CAR *car = &global as local at function top; hit kept in a local [linked score]", "score_before": 42, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c06356c", "agent": "fresh-175", "idea": "party_angle(CAR*) as #pragma inline helper [linked score]", "score_before": 90, "score_after": 40, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062554", "agent": "fresh-175", "idea": "motion_goal inline helper for the goal pose [linked score]", "score_before": 155, "score_after": 129, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062554", "agent": "fresh-175", "idea": "side = cond ? 0 : 1 written as if/else [linked score]", "score_before": 129, "score_after": 71, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062554", "agent": "fresh-175", "idea": "motion pointer in a block local; side ? 0 : 1 for the flip [linked score]", "score_before": 71, "score_after": 68, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062554", "agent": "fresh-175", "idea": "man pointer assigned inside the nlLength argument [linked score]", "score_before": 68, "score_after": 36, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c063a2a", "agent": "fresh-175", "idea": "man_swap inline + flag k = side ? 0 : 1 then store [linked score]", "score_before": 974, "score_after": 800, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c063a2a", "agent": "fresh-175", "idea": "second table pointer kept apart from picked entry: ent = &tbl[rand % n] [linked score]", "score_before": 670, "score_after": 235, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c063a2a", "agent": "fresh-175", "idea": "talk as nested if/else instead of && || [linked score]", "score_before": 800, "score_after": 670, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c063a2a", "agent": "fresh-175", "idea": "load list table before its count [linked score]", "score_before": 223, "score_after": 201, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c063a2a", "agent": "fresh-175", "idea": "right = (k = side ? 0 : 1) with own k, not shared n [linked score]", "score_before": 201, "score_after": 0, "result": "open"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062bda", "agent": "fresh-175", "idea": "man_swap inline; random result in own variable; pointer for motion array [linked score]", "score_before": 796, "score_after": 715, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062bda", "agent": "fresh-175", "idea": "node copy q in the delay loops; motion pointer everywhere [linked score]", "score_before": 733, "score_after": 677, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062bda", "agent": "fresh-175", "idea": "split into inline helpers (15 combinations) [linked score]", "score_before": 677, "score_after": 759, "result": "worse"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062bda", "agent": "fresh-175", "idea": "probe only: goto into a loop turns off loop hoisting like Sega; no such jump found in Sega code [linked score]", "score_before": 677, "score_after": 669, "result": "open"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c06374e", "agent": "fresh-175", "idea": "10 goes through variable ok before the store [linked score]", "score_before": 4, "score_after": 0, "result": "open"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c06383e", "agent": "fresh-175", "idea": "pointer to 0c1390d4 at top; if/else for timer [linked score]", "score_before": 26, "score_after": 8, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c0638e6", "agent": "fresh-175", "idea": "if/else for side [linked score]", "score_before": 51, "score_after": 45, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c0623b8", "agent": "fresh-175", "idea": "global car instead of local pointer [linked score]", "score_before": 67, "score_after": 51, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062258", "agent": "fresh-175", "idea": "r = 1; if (<=1) r = 0: lower score but wrong length, breaks 4 exact neighbours; reverted [linked score]", "score_before": 16, "score_after": 11, "result": "worse"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062258", "agent": "fresh-175", "idea": "locals MAN *p, PARTY *q [linked score]", "score_before": 16, "score_after": 14, "result": "better"}
+{"t": "2026-12-22T09:26:37", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c064656", "agent": "fresh-175", "idea": "timer-- as its own statement before the compare [linked score]", "score_before": 43, "score_after": 3, "result": "better"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062258", "agent": "finish-175", "idea": "is_multi(MAN*) pragma-inline helper, as in sister 180 [linked score]", "score_before": 14, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c06383e", "agent": "finish-175", "idea": "call result in a block local (int side = f(g); h(g, side)); if/else for the float [linked score]", "score_before": 8, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c064766", "agent": "finish-175", "idea": "attr |= 0x80000000 is a 1-bit field store (a0 = 1) [linked score]", "score_before": 10, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c06356c", "agent": "finish-175", "idea": "party_angle inline with two returns; global car as extern array [0]; int dir block local [linked score]", "score_before": 40, "score_after": 4, "result": "better"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c06356c", "agent": "finish-175", "idea": "nlPushMatrix((MTX *)0) instead of nlPushMatrix(0) swaps the zero and i registers [linked score]", "score_before": 4, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c0623b8", "agent": "finish-175", "idea": "car global as extern array; n <= g->num * 0 (a zero folded late keeps 0 in r7) [linked score]", "score_before": 65, "score_after": 19, "result": "better"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c0623b8", "agent": "finish-175", "idea": "if (d < 4900.0f) continue; n++; [linked score]", "score_before": 19, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c0638e6", "agent": "finish-175", "idea": "car as array [0] everywhere, no local pointer [linked score]", "score_before": 62, "score_after": 28, "result": "better"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c0638e6", "agent": "finish-175", "idea": "k = (side + i) & 1, loop steps only i [linked score]", "score_before": 28, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062554", "agent": "finish-175", "idea": "len_min set before k = i [linked score]", "score_before": 36, "score_after": 28, "result": "better"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062554", "agent": "finish-175", "idea": "int *motion[4] and int **set instead of int arrays [linked score]", "score_before": 28, "score_after": 12, "result": "better"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062554", "agent": "finish-175", "idea": "right = side ? 0 : 1 direct: movt r0 like Sega but i and motion swap r12/r13; 12 orders of locals, no help [linked score]", "score_before": 12, "score_after": 139, "result": "open"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062bda", "agent": "finish-175", "idea": "rnd() pragma-inline helper, global car array: turns off loop hoisting like Sega [linked score]", "score_before": 675, "score_after": 614, "result": "better"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062bda", "agent": "finish-175", "idea": "if/else for s in both door loops; int * cast on the motion table [linked score]", "score_before": 614, "score_after": 600, "result": "better"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062bda", "agent": "finish-175", "idea": "do/while(0), while(1), for(;;) wrappers; local car; motion/sel split; goto into loop [linked score]", "score_before": 601, "score_after": 601, "result": "worse"}
+{"t": "2026-12-22T10:07:23", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c064656", "agent": "finish-175", "idea": "file from 0c063458 links exact once 2bda pools are right (tail.py), jmp included [linked score]", "score_before": 3, "score_after": 0, "result": "open"}
+{"t": "2026-12-22T11:01:40", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062554", "agent": "last-175", "idea": "right = side ? 0 : 1 direct plus d = 1.0f / g->num as its own statement: only r12/r13 swap left [linked score]", "score_before": 139, "score_after": 88, "result": "better"}
+{"t": "2026-12-22T11:01:40", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062554", "agent": "last-175", "idea": "dead MAN *q = &g->man[i] in the seek loop: registers right, slots 8/16 swapped [linked score]", "score_before": 88, "score_after": 8, "result": "better"}
+{"t": "2026-12-22T11:01:40", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062554", "agent": "last-175", "idea": "VEC3 *u = VMAT(g->man[i].mat, 3) set before the j loop and again inside it, nlLength(&pts[i], u): exact [linked score]", "score_before": 8, "score_after": 0, "result": "candidate"}
+{"t": "2026-12-22T11:01:40", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062bda", "agent": "last-175", "idea": "pointers sel, tm, pos and rate local, 442 after about 6000 automatic variants [linked score]", "score_before": 600, "score_after": 442, "result": "better"}
+{"t": "2026-12-22T11:01:40", "game": "ct2", "unit": "fresh-175", "fn": "FUN_0c062bda", "agent": "last-175", "idea": "all plain arrays, no pointer locals (automatic search) [linked score]", "score_before": 600, "score_after": 610, "result": "worse"}
+{"t":"2026-12-22","game":"ct2","unit":"fresh-125","fn":"*","agent":"fresh-125","idea":"fresh whole file","score_before":4710,"score_after":2999,"result":"better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4", "agent": "fresh-125", "idea": "ifelse", "score_before": 2999, "score_after": 2985, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4", "agent": "fresh-125", "idea": "objvar", "score_before": 2999, "score_after": 2997, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4", "agent": "fresh-125", "idea": "same", "score_before": 2999, "score_after": 3013, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4", "agent": "fresh-125", "idea": "switchm", "score_before": 2999, "score_after": 2997, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58,FUN_0c04afec,FUN_0c04b0e4,FUN_0c04b32c,FUN_0c04b586,FUN_0c04b592", "agent": "fresh-125", "idea": "camy", "score_before": 2999, "score_after": 2981, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "fresh-125", "idea": "m1", "score_before": 2999, "score_after": 3039, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4,FUN_0c049f58,FUN_0c04afec,FUN_0c04b0e4,FUN_0c04b32c,FUN_0c04b586,FUN_0c04b592", "agent": "fresh-125", "idea": "both", "score_before": 2999, "score_after": 2967, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b180", "agent": "fresh-125", "idea": "ch180", "score_before": 2967, "score_after": 2921, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8,FUN_0c0494a4", "agent": "fresh-125", "idea": "ch1", "score_before": 2967, "score_after": 2955, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ch1b", "score_before": 2967, "score_after": 2967, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "fresh-125", "idea": "ch1c", "score_before": 2967, "score_after": 2966, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "592arr", "score_before": 2967, "score_after": 2946, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "4c4ret", "score_before": 2967, "score_after": 2967, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8,FUN_0c04b180,FUN_0c04b592", "agent": "fresh-125", "idea": "all", "score_before": 2967, "score_after": 2883, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "assign", "score_before": 2883, "score_after": 2877, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "while", "score_before": 2883, "score_after": 2883, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "twop", "score_before": 2883, "score_after": 2883, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "idx", "score_before": 2883, "score_after": 2901, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "area0", "score_before": 2883, "score_after": 2887, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "swif", "score_before": 2883, "score_after": 2891, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "listp", "score_before": 2883, "score_after": 2887, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "base2", "score_before": 2883, "score_after": 2877, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "ordr", "score_before": 2883, "score_after": 2877, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "noproto", "score_before": 2883, "score_after": 2877, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "structobj", "score_before": 2883, "score_after": 2877, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "intret", "score_before": 2883, "score_after": 2877, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "sw", "score_before": 2883, "score_after": 2884, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "alias", "score_before": 2883, "score_after": 2873, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "pfirst", "score_before": 2873, "score_after": 2883, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "pfirst2", "score_before": 2873, "score_after": 2877, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "block", "score_before": 2873, "score_after": 2872, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "plist", "score_before": 2873, "score_after": 2866, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "initlist", "score_before": 2873, "score_after": 2881, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "sp", "score_before": 2866, "score_after": 2883, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "sq", "score_before": 2866, "score_after": 2877, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "a", "score_before": 2866, "score_after": 2881, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "b", "score_before": 2866, "score_after": 2881, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "c", "score_before": 2866, "score_after": 2871, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "d", "score_before": 2866, "score_after": 2879, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "e", "score_before": 2866, "score_after": 2865, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "f", "score_before": 2866, "score_after": 2871, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4,FUN_0c049f58", "agent": "fresh-125", "idea": "vol", "score_before": 2866, "score_after": 2891, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4,FUN_0c049f58", "agent": "fresh-125", "idea": "all", "score_before": 2866, "score_after": 2893, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "blkang", "score_before": 2893, "score_after": 2892, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "sub2", "score_before": 2893, "score_after": 2891, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "sub3", "score_before": 2893, "score_after": 2891, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58,FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "sub4", "score_before": 2893, "score_after": 2948, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4", "agent": "fresh-125", "idea": "inc", "score_before": 2893, "score_after": 2892, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "incp", "score_before": 2893, "score_after": 2893, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "vecinit", "score_before": 2893, "score_after": 2891, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "fblk", "score_before": 2893, "score_after": 2901, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4,FUN_0c049f58", "agent": "fresh-125", "idea": "nonvol", "score_before": 2893, "score_after": 2865, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58,FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "no-ab-first", "score_before": 2893, "score_after": 2944, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58,FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "nocont", "score_before": 2893, "score_after": 2946, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "gotoelse", "score_before": 2893, "score_after": 2887, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "swapcond", "score_before": 2893, "score_after": 2893, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "preinc", "score_before": 2865, "score_after": 2869, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58,FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "doA", "score_before": 2865, "score_after": 2888, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "blkv", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "blkv2", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "noloc", "score_before": 2869, "score_after": 2873, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "blkscope", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "static", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "floatlocals", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "shortang", "score_before": 2869, "score_after": 2875, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4,FUN_0c049f58", "agent": "fresh-125", "idea": "ushort static q", "score_before": 2869, "score_after": 2879, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "bl", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "id", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "flagidx", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "flagidx2", "score_before": 2869, "score_after": 2871, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "z", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "decl", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "id2", "score_before": 2869, "score_after": 2867, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "flagidx3", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "noand", "score_before": 2869, "score_after": 2869, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "c1", "score_before": 2869, "score_after": 2871, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "e", "score_before": 2871, "score_after": 2871, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "e2", "score_before": 2871, "score_after": 2875, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "idx", "score_before": 2871, "score_after": 2867, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "idxu", "score_before": 2871, "score_after": 2867, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "arr", "score_before": 2871, "score_after": 2871, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ne", "score_before": 2871, "score_after": 2871, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "for;;", "score_before": 2871, "score_after": 2871, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "int", "score_before": 2871, "score_after": 2871, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "noif", "score_before": 2871, "score_after": 2869, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "w1", "score_before": 2871, "score_after": 2860, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "w2", "score_before": 2871, "score_after": 2862, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "w3", "score_before": 2871, "score_after": 2862, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "p3", "score_before": 2871, "score_after": 2871, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "e1", "score_before": 2860, "score_after": 2860, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "noang", "score_before": 2860, "score_after": 2864, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4,FUN_0c049f58", "agent": "fresh-125", "idea": "vol", "score_before": 2860, "score_after": 2882, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4,FUN_0c049f58", "agent": "fresh-125", "idea": "volnoang", "score_before": 2860, "score_after": 2882, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4,FUN_0c049f58", "agent": "fresh-125", "idea": "lt", "score_before": 2860, "score_after": 2880, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "nest1", "score_before": 2880, "score_after": 2864, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0494a4,FUN_0c049f58", "agent": "fresh-125", "idea": "nest1nv", "score_before": 2880, "score_after": 2856, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "s1", "score_before": 2856, "score_after": 2852, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "s2", "score_before": 2856, "score_after": 2852, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "s3", "score_before": 2856, "score_after": 2856, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "s4", "score_before": 2856, "score_after": 2856, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "s5", "score_before": 2856, "score_after": 2852, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "s6", "score_before": 2856, "score_after": 2852, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "s7", "score_before": 2856, "score_after": 2852, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "fl", "score_before": 2856, "score_after": 2856, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "fl2", "score_before": 2856, "score_after": 2846, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "n2", "score_before": 2856, "score_after": 2839, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "n5", "score_before": 2856, "score_after": 2839, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "idx", "score_before": 2839, "score_after": 2835, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "idx0", "score_before": 2839, "score_after": 2835, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "while", "score_before": 2839, "score_after": 2837, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sz", "score_before": 2839, "score_after": 2839, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "lefteq", "score_before": 2839, "score_after": 2837, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "le", "score_before": 2839, "score_after": 2839, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "idxu", "score_before": 2839, "score_after": 2839, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "arrow", "score_before": 2839, "score_after": 2837, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "cast", "score_before": 2839, "score_after": 2835, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "cast2", "score_before": 2839, "score_after": 2843, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "cast3", "score_before": 2839, "score_after": 2843, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "u1", "score_before": 2839, "score_after": 2839, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "u2", "score_before": 2839, "score_after": 2841, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "u3", "score_before": 2839, "score_after": 2839, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "u4", "score_before": 2839, "score_after": 2841, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "u5", "score_before": 2839, "score_after": 2841, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "abc1", "score_before": 2839, "score_after": 2833, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "abc2", "score_before": 2839, "score_after": 2835, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "abc3", "score_before": 2839, "score_after": 2833, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "ab", "score_before": 2839, "score_after": 2833, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "ab-last", "score_before": 2839, "score_after": 2828, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "abc1-last", "score_before": 2839, "score_after": 2828, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "s1only", "score_before": 2828, "score_after": 2828, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ww", "score_before": 2828, "score_after": 2828, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "wf", "score_before": 2828, "score_after": 2828, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ws", "score_before": 2828, "score_after": 2828, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "wp", "score_before": 2828, "score_after": 2830, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "fw", "score_before": 2828, "score_after": 2828, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "ff", "score_before": 2828, "score_after": 2826, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "fs", "score_before": 2828, "score_after": 2826, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "fp", "score_before": 2828, "score_after": 2830, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sw", "score_before": 2828, "score_after": 2828, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "sf", "score_before": 2828, "score_after": 2826, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "ss", "score_before": 2828, "score_after": 2826, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "sp", "score_before": 2828, "score_after": 2830, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "tdirect", "score_before": 2826, "score_after": 2858, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "tpp", "score_before": 2826, "score_after": 2826, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "noid", "score_before": 2826, "score_after": 2856, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "direct", "score_before": 2826, "score_after": 2836, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "direct2", "score_before": 2826, "score_after": 2834, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "d3", "score_before": 2826, "score_after": 2858, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "d4", "score_before": 2826, "score_after": 2824, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "cntfirst", "score_before": 2826, "score_after": 2826, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sfirst", "score_before": 2826, "score_after": 2826, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "sub1", "score_before": 2824, "score_after": 2856, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "sub2", "score_before": 2824, "score_after": 2856, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sub7", "score_before": 2824, "score_after": 2824, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "subn", "score_before": 2824, "score_after": 2824, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "noi", "score_before": 2824, "score_after": 2824, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "nodist1", "score_before": 2824, "score_after": 2824, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "nodistall", "score_before": 2824, "score_after": 2824, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "litz", "score_before": 2824, "score_after": 2824, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b1e6,FUN_0c04b32c", "agent": "fresh-125", "idea": "sqzx", "score_before": 2824, "score_after": 2798, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "nested47", "score_before": 2824, "score_after": 2856, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "lt0", "score_before": 2824, "score_after": 2824, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "far", "score_before": 2824, "score_after": 2824, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "litz-sub7", "score_before": 2824, "score_after": 2824, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "n=ixzs1", "score_before": 334, "score_after": 277, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "n=ixzs2", "score_before": 334, "score_after": 255, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "n=ixzs3", "score_before": 334, "score_after": 278, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "n=izxs1", "score_before": 334, "score_after": 330, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "n=izxs2", "score_before": 334, "score_after": 267, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "n=izxs3", "score_before": 334, "score_after": 330, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "sepxzs1", "score_before": 334, "score_after": 277, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "sepxzs2", "score_before": 334, "score_after": 261, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "sepxzs3", "score_before": 334, "score_after": 278, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "sepzxs1", "score_before": 334, "score_after": 330, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "sepzxs2", "score_before": 334, "score_after": 268, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "sepzxs3", "score_before": 334, "score_after": 330, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "ai", "score_before": 255, "score_after": 252, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ni", "score_before": 255, "score_after": 255, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "n0fin", "score_before": 255, "score_after": 261, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "two-i", "score_before": 255, "score_after": 261, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "decl1", "score_before": 255, "score_after": 255, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "decl2", "score_before": 255, "score_after": 255, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "farfirst", "score_before": 255, "score_after": 256, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "nofar", "score_before": 255, "score_after": 277, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "twoidx", "score_before": 255, "score_after": 255, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "min", "score_before": 255, "score_after": 264, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "whl", "score_before": 255, "score_after": 255, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0ba,FUN_0c04b0e4,FUN_0c04b180,FUN_0c04b1e6,FUN_0c04b32c,FUN_0c04b432", "agent": "fresh-125", "idea": "idx", "score_before": 252, "score_after": 500, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0ba,FUN_0c04b0e4,FUN_0c04b180,FUN_0c04b1e6,FUN_0c04b32c,FUN_0c04b432", "agent": "fresh-125", "idea": "idxnofar", "score_before": 252, "score_after": 496, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0ba,FUN_0c04b0e4,FUN_0c04b180,FUN_0c04b1e6,FUN_0c04b32c,FUN_0c04b432", "agent": "fresh-125", "idea": "idxn0", "score_before": 252, "score_after": 480, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "j-in", "score_before": 252, "score_after": 252, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "j2", "score_before": 252, "score_after": 252, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "nlast", "score_before": 252, "score_after": 254, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "inlast", "score_before": 252, "score_after": 254, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "i0n0", "score_before": 252, "score_after": 260, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "n0top", "score_before": 252, "score_after": 250, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "frange", "score_before": 252, "score_after": 253, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "dir", "score_before": 252, "score_after": 252, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "prm", "score_before": 252, "score_after": 276, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "else", "score_before": 252, "score_after": 254, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "nfl", "score_before": 250, "score_after": 244, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "lnf", "score_before": 250, "score_after": 255, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "lfn", "score_before": 250, "score_after": 252, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "fnl", "score_before": 250, "score_after": 243, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "fln", "score_before": 250, "score_after": 253, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "2nlf", "score_before": 250, "score_after": 273, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "2fnl", "score_before": 250, "score_after": 267, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "2nfl", "score_before": 250, "score_after": 268, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "2lnf", "score_before": 250, "score_after": 263, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "3nlf", "score_before": 250, "score_after": 272, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "3fnl", "score_before": 250, "score_after": 245, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "3nfl", "score_before": 250, "score_after": 245, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "dinlf", "score_before": 250, "score_after": 243, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "difnl", "score_before": 250, "score_after": 243, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "dinfl", "score_before": 250, "score_after": 243, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "allnl", "score_before": 250, "score_after": 243, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "allln", "score_before": 250, "score_after": 253, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "inl2", "score_before": 250, "score_after": 267, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "inl3", "score_before": 250, "score_after": 245, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "m1", "score_before": 243, "score_after": 241, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "m2", "score_before": 243, "score_after": 249, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "m3", "score_before": 243, "score_after": 241, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "m4", "score_before": 243, "score_after": 243, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "m5", "score_before": 243, "score_after": 245, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "m6", "score_before": 243, "score_after": 245, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "far2", "score_before": 243, "score_after": 243, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0e4", "agent": "fresh-125", "idea": "tern", "score_before": 243, "score_after": 256, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "const", "score_before": 243, "score_after": 243, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "int", "score_before": 243, "score_after": 243, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sq", "score_before": 243, "score_after": 243, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "a", "score_before": 241, "score_after": 242, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "b", "score_before": 241, "score_after": 242, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "c", "score_before": 241, "score_after": 257, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "d", "score_before": 241, "score_after": 262, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "e", "score_before": 241, "score_after": 241, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "f", "score_before": 241, "score_after": 243, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "g", "score_before": 241, "score_after": 251, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "h", "score_before": 241, "score_after": 241, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "i", "score_before": 241, "score_after": 241, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "b", "score_before": 241, "score_after": 232, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "inv", "score_before": 241, "score_after": 263, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "invD", "score_before": 241, "score_after": 243, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "dist=", "score_before": 241, "score_after": 229, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "inv-1", "score_before": 241, "score_after": 263, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "inv-e", "score_before": 241, "score_after": 263, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "inv-r2", "score_before": 241, "score_after": 263, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "b-r2", "score_before": 241, "score_after": 232, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "vint", "score_before": 229, "score_after": 232, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "vintD", "score_before": 229, "score_after": 238, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6", "agent": "fresh-125", "idea": "vchar", "score_before": 229, "score_after": 192, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6", "agent": "fresh-125", "idea": "varr", "score_before": 229, "score_after": 192, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6", "agent": "fresh-125", "idea": "vnum", "score_before": 229, "score_after": 207, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "vptr", "score_before": 229, "score_after": 229, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "nr", "score_before": 229, "score_after": 216, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "r2", "score_before": 229, "score_after": 232, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6", "agent": "fresh-125", "idea": "rr", "score_before": 229, "score_after": 207, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "objx", "score_before": 229, "score_after": 232, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "objy", "score_before": 229, "score_after": 232, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "nr", "score_before": 192, "score_after": 179, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "na", "score_before": 192, "score_after": 179, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "nr-rl", "score_before": 192, "score_after": 179, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "nr-rr", "score_before": 192, "score_after": 185, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "na-rr", "score_before": 192, "score_after": 185, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "nr-d2", "score_before": 192, "score_after": 179, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "nr-obj", "score_before": 192, "score_after": 179, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "nr-objx", "score_before": 192, "score_after": 179, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "nr-end", "score_before": 192, "score_after": 178, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "nr-end2", "score_before": 192, "score_after": 179, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "nr-end3", "score_before": 192, "score_after": 179, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "p", "score_before": 178, "score_after": 172, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "p-e0", "score_before": 178, "score_after": 173, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "p-d3", "score_before": 178, "score_after": 172, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "p-dist", "score_before": 178, "score_after": 172, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "e0-p-d3", "score_before": 178, "score_after": 173, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "rrin", "score_before": 178, "score_after": 189, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "rrin-e0", "score_before": 178, "score_after": 190, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "st", "score_before": 178, "score_after": 180, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "st2", "score_before": 178, "score_after": 172, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "st3", "score_before": 178, "score_after": 172, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "st4", "score_before": 178, "score_after": 172, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "na", "score_before": 178, "score_after": 172, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6", "agent": "fresh-125", "idea": "nod", "score_before": 172, "score_after": 219, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6", "agent": "fresh-125", "idea": "nod3", "score_before": 172, "score_after": 219, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6", "agent": "fresh-125", "idea": "nod-u", "score_before": 172, "score_after": 219, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "gt", "score_before": 172, "score_after": 172, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "dd", "score_before": 172, "score_after": 172, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "blk", "score_before": 172, "score_after": 172, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "blk2", "score_before": 172, "score_after": 172, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6", "agent": "fresh-125", "idea": "objidx", "score_before": 172, "score_after": 254, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "s1", "score_before": 172, "score_after": 191, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "s2", "score_before": 172, "score_after": 197, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "s3", "score_before": 172, "score_after": 197, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "e", "score_before": 172, "score_after": 192, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "e1", "score_before": 172, "score_after": 180, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "e0", "score_before": 172, "score_after": 173, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6", "agent": "fresh-125", "idea": "f1", "score_before": 172, "score_after": 214, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "f2", "score_before": 172, "score_after": 177, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "f3", "score_before": 172, "score_after": 173, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "f4", "score_before": 172, "score_after": 182, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "f5", "score_before": 172, "score_after": 166, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "w1", "score_before": 172, "score_after": 176, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "w2", "score_before": 172, "score_after": 180, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "w3", "score_before": 172, "score_after": 166, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "w4", "score_before": 172, "score_after": 173, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "acb", "score_before": 166, "score_after": 173, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "ac1b2", "score_before": 166, "score_after": 173, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "abc12", "score_before": 166, "score_after": 172, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "abc1d2", "score_before": 166, "score_after": 172, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "ac1b_d2", "score_before": 166, "score_after": 173, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ab3", "score_before": 166, "score_after": 166, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "bac", "score_before": 166, "score_after": 164, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "c1ab", "score_before": 166, "score_after": 173, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "c1ba", "score_before": 166, "score_after": 200, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "c1b_a", "score_before": 166, "score_after": 200, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "F1", "score_before": 166, "score_after": 164, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "F2", "score_before": 166, "score_after": 166, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "F3", "score_before": 166, "score_after": 166, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "B", "score_before": 164, "score_after": 162, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6", "agent": "fresh-125", "idea": "B2", "score_before": 164, "score_after": 162, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6,FUN_0c04b32c,FUN_0c04b432", "agent": "fresh-125", "idea": "BB", "score_before": 164, "score_after": 100, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b1e6,FUN_0c04b32c,FUN_0c04b432", "agent": "fresh-125", "idea": "BA", "score_before": 164, "score_after": 102, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b180,FUN_0c04b1e6,FUN_0c04b32c,FUN_0c04b432", "agent": "fresh-125", "idea": "BBd", "score_before": 164, "score_after": 135, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "sbacod", "score_before": 100, "score_after": 83, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "sbacdo", "score_before": 100, "score_after": 83, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "sabcod", "score_before": 100, "score_after": 83, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "sabcdo", "score_before": 100, "score_after": 83, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "sacbod", "score_before": 100, "score_after": 91, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "sobacd", "score_before": 100, "score_after": 110, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "s1", "score_before": 100, "score_after": 89, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "pbacod", "score_before": 100, "score_after": 100, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "pbacdo", "score_before": 100, "score_after": 100, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "pabcod", "score_before": 100, "score_after": 102, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "pabcdo", "score_before": 100, "score_after": 102, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "pacbod", "score_before": 100, "score_after": 97, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "pobacd", "score_before": 100, "score_after": 101, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b32c", "agent": "fresh-125", "idea": "p1", "score_before": 100, "score_after": 105, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "fresh-125", "idea": "c2_00c_first", "score_before": 83, "score_after": 96, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "fresh-125", "idea": "c2chain1", "score_before": 83, "score_after": 91, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "fresh-125", "idea": "c2chain2", "score_before": 83, "score_after": 243, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "fresh-125", "idea": "c2chain3", "score_before": 83, "score_after": 254, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "fresh-125", "idea": "c0chain", "score_before": 83, "score_after": 85, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "fresh-125", "idea": "c0chain2", "score_before": 83, "score_after": 190, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "fresh-125", "idea": "top", "score_before": 83, "score_after": 85, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "fresh-125", "idea": "top2", "score_before": 83, "score_after": 85, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "break2", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "rev", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "00c>010", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "00c>end", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "044>014", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "044first", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "both", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "bothend", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "018>044", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "018>044+00c", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sh0", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sh1", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sh2", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sh3", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sh4", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sh5", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "592-noalias", "score_before": 83, "score_after": 88, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "592-two", "score_before": 83, "score_after": 82, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b4c4,FUN_0c04b586,FUN_0c04b592", "agent": "fresh-125", "idea": "592-arr", "score_before": 83, "score_after": 124, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b4c4,FUN_0c04b586,FUN_0c04b592", "agent": "fresh-125", "idea": "592-two-idx", "score_before": 83, "score_after": 137, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b4c4", "agent": "fresh-125", "idea": "4c4-goto", "score_before": 83, "score_after": 79, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b4c4", "agent": "fresh-125", "idea": "4c4-nodef", "score_before": 83, "score_after": 82, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b180,FUN_0c04b32c,FUN_0c04b432,FUN_0c04b4c4,FUN_0c04b586,FUN_0c04b592", "agent": "fresh-125", "idea": "4c4-defonly", "score_before": 83, "score_after": 282, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0ba,FUN_0c04b0e4,FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6,FUN_0c04b32c,FUN_0c04b432", "agent": "fresh-125", "idea": "ba-uns", "score_before": 83, "score_after": 331, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b0ba,FUN_0c04b0e4", "agent": "fresh-125", "idea": "ba-ptr", "score_before": 83, "score_after": 93, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ba-rev", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ba-ret0", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ba-nest", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b0ba,FUN_0c04b0e4,FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6", "agent": "fresh-125", "idea": "ba-n", "score_before": 83, "score_after": 131, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec,FUN_0c04b0ba,FUN_0c04b0e4,FUN_0c04b12a,FUN_0c04b180,FUN_0c04b1e6", "agent": "fresh-125", "idea": "ba-ne", "score_before": 83, "score_after": 131, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ba-short", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "f-n2", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "f-n3", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "f-n3b", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "f-n2b", "score_before": 83, "score_after": 83, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049418,FUN_0c049f58", "agent": "fresh-125", "idea": "f-n2p", "score_before": 83, "score_after": 587, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "f-n3nest", "score_before": 83, "score_after": 347, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "kr", "score_before": 78, "score_after": 78, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "int", "score_before": 78, "score_after": 78, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ptrcall", "score_before": 78, "score_after": 78, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "sw1", "score_before": 78, "score_after": 86, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "lorder", "score_before": 78, "score_after": 78, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "whl", "score_before": 78, "score_after": 137, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "sidx", "score_before": 78, "score_after": 77, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "sidx2", "score_before": 78, "score_after": 77, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "l*", "score_before": 78, "score_after": 78, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sfirst", "score_before": 78, "score_after": 78, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b4c4", "agent": "fresh-125", "idea": "4c-if", "score_before": 78, "score_after": 76, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "4c-goto2", "score_before": 78, "score_after": 78, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b4c4", "agent": "fresh-125", "idea": "4c-goto3", "score_before": 78, "score_after": 76, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b4c4", "agent": "fresh-125", "idea": "4c-nodef", "score_before": 78, "score_after": 79, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "b", "score_before": 76, "score_after": 75, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "scal", "score_before": 76, "score_after": 75, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "struct", "score_before": 76, "score_after": 75, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "vptr", "score_before": 76, "score_after": 75, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "order-dec", "score_before": 76, "score_after": 76, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "loc", "score_before": 76, "score_after": 81, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "while", "score_before": 76, "score_after": 75, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "swpp", "score_before": 76, "score_after": 76, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b4c4,FUN_0c04b586,FUN_0c04b592", "agent": "fresh-125", "idea": "idx", "score_before": 76, "score_after": 137, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b4c4,FUN_0c04b586,FUN_0c04b592", "agent": "fresh-125", "idea": "lst", "score_before": 76, "score_after": 94, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "defa", "score_before": 76, "score_after": 71, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "lastfall", "score_before": 76, "score_after": 103, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "s++", "score_before": 71, "score_after": 72, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "i,s", "score_before": 71, "score_after": 72, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "fori", "score_before": 71, "score_after": 71, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "forsi", "score_before": 71, "score_after": 72, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "sinit2", "score_before": 71, "score_after": 71, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "cont", "score_before": 71, "score_after": 71, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "glob", "score_before": 71, "score_after": 75, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "volfree", "score_before": 71, "score_after": 71, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "fresh-125", "idea": "ret", "score_before": 71, "score_after": 82, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "i0-T", "score_before": 71, "score_after": 71, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "i0-U", "score_before": 71, "score_after": 71, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "i0-S", "score_before": 71, "score_after": 71, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "i0-all", "score_before": 71, "score_after": 71, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "star-T", "score_before": 71, "score_after": 71, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "o-T", "score_before": 71, "score_after": 91, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "o-U", "score_before": 71, "score_after": 58, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049418,FUN_0c049f58", "agent": "fresh-125", "idea": "uns-U", "score_before": 71, "score_after": 602, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "uns-T", "score_before": 71, "score_after": 71, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "dowhile", "score_before": 71, "score_after": 71, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "ptrU", "score_before": 71, "score_after": 79, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "blk", "score_before": 58, "score_after": 58, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "n", "score_before": 58, "score_after": 58, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "k", "score_before": 58, "score_after": 58, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "kblk", "score_before": 58, "score_after": 58, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "ao", "score_before": 58, "score_after": 58, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "rr", "score_before": 58, "score_after": 92, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "nest&&", "score_before": 58, "score_after": 73, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "nos", "score_before": 58, "score_after": 58, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "fresh-125", "idea": "n-kind", "score_before": 58, "score_after": 110, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b0ba,FUN_0c04b0e4", "agent": "fresh-125", "idea": "early", "score_before": 58, "score_after": 62, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "while", "score_before": 58, "score_after": 58, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "do", "score_before": 58, "score_after": 58, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "else0", "score_before": 58, "score_after": 58, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "else1", "score_before": 58, "score_after": 58, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "rng2", "score_before": 58, "score_after": 58, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b0ba,FUN_0c04b0e4", "agent": "fresh-125", "idea": "gt", "score_before": 58, "score_after": 66, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b0ba,FUN_0c04b0e4", "agent": "fresh-125", "idea": "goto", "score_before": 58, "score_after": 54, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "", "agent": "fresh-125", "idea": "plainret", "score_before": 54, "score_after": 54, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "fresh-125", "idea": "af", "score_before": 54, "score_after": 55, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "finish-125", "idea": "extern declaration order (14 variants)", "score_before": 54, "score_after": 54, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "finish-125", "idea": "compiler options (25 variants)", "score_before": 54, "score_after": 54, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "finish-125", "idea": "592 which address is shared (8 variants)", "score_before": 54, "score_after": 52, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "finish-125", "idea": "592 decl order, loop and init forms (61 variants)", "score_before": 54, "score_after": 51, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "finish-125", "idea": "0491d8 switch on a local + float chains (17 variants)", "score_before": 54, "score_after": 172, "result": "worse"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "finish-125", "idea": "switch (mode = D_0c1ea81c) instead of switch (D_0c1ea81c) (1 variants)", "score_before": 54, "score_after": 35, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "finish-125", "idea": "592 structural random search (320 variants)", "score_before": 54, "score_after": 35, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "finish-125", "idea": "592 numeric model addresses (6 variants)", "score_before": 54, "score_after": 25, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "finish-125", "idea": "592 numeric + structural random search (440 variants)", "score_before": 54, "score_after": 21, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "finish-125", "idea": "592 list/loop spelling (55 variants)", "score_before": 54, "score_after": 21, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "finish-125", "idea": "592 numeric + list/loop random search (600 variants)", "score_before": 54, "score_after": 20, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "finish-125", "idea": "592: fixed model addresses as numbers, (area = g, area) == 111, list[i] = *s; i++; s++ (2 variants)", "score_before": 54, "score_after": 7, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58,FUN_0c04afec", "agent": "finish-125", "idea": "49f58 last loop spelling/decl order; 4afec init/loop order (250 variants)", "score_before": 54, "score_after": 12, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "finish-125", "idea": "49f58 last loop: which variable holds index and object (51 variants)", "score_before": 54, "score_after": 7, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "finish-125", "idea": "49f58 last loop forms (16 variants)", "score_before": 54, "score_after": 7, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "finish-125", "idea": "4afec: compare with int range directly, no float limit local (3 variants)", "score_before": 54, "score_after": 5, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "finish-125", "idea": "random search 1500: switch (mode = global) gives Sega registers", "score_before": 54, "score_after": 35, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c0491d8", "agent": "finish-125", "idea": "does the file start earlier: 0C048C00-0C048FE0 read; pool at 0C048FBC-0C048FDF closes the previous file; not needed for the match", "score_before": 54, "score_after": 54, "result": "same"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04b592", "agent": "finish-125", "idea": "fixed model addresses as numbers + direct list[] + (area = g, area) + no default: 3 random searches, about 3900 variants", "score_before": 35, "score_after": 7, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c04afec", "agent": "finish-125", "idea": "1400+800 variants: compare with int range directly, no float limit local", "score_before": 7, "score_after": 5, "result": "better"}
+{"t": "2026-12-22", "game": "ct2", "unit": "fresh-125", "fn": "FUN_0c049f58", "agent": "finish-125", "idea": "about 6500 variants on the function alone (forms, scopes, numeric globals, extra copies, index/object variables): slot swap stays", "score_before": 5, "score_after": 5, "result": "open"}
