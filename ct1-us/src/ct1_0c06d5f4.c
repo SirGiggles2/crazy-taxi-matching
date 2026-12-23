@@ -84,7 +84,6 @@ typedef struct {
 
 typedef struct { float up; ANGLE a, b; } SWING;    /* speeds of a seated customer */
 typedef struct { char pad00[44]; unsigned char port; char pad2d[3]; } PAD;
-typedef struct { NLpoint3 pos, vec; } PUFF;
 
 extern CAR D_0c176e4c[];            /* Car_Data */
 extern PAD D_0c1ebf6c[];
@@ -137,7 +136,7 @@ void nlSubVector3op(NLpoint3 *out, NLpoint3 *a, NLpoint3 *b);
 void nlAddVector3op(NLpoint3 *out, NLpoint3 *a, NLpoint3 *b);
 void nlGetAverageVector(NLpoint3 *a, NLpoint3 *b, float wa, float wb, NLpoint3 *out);
 int nlArcTan2(float x, float z);
-short GetAverageAngle(int a, int b, float rate);
+short GetAverageAngle(int a, unsigned int b, float rate);
 GROUND *GetCollision2D(NLpoint3 *pos, float h);
 void CalcShadow4Normal(NLpoint3 *out, NLpoint3 *normal);
 void FcvPlay(int *motion, int chara, float frame);
@@ -162,7 +161,7 @@ void psgEnterState2(tagPASSENGER *p, int arg);
 void psgEnterState3(tagPASSENGER *p, int arg);
 void psgEnterState4(tagPASSENGER *p, int arg);
 void psgEnterState5(tagPASSENGER *p, int arg);
-void psgJolt(tagPASSENGER *p, tagFCVIPBUFFER *buf, float rate);
+void psgJolt(tagPASSENGER *p, float rate, tagFCVIPBUFFER *buf);
 void Psg_SetPosPtr(tagPASSENGER *p, NLpoint3 *pos);
 void psgFreeIpBuff(tagPASSENGER *p);
 void psgPutShadow(tagPASSENGER *p);
@@ -175,871 +174,91 @@ float psgRunToPoint(tagPASSENGER *p, NLpoint3 *to);
 void psgUpdatePartTracks(tagPASSENGER *p);
 void psgPutMarker(tagPASSENGER *p, int on);
 
-#define ROOT(p, k) (((NLpoint3 *)(p)->f034[2])[((int)(p)->f038 - (k)) * (((p)->f034[1] + 1) * 2 + 1)])
+/* the place of the root joint in one frame of a motion: frames, joints, table */
+#define ROOT(p, k) (((NLpoint3 *)*(int *)((int)(p)->f034 + 8))[((int)(p)->f038 - (k)) * ((*(int *)((int)(p)->f034 + 4) + 1) * 2 + 1)])
 
 /* STAND-IN: psgSetState .. psgFrame */
+#define V(i) ((volatile int *)p)[i]++;
 void psgSetState(tagPASSENGER *p, int state, int a, int b)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
 }
 
 void psgEnterState1(tagPASSENGER *p, int arg)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
 }
 
 void psgEnterState2(tagPASSENGER *p, int arg)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
 }
 
 void psgEnterState3(tagPASSENGER *p, int arg)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
 }
 
 void psgEnterState4(tagPASSENGER *p, int arg)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
 }
 
 void psgEnterState5(tagPASSENGER *p, int arg)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
 }
 
 void standIn0(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8)
 }
 
 void standIn1(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8)
 }
 
 void standIn2(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8)
 }
 
 void standIn3(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8)
 }
 
 /* STAND-IN ends */
@@ -1047,9 +266,9 @@ void standIn3(tagPASSENGER *p)
 void psgFrameState1(tagPASSENGER *p)
 {
     NLpoint3 d;
-    NLpoint3 unused[4];             /* Sega's stack frame has 56 bytes that nothing uses */
-    NLpoint3 v1, v2;
-    float len, dist, c, s;
+    int unused[11];                 /* Sega's stack frame has 56 bytes that nothing uses */
+    NLpoint3 v1, v2, v3;
+    float len, dist, c;
     int ang;
 
     p->b17 = 1;
@@ -1099,16 +318,14 @@ void psgFrameState1(tagPASSENGER *p)
         nlUnitVector(&d);
         c = nlInnerProduct(&d, &D_0c0d43b4);
         if (d.x > 0.0f)
-            s = _builtin_sqrtf(1.0f - c * c);
+            ang = nlArcTan2(_builtin_sqrtf(1.0f - c * c), c);
         else
-            s = -_builtin_sqrtf(1.0f - c * c);
-        ang = nlArcTan2(s, c);
+            ang = nlArcTan2(-_builtin_sqrtf(1.0f - c * c), c);
         p->f010 = GetAverageAngle(p->f010, ang, 0.8f);
         nlRotateAY(p->f010 + 0x8000);
         v1 = ROOT(p, 1);
         v2 = ROOT(p, 0);
-        v2.y = 0.0f;
-        v1.y = 0.0f;
+        v1.y = v2.y = 0.0f;
         nlSubVector(&v2, &v1);
         nlCalcVector(&v2, &v1);
         nlGetAverageVector(&v1, &d, 1.4f, -0.5f, &v2);
@@ -1191,7 +408,7 @@ void psgFrameState2(tagPASSENGER *p)
         nlPushMatrix(0);
         if (p->b16) {
             nlSubVector3op(&d, &p->f134, &p->pos);
-            nlGetAverageVector(&p->pos, &d, 1.0f, 0.25f, &p->pos);
+            nlGetAverageVector(&p->pos, &d, 1.0f, 0.25f, &d);
             ang = nlArcTan2(D_0c2aa690.x, D_0c2aa690.z);
             p->f010 = GetAverageAngle(p->f010, ang, 0.2f);
             psgStepBlend(p);
@@ -1277,6 +494,7 @@ void psgFrameState2(tagPASSENGER *p)
 void psgFrameState3(tagPASSENGER *p)
 {
     float rate;
+    int n;
 
     D_0c13daa0 = 0;
     D_0c13daa4 = 1;
@@ -1285,7 +503,7 @@ void psgFrameState3(tagPASSENGER *p)
     psgSeatMatrix(p);
     if (p->b16) {
         psgStepBlend(p);
-        psgJolt(p, p->f118, 0.5f);
+        psgJolt(p, 0.5f, p->f118);
     } else {
         switch (p->substate) {
         case 0:
@@ -1334,17 +552,13 @@ void psgFrameState3(tagPASSENGER *p)
             p->f038 += 1.0f;
             nlPopMatrix(1);
             if (p->f038 >= 60.0f) {
-                switch ((D_0c1ec4f4 - 150) % 90) {
-                case 30:
+                n = (D_0c1ec4f4 - 150) % 90;
+                if (n == 30)
                     p->substate = 8;
-                    break;
-                case 60:
+                else if (n == 60)
                     p->substate = 7;
-                    break;
-                default:
+                else
                     p->substate = 9;
-                    break;
-                }
                 psgEnterState3(p, p->substate);
             }
             break;
@@ -1422,7 +636,7 @@ void psgFrameState3(tagPASSENGER *p)
             psgUpdatePartTracks(p);
             FcvStoreBuffer(p->f034, p->f038, &p->fcv);
             if (p->f038 < (float)(*p->f034 - 2))
-                p->f038 += 1.0f;
+                p->f038++;
             nlPopMatrix(1);
             break;
         case 12:
@@ -1477,7 +691,7 @@ void psgFrameState3(tagPASSENGER *p)
             FcvPlayBuffer(&p->fcv, p->chara);
             break;
         default:
-            psgJolt(p, &p->fcv, rate);
+            psgJolt(p, rate, &p->fcv);
             break;
         }
     }
@@ -1487,7 +701,7 @@ void psgFrameState3(tagPASSENGER *p)
     D_0c13daa8 = 0;
 }
 
-void psgJolt(tagPASSENGER *p, tagFCVIPBUFFER *buf, float rate)
+void psgJolt(tagPASSENGER *p, float rate, tagFCVIPBUFFER *buf)
 {
     NLpoint3 acc;
     NLpoint3 *d = &acc;
@@ -1635,7 +849,6 @@ void psgFrameState4(tagPASSENGER *p)
 {
     float wait[3] = { 170.0f, 115.0f, 115.0f };
     NLpoint3 v, pos;
-    float half;
 
     if (p->b24 == 0)
         D_0c13dbec++;
@@ -1655,16 +868,16 @@ void psgFrameState4(tagPASSENGER *p)
             case 0x0C956FCC: case 0x0C95A230: case 0x0C95D7C4: case 0x0C960308:
             case 0x0C962F0C: case 0x0C9659C0: case 0x0C9684A4: case 0x0C96B138:
                 if (p->f038 >= (float)(*p->f034 - 2)) {
-                    nlRotateAZ(p->fcv.ang[1].z);
-                    nlRotateAY(p->fcv.ang[1].y);
-                    nlRotateAX(p->fcv.ang[1].x);
+                    nlRotateAZ(p->fcv.ang[0].z);
+                    nlRotateAY(p->fcv.ang[0].y);
+                    nlRotateAX(p->fcv.ang[0].x);
                     nlCalcVector(&D_0c0d43b4, &v);
                     v.y = 0.0f;
                     nlUnitVector(&v);
                     p->f010 = nlArcTan2(v.x, v.z) - 0x8000;
-                    p->fcv.ang[1].x = 0;
-                    p->fcv.ang[1].y = 0;
-                    p->fcv.ang[1].z = 0;
+                    p->fcv.ang[0].x = 0;
+                    p->fcv.ang[0].y = 0;
+                    p->fcv.ang[0].z = 0;
                     nlPushMatrix((int)D_0c176e4c[0].mat);
                     if (CourseMode == 2 && MiniGame_No == 14) {
                         nlTranslateV(&D_0c13e0c4[p->rideon]);
@@ -1733,8 +946,9 @@ void psgFrameState4(tagPASSENGER *p)
             }
             break;
         case 0x0C9A23C8: case 0x0C9A3E8C:
-            half = -(p->runSpeed * 0.5f);       /* both sides of each window are the same: it never opens */
-            if ((p->f038 >= half + 66.0f && p->f038 < half + 66.0f) || (p->f038 >= half + 90.0f && p->f038 < half + 90.0f)) {
+            /* both sides of each window are the same: it never opens */
+            if ((p->f038 >= -(p->runSpeed * 0.5f) + 66.0f && p->f038 < -(p->runSpeed * 0.5f) + 66.0f)
+                || (p->f038 >= -(p->runSpeed * 0.5f) + 90.0f && p->f038 < -(p->runSpeed * 0.5f) + 90.0f)) {
                 Sound_Request(2473, 2);
                 p->b14 = 1;
             }
@@ -1753,21 +967,21 @@ void psgFrameState4(tagPASSENGER *p)
             break;
         }
         if (p->f034 == mot_0c9891b0) {
-            PUFF puff = { { -2.3563f, 16.9127f, -1.9241f }, { 1.005639f, -0.486994f, -0.3996306f } };
+            NLpoint3 puff[2] = { { -2.3563f, 16.9127f, -1.9241f }, { 1.005639f, -0.486994f, -0.3996306f } };
             NLpoint3 at, to;
 
             if ((int)p->f038 == 69) {
-                nlCalcPoint(&puff.pos, &at);
-                nlCalcVector(&puff.vec, &to);
+                nlCalcPoint(&puff[0], &at);
+                nlCalcVector(&puff[1], &to);
                 SetEffect(&at, &to, 2);
             }
         } else if (p->f034 == mot_0c98b054) {
-            PUFF puff = { { 2.3563f, 16.9127f, -1.9241f }, { -1.004438f, -0.4884726f, -0.4008439f } };
+            NLpoint3 puff[2] = { { 2.3563f, 16.9127f, -1.9241f }, { -1.004438f, -0.4884726f, -0.4008439f } };
             NLpoint3 at, to;
 
             if ((int)p->f038 == 69) {
-                nlCalcPoint(&puff.pos, &at);
-                nlCalcVector(&puff.vec, &to);
+                nlCalcPoint(&puff[0], &at);
+                nlCalcVector(&puff[1], &to);
                 SetEffect(&at, &to, 2);
             }
         } else if (p->f034 == mot_0c98cef8 || p->f034 == mot_0c98e9ac || p->f034 == mot_0c990460
@@ -1789,16 +1003,16 @@ void psgFrameState4(tagPASSENGER *p)
                 carSpreadWheelLoad(p->b5 ? 0.0f : 1.0f, 0.75f, 30.0f);
         }
         if (p->f038 >= (float)(*p->f034 - 2)) {
-            nlRotateAZ(p->fcv.ang[1].z);
-            nlRotateAY(p->fcv.ang[1].y);
-            nlRotateAX(p->fcv.ang[1].x);
+            nlRotateAZ(p->fcv.ang[0].z);
+            nlRotateAY(p->fcv.ang[0].y);
+            nlRotateAX(p->fcv.ang[0].x);
             nlCalcVector(&D_0c0d43b4, &v);
             v.y = 0.0f;
             nlUnitVector(&v);
             p->f010 = nlArcTan2(v.x, v.z) - 0x8000;
-            p->fcv.ang[1].x = 0;
-            p->fcv.ang[1].y = 0;
-            p->fcv.ang[1].z = 0;
+            p->fcv.ang[0].x = 0;
+            p->fcv.ang[0].y = 0;
+            p->fcv.ang[0].z = 0;
             p->walkSpeed = 0.0f;
             p->runSpeed = 0.5f;
             p->substate++;
@@ -1916,8 +1130,7 @@ void psgFrameState6(tagPASSENGER *p)
         nlRotateAY(p->f010 + 0x8000);
         v1 = ROOT(p, 1);
         v2 = ROOT(p, 0);
-        v2.y = 0.0f;
-        v1.y = 0.0f;
+        v1.y = v2.y = 0.0f;
         nlSubVector(&v2, &v1);
         nlCalcVector(&v2, &v1);
         nlGetAverageVector(&v1, &d, 1.35f, 0.75f, &v2);
@@ -2003,752 +1216,104 @@ void Psg_SetPosPtrSet(tagPASSENGER *p, NLpoint3 *pos)
 /* STAND-IN: Psg_SetMoveSpeed .. psgPutMarker */
 void standIn4(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2)
 }
 
 void standIn5(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9)
 }
 
 void psgFreeIpBuff(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
+    V(0) V(1) V(2) V(3)
 }
 
 void psgPutShadow(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13)
 }
 
 void psgSeatMatrix(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8)
 }
 
 void psgFaceTaxi(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6)
 }
 
 void psgFaceBoyFriend(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1)
 }
 
 void psgPlayBlend(tagPASSENGER *p, int a)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6)
 }
 
 void psgStepBlend(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
 }
 
 float psgRunToPoint(tagPASSENGER *p, NLpoint3 *to)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1)
     return to->x;
 }
 
 void psgUpdatePartTracks(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1)
 }
 
 void standIn6(tagPASSENGER *p)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3)
 }
 
 void psgPutMarker(tagPASSENGER *p, int on)
 {
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
-    ((volatile int *)p)[2]++;
-    ((volatile int *)p)[3]++;
-    ((volatile int *)p)[4]++;
-    ((volatile int *)p)[5]++;
-    ((volatile int *)p)[6]++;
-    ((volatile int *)p)[7]++;
-    ((volatile int *)p)[8]++;
-    ((volatile int *)p)[9]++;
-    ((volatile int *)p)[10]++;
-    ((volatile int *)p)[11]++;
-    ((volatile int *)p)[12]++;
-    ((volatile int *)p)[13]++;
-    ((volatile int *)p)[14]++;
-    ((volatile int *)p)[15]++;
-    ((volatile int *)p)[0]++;
-    ((volatile int *)p)[1]++;
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
+    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13)
 }
 
 /* STAND-IN ends */
