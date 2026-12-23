@@ -158,7 +158,6 @@ F0140000 areaPolyTable
 0C1560F2 _kmyiDefaultPALEXTCallbackFunc
 51E20C15 kmiModuleInitialize
 0C160584 gdGdcReqCmd
-0C160598 gdGdcGetCmdStat
 0C1605AC gdGdcExecServer
 0C1605D4 gdGdcGetDrvStat
 0C1605E8 gdGdcG1DmaEnd
