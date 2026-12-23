@@ -21,12 +21,9 @@ extern float D_0c2a4788;
 extern int D_0c2a4b7c;                  /* area of the car */
 extern int D_0c2a4b80;                  /* nearest point of the course line */
 extern int D_0c2a4c98;
-extern PIECE *D_0c1ec520, *D_0c1ec524;  /* pieces of kind 0 and 1 */
+extern PIECE *D_0c1ec520;               /* pieces of kind 0 */
 extern int D_0c0c71bc[];                /* first piece of a mini game */
 extern float D_0c0c71f8[];
-extern int D_0c0f3290[380][34];         /* pieces by grid, kind 0 */
-extern int D_0c0ffc70[380][34];         /* pieces by grid, kind 1 */
-extern AREA D_0c110408[];      /* pieces by area, 96 each */
 extern float D_0c117338[];
 extern int *D_0c1231e8[];
 extern int D_0c462b70[], D_0c46c730[];
