@@ -1,7 +1,7 @@
 /* Partial, not a build unit yet: 0C06132C-0C0636A0, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Constant data 0C0D3B54-0C0D40D8. The original is one source file with ct1_0c061088.c and ct1_0c0636a0.c: Drv_ExecHorn and
- * Drv_ExecBikePedal are exact only when Drv_StartAction is defined in the same file (10 and 4 without). Join the three to link. Open:
- * drvJolt 32. */
+ * Drv_ExecBikePedal are exact only when Drv_StartAction is defined in the same file (10 and 4 without). Join the three to link.
+ * All 38 score 0. */
 /* The driver: one entry (Drv_Start*) and one exec function (Drv_Exec*) for each action, then drawing, the jolt of the
  * upper body, and the path the car will take. Actions 0-9 are the car's, 10-18 the bike's. */
 
@@ -1395,27 +1395,30 @@ void Drv_Put(void)
 void drvJolt(void)
 {
     VEC v;
-    float d, k, k2, damp;
+    VEC *d1 = &v;
+    float d, k, k2, damp, t;
     int a;
 
-    v.x = nlInnerProduct(D_0c2aa720, &D_0c2aa678);
-    v.y = nlInnerProduct(D_0c2aa720, &D_0c2aa684);
-    v.z = nlInnerProduct(D_0c2aa720, &D_0c2aa690);
-    v.x *= 0.25f;
-    v.y *= 0.5f;
-    v.z *= 0.5f;
-    if (v.x > 1.0f) v.x = 1.0f;
-    else if (v.x < -1.0f) v.x = -1.0f;
-    if (v.y > 1.0f) v.y = 1.0f;
-    else if (v.y < -1.0f) v.y = -1.0f;
-    if (v.z > 1.0f) v.z = 1.0f;
-    else if (v.z < -1.0f) v.z = -1.0f;
+    d1->x = nlInnerProduct(D_0c2aa720, &D_0c2aa678);
+    d1->y = nlInnerProduct(D_0c2aa720, &D_0c2aa684);
+    d1->z = nlInnerProduct(D_0c2aa720, &D_0c2aa690);
+    d1->x = d1->x * 0.25f;
+    d1->y *= 0.5f;
+    d1->z *= 0.5f;
+    if (d1->x > 1.0f) d1->x = 1.0f;
+    else if (d1->x < -1.0f) d1->x = -1.0f;
+    t = d1->y;
+    if (t > 1.0f) d1->y = 1.0f;
+    else if (t < -1.0f) d1->y = -1.0f;
+    t = d1->z;
+    if (t > 1.0f) d1->z = 1.0f;
+    else if (t < -1.0f) d1->z = -1.0f;
     FcvStoreBuffer(TaxiDriver.motion, TaxiDriver.frame, &D_0c2aa8f8);
     k = 0.85f;
     k2 = 7.0f;
     damp = 0.8f;
     d = D_0c2aa8f8.pos.y - TaxiDriver.buf.pos.y;
-    if (d > -0.5f && d < 0.5f) D_0c2aa9c4.y += 0.5f * v.y;
+    if (d > -0.5f && d < 0.5f) D_0c2aa9c4.y += 0.5f * d1->y;
     if (d >= 0.0f) {
         k *= d;
         D_0c2aa9c4.y -= k / 65.0f;
@@ -1431,9 +1434,9 @@ void drvJolt(void)
     k = 0.5f;
     damp = 0.85f;
     a = D_0c2aa8f8.rot[4].z - TaxiDriver.buf.rot[4].z;
-    D_0c2aa9c4.z4 += -(int)(v.x * 2730.0f);
+    D_0c2aa9c4.z4 += -(int)(d1->x * 2730.0f);
     D_0c2aa9c4.z4 -= (int)((float)a * k / 65.0f);
-    D_0c2aa9c4.z4 = (int)((float)D_0c2aa9c4.z4 * damp);
+    D_0c2aa9c4.z4 *= damp;
     D_0c2aa8f8.rot[4].z += D_0c2aa9c4.z4;
     if (D_0c2aa8f8.rot[4].z > 3641) D_0c2aa8f8.rot[4].z = 3641;
     else if (D_0c2aa8f8.rot[4].z < -3641) D_0c2aa8f8.rot[4].z = -3641;
@@ -1441,19 +1444,19 @@ void drvJolt(void)
     k = 3.0f;
     damp = 0.8f;
     a = D_0c2aa8f8.rot[5].y - TaxiDriver.buf.rot[5].y;
-    D_0c2aa9c4.y5 += -(int)(v.x * 2730.0f);
+    D_0c2aa9c4.y5 += -(int)(d1->x * 2730.0f);
     D_0c2aa9c4.y5 -= (int)((float)a * k / 15.0f);
-    D_0c2aa9c4.y5 = (int)((float)D_0c2aa9c4.y5 * damp);
+    D_0c2aa9c4.y5 *= damp;
     D_0c2aa8f8.rot[5].y += D_0c2aa9c4.y5;
     if (D_0c2aa8f8.rot[5].y > 3641) D_0c2aa8f8.rot[5].y = 3641;
     else if (D_0c2aa8f8.rot[5].y < -3641) D_0c2aa8f8.rot[5].y = -3641;
 
-    damp = 0.95f;
     k = 0.6f;
+    damp = 0.95f;
     a = D_0c2aa8f8.rot[5].z - TaxiDriver.buf.rot[5].z;
-    D_0c2aa9c4.z5 += (int)(v.z * 2730.0f);
+    D_0c2aa9c4.z5 += (int)(d1->z * 2730.0f);
     D_0c2aa9c4.z5 -= (int)((float)a * k / 15.0f);
-    D_0c2aa9c4.z5 = (int)((float)D_0c2aa9c4.z5 * damp);
+    D_0c2aa9c4.z5 *= damp;
     D_0c2aa8f8.rot[5].z += D_0c2aa9c4.z5;
     if (D_0c2aa8f8.rot[5].z > 20025) D_0c2aa8f8.rot[5].z = 20025;
     else if (D_0c2aa8f8.rot[5].z < 8192) D_0c2aa8f8.rot[5].z = 8192;
