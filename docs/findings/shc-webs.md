@@ -91,6 +91,17 @@ solve when its replay is not exact). The rules it uses:
 | `p->x = p->x * k` for `p->x *= k` | `p` +2 |
 | names, declaration order, `*(a + i)` for `a[i]`, `++i`, `i += 1` | nothing |
 
+**Which locals does Sega's code declare `register`? Ask instead of trying:**
+
+    python3 -I tools/shcdbg/allocsim.py t.c --func -1 --want i=r14 --want 14=r12 --register
+
+It tries every group of up to five locals without compiling. On the unsolved CT2 SetSpark (score 166) it names three groups in half a second, and the first,
+`i, room`, is the one that matched. The replay also learned to tell float locals from the declarations: on 121 functions of 23 matched CT2 files it is now exact
+for 106 (79 before). For CT1 (5.1r01) take the answer as a hint.
+
+SHC lists constants by value modulo 128 and addresses by their symbol number in the function, and ties go by that order. So one local more or less can swap the
+registers of two constants (CT1 goiToolCourseMap: 5.0 and 2.0 as float locals set before the loop, 5.0 first, 10 -> 0).
+
 ### 4. Stack slots go by use count
 
 Webs with no register share stack colours. The compiler adds up the uses in each colour (one use counts 1, 2 in a loop, 3 in a nested loop)
