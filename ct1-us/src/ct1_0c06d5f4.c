@@ -1,8 +1,7 @@
-/* Partial, not a build unit yet: 0C06D5F4-0C06FDBC, options -macsave=1 -extra=a=400 -round=zero +r01. */
-/* Customers (tagPASSENGER): what each state does every frame (1 running up, 2 getting on, 3 riding, 4 getting off, 5, 6 left behind),
- * the jolts of a seated customer, and setting the customer's place on the ground.
- * The real file goes on on both sides (psgSetState .. psgPutMarker): the functions between the STAND-IN lines are not Sega's code. They only
- * give SHC the callees of the same file at about the right distance (bsr near, a fresh address load far away). */
+/* Partial, not a build unit yet: 0C06D5F4-0C06F8B0, options -macsave=1 -extra=a=400 -round=zero +r01. */
+/* Crazy Taxi 1 US 0C06D5F4-0C06F8B0: customers (tagPASSENGER): frame states 1 to 4, and how a customer in the car is shaken.
+ * Sega's file goes on in ct1_0c06f8b0.c: the calls into it are bsr, so score the two as one file (this one in front,
+ * with one set of declarations). */
 
 typedef struct tagNLpoint3 { float x, y, z; } NLpoint3;
 typedef struct { int x, y, z; } ANGLE;
@@ -11,6 +10,20 @@ typedef struct {                    /* 0xCC, one pose */
     NLpoint3 pos[5];
     ANGLE ang[12];                  /* 0x3c */
 } tagFCVIPBUFFER;
+
+typedef struct { int no; float time; } TRACK;
+
+typedef struct {                    /* event of a waiting customer */
+    int pad000[5];
+    int *f014;                      /* 0x014 */
+    char pad018[0x178 - 0x18];
+    float vy;                       /* 0x178, the marker bounces */
+    float y;                        /* 0x17c */
+    unsigned short ang;             /* 0x180 */
+    char pad182[0x194 - 0x182];
+    float far;                      /* 0x194, 0 to 1: colour */
+    int *f198;                      /* 0x198 */
+} WAITING;
 
 typedef struct tagPASSENGER {
     int chara;                      /* 0x000 */
@@ -32,14 +45,16 @@ typedef struct tagPASSENGER {
     tagFCVIPBUFFER *f118;           /* 0x118 */
     float walkSpeed;                /* 0x11c */
     float runSpeed;                 /* 0x120 */
-    int *f124;                      /* 0x124 */
-    int *f128;                      /* 0x128 */
+    TRACK *f124;                    /* 0x124, times of a model part */
+    TRACK *f128;                    /* 0x128 */
     int f12c;                       /* 0x12c */
     int f130;                       /* 0x130 */
     NLpoint3 f134;                  /* 0x134 */
     int f140;                       /* 0x140 */
-    int f144;                       /* 0x144 */
-    unsigned int kind : 3;          /* 0x148, from the most significant bit */
+    WAITING *f144;                  /* 0x144 */
+    unsigned int b0 : 1;            /* 0x148, from the most significant bit */
+    unsigned int b1 : 1;
+    unsigned int b2 : 1;
     unsigned int motA : 1;
     unsigned int b4 : 1;
     unsigned int b5 : 1;            /* side of the car */
@@ -67,12 +82,19 @@ typedef struct tagPASSENGER {
 } tagPASSENGER;
 
 typedef struct {
-    char pad000[0x54];
+    char pad000[0x20];
+    int hit;                        /* 0x020, bits: what the car ran into */
+    char pad024[0x30];
     int driving;                    /* 0x054 */
-    char pad058[0x20];
+    int small;                      /* 0x058 */
+    char pad05c[0x1c];
     NLpoint3 pos;                   /* 0x078 */
     char pad084[0x30];
     float mat[16];                  /* 0x0b4 */
+    char pad0f4[0x15c - 0xf4];
+    float speed;                    /* 0x15c */
+    char pad160[0x198 - 0x160];
+    short f198;                     /* 0x198 */
 } CAR;
 
 typedef struct {
@@ -108,12 +130,10 @@ extern int D_0c1ebf30;
 extern int D_0c1ec4b4;              /* time left */
 extern int D_0c1ec4ec;
 extern int D_0c1ec4f4;
-extern int mot_0c956fcc[], mot_0c95a230[], mot_0c95d7c4[], mot_0c960308[], mot_0c962f0c[], mot_0c9659c0[], mot_0c9684a4[], mot_0c96b138[];
 extern int mot_0c9891b0[], mot_0c98b054[], mot_0c98cef8[], mot_0c98e9ac[], mot_0c990460[], mot_0c992634[], mot_0c998e20[], mot_0c99ad04[];
 extern int mot_0c9944d8[], mot_0c99697c[], mot_0c9c0a30[], mot_0c9c20a4[], mot_0c9bbd68[], mot_0c9be3cc[];
 
 float _builtin_sqrtf(float x);
-float _builtin_fabsf(float x);
 void nlPushMatrix(int m);
 void nlPopMatrix(int n);
 void nlGetPushedMatrix(int n);
@@ -138,7 +158,6 @@ void nlGetAverageVector(NLpoint3 *a, NLpoint3 *b, float wa, float wb, NLpoint3 *
 int nlArcTan2(float x, float z);
 short GetAverageAngle(int a, unsigned int b, float rate);
 GROUND *GetCollision2D(NLpoint3 *pos, float h);
-void CalcShadow4Normal(NLpoint3 *out, NLpoint3 *normal);
 void FcvPlay(int *motion, int chara, float frame);
 void FcvStoreBuffer(int *motion, float frame, tagFCVIPBUFFER *buf);
 void FcvPlayBuffer(tagFCVIPBUFFER *buf, int chara);
@@ -177,91 +196,19 @@ void psgPutMarker(tagPASSENGER *p, int on);
 /* the place of the root joint in one frame of a motion: frames, joints, table */
 #define ROOT(p, k) (((NLpoint3 *)*(int *)((int)(p)->f034 + 8))[((int)(p)->f038 - (k)) * ((*(int *)((int)(p)->f034 + 4) + 1) * 2 + 1)])
 
-/* STAND-IN: psgSetState .. psgFrame */
-#define V(i) ((volatile int *)p)[i]++;
-void psgSetState(tagPASSENGER *p, int state, int a, int b)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
-}
-
-void psgEnterState1(tagPASSENGER *p, int arg)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
-}
-
-void psgEnterState2(tagPASSENGER *p, int arg)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
-}
-
-void psgEnterState3(tagPASSENGER *p, int arg)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
-}
-
-void psgEnterState4(tagPASSENGER *p, int arg)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
-}
-
-void psgEnterState5(tagPASSENGER *p, int arg)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
-}
-
-void standIn0(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8)
-}
-
-void standIn1(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8)
-}
-
-void standIn2(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8)
-}
-
-void standIn3(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8)
-}
-
-/* STAND-IN ends */
+void Psg_SetMoveSpeed(tagPASSENGER *p, float speed);
+GROUND *GetCollisionFirst(NLpoint3 *pos, NLpoint3 *vec, float r);
+void nlScale(float x, float y, float z);
+void nlObjPutSetFadeColor(float r, float g, float b);
+void VSklIpPlay(float rate, int *from, int frame, int *to, int frame2, int chara, int a);
+void FcvInterpolateBuffer(tagFCVIPBUFFER *a, tagFCVIPBUFFER *b, float rate);
+void PTime_Pos_Set(float x, float y);
+void PTime_Scale_Set(float x, float y);
+void PTime_Color_Set(float r, float g, float b);
+int CheckKyakuArea(NLpoint3 *pos, int area);
+void Psg_Init(tagPASSENGER *p, int chara, int b);
+void Chat_Choin(tagPASSENGER *p, int n);
+float drvAccelDot(void);
 
 void psgFrameState1(tagPASSENGER *p)
 {
@@ -1079,260 +1026,3 @@ void psgFrameState4(tagPASSENGER *p)
         break;
     }
 }
-
-void psgFrameState5(tagPASSENGER *p)
-{
-    switch (p->substate) {
-    case 0:
-        nlPushMatrix(0);
-        psgSeatMatrix(p);
-        psgUpdatePartTracks(p);
-        if (p->f038 >= 58.0f)
-            FcvStoreBuffer(p->f034, 58.0f, &p->fcv);
-        else
-            FcvStoreBuffer(p->f034, p->f038, &p->fcv);
-        FcvPlayBuffer(&p->fcv, p->chara);
-        p->f038 += 1.0f;
-        if (p->f038 >= (float)(*p->f034 - 2)) {
-            p->substate++;
-            psgEnterState5(p, p->substate);
-        }
-        nlPopMatrix(1);
-        break;
-    case 1:
-        nlPushMatrix(0);
-        psgSeatMatrix(p);
-        psgUpdatePartTracks(p);
-        FcvStoreBuffer(p->f034, p->f038, &p->fcv);
-        FcvPlayBuffer(&p->fcv, p->chara);
-        p->f038 += 1.0f;
-        if (p->b19) {
-            p->substate++;
-            psgEnterState5(p, p->substate);
-        } else if (p->f038 >= (float)(*p->f034 - 2))
-            psgEnterState5(p, p->substate);
-        nlPopMatrix(1);
-        break;
-    case 2:
-        nlPushMatrix(0);
-        psgSeatMatrix(p);
-        psgUpdatePartTracks(p);
-        FcvStoreBuffer(p->f034, p->f038, &p->fcv);
-        FcvPlayBuffer(&p->fcv, p->chara);
-        p->f038 += 1.0f;
-        if ((int)p->f038 == 5 && D_0c1ec4b4 > 0)
-            Start_Pass_Judgement(-1);
-        if (p->f038 == 120.0f)
-            Drv_StartAction(7, 0, 1);
-        if (p->f038 >= 150.0f)
-            p->b18 = 1;
-        nlPopMatrix(1);
-        break;
-    }
-}
-
-void psgFrameState6(tagPASSENGER *p)
-{
-    NLpoint3 v1, v2, d;
-    float len;
-    int ang;
-
-    switch (p->substate) {
-    case 0:
-        p->b17 = 0;
-        p->b6 = 1;
-        nlPushMatrix(0);
-        nlSubVector3op(&d, &p->pos, &D_0c176e4c[0].pos);
-        nlUnitVector(&d);
-        ang = nlArcTan2(-d.x, -d.z);
-        p->f010 = GetAverageAngle(p->f010, ang, 0.85f);
-        nlRotateAY(p->f010 + 0x8000);
-        v1 = ROOT(p, 1);
-        v2 = ROOT(p, 0);
-        v1.y = v2.y = 0.0f;
-        nlSubVector(&v2, &v1);
-        nlCalcVector(&v2, &v1);
-        nlGetAverageVector(&v1, &d, 1.35f, 0.75f, &v2);
-        len = nlUnitVector(&v2);
-        if (len > 2.75f)
-            len = 2.75f;
-        nlScaleVector(&v2, &v2, len);
-        nlAddVector(&v2, &p->pos);
-        Psg_SetPosPtr(p, &v2);
-        nlGetPushedMatrix(0);
-        psgPutShadow(p);
-        if (p->b16)
-            psgPlayBlend(p, 1);
-        else {
-            psgUpdatePartTracks(p);
-            humanDraw(p->f034, p->chara, (int)p->f038, 1);
-            p->f038 += 1.0f;
-            if (p->f038 >= (float)(unsigned int)(*p->f034 - 2))
-                psgSetState(p, 0, 0, 0);
-        }
-        nlPopMatrix(1);
-        break;
-    case 1:
-        break;
-    }
-    psgPutMarker(p, 1);
-}
-
-void Psg_SetPosVal(tagPASSENGER *p, float x, float y, float z)
-{
-    NLpoint3 pos;
-
-    pos.x = x;
-    pos.y = y;
-    pos.z = z;
-    Psg_SetPosPtr(p, &pos);
-}
-
-void Psg_SetPosPtr(tagPASSENGER *p, NLpoint3 *pos)
-{
-    GROUND *g;
-
-    g = GetCollision2D(pos, 5.0f);
-    if (g->flag != -1) {
-        if (p->state == 2 || (p->state == 4 && p->substate == 2)) {
-            if (_builtin_fabsf(pos->y - g->pos.y) < 65.0f) {
-                p->pos = g->pos;
-                CalcShadow4Normal(&p->dir, &g->vec);
-            } else {
-                p->pos.x = pos->x;
-                p->pos.z = pos->z;
-            }
-        } else {
-            if (_builtin_fabsf(pos->y - g->pos.y) < 20.0f) {
-                p->pos = g->pos;
-                CalcShadow4Normal(&p->dir, &g->vec);
-            }
-        }
-    } else {
-        if (p->state == 2 || (p->state == 4 && p->substate == 2)) {
-            p->pos.x = pos->x;
-            p->pos.z = pos->z;
-        }
-    }
-}
-
-void Psg_SetPosPtrSet(tagPASSENGER *p, NLpoint3 *pos)
-{
-    GROUND *g;
-
-    g = GetCollision2D(pos, 5.0f);
-    if (g->flag != -1) {
-        p->pos = g->pos;
-        CalcShadow4Normal(&p->dir, &g->vec);
-    } else {
-        if (p->state == 2 || (p->state == 4 && p->substate == 2)) {
-            p->pos.x = pos->x;
-            p->pos.z = pos->z;
-        }
-    }
-}
-
-/* STAND-IN: Psg_SetMoveSpeed .. psgPutMarker */
-void standIn4(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2)
-}
-
-void standIn5(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9)
-}
-
-void psgFreeIpBuff(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3)
-}
-
-void psgPutShadow(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13)
-}
-
-void psgSeatMatrix(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8)
-}
-
-void psgFaceTaxi(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6)
-}
-
-void psgFaceBoyFriend(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1)
-}
-
-void psgPlayBlend(tagPASSENGER *p, int a)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6)
-}
-
-void psgStepBlend(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11)
-}
-
-float psgRunToPoint(tagPASSENGER *p, NLpoint3 *to)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1)
-    return to->x;
-}
-
-void psgUpdatePartTracks(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1)
-}
-
-void standIn6(tagPASSENGER *p)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3)
-}
-
-void psgPutMarker(tagPASSENGER *p, int on)
-{
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13) V(14) V(15)
-    V(0) V(1) V(2) V(3) V(4) V(5) V(6) V(7) V(8) V(9) V(10) V(11) V(12) V(13)
-}
-
-/* STAND-IN ends */
