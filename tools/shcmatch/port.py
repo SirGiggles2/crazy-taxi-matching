@@ -137,6 +137,9 @@ if diff and '-q' not in sys.argv:
     for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes():
         if tag != 'equal' and not (i1 == len(A) and tag == 'insert'):
             print('  %-28s ours %08X [%s] | sega %08X [%s]' % (where_f(START + 2 * i1), START + 2 * i1, lst(ours, i1, i2), START + 2 * j1, lst(far, j1, j2)))
+known = {l.split()[1] for l in open('symbols.txt') if len(l.split()) > 1}
+missing = sorted({n for n in re.findall(r'\bD_0c[0-9a-f]{6}\b', text) if n not in known})
+if missing: print('build.sh cannot link it yet: not in symbols.txt: %s (addunit.py adds them)' % ', '.join(missing))
 h = '/* @unit %08X-%08X' % (START, END)
 rest = [o for o in opts if o[0] == '+'] + ['+%ssym=%08X' % (k.lower(), v) if v != 0x0C000000 else '+%ssym=-' % k.lower() for k, v in secs.items()]
 if eq: rest.append('+abs=' + ','.join('%s=%08X' % i for i in eq.items()))

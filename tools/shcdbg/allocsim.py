@@ -8,6 +8,8 @@
 
 --register tries every group of up to five locals and parameters in seconds, without compiling. `register` adds 65,535 to each web of a local; one that
 has it already counts as without. A name in --want stands for all webs of that local.
+--order asks two other questions: which web, created earlier or later, gives the wanted registers (ties go by that order; a local is created where
+it is first used, so `q = sq = x` for `sq = x; q = sq` moves sq), and which one extra web does (one more local or constant, live nowhere else).
 
 A web is named by its number in the printed list (the order SHC made the webs in, close to the order of first use). t.c is cut the same way
 as for webs.py, with --func N for the N-th function (-1 = the last). KEEP the definitions of functions whose address yours takes: a prototype in their place
@@ -134,10 +136,14 @@ class Function:
     def profits(self, pri):
         return [p - (sum(pri[c] for c in self.clash[i]) + self.other[i]) // self.count[i] if self.count[i] else p for i, p in enumerate(pri)]
 
-    def colour(self, pri):
+    def colour(self, pri, order=None, extra=None):
+        """order: the webs in another order of creation. extra: (place, profit) of a web that is not there."""
         reg = [w['reg'] if k == 'fixed' else None for w, k in zip(self.web, self.kind)]
-        for i, _ in quicksort(list(enumerate(self.profits(pri)))):
-            if self.kind[i] == 'fixed':
+        profit = self.profits(pri)
+        items = [(i, profit[i]) for i in order or range(len(pri))]
+        if extra: items.insert(extra[0], (-1, extra[1]))
+        for i, _ in quicksort(items):
+            if i < 0 or self.kind[i] == 'fixed':
                 continue
             used = {reg[c] for c in self.clash[i] if not self.float[c]} - {0}
             pick = self.likes[i] if self.likes[i] and self.likes[i] not in used else None if self.kind[i] == 'stack' else next((r for r in range(5 if self.kind[i] == 'saved' else 1, 12) if r not in used), None)
@@ -179,6 +185,22 @@ def groups(f, wants, keep, most=5):
     for g in hits[:keep]: print('  ' + show(g))
 
 
+def moves(f, wants, keep):
+    """Which web to create earlier or later, or which extra web, gives the wanted registers."""
+    n, good = len(f.web), lambda reg: all(reg[a] == (reg[b] if same else b) for a, b, same in wants)
+    print('as it is: %s' % ('all wanted registers are there' if good(f.colour(f.pri)) else 'not yet'))
+    hits = []
+    for i in range(n):
+        rest = [x for x in range(n) if x != i]
+        at = [k for k in range(n) if k != i and good(f.colour(f.pri, rest[:k] + [i] + rest[k:]))]
+        if at: hits.append((min(abs(k - i) for k in at), i, at))
+    for _, i, at in sorted(hits)[:keep]: print('  create %s at place %s' % (f.show(i), ', '.join(map(str, at[:12])) + (' ...' if len(at) > 12 else '')))
+    if not hits: print('  no single move does it')
+    for profit in range(-9, 13):
+        at = [k for k in range(n + 1) if good(f.colour(f.pri, None, (k, profit)))]
+        if at: print('  one extra web of profit %d at place %s' % (profit, ', '.join(map(str, at[:12])) + (' ...' if len(at) > 12 else '')))
+
+
 def solve(f, wants, keep):
     base = f.colour(f.pri)
 
@@ -211,6 +233,7 @@ def main():
     p.add_argument('--flags', default='')
     p.add_argument('--want', action='append', default=[], metavar='WEB=REG|WEB')
     p.add_argument('--register', action='store_true', help='find the locals to declare register')
+    p.add_argument('--order', action='store_true', help='find the web to create earlier or later, or one extra web')
     p.add_argument('--top', type=int, default=20)
     a = p.parse_args()
     f = Function(a.file, a.flags, a.func)
@@ -218,16 +241,16 @@ def main():
     bad = [i for i, (x, y) in enumerate(zip(got, f.actual)) if x != y]
     print('%d webs; replay %s' % (len(f.web), 'exact' if not bad else 'WRONG on ' + ', '.join(f.show(i) for i in bad[:8])))
     if a.want:
-        if bad and not (a.register and len(bad) * 10 <= len(f.web)):
+        if bad and not ((a.register or a.order) and len(bad) * 10 <= len(f.web)):
             sys.exit('the replay must be exact before it can answer')
-        if bad: print('[NOTE] the replay is not exact: take the groups as hints and compile them')
+        if bad: print('[NOTE] the replay is not exact: take the answers as hints and compile them')
         wants = []
         for w in a.want:
             left, right = w.split('=')
             webs_ = [int(left)] if left.isdigit() else [i for i, x in enumerate(f.web) if x['name'].strip() == left]
             if not webs_: sys.exit('no web of ' + left)
             wants += [(i, NUMBER[right], False) if right in NUMBER else (i, int(right), True) for i in webs_]
-        return (groups if a.register else solve)(f, wants, a.top)
+        return (groups if a.register else moves if a.order else solve)(f, wants, a.top)
     print('  web profit priori  place      life  name')
     prof = f.profits(f.pri)
     for i in f.order:
