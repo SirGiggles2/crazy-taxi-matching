@@ -845,12 +845,15 @@ F 0c05270a 12 End_OverArea
 F 0c052716 40 Start_TimeUp
 F 0c05273e 28 End_TimeUp
 F 0c0527c8 332 Put_Time_Count
-F 0c05296c 540 Put_Here_We_Go
+F 0c05296c 114 Put_Here_We_Go
+F 0c0529de 118 hudPutHereWe
+F 0c052ab0 118 hudPutHereWe2
+F 0c052b26 98 hudPutGo
 F 0c052b88 38 Put_Default2_Sprite
 F 0c052c0c 50 Put_Default_Sprite
 F 0c052c3e 630 Put_Remain_Time
 F 0c052eb4 1102 Put_Remain_Time_Mode2
-F 0c053302 416 Put_Remain_Time_Gauge
+F 0c053302 170 Put_Remain_Time_Gauge
 F 0c0533ac 246 Put_Remain_Time_Flash
 F 0c0534c4 86 Put_Remain_Time_Frame
 F 0c05351a 58 Put_Remain_Time_Add
@@ -1920,7 +1923,6 @@ D 0c0cf69c 0 data_0c0cf69c
 D 0c0cf6a8 0 data_0c0cf6a8
 D 0c0cf70c 0 data_0c0cf70c
 D 0c0cf714 0 data_0c0cf714
-D 0c0cf754 0 data_0c0cf754
 D 0c0cf798 0 data_0c0cf798
 D 0c0cf82e 0 data_0c0cf82e
 D 0c0d1950 0 data_0c0d1950
