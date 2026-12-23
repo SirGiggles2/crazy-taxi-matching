@@ -630,9 +630,9 @@ static void Drv_StartSeated(int step)
     int *motion;
 
     if (psg->b8) {
+        motion = mot_0c8eaf88;
         TaxiDriver.trackL = D_0c0d1ec8;
         TaxiDriver.trackR = D_0c0d1ee0;
-        motion = mot_0c8eaf88;
     } else {
         motion = mot_0c8d2eec;
         TaxiDriver.trackL = D_0c0d1ec8;
@@ -814,10 +814,6 @@ static void Drv_StartGetOff(int step)
                     TaxiDriver.trackR = D_0c0d1ec8;
                     break;
                 case 0x0C9F33E4:
-                    motion = mot_0c8ea2f4;
-                    TaxiDriver.trackL = D_0c0d3950;
-                    TaxiDriver.trackR = D_0c0d3968;
-                    break;
                 default:
                     motion = mot_0c8ea2f4;
                     TaxiDriver.trackL = D_0c0d3950;
@@ -875,8 +871,10 @@ static void Drv_StartReady(int step)
     TRACK *trackR[4] = { D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8 };
     int no = TaxiDriver.chara - 1;
 
-    if (TaxiDriver.time <= 0 && step == 0) step = 1;
-    TaxiDriver.step = step;
+    if (TaxiDriver.time <= 0 && step == 0) {
+        step = 1;
+        TaxiDriver.step = step;
+    }
     switch (step) {
     case 0:
         TaxiDriver.trackL = D_0c0d3338;
@@ -1098,6 +1096,7 @@ float Drv_FacePsgFrame(PASSENGER *psg)
     VEC v;
     float side, front, ang, f;
     int a;
+    DRIVER *d = &TaxiDriver;
 
     nlSubVector3op(&v, &psg->pos, &TaxiDriver.pos);
     v.y = 0.0f;
@@ -1106,10 +1105,10 @@ float Drv_FacePsgFrame(PASSENGER *psg)
     front = nlInnerProduct(&D_0c2aa690, &v);
     a = nlArcTan2(_builtin_fabsf(side), front);
     ang = (float)a;
-    if (TaxiDriver.right) f = (float)(*TaxiDriver.motion - 1) * ang / 15045.0f;
-    else f = (float)(*TaxiDriver.motion - 1) * ang / 11686.0f;
+    if (d->right) f = (float)(*d->motion - 1) * ang / 15045.0f;
+    else f = (float)(*d->motion - 1) * ang / 11686.0f;
     if (f < 0.0f) f = 0.0f;
-    else if (f >= (float)*TaxiDriver.motion - 1.0f) f = (float)*TaxiDriver.motion - 2.0f;
+    else if (f >= (float)*d->motion - 1.0f) f = (float)*d->motion - 2.0f;
     return f;
 }
 
@@ -1128,8 +1127,6 @@ static void Drv_ExecSeated(void)
 static void Drv_ExecGetOff(void)
 {
     PASSENGER *psg = TaxiDriver.psg;
-    int *m;
-    float f;
 
     switch (TaxiDriver.step) {
     case 0:
@@ -1140,13 +1137,7 @@ static void Drv_ExecGetOff(void)
         drvUpdatePartTracks();
         FcvStoreBuffer(TaxiDriver.motion, TaxiDriver.frame, &TaxiDriver.buf);
         TaxiDriver.frame += 1.0f;
-        m = TaxiDriver.motion;
-        f = TaxiDriver.frame;
-        if (f < (float)(*m - 1)) {
-            if (m != mot_0c8d1824 && m != mot_0c8d2488) break;
-            if (f < 60.0f) break;
-        }
-        {
+        if (TaxiDriver.frame >= (float)(*TaxiDriver.motion - 1) || ((TaxiDriver.motion == mot_0c8d1824 || TaxiDriver.motion == mot_0c8d2488) && TaxiDriver.frame >= 60.0f)) {
             switch ((int)psg->motion) {
             case 0x0C956FCC: case 0x0C95A230: case 0x0C95D7C4: case 0x0C960308:
             case 0x0C962F0C: case 0x0C9659C0: case 0x0C9684A4: case 0x0C96B138:
@@ -1449,7 +1440,7 @@ void Drv_Put(void)
         nlTranslate(0.0f, 3.5f, -3.26f);
         turn = (int)(TaxiDriver.frame * 65535.0f / 60.0f);
         if (TaxiDriver.motion == mot_0c1358ec || TaxiDriver.motion == mot_0c137900 || TaxiDriver.motion == mot_0c1390c4)
-            ang = 0x8000 - turn;
+            ang = -turn + 0x8000;
         else if (TaxiDriver.motion == mot_0c13a828) ang = turn - 0x8000;
         else if (TaxiDriver.motion == mot_0c13c10c) ang = 0x8000;
         nlRotateAX(ang);
