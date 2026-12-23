@@ -206,8 +206,6 @@ extern int mot_0c8e8e0c[];
 extern int mot_0c8e96a0[];
 extern int mot_0c8ea2f4[];
 extern int mot_0c8eaf88[];
-extern int mot_0c9891b0[];
-extern int mot_0c98b054[];
 extern TRACK D_0c0d1ec8[];
 extern TRACK D_0c0d1ee0[];
 extern TRACK D_0c0d3338[];
@@ -463,8 +461,8 @@ static void Drv_StartGetOn(int step)
     int midLen3[8] = { 59, 53, 61, 54, 54, 55, 57, 56 };
     int nearLen3[8] = { 95, 93, 62, 97, 99, 97, 49, 94 };
     int sideLen3[8] = { 59, 53, 61, 54, 54, 55, 57, 56 };
-    PASSENGER *psg = TaxiDriver.psg;
     int right = TaxiDriver.right;
+    PASSENGER *psg = TaxiDriver.psg;
     VEC v;
     float dist, front, side;
     int **mot, *len, *motion;
@@ -532,7 +530,7 @@ static void Drv_StartGetOn(int step)
         }
         }
         if (front > 0.0f) {
-            if (side > 0.92387950f) {
+            if (side > 0.9238795325f) {
                 motion = mot[0];
                 TaxiDriver.trackL = trackL[0];
                 TaxiDriver.trackR = trackR[4];
@@ -547,7 +545,7 @@ static void Drv_StartGetOn(int step)
                 TaxiDriver.trackL = trackL[2];
                 TaxiDriver.trackR = trackR[2];
                 TaxiDriver.time = len[2];
-            } else if (side > -0.92387950f) {
+            } else if (side > -0.9238795325f) {
                 motion = mot[3];
                 TaxiDriver.trackL = trackL[3];
                 TaxiDriver.trackR = trackR[3];
@@ -559,7 +557,7 @@ static void Drv_StartGetOn(int step)
                 TaxiDriver.time = len[4];
             }
         } else {
-            if (side > 0.92387950f) {
+            if (side > 0.9238795325f) {
                 motion = mot[0];
                 TaxiDriver.trackL = trackL[0];
                 TaxiDriver.trackR = trackR[0];
@@ -574,7 +572,7 @@ static void Drv_StartGetOn(int step)
                 TaxiDriver.trackL = trackL[6];
                 TaxiDriver.trackR = trackR[6];
                 TaxiDriver.time = len[6];
-            } else if (side > -0.92387950f) {
+            } else if (side > -0.9238795325f) {
                 motion = mot[5];
                 TaxiDriver.trackL = trackL[5];
                 TaxiDriver.trackR = trackR[5];
@@ -783,14 +781,17 @@ static void Drv_StartGetOff(int step)
                 TaxiDriver.trackR = payL2[rnd];
                 break;
             case 2:
-                if (D_0c2ab7e0[1] == mot_0c9891b0) {
+                switch ((int)D_0c2ab7e0[1]) {
+                case 0x0C9891B0:
                     motion = mot_0c8a8c6c;
                     TaxiDriver.trackL = D_0c0d1ec8;
                     TaxiDriver.trackR = D_0c0d1ec8;
-                } else {
+                    break;
+                default:
                     motion = mot_0c8e77e4;
                     TaxiDriver.trackL = D_0c0d1ec8;
                     TaxiDriver.trackR = D_0c0d3a28;
+                    break;
                 }
                 break;
             }
@@ -828,14 +829,17 @@ static void Drv_StartGetOff(int step)
                 TaxiDriver.trackR = payR2[rnd];
                 break;
             case 2:
-                if (D_0c2ab7e0[1] == mot_0c98b054) {
+                switch ((int)D_0c2ab7e0[1]) {
+                case 0x0C98B054:
                     motion = mot_0c8a9a10;
                     TaxiDriver.trackL = D_0c0d1ec8;
                     TaxiDriver.trackR = D_0c0d1ec8;
-                } else {
+                    break;
+                default:
                     motion = mot_0c8e82f8;
                     TaxiDriver.trackL = D_0c0d1ec8;
                     TaxiDriver.trackR = D_0c0d3a40;
+                    break;
                 }
                 break;
             }
@@ -1360,18 +1364,20 @@ int Drv_CheckSideClear(PASSENGER *psg, VEC *dir)
     else right = 0;
     if (right == 1) {
         c = GetCollision2D(&a, 0.0f);
-        if (c->hit != -1) {
+        if (c->hit == -1) right = !right;
+        else {
             nlScaleVector(&ray, &D_0c2aa678, 20.0f);
             c = GetCollisionFirst(&a, &ray, 0.0f);
             if (c->hit != -1) right = !right;
-        } else right = !right;
+        }
     } else {
         c = GetCollision2D(&b, 0.0f);
-        if (c->hit != -1) {
+        if (c->hit == -1) right = !right;
+        else {
             nlScaleVector(&ray, &D_0c2aa678, -20.0f);
             c = GetCollisionFirst(&b, &ray, 0.0f);
-            if (c->hit != -1) right = !right;
-        } else right = !right;
+            if (c->hit != -1) ;     /* tested, but nothing is done with it */
+        }
     }
     nlPopMatrix(1);
     return right;
@@ -1401,7 +1407,7 @@ void Drv_Put(void)
         { 4.36f, 0.0f, -1.012f }, { 4.36f, 0.0f, -0.122f }, { 4.36f, 0.0f, -1.672f }, { 4.36f, 1.21f, 0.728f }
     };
     VEC v;                      /* not used */
-    int ang, turn;
+    int ang;
 
     D_0c2aa69c[5] = D_0c2aa69c[4];
     D_0c2aa69c[4] = D_0c2aa69c[3];
@@ -1438,10 +1444,9 @@ void Drv_Put(void)
     nlGetTranslate(&TaxiDriver.pos);
     if (TaxiDriver.bike) {
         nlTranslate(0.0f, 3.5f, -3.26f);
-        turn = (int)(TaxiDriver.frame * 65535.0f / 60.0f);
         if (TaxiDriver.motion == mot_0c1358ec || TaxiDriver.motion == mot_0c137900 || TaxiDriver.motion == mot_0c1390c4)
-            ang = -turn + 0x8000;
-        else if (TaxiDriver.motion == mot_0c13a828) ang = turn - 0x8000;
+            ang = -(int)(TaxiDriver.frame * 65535.0f / 60.0f) + 0x8000;
+        else if (TaxiDriver.motion == mot_0c13a828) ang = (int)(TaxiDriver.frame * 65535.0f / 60.0f) - 0x8000;
         else if (TaxiDriver.motion == mot_0c13c10c) ang = 0x8000;
         nlRotateAX(ang);
         nlObjPutUseViewMatrix(D_0c3bffe0);
