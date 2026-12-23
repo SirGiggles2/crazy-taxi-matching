@@ -105,6 +105,9 @@ before that date came from the r03 model and can be wrong: ask again. `--func` t
 Webs are created block by block in order of first use, so `q = sq = x;` instead of `sq = x; q = sq;` moves sq behind the next loop (CT1 pfPutc; seen in one
 function only).
 
+**"Create local X at place 0 to 2" (`--order`): turn X into a temp the compiler makes itself.** ShallWeHaveSomeRelaxation: `int no = 0;` and `D[no].x` at each
+use instead of `CAR *car = D;` went 264 -> 44, because the address is then created before the locals. Stack slots with equal use counts come out in reverse colour order.
+
 SHC lists constants by value modulo 128 and addresses by their symbol number in the function, and ties go by that order. So one local more or less can swap the
 registers of two constants (CT1 goiToolCourseMap: 5.0 and 2.0 as float locals set before the loop, 5.0 first, 10 -> 0).
 
