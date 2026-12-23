@@ -6,11 +6,14 @@ That code is under the MIT license. The copyright line and the full license text
 What we changed: only the functions whose bytes are the same in Crazy Taxi are kept, the others are declared, and names we already had were put in. A row with two files is those two files joined into one.
 No inline assembly was copied.
 
+In `g2_dma_system_init_0c15eedc.c` one RAM address written as a number was changed to Crazy Taxi's (`0x0c8d3b84` to `0x0c2f67d8`).
+
 | Address | Original file |
 |---|---|
 | `0C14F73C-0C14F838` | [`src/sdk/adx/adx_subsystem_lifecycle.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/adx_subsystem_lifecycle.c) |
 | `0C14F838-0C14FA44` | [`src/sdk/adx/adx_input_start.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/adx_input_start.c) |
 | `0C150504-0C151234` | [`src/sdk/adx/adxf_disc_file_system.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/adxf_disc_file_system.c) |
+| `0C15EEDC-0C15F0B4` | [`src/sdk/shinobi/g2_dma_system_init.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/shinobi/g2_dma_system_init.c) |
 | `0C16669C-0C166C7C` | [`src/sdk/adx/sofdec_adx_stream_reader.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/sofdec_adx_stream_reader.c) |
 | `0C169868-0C169898` | [`src/sdk/adx/sj_split_chunk.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/sj_split_chunk.c) |
 | `0C16C0B0-0C16C138` | [`src/sdk/shinobi/sdk_g2_completion.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/shinobi/sdk_g2_completion.c) |

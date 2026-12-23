@@ -9,6 +9,8 @@ No inline assembly was copied.
 Files with more changes, because Crazy Taxi has another version of the library:
 
 - `nl_texture_manager_0c072b10.c`: the texture load asks a callback for other data first, and there is one new function that sets this callback.
+- `nl_text_printer_0c0754a0.c`: the unused number printing functions are gone, `dbg_text_set_z` and `dbg_text_set_tile_clip` are new, the depth is a variable, and `dbg_set_cursor_cell` adds the screen position and handles a turned screen.
+- `nl_project_viewport_0c078760.c`: only the first four functions.
 
 The `libc_*` units are built with `-pic=1`.
 
@@ -16,6 +18,7 @@ The `libc_*` units are built with `-pic=1`.
 |---|---|
 | `0C072B10-0C0731F4` | [`src/lib/sdk/nl_texture_manager.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_texture_manager.c) |
 | `0C073200-0C07345C` | [`src/lib/sdk/nl_palette.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_palette.c) |
+| `0C0754A0-0C075ACC` | [`src/lib/naomi/nl_text_printer.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_text_printer.c) |
 | `0C075AD0-0C075BB4` | [`src/lib/sdk/nl_fog.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_fog.c) |
 | `0C0761E0-0C07621C` | [`src/lib/naomi/nl_calc_points.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_calc_points.c) |
 | `0C076240-0C076328` | [`src/lib/naomi/nl_matrix_copy.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_matrix_copy.c) |
@@ -24,6 +27,7 @@ The `libc_*` units are built with `-pic=1`.
 | `0C0773F0-0C077430` | [`src/lib/naomi/nl_rotate_axis.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_rotate_axis.c) |
 | `0C077490-0C077574` | [`src/lib/naomi/nl_rotate_axe.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_rotate_axe.c) |
 | `0C077E40-0C07875C` | [`src/lib/naomi/nl_perspective.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_perspective.c) |
+| `0C078760-0C078A88` | [`src/lib/sdk/nl_project_viewport.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_project_viewport.c) |
 | `0C080C34-0C080C48` | [`src/lib/libc/libc_strcpy.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/libc/libc_strcpy.c) |
 | `0C080CA0-0C080D78` | [`src/lib/sdk/nl_material_bits.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_material_bits.c) |
 | `0C0875A4-0C0875F4` | [`src/lib/libc/libc_acosf.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/libc/libc_acosf.c) |

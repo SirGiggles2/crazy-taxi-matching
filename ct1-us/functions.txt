@@ -1419,6 +1419,7 @@ F 0c075850 344 nlPuts
 F 0c0759b0 136 nlLocate
 F 0c075a40 6 nlPrintColor
 F 0c075a50 60 nlPrintf
+D 0c075acc 0 data_0c075acc
 F 0c075ad0 38 nlFogTableOff
 F 0c075b00 58 nlFogTableColor
 F 0c075b40 8 njSetRenderWidth
@@ -1555,6 +1556,7 @@ F 0c078760 422 nlPerspective_L_0c079730
 F 0c078910 126 nlProjectScreen
 F 0c078990 32 nlProjectScreen3D
 F 0c0789b0 108 nlMakeProjConvMat
+D 0c078a88 0 data_0c078a88
 F 0c078a90 170 nlSetWindowSize
 F 0c078b3a 246 US_0c078b3a
 F 0c078c30 118 nlScreenPoint
