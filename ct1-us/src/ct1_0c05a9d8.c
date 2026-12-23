@@ -1,8 +1,8 @@
 /* Partial, not a build unit yet: 0C05A9D8-0C05C308, options -macsave=1 -extra=a=400 -round=zero +r01. */
-typedef struct { int n[5]; } DIGITS;
-/* Partial, not a build unit yet: 0C05A9D8-0C05C308, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Crazy Taxi 1 US 0C05A9D8-0C05C308: run one Crazy Box game: the game's own step, jump distance, Ready/Go, EXCELLENT and fault signs,
- * Crazy Jump, Crazy Bowling and its pins, and the end check. The part from Put_Pin_Count on was drafted from consolesplayingconsoles/crazy-taxi-decomp (European release). */
+ * Crazy Jump, Crazy Bowling and its pins, and the end check. The part from Put_Pin_Count on was drafted from consolesplayingconsoles/crazy-taxi-decomp (European release).
+ * Everything is written; only Put_JumpDistance is not exact yet. Put_ReadySetGo to Put_Go are linked from ct1_0c05accc.c and
+ * Put_Pin_Count to Check_DCmini_End from ct1_0c05b9ec.c: drop those two files when this one links. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
@@ -250,7 +250,7 @@ void Put_Ready(void)
 
     alpha = D_0c2a6da8.alpha;
     D_0c2a6da8.alpha = D_0c2a6f50;
-    nlObjPutSetFadeColor(1.0f, 0.643137f, 0.160784f);
+    nlObjPutSetFadeColor(1.0f, 0.64313722f, 0.16078431f);
     HomingPosX(0.1f, 0.0f, &D_0c2a6f40);
     D_0c2a6f40 = (float)(int)D_0c2a6f40;
     D_0c2a6da8.w = 1.0f;
@@ -277,7 +277,7 @@ void Put_Go(void)
     D_0c2a6da8.alpha = D_0c2a6f50;
     D_0c2a6da8.h = D_0c2a6da8.w;
     D_0c2a6f48 = (D_0c2a6f48 + 1) % 30;
-    nlObjPutSetFadeColor(0.996078f, 0.286274f, 0.0f);
+    nlObjPutSetFadeColor(0.99607843f, 0.28627452f, 0.0f);
     D_0c2a6da8.turn = 0;
     if (D_0c2a6da8.alpha > 0.0f) D_0c2a6da8.alpha -= 0.02f;
     nd_SprPut(&D_0c2a6da8, 99, D_0c2a6f44, 240.0f);
@@ -503,12 +503,13 @@ void Exec_Crazy_Jump(void)
 
 void Exec_DCmini_Game4(void)
 {
-    nlObjPutSetFadeColor(0.0f, 1.0f, 1.0f);
-    D_0c2a6da8.w = 1.0f;
-    D_0c2a6da8.h = 1.0f;
+    float zero = 0.0f;
+
+    nlObjPutSetFadeColor(zero, 1.0f, 1.0f);
+    D_0c2a6da8.h = D_0c2a6da8.w = 1.0f;
     nd_SprPut(&D_0c2a6da8, 81, 483.0f, 55.0f);
     nd_SprPut(&D_0c2a6da8, 85, 509.0f, 55.0f);
-    nlObjPutSetFadeColor(0.0f, 0.3f, 1.0f);
+    nlObjPutSetFadeColor(zero, 0.3f, 1.0f);
     nd_SprPut(&D_0c2a6da8, 536, 458.0f, 67.0f);
     nd_SprPut(&D_0c2a6da8, 533, 559.0f, 60.0f);
     nd_SprPut(&D_0c2a6da8, 534, 595.0f, 60.0f);
