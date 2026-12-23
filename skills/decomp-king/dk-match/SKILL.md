@@ -79,6 +79,11 @@ are getting closer. codediff does not check constants or addresses: the build do
 
 **codediff 0 is not a match.** Wrong constants, pool order and missing empty functions do not show. Link it, then run `whatdiffers.py`. It can also list
 identical pairs when two pools sit in different places (CT1 getRootDistance shows 8, every instruction equal).
+Before you call a function done, run `python3 tools/shcmatch/port.py <game folder> <file.c>` too: it found an inverted branch, a wrong branch target and two swapped
+instructions in the CT2 train file, all at codediff 0 (2026-12-22).
+
+**One function blocks a finished file?** If the exact functions before it end on a clean pool boundary, link them as their own `@unit` and keep the rest as a partial
+file. That gave 1,436 bytes of the CT1 name entry screen. Score both halves again: some functions of the second half can get worse, a sign that Sega had one file.
 
 **After a big change, test the small choices again** (store order, declaration order): what failed before can be right now.
 
@@ -117,7 +122,8 @@ overran because they counted a batch as one try. Round 3: three of four overran 
 after a change of tool. **The count never restarts.**)
 
 **Down to a few words? Let a script try the combinations:** `python3 -W ignore tools/shcmatch/wordsearch.py ct1|ct2 <template.c> <function> -s 60 -o best.c`
-(repo root). Copy the C file and mark 2 to 8 wordings at each place near the difference, `{{i++||i = i + 1}}`. One minute gives about 1,000 tries and costs no
+(repo root). Copy the C file and mark 2 to 8 wordings at each place near the difference, `{{i++||i = i + 1}}`. If a wording holds C's own `||`,
+put `|||` between all wordings of that place. One minute gives about 1,000 tries and costs no
 AI tokens; log a run as one ledger line with the number of tries in `idea`. It solved CT2 InitEffect in a second after 33 tries by hand. For swapped registers
 run `webs.py` first and offer wordings that change the rank. Stop when two one-minute runs bring nothing (2026-12-22).
 

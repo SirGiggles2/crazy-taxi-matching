@@ -230,8 +230,21 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - `for (i = 0; i <= 255; i++) tab[i] = len;` gives a stepped pointer with `cmp/hi` (FUN_0c048ff8, first try, 2026-12-22).
 - **`i = i + 1` instead of `i++` in the `for`**: same instructions, but the counter ranks higher (5 -> 7) and wins the better register or
   stack slot (FUN_0c049f58, 5 -> 0; better on 3 other functions, 2026-12-22). `++i` and `i += 1` do nothing.
+  **Choose per loop**: changing every loop of a function can fix one tie and break another. CT1 cableControlExec needed `j = j + 1` in the first of its
+  two `j` loops only (6 -> 0); all of them together gave 18. The same goes for a pointer step, `p = p + 1` (carListShiftBack 22 -> 8).
+- **Where the loop variables are first set counts**: all in the `for` header with the global read twice, `for (n = count, i = head, s = &tbl[head]; ...)`
+  (ExecSpark 209 -> 0 together with `goto next`), all before it (entryCarPut 8 -> 0), or split (carListShiftBack 8 -> 0). Try the three. 2026-12-22.
+- `goto next` to a label at the end of a `for` body stops SHC moving loop constants out of the loop (SetObjFly 81 -> 67, 2026-12-22).
 
 ## Locals and registers [scope]
+
+- **A call result set inside the test**, `if ((len = nlLength(a, b)) < limit)`, lives shorter than one set in its own statement and breaks a tie
+  (ExecSetObject 18 -> 0; as its own statement 3). 2026-12-22.
+- **`limit = n > limit ? n : limit;` instead of `if (n > limit) limit = n;`** (pcarTurnSelect 24 -> 0; with `max` in a local, carBalanceRoll 8 -> 0). 2026-12-22.
+- `if (a) { if (b) { ... } }` instead of `if (a && b)` lets the scratch registers carry on (carBalanceRoll 25 -> 8). 2026-12-22.
+- A row pointer set before the other pointer, `float *box = D[i];` then `box[1]` (carBoxVertexInit 89 -> 0; 10 when set after). 2026-12-22.
+- How zero stores are chained decides the order of r12 to r14: try one statement plus a chain, and two chains (ExecNameEntryScroll 30 -> 0,
+  gameState14 46 -> 0). 2026-12-22.
 
 - **Right instructions, swapped registers or stack slots: ask the compiler first.** `python3 -I tools/shcdbg/webs.py one.c --flip i o` prints
   every variable's priority and the smallest change that swaps the two (`docs/findings/shc-webs.md`, SHC 5.1r03). It replaced about 1,500
@@ -421,6 +434,8 @@ Each line was scored on the function named; the number is instructions that diff
 - `switch (x) { case 2: A(); break; default: B(); }` instead of nested `if` moves the r2/r3 rotation (req_load 16 to 0).
 - A pointer local for a global (`TRI *t = &D;`) keeps the address in r14 through many calls (PutGridPoly 313 to 195).
 - Constants: with `-round=zero` write the plain decimal (`0.8f`, `0.995f`). For two pi write `6.28318531f`; `6.283185f` is one bit low.
+- The order of a constant product counts too: km/h is `x * 0.01666667f * 0.2777778f`, the other way round is one bit off. codediff does not see it, only the
+  link does (pcarDrive, 2026-12-22).
 - A pool that lands in the middle of a function is often a size error of 2 bytes in the function BEFORE it (Set_Balloon 56 to 0).
 - **`continue` in a `for` body keeps the loop's first test** (`bra test; mov #0,rN` at the entry) even when both sides are constants; an `if`
   around the body lets SHC drop it (ExecEndRoll 156 to pool words only, linked MATCH).
