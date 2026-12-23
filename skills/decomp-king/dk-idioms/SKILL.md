@@ -325,6 +325,19 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - `if (half) d = a * h * 0.5f; else d = a * h;` written out: pfSize 15 -> 0, pfPutSEGALogo 28 -> 0. `if (!(z > 0.0f)) return;`: pfSetZ 10 -> 0.
   `*((p = header) + 2) &= x; *(p + 2) |= y;`: pfSetFont 24 -> 0. A hardware header as `int[8]`, not a struct: pfSetFilterMode 8 -> 0.
 - **The CT2 twin may have other constants:** the far distance is 1000000.0f in CT1 and FLT_MAX in CT2. codediff sees no difference, `port.py` does.
+- **`for` with `continue` puts the loop's constants in the wrong block? Write `while` with `i++;` at the end and `i++; continue;` in the early path.**
+  putCourseCity 63 -> 10, putCourseSpline 315 -> 12 (there together with nested `if` for `&&`).
+- `do { nlPopMatrix(1); return; } while (0);` in ONE of two equal arms keeps SHC from joining the arms before it picks registers: PutCourse_Sky 6 -> 0.
+- Ranges that all return: no `else` between them. PutCourse_CheckPiece 270 -> 14. Float parameters before the ints there: 376 -> 270.
+- `if ((sec = f(...)) == -1) return;` swaps two stack slots (putCourseSpline 12 -> 4); `int i = 0;` as an initialiser at the right place among the
+  locals: 4 -> 0.
+- Linked list insert as one chained store, `tail[kind] = tail[kind]->next = p;`: ChangeColliObj 20 -> 0. `if ((p = alloc()) == 0) { return 0; } else { ...; return 1; }`:
+  SetColliObj 50 -> 0. A shape table as `float [n][4]` walked by a `float *`, not a struct: colliBoxShapeInit 36 -> 0.
+- **Float parameter first:** `HomingAngle1(float rate, int goal, int *ang)` 44 -> 28; `t` as second parameter, SklSfPlay 3 -> 0.
+- A callee outside your unit that Sega loads again at every call: take its address from an `extern int` object. SklPlay alone 545 -> 62. A plain extern keeps it in a register.
+  In the real file the callee sits more than 4 KB away in the same source, so leave the stand-in out of a unit.
+- Model addresses as scalar externs used with `&`, one per model, not an array: SklPlay 907 -> 288. One-case `switch` for `kind == 35`: 142 -> 62.
+- Matrix cells through an int cast, `*(float *)((int)&D + n)`: sklRotate 10 -> 0. Locals in the order sx, sy, sz, cx, cy, cz: 50 -> 10.
 - **Put neighbouring drafts into one file before you tune them.** getNearLineIndex 12 -> 0, getNearCoursePoint 8 -> 0, getRootDistance 8 -> 0 with no other change.
 - **Drop pointer locals to global arrays:** `D[0].on` written at each use took goiToolLight 35 -> 0, `D[1].push & a ... D[1].push & b` took goiToolCourseMap 22 -> 10.
 - `if ((l = p->next[side]) == 0)` in one expression: getNearLinkedLine 4 -> 0. No `break` after the last case: getNearCoursePoint 12 -> 8. CT1 0C049612 and
@@ -577,6 +590,25 @@ Each line was scored on the function named (instructions that differ, before and
   first one falls through into the second (Exec_Fog).
 - **A function in the listing's next file is called with `jsr`, one in the same file with `bsr`.** Take the unit's end from that (Chat_Init is not in the
   Act_Init file).
+
+## CT1 lessons, 2026-12-23, fourth batch [ct1-round11]
+The number is instructions that differ in codediff.py, before and after. All are in linked, byte-equal files.
+- **A repeated float constant gets a name before the loop.** `d = 1.0f / 6.0f;` in front of the loop, used four times, sets the load order and the float
+  registers of all the hoisted constants (Put_GameOver2 8 to 0).
+- **A parameter of the other signedness keeps the argument in its own saved register.** `unsigned int color` passed to a prototype that takes `int`
+  (or the other way round) gave Sega's `mov r10,r4` in the `jsr` slot (ExecFogChange 8 to 0). Same signedness builds the value straight in r4.
+- **Read a pair of floats through `float *box` and `box[2]`, `box[3]`.** SHC then shares one address register (`mov r5,r7; add #8,r7`). A struct with fields
+  gives `mov #8,r0; fmov @(r0,r5)` instead (52 to 0).
+- `x.a /= x.b;` keeps r0 for the offset and puts the other address in r1; `x.a = x.a / x.b;` does not.
+- `a[i] = b[i] = 0;` as one chain fixes the order of two zero stores and the compare after them.
+- An extern array with its real size (`BODY x[21]`) makes the index 16 bits wide (`muls.w` and `exts.w`); with no size you get `mul.l`.
+- An `if`/`else if` ladder on the global itself, no local and no `switch`, gives `mov r0,r4` in the delay slot (hudScaleRankPanel 27 to 0).
+- `D = (D + 1) % 120; if (D < 60)` as two statements gives Sega's `mov r0,r3`. An assignment inside the `if`, or a temp, does not.
+- **A score of 0 can still be 4 words wrong: the pool order.** Floats declared before a pointer in a prototype (`f(x, y, size, model, ang)`) change only the
+  order of the literal pool. The linked build sees it, codediff.py does not. Look here first when only pool words differ.
+- **Check the function table when one function scores oddly.** ExecFogChange was hidden: `Exec_Fog` falls through into it (`lds.l @r15+,pr`, then new pushes),
+  so functions.txt had them as one. Split the row, then score.
+- Write the whole file that `bsr` ties together. Most of the twelve functions of 0C0561F8 matched at the first try that way.
 
 ## CT1 lessons, 2026-12-23, third batch [ct1-round10]
 The number is instructions that differ in codediff.py, before and after. All but navi_GetRouteTbl are in linked, byte-equal files.

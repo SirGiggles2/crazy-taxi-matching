@@ -718,7 +718,10 @@ F 0c04c630 122 search
 F 0c04c6aa 74 Reflection
 F 0c04c6f4 172 General_Key_Control
 F 0c04c7a4 56 PutCourse_Init
-F 0c04c7dc 2614 PutCourse
+F 0c04c7dc 64 PutCourse
+F 0c04c84c 1178 putCourseSpline
+F 0c04ccf8 772 putCourseCity
+F 0c04d01c 502 putCourseGame
 F 0c04d27c 136 PutCourse_Sky
 F 0c04d304 104 findSplineSection
 F 0c04d36c 138 getPieceWindow
