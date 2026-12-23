@@ -676,6 +676,32 @@ class Queue(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "do not own"):
             self.talk(client, ask(0), lambda: None)
 
+    def test_client_takes_back_an_abandoned_request(self):
+        self.run_queue()
+        client = self.client()
+
+        def crash(polls):
+            def step():
+                polls.append(1)
+                if len(polls) == 2:
+                    raise KeyboardInterrupt
+            return step
+
+        def abandon(request):
+            with patch("time.sleep", side_effect=lambda s: (setattr(self.hub, "now", self.hub.now + s), self.run_queue())), \
+                 patch("time.monotonic", side_effect=lambda: self.hub.now), redirect_stderr(io.StringIO()):
+                client.abandon(request)
+        # Never sent: the file goes away. Sent: it may still be granted, so wait and release it.
+        team_client.write(client.home / "request-x.json", dict(data=dict(ask(1), actor=1), created=self.hub.now))
+        abandon(ask(1))
+        self.assertFalse(list(client.home.glob("request-*.json")))
+        with self.assertRaises(KeyboardInterrupt):
+            self.talk(client, ask(0), crash([]))
+        self.assertFalse(self.hub.board()["leases"])
+        abandon(ask(0))
+        self.assertFalse(self.hub.board()["leases"])
+        self.assertEqual([h["worker"] for h in self.hub.board()["history"]], ["w0"])
+
     def test_client_mailbox_recovery(self):
         self.run_queue()
         client = self.client()

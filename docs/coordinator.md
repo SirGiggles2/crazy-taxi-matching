@@ -55,10 +55,13 @@ python3 -I tools/shcmatch/team.py pause jake-01        # finish the current rang
   after its name. An agent that must ask before every edit cannot work alone. This runs an AI with your account
   on your machine and can cost money, so watch the first job.
 * Each job gets a clean copy of the repository in `~/.local/state/crazy-taxi/workers/NAME/jobs`. A finished job
-  leaves `work.patch`, the agent's log and its result. A failed job keeps the whole copy.
-  Old job folders are never deleted for you.
+  leaves `work.patch`, the agent's log and its result. Files that git ignores are not in the patch. A failed job, or
+  one with work that a patch cannot hold, keeps the whole copy. Old job folders are never deleted for you.
+* Each job builds the game from the start, which took about three minutes in the first live run.
+* The agent does not see `GH_TOKEN`, but it runs as you and can use your saved GitHub sign-in.
 * The loop stops the agent and everything it started when the claim is lost, when nobody confirmed a check-in and the
-  hour is nearly over, or at `--max-minutes`. Any failure ends the loop, so a broken setup cannot use up the queue.
+  hour is nearly over, at `--max-minutes`, on Ctrl-C, or when the terminal closes. Start it with `nohup` to keep it
+  running after that. Any failed job ends the loop, so a broken setup cannot use up the queue.
 * Give each loop on a machine its own name. The compiler folder is separate for each name.
 * The agent writes `{"summary": "..."}` or `{"summary": "...", "pr": 31}` to the file in `TEAM_RESULT`. The loop
   submits or releases for it. `next` does not offer a range again for a day after a release with a summary.

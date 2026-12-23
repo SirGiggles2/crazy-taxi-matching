@@ -3,6 +3,7 @@ import contextlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import time
 import uuid
@@ -119,7 +120,8 @@ class Client:
         if req["op"] in ("next", "claim") and self.board()["paused"]:
             return dict(status="wait", reason="paused")
         write(self.home / f"request-{req['id']}.json", dict(data=req, created=time.time()))
-        print("Request sent. Waiting for the coordinator.", file=sys.stderr, flush=True)
+        with contextlib.suppress(OSError):   # the terminal may be gone
+            print("Request sent. Waiting for the coordinator.", file=sys.stderr, flush=True)
         end = time.monotonic() + WAIT
         while time.monotonic() < end:
             time.sleep(POLL)
@@ -130,6 +132,31 @@ class Client:
             if answer:
                 return self.accept(answer["result"], board)
         raise ValueError("No answer. You do not own anything new. Run status before retrying.")
+
+    def abandon(self, request, wait=90):
+        """We stopped waiting for a grant. Take the request back, or release what it was given."""
+        def ours(item):
+            return item["run"] == request["run"] and item["worker"] == request["worker"]
+        sent = []
+        with locked(self.home / "lock"):
+            for path in self.home.glob("request-*.json"):
+                record = read(path)
+                if ours(record["data"]):
+                    if record.get("sent"):
+                        sent.append(ident(record["data"]))
+                    else:
+                        path.unlink()
+        end = time.monotonic() + (wait if sent else 1)
+        while time.monotonic() < end:
+            with contextlib.suppress(ValueError, OSError, subprocess.SubprocessError):
+                board = self.api.snapshot()
+                lease = next((x for x in board["leases"].values() if x["actor"] == self.actor and ours(x)), None)
+                if lease:
+                    return self.send(dict(op="release", version=lease["version"], worker=lease["worker"],
+                                          run=lease["run"]))
+                if not sent or all(x in board["replies"] for x in sent):
+                    return
+            time.sleep(POLL if sent else 1)
 
     @staticmethod
     def accept(result, board):

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline tests of the worker loop with real processes, a throwaway git repo and a fake coordinator."""
+import contextlib
 from contextlib import redirect_stdout
 import io
 import json
@@ -16,6 +17,7 @@ import uuid
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import team
 import team_worker as worker
 from team_client import Refused
 
@@ -56,6 +58,9 @@ class Coordinator:
         return dict(history=[dict(game="ct1", start=START + 8, end=START + 32, reason="Tried a union"),
                              dict(game="ct2", start=START, end=START + 32, reason="Other game")])
 
+    def abandon(self, req):
+        self.log.append(("abandon", None))
+
     def ops(self):
         return [op for op, _ in self.log]
 
@@ -79,7 +84,7 @@ class Loop(unittest.TestCase):
         git("commit", "-q", "-m", "base")
         self.base = git("rev-parse", "HEAD")
         git("commit", "-q", "--allow-empty", "-m", "main moved on")
-        for name, value in dict(HOME=self.root / "home", UPSTREAM=up.as_uri(), POLL=0.02).items():
+        for name, value in dict(HOME=self.root / "home", UPSTREAM=up.as_uri(), POLL=0.02, GRACE=0.3).items():
             mock = patch.object(worker, name, value)
             mock.start()
             self.addCleanup(mock.stop)
@@ -144,6 +149,77 @@ class Loop(unittest.TestCase):
             finally:
                 self.assertEqual(hub.ops(), ["next", "renew"])   # never release what is not ours
         self.assertFalse(self.alive("pid"))
+
+    def test_child_in_its_own_session_is_stopped(self):
+        for end in ("time.sleep(60)", DONE % 'dict(summary="x")'):
+            code = self.child.replace("import signal,time;", "import os,signal,time;").replace(
+                '"])', '"], start_new_session=True)') % 0 + end
+            with patch.object(worker, "GRACE", 0.3), contextlib.suppress(ValueError):
+                self.go(code, minutes=0.02 if "sleep(60)" in end else 5)
+            self.assertFalse(self.alive("pid"))
+
+    def test_impatient_stop_still_kills_everything(self):
+        for sig in (signal.SIGHUP, signal.SIGINT):
+            timers = [threading.Timer(t, os.kill, (os.getpid(), sig)) for t in (1, 1.2, 1.4)]
+            for t in timers:
+                t.start()
+            hub = Coordinator(self.base)
+            with patch.object(worker, "GRACE", 1), self.assertRaises(KeyboardInterrupt):
+                self.go(self.child % 60, 1, hub)
+            self.assertEqual(hub.ops(), ["next", "release"])
+            self.assertFalse(self.alive("pid"))
+
+    def test_lost_terminal_does_not_stop_the_clean_up(self):
+        with patch("builtins.print", side_effect=BrokenPipeError):
+            hub = self.go(DONE % 'dict(summary="x")')
+        self.assertEqual(hub.ops(), ["next", "release"])
+
+    def test_no_handover_after_a_lost_claim(self):
+        lease = worker.Lease(dict(worker="w", run="r", version="v"), worker.clock(), Coordinator(self.base).send)
+        lease.lost = "Expired"
+        for data in (dict(summary="x"), dict(summary="x", pr=1)):
+            with self.assertRaisesRegex(ValueError, "Claim lost"):
+                worker.hand_over(lease, data)
+
+    def test_full_disk_gives_the_range_back(self):
+        hub = Coordinator(self.base)
+        with patch.object(worker, "save", side_effect=OSError("No space")), self.assertRaisesRegex(OSError, "No space"):
+            self.go("", 1, hub)
+        self.assertEqual(hub.ops(), ["next", "release"])
+
+    def test_unanswered_next_is_taken_back_and_retried(self):
+        now = [0]
+        hub = Coordinator(self.base, next=[ValueError("No answer")] * 9)
+        with patch.object(worker, "clock", lambda: now[0]), \
+             patch.object(worker.time, "sleep", lambda s: now.__setitem__(0, now[0] + 30)), \
+             self.assertRaisesRegex(ValueError, "No answer"):
+            self.go("", minutes=600, hub=hub)
+        self.assertEqual(hub.ops(), ["next", "abandon"] * 6)
+        hub = Coordinator(self.base, next=[KeyboardInterrupt()])
+        with self.assertRaises(KeyboardInterrupt):
+            self.go("", hub=hub)
+        self.assertEqual(hub.ops(), ["next", "abandon"])
+
+    def test_work_a_patch_cannot_hold_is_kept(self):
+        git = 'import subprocess\ng = lambda *a: subprocess.check_call(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *a])\n'
+        write = 'Path("ct1-us/new.c").write_text("work")\n'
+        for code, kept in ((write + 'g("add", "."); g("commit", "-qm", "x"); g("checkout", "-q", "HEAD~1")\n', True),
+                           ('g("init", "-q", "inner"); Path("inner/a").write_text("work")\n'
+                            'g("-C", "inner", "add", "."); g("-C", "inner", "commit", "-qm", "x")\n', True),
+                           (write + 'g("checkout", "-qb", "mine"); g("add", "."); g("commit", "-qm", "x")\n', False)):
+            with self.subTest(code=code):
+                before = set(self.root.rglob("worktree/ct1-us"))
+                self.go(git + code + DONE % 'dict(summary="x")')
+                self.assertEqual(len(set(self.root.rglob("worktree/ct1-us")) - before), kept, self.out)
+        self.assertTrue(any(b"new.c" in p.read_bytes() for p in self.root.rglob("work.patch")))
+
+    def test_own_diff_tool_does_not_empty_the_patch(self):
+        home = self.root / "person"
+        home.mkdir()
+        (home / ".gitconfig").write_text("[diff]\n\texternal = /bin/true\n[color]\n\tdiff = always\n")
+        with patch.dict(os.environ, HOME=str(home)):
+            self.go('Path("ct1-us/new.c").write_text("work")\n' + DONE % 'dict(summary="x")')
+        self.assertIn(b"\n+work", next(self.root.rglob("work.patch")).read_bytes())
 
     def test_leftover_child_is_stopped(self):
         self.go(self.child % 0 + DONE % 'dict(summary="x")')
@@ -229,6 +305,13 @@ class Loop(unittest.TestCase):
         for command in ([], ["no-such-program"]):
             with self.assertRaisesRegex(ValueError, "program"):
                 worker.run("w1", "ct1", 1, 1, command, None)
+
+    def test_command_line(self):
+        line = "team.py run jake-01 --game ct1 --max-jobs 5 --max-minutes 240 -- agent.sh claude -p --game x -- y"
+        with patch.object(sys, "argv", line.split()), patch.object(team, "queue", return_value=True), \
+             patch.object(team, "Client"), patch.object(team, "GitHub"), patch.object(worker, "run") as run:
+            team.main()
+        self.assertEqual(run.call_args.args[:5], ("jake-01", "ct1", 5, 240, "agent.sh claude -p --game x -- y".split()))
 
     def test_agent_script(self):
         script = Path(worker.__file__).with_name("agent.sh")

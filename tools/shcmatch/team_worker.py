@@ -31,6 +31,24 @@ def clock():
     return time.clock_gettime(time.CLOCK_BOOTTIME)
 
 
+def say(text):
+    """Print, unless the terminal is gone. A closed window must not stop the clean-up."""
+    with contextlib.suppress(OSError, ValueError):
+        print(text, flush=True)
+
+
+class Signals:
+    """While an agent runs, a stop request is only noted, so nothing can interrupt the clean-up."""
+    quiet = asked = False
+
+    @classmethod
+    def handle(cls, *_):
+        if cls.quiet:
+            cls.asked = True
+        else:
+            raise KeyboardInterrupt
+
+
 def save(path, value):
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(value, indent=2, sort_keys=True) + "\n", encoding="utf8")
@@ -51,14 +69,20 @@ def checkout(cache, tree, base):
     if not cache.exists():
         git("init", "-q", "--bare", cache)
     git("-C", cache, "worktree", "prune")
-    git("-C", cache, "fetch", "-q", "--no-tags", "--depth=1", UPSTREAM, base)
+    git("-C", cache, "fetch", "-q", "--no-tags", UPSTREAM, base)
     git("-C", cache, "worktree", "add", "-q", "--detach", tree, base)
 
 
 def pack(cache, tree, base, patch):
     """Save every change as one patch, then remove the copy. Ignored files hold game data and go too."""
-    git("add", "-A", cwd=tree)
-    patch.write_bytes(git("diff", "--cached", "--binary", base, cwd=tree))
+    git("-c", "core.excludesFile=/dev/null", "add", "-A", cwd=tree)
+    patch.write_bytes(git("diff", "--cached", "--binary", "--no-ext-diff", "--no-textconv", "--no-color",
+                          base, cwd=tree))
+    if any(line.startswith(b"160000") for line in git("ls-files", "-s", cwd=tree).splitlines()):
+        raise ValueError("it holds another git repository.")
+    seen = git("reflog", "show", "--format=%H", "HEAD", cwd=tree).decode().split()
+    if git("rev-list", "-1", *seen, "--not", "HEAD", "--branches", cwd=tree):
+        raise ValueError("it has commits that are on no branch.")
     git("-C", cache, "worktree", "remove", "--force", tree)
 
 
@@ -84,7 +108,7 @@ class Lease:
         except Refused as e:
             self.lost = str(e)
         except Exception as e:   # no answer, or no network. The old end time still counts.
-            print(f"Check-in failed, trying again: {e}", flush=True)
+            say(f"Check-in failed, trying again: {e}")
             self.due = clock() + RETRY
         finally:
             self.busy = False
@@ -101,23 +125,47 @@ class Lease:
         return ""
 
 
-def stop_group(proc):
+def family(mark):
+    """Every live process that inherited this job's own TEAM_RESULT, whatever group it moved to."""
+    found = []
+    for path in Path("/proc").glob("[0-9]*/environ"):
+        with contextlib.suppress(OSError):
+            if mark in path.read_bytes().split(b"\0"):
+                found.append(int(path.parent.name))
+    return found
+
+
+def stop_all(proc, mark):
     """End the agent and everything it started."""
-    for sig in (signal.SIGTERM, signal.SIGKILL):
-        with contextlib.suppress(ProcessLookupError):
-            os.killpg(proc.pid, sig)
-        with contextlib.suppress(subprocess.TimeoutExpired):
-            proc.wait(GRACE)
-    # The leader can be gone while a child still runs. SIGKILL above covered the whole group.
+    for sig, wait in ((signal.SIGTERM, GRACE), (signal.SIGKILL, 10)):
+        end = clock() + wait
+        while True:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(proc.pid, sig)
+            left = family(mark)
+            for pid in left:
+                with contextlib.suppress(ProcessLookupError):
+                    os.kill(pid, sig)
+            if proc.poll() is not None and not left:
+                return
+            if clock() >= end:
+                break
+            time.sleep(0.05 if sig == signal.SIGKILL else 0.2)
+    say(f"Could not stop every process of the agent: {family(mark)}")
 
 
 def supervise(command, tree, env, lease, deadline, log):
     """Run the agent. Returns only if it finished by itself with status zero."""
-    with log.open("ab") as out:
-        proc = subprocess.Popen(command, cwd=tree, env=env, stdin=subprocess.DEVNULL,
-                                stdout=out, stderr=out, start_new_session=True)
+    mark = b"TEAM_RESULT=" + os.fsencode(env["TEAM_RESULT"])
+    Signals.asked, Signals.quiet = False, True
+    try:
+        with log.open("ab") as out:
+            proc = subprocess.Popen(command, cwd=tree, env=env, stdin=subprocess.DEVNULL,
+                                    stdout=out, stderr=out, start_new_session=True)
         try:
             while proc.poll() is None:
+                if Signals.asked:
+                    raise KeyboardInterrupt
                 why = lease.tick() or ("Time is up." if clock() >= deadline else "")
                 if why:
                     raise ValueError(why)
@@ -125,7 +173,11 @@ def supervise(command, tree, env, lease, deadline, log):
             if proc.returncode:
                 raise ValueError(f"The agent exited with status {proc.returncode}. See {log}")
         finally:
-            stop_group(proc)
+            stop_all(proc, mark)
+    finally:
+        Signals.quiet = False
+    if Signals.asked:
+        raise KeyboardInterrupt
 
 
 def outcome(path):
@@ -156,13 +208,16 @@ def facts(tree, item, board):
 
 def hand_over(lease, data):
     """Submit a PR or give the range back. An unanswered submit is never followed by a release."""
+    why = lease.tick()
+    if why:
+        raise ValueError(why)
     if "pr" not in data:
         return lease.request("release", summary=data["summary"])["status"]
     for _ in range(SUBMIT_TRIES):
         answer = lease.request("submit", pr=data["pr"])
         if answer["status"] == "submitted":
             return "submitted"
-        print(answer.get("reason", "Waiting"), flush=True)
+        say(answer.get("reason", "Waiting"))
         end = clock() + SUBMIT_WAIT
         while clock() < end:
             why = lease.tick()
@@ -176,28 +231,28 @@ def job(command, home, lease, deadline, client):
     """One assignment from checkout to handover. Files stay in `folder` whatever happens."""
     item = lease.item
     folder = home / "jobs" / (time.strftime("%Y%m%d-%H%M%S-") + item["version"])
-    folder.mkdir(parents=True)
     tree, cache, state = folder / "worktree", home / "base.git", dict(lease=item, status="working")
-    save(folder / "checkpoint.json", state)
-    print(f"{item['game'].upper()} {item['start']:08X}-{item['end']:08X}. Files: {folder}", flush=True)
+    say(f"{item['game'].upper()} {item['start']:08X}-{item['end']:08X}. Files: {folder}")
     env = {k: v for k, v in os.environ.items() if k in KEEP_ENV or k.startswith("TAXI_")}
     env.update(SHCWORK=str(home / "shc"), TEAM_INPUT=str(folder / "input.json"),
                TEAM_RESULT=str(folder / "result.json"))
     try:
+        folder.mkdir(parents=True)
+        save(folder / "checkpoint.json", state)
         checkout(cache, tree, item["base"])
         save(folder / "input.json", facts(tree, item, client.board()))
         supervise(command, tree, env, lease, deadline, folder / "agent.log")
         data = outcome(folder / "result.json")
     except BaseException as e:
         state.update(status="stopped", why=str(e) or type(e).__name__)
-        save(folder / "checkpoint.json", state)
         if not lease.lost and clock() < lease.ends - MARGIN:
             try:
                 lease.request("release")
                 state["status"] = "stopped and released"
-                save(folder / "checkpoint.json", state)
             except Exception as problem:
-                print(f"Release not confirmed: {problem}. It ends by itself within the hour.", flush=True)
+                say(f"Release not confirmed: {problem}. It ends by itself within the hour.")
+        with contextlib.suppress(OSError):
+            save(folder / "checkpoint.json", state)
         raise
     state.update(data, status="handing over")
     save(folder / "checkpoint.json", state)
@@ -205,9 +260,9 @@ def job(command, home, lease, deadline, client):
     save(folder / "checkpoint.json", state)
     try:
         pack(cache, tree, item["base"], folder / "work.patch")
-    except (OSError, subprocess.SubprocessError) as e:
-        print(f"Kept the full copy in {tree}: {e}", flush=True)
-    print(f"{state['status']}: {data['summary']}", flush=True)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        say(f"Kept the full copy in {tree}: {e}")
+    say(f"{state['status']}: {data['summary']}")
 
 
 def pause_file(worker):
@@ -221,7 +276,7 @@ def pause(worker):
     if not path.parent.is_dir():
         raise ValueError(f"No worker loop named {worker} ran on this machine.")
     path.touch()
-    print(f"{worker} finishes its current range, then stops.")
+    say(f"{worker} finishes its current range, then stops.")
 
 
 @contextlib.contextmanager
@@ -247,26 +302,41 @@ def run(worker, game, jobs, minutes, command, client):
     (home / "shc").mkdir(parents=True, exist_ok=True, mode=0o700)
     deadline = clock() + minutes * 60
 
-    def interrupt(*_):
-        raise KeyboardInterrupt
-    before = signal.signal(signal.SIGTERM, interrupt)
+    Signals.quiet = Signals.asked = False
+    before = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)}
+    for s, old in before.items():
+        if old != signal.SIG_IGN:      # nohup asks us to ignore a closing terminal
+            signal.signal(s, Signals.handle)
     try:
         with only_one(home):
             pause_file(worker).unlink(missing_ok=True)
-            done, nap = 0, 60
+            done, nap, silent = 0, 60, 0
             while done < jobs and clock() < deadline and not pause_file(worker).exists():
                 asked = clock()
-                answer = client.send(dict(op="next", worker=worker, run=uuid.uuid4().hex, game=game))
+                request = dict(op="next", worker=worker, run=uuid.uuid4().hex, game=game)
+                try:
+                    answer = client.send(request)
+                    silent = 0
+                except Refused:
+                    raise
+                except BaseException as e:
+                    say("No answer. Making sure no range stays reserved for us.")
+                    client.abandon(request)
+                    silent += 1
+                    if silent > 5 or not isinstance(e, Exception):
+                        raise
+                    answer = dict(status="wait", reason=str(e))
                 if answer["status"] == "granted":
                     job(command, home, Lease(answer["lease"], asked, client.send), deadline, client)
                     done, nap = done + 1, 60
                     continue
-                print(f"Nothing to do: {answer.get('reason')}. Asking again in {nap} seconds.", flush=True)
+                say(f"Nothing to do: {answer.get('reason')}. Asking again in {nap} seconds.")
                 until = min(clock() + nap, deadline)
                 while clock() < until and not pause_file(worker).exists():
                     time.sleep(POLL)
                 nap = min(nap * 2, 900)
-            print(f"Finished. {done} ranges handled.", flush=True)
+            say(f"Finished. {done} ranges handled.")
             return 0
     finally:
-        signal.signal(signal.SIGTERM, before)
+        for s, old in before.items():
+            signal.signal(s, old)

@@ -351,19 +351,23 @@ def main():
             p.add_argument("pr", type=int)
         if name == "release":
             p.add_argument("--summary", default="", help="what you tried and the next idea")
-    p = commands.add_parser("run", help="keep a local agent working on one range after another")
+    p = commands.add_parser("run", help="keep a local agent working on one range after another",
+                            usage="team.py run WORKER [options] -- PROGRAM [arguments]")
     p.add_argument("worker")
     p.add_argument("--game", choices=["both", "ct1", "ct2"], default="both")
     p.add_argument("--max-jobs", type=int, default=5)
     p.add_argument("--max-minutes", type=int, default=240)
-    p.add_argument("program", nargs=argparse.REMAINDER, help="-- program [arguments]")
     p = commands.add_parser("pause", help="stop a local loop after its current range")
     p.add_argument("worker")
     for name in ("free", "check", "claim", "verify"):
         commands.choices[name].add_argument(
             "--reviewed", type=int, action="append", default=[], metavar="PR",
             help="you read this unclear PR yourself and it does not overlap")
-    a = parser.parse_args()
+    words, program = sys.argv[1:], []
+    if words[:1] == ["run"] and "--" in words:   # everything after -- belongs to the agent
+        cut = words.index("--")
+        words, program = words[:cut], words[cut + 1:]
+    a = parser.parse_args(words)
     if a.cmd == "learn":
         learn(a.term)
         if a.live:
@@ -378,7 +382,7 @@ def main():
         if not on:
             raise ValueError("The queue is off, so there is nothing to hand out.")
         return team_worker.run(a.worker, a.game, a.max_jobs, a.max_minutes,
-                               a.program[a.program[:1] == ["--"]:], Client(GitHub(limit=10**6)))
+                               program, Client(GitHub(limit=10**6)))
     if a.cmd in ("next", "status", "renew", "submit", "release"):
         if not on:
             raise ValueError("The queue is off. Use claim and verify instead.")
