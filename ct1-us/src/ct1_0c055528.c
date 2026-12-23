@@ -309,19 +309,21 @@ void Put_Pass_Time(void)
                 D_0c2a6438 = 6;
                 return;
             }
-            if (D_0c2a6438 != 3) return;
+            if (D_0c2a6438 == 3) {
             if (D_0c2a6464 != 0) return;
-            if (D_0c2a6468 != 0) return;
-            if (D_0c2a646c != 0) return;
-            if (D_0c2a6470 != 0) return;
-            if (D_0c2a6474 != 0) return;
-            if (D_0c2a6478 != 0) return;
-            if (D_0c2a647c != 0) return;
-            if (D_0c2a6480 != 0) return;
+            else if (D_0c2a6468 == 0) {} else return;
+            if (D_0c2a646c == 0) {} else return;
+            if (D_0c2a6470 == 0) {} else return;
+            if (D_0c2a6474 == 0) {} else return;
+            if (D_0c2a6478 == 0) {} else return;
+            if (D_0c2a647c == 0) {} else return;
+            if (D_0c2a6480 == 0) {
             {
                 D_0c2a6438 = 4;
                 D_0c2a64ec = 0;
                 D_0c2a64e8 = 0;
+            }
+            } else return;
             }
         }
         return;

@@ -64,15 +64,14 @@ def main():
     a = a.parse_args()
     random.seed(a.seed)
     text = open(a.template, encoding='latin1').read()
-    partial = re.match(r'/\* Partial, not a build unit yet: (\w+-\w+), options ((?:[-+][\w=,]+ ?)*)', text)
-    if partial: text = '/* @unit %s %s */' % partial.groups() + text[text.index('\n'):]     # so fcmp.py takes its options
-    elif not text.startswith('/* @unit '): print('[WARN] no @unit or Partial line: compiled with the default options')
+    if codediff.with_options(text) is None: print('[WARN] no @unit or Partial line: compiled with the default options')
+    text = codediff.with_options(text) or text
     parts, names, alts = parse(text)
     size = {k: len(v[0]) for k, v in alts.items()}
     if not size: sys.exit('[ERROR] no {{...||...}} in ' + a.template)
     tree = os.path.join(ROOT, a.game + '-us')
     work = tempfile.mkdtemp(prefix='ws_', dir=tree + '/src')       # fcmp.py takes only paths below the game folder
-    seen, lock, local, number = {}, threading.Lock(), threading.local(), itertools.count()
+    seen, failed, lock, local, number = {}, [], threading.Lock(), threading.local(), itertools.count()
 
     def score(choice):
         text = fill(parts, names, alts, choice)
@@ -86,6 +85,7 @@ def main():
             r = subprocess.run([sys.executable, 'tools/fcmp.py', os.path.relpath(path, tree), a.function, '--score', '-v'], cwd=tree, env=env,
                                capture_output=True, text=True, errors='replace', timeout=30)
             words = halfwords(r.stdout)
+            if words is None: failed[:] = (r.stdout + r.stderr).strip().splitlines()[-3:]
         except subprocess.TimeoutExpired:
             words = None
         if words is None: s = (9999, 0)
@@ -107,7 +107,7 @@ def main():
     try:
         best = (score(start), start)
         print('start', best[0], 'combinations', total, flush=True)
-        if best[0][0] == 9999: sys.exit('[ERROR] the first wording does not compile or %s is not in it' % a.function)
+        if best[0][0] == 9999: sys.exit('[ERROR] the first wording does not compile or %s is not in it\n%s' % (a.function, '\n'.join(failed)))
         pool, small = [best], total <= a.s * 10
         todo = [dict(zip(size, c)) for c in itertools.product(*map(range, size.values()))] if small else \
                [dict(start, **{k: i}) for k, n in size.items() for i in range(1, n)]

@@ -6,7 +6,8 @@ This follows the branches on both sides, drops the pools, and compares instructi
 Prints `CODE <function> <n>` (instructions not in common) and the places that differ; -q leaves the places out.
 0 means the instructions agree. It does NOT check constants, addresses or pool order: only the linked build proves a match.
 A function with a jump table, or one whose size in functions.txt is wrong, is marked: do not trust its number.
-It compiles through fcmp.py, with the options of the file's @unit line, in build/codediff.
+It compiles through fcmp.py, in build/codediff, with the options of the file's @unit line or of its
+`/* Partial, not a build unit yet: <start>-<end>, options <options>. */` line.
 """
 import difflib, os, re, subprocess, sys
 
@@ -16,9 +17,32 @@ import core
 import shdis
 
 
+def with_options(text):
+    """The text with a Partial line 1 turned into the @unit line fcmp.py reads its options from; None when line 1 is neither."""
+    m = re.match(r'/\* Partial, not a build unit yet: (\w+-\w+), options ((?:[-+][\w=,]+ ?)*)', text)
+    if m:
+        return '/* @unit %s %s */' % m.groups() + text[text.index('\n'):]
+    return text if re.match(r'\s*/\*\s*@unit ', text) else None
+
+
 def listing(game, src, want):
     """{function: (our words, Sega's words) or None when fcmp.py finds no difference at all}"""
     root = os.path.join(REPO, game + '-us')
+    text = open(src, encoding='latin1').read()
+    fixed = with_options(text)
+    if fixed is None:
+        print('[WARN] no @unit or Partial line: compiled with the default options', file=sys.stderr)
+    elif fixed != text:
+        src = os.path.join(os.path.dirname(os.path.abspath(src)), 'zz_codediff_%d.c' % os.getpid())
+        open(src, 'w', encoding='latin1', newline='\n').write(fixed)
+    try:
+        return scores(root, src, want)
+    finally:
+        if fixed not in (None, text):
+            os.remove(src)
+
+
+def scores(root, src, want):
     p = subprocess.run(['python3', 'tools/fcmp.py', os.path.relpath(src, root), *want, '--score', '-v'], cwd=root, capture_output=True, text=True,
                        errors='replace', env=dict(os.environ, FCMP_DIR=os.environ.get('CODEDIFF_DIR', 'build/codediff')))
     out, fn = {}, None
