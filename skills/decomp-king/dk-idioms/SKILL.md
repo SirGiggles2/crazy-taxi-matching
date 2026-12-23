@@ -505,6 +505,10 @@ Each line was scored on the function named; the number is instructions that diff
 - `switch (x) { case 2: A(); break; default: B(); }` instead of nested `if` moves the r2/r3 rotation (req_load 16 to 0).
 - **Only r2/r3 swapped in a sum or load from a table? Try the extern as a plain scalar.** `extern int mot;` with `x += (float)mot` takes r3 before r2,
   `extern int mot[];` with `(float)*mot` takes r2 before r3 (psgEnterState4 12 to 0, linked MATCH). Tables of addresses then hold `&mot`.
+- **Last branch the wrong way round (ours `bf` + `bra`, Sega `bt` + `bra`)?** `if (a || b) break; else x = 0;` with the `else` kept. Two ifs give the other
+  branch, and without the `else` the second load takes r1 instead of r3 (carRumble 2 to 0, linked MATCH, after 1,000 forms without that `else`).
+- One local fewer can fix three registers at once: float steps such as `model = model + 1` as their own statement, `char` read into an int in its own statement
+  before a call (`int v = (char)(...)`, init_CarSound 24 to 0).
 - `default:` written first in a `switch` moves the same rotation, but also in the comparisons in front of it (12 to 4, not the answer there).
 - A pointer local for a global (`TRI *t = &D;`) keeps the address in r14 through many calls (PutGridPoly 313 to 195).
 - Constants: with `-round=zero` write the plain decimal (`0.8f`, `0.995f`). For two pi write `6.28318531f`; `6.283185f` is one bit low.

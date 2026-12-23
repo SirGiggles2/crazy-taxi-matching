@@ -1,4 +1,4 @@
-/* Partial, not a build unit yet: 0C0200E4-0C020A10, options +r01 -round=zero -extra=a=400 -macsave=1. */
+/* @unit 0C0200E4-0C020A10 +r01 -round=zero -extra=a=400 -macsave=1 */
 /* Crazy Taxi 1 US 0C0200E4-0C020A10: draw the player's car, its rumble, and the start of its sound */
 
 typedef struct { float x, y, z; } VEC;
@@ -269,7 +269,7 @@ void carRumble(CAR *car)
         }
         break;
     case 4:
-        if (wheel != 0) {
+if (wheel != 0) {
             v = pad->steer;
             if (v > 125) {
                 if (v < 131) {
@@ -277,11 +277,10 @@ void carRumble(CAR *car)
                 }
             }
         } else {
-            /* open: Sega ends this test with bt to the store and bra to the exit, we get bf and bra */
-            if (pad->b1b != 0) break;
-            if (pad->b1c == 0) {
+            if (pad->b1b || pad->b1c)       /* `break` and `else`: two ifs, or no else, turn the last branch round */
+                break;
+            else
                 car->state = 0;
-            }
         }
         break;
     case 1:
