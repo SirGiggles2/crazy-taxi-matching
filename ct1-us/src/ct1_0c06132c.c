@@ -1,7 +1,8 @@
 /* Partial, not a build unit yet: 0C06132C-0C0636A0, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Constant data 0C0D3B54-0C0D40D8. The original is one source file with ct1_0c061088.c and ct1_0c0636a0.c: Drv_ExecHorn and
  * Drv_ExecBikePedal are exact only when Drv_StartAction is defined in the same file (10 and 4 without). Join the three to link.
- * All 38 score 0. */
+ * All 38 score 0. In the joined link (@data 0C0D3AD8-0C0D40D8) 2 halfwords are still off, 0C063312 and 0C063316: the first two loads
+ * of drvJolt, D_0c2aa720 and D_0c2aa678, change places. */
 /* The driver: one entry (Drv_Start*) and one exec function (Drv_Exec*) for each action, then drawing, the jolt of the
  * upper body, and the path the car will take. Actions 0-9 are the car's, 10-18 the bike's. */
 
@@ -1333,7 +1334,7 @@ void Drv_ExecBlend(void)
 void Drv_Put(void)
 {
     VEC seat[12] = {
-        { 4.36f, 0.0f, -1.012f }, { 4.36f, 0.0f, -0.122f }, { 4.36f, 0.0f, -1.672f }, { 4.36f, 1.21f, 0.728f }
+        { 4.36f, 0.0f, -1.012f }, { 4.36f, 0.0f, -0.12199998f }, { 4.36f, 0.0f, -1.672f }, { 4.36f, 1.21f, 0.72800005f }
     };
     VEC v;                      /* not used */
     int ang;
@@ -1399,9 +1400,9 @@ void drvJolt(void)
     float d, k, k2, damp, t;
     int a;
 
-    d1->x = nlInnerProduct(D_0c2aa720, &D_0c2aa678);
-    d1->y = nlInnerProduct(D_0c2aa720, &D_0c2aa684);
-    d1->z = nlInnerProduct(D_0c2aa720, &D_0c2aa690);
+    d1->x = nlInnerProduct(&D_0c2aa720[0], &D_0c2aa678);
+    d1->y = nlInnerProduct(&D_0c2aa720[0], &D_0c2aa684);
+    d1->z = nlInnerProduct(&D_0c2aa720[0], &D_0c2aa690);
     d1->x = d1->x * 0.25f;
     d1->y *= 0.5f;
     d1->z *= 0.5f;
