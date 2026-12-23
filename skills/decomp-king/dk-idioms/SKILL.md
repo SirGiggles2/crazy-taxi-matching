@@ -182,6 +182,7 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - Separate `case 1: x = 4; break; case 2: x = 4; break;` hoists `mov #4,r6` across `_bfxlu`; fallthrough `case 1: case 2:` does not (CT1 `camGetOffSelect`, 2026-12-22).
 - `return (a && b) || ...;` allocates `r3,r2` per range and emits `rts; mov #0,r0` before `mov #1,r0` (CT1 `pedIsSpecialModel` 32 -> 0, 2026-12-22).
 - `if (x == 0) goto ok; if (x != 1) return; ok:` flips the next call target from `r3` to `r2` (CT1 `pedInit` 12 -> 0, 2026-12-22).
+- Nested `if (a) { if (b) { ... return; } }` keeps `mov.l r1,@(r0,r14); bra; nop` out of the delay slot (CT1 `carBalanceRoll`, 2026-12-22).
 ## Arithmetic and constants [arith] [float-lit]
 
 - A CT1 constant a few units below the decimal value can be a product cut off by `-round=zero`: 3D968729 is `0.735f * 0.1f`, not `0.0735f` (2026-12-22).
@@ -214,6 +215,9 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - `nlGetAverageVector(a, b, wa, wb, dst)` (float weights before `dst`) matches delay-slot scheduling across callers (CT1 `0C06381C`, 2026-12-22).
 - **Unprototyped callee `int CheckClipping();`** reproduces retail's mixed `float` (`fr4`) and `unsigned short` (`r5` `extu.w`) call sites in the same file (CT1 `crowdSpawn`, 2026-12-22).
 - One `float d1 = 300.0f;` local plus literal `300.0f` reproduces `fmov.s @r0,fr6; fmov fr6,fr7` (CT1 `pedDraw` 41 -> 20, 2026-12-22).
+- `float *p = D[i];` (2D `float[][4]` row pointer) hoists `p+1..p+3` into `r9/r12/r13` instead of indexed `@(r0,rN)` (CT1 `carBoxVertexInit`, 2026-12-22).
+- `void *lightL[8]` indexed as `lightL[lod * 4 + l]` emits one `shll2` for `lod` instead of two (CT1 `putCarModel`, 2026-12-22).
+- `0.0001f * 0.0001f` gives `0x322BCC76` under `-round=zero` (CT1 `carBalanceRoll`, 2026-12-22).
 ## Loops [loop]
 
 - **Two arrays cleared in one loop**: index both, `for (i = 0; i < 4; i++) a[i] = b[i] = 0;`. A pointer local for one of them loaded the two addresses in the
@@ -234,6 +238,7 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - `for (i = 0; i <= 255; i++) tab[i] = len;` gives a stepped pointer with `cmp/hi` (FUN_0c048ff8, first try, 2026-12-22).
 - **`i = i + 1` instead of `i++` in the `for`**: same instructions, but the counter ranks higher (5 -> 7) and wins the better register or
   stack slot (FUN_0c049f58, 5 -> 0; better on 3 other functions, 2026-12-22). `++i` and `i += 1` do nothing.
+- **`p = p + 1`** raises loop-pointer `priori` above globals (`entryCarPut`, `carListShiftBack`); `i = 0; for (p = ...; i < N; i++, p = p + 1)` matches both preheader scheduling and pool order (CT1 `carListShiftBack`, 2026-12-22).
   **Choose per loop**: changing every loop of a function can fix one tie and break another. CT1 cableControlExec needed `j = j + 1` in the first of its
   two `j` loops only (6 -> 0); all of them together gave 18. The same goes for a pointer step, `p = p + 1` (carListShiftBack 22 -> 8).
 - **Where the loop variables are first set counts**: all in the `for` header with the global read twice, `for (n = count, i = head, s = &tbl[head]; ...)`
@@ -264,6 +269,8 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 
 - A block-scoped temporary can stay in a register where a function-scoped one spills (ct2-us AGENTS).
 - **Block-scoped struct locals inside `switch` cases** (`case N: { NLpoint3 eye, tgt; ... } break;`): SHC reuses the exact same stack offsets across disjoint cases, but distinct per-block symbols stop `shcmdl` from tail-merging calls across cases before regalloc — preserving full callee `priori` (CT1 `camGetOffShot1` r8/r9 swap and `camGetOffShot3` regalloc + 16B merge, 2026-12-22).
+- `extern struct { CAR *p; } D;` with `D.p->grid == 56 || D.p->grid == 65` gives Sega's `mov.l @r3,r4; mov.l r4,@(4,r15)` dead spill (CT1 `putTrainModel`, 2026-12-22).
+- `int t0 = (int)(x); unsigned int t = t0;` adds 1 zero-cost web to break a `profit=-6` quicksort tie (CT1 `carBalanceRoll`, 2026-12-22).
 - Local declaration order does not change stack slots; if/else order does (ct2-us AGENTS). **Not so for float locals**: their order changed the
   score and which value stays in a register (nlPerspective_L 52 -> 66, nlPerspectiveX 243 -> 254, 2026-12-22).
 - **Two struct locals: the last one declared gets the lowest stack address** (three exec functions of CT2 0C043278, 2026-12-22).
