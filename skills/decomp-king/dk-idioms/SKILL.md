@@ -318,6 +318,11 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   where `if ((err = f()) != 23)` stayed at 4. `if (op == 1)` in place of a one-case `switch`: BupProgressCallback 4 -> 0.
 - Two zero bytes after a string where one is enough: the source has an explicit `\0`, as in `"OK\0"`.
 - Many tiny "functions" in a row that each load one address can be the arms of one `switch` (the error texts of the save file: 45 rows of `functions.txt`, two real functions).
+- **Put neighbouring drafts into one file before you tune them.** getNearLineIndex 12 -> 0, getNearCoursePoint 8 -> 0, getRootDistance 8 -> 0 with no other change.
+- **Drop pointer locals to global arrays:** `D[0].on` written at each use took goiToolLight 35 -> 0, `D[1].push & a ... D[1].push & b` took goiToolCourseMap 22 -> 10.
+- `if ((l = p->next[side]) == 0)` in one expression: getNearLinkedLine 4 -> 0. No `break` after the last case: getNearCoursePoint 12 -> 8. CT1 0C049612 and
+  0C048E4A, 2026-12-23.
+- `fill.py` says "cannot reach" and the unit starts 2 bytes past a longword: try `+align-long-pools` on line 1.
 - **Try the types of shared globals on every function of the file.** `int` in place of `unsigned int` for one global opened nd_Exec_Puru2, and all earlier tries on
   ndPuru2Start had been made with the wrong type (13 -> 6 after the change).
 - **No value on the way out?** If Sega sets r0 on one path only, the source may have no final `return` (ndPuru2Stop 5 -> 0, TrainCarInit). Check the callers and

@@ -1,4 +1,5 @@
 /* Partial, not a build unit yet: 0C02BE74-0C02CF94, options -macsave=1 +res00. */
+/* CheckColliWallEdge to PutColliWall are linked from ct2_0c02c5fc.c; they stay here because the functions around them call them with bsr. */
 typedef struct { float x, y, z; } VEC;
 typedef struct { float x, z; } VEC2;
 typedef struct { float x, y, z; char p0c[16]; float spin; } ROT;
@@ -131,10 +132,8 @@ int FUN_0c02c068(BODY *body, int type, float radius)
 {
     HIT q;
     int hit;
-    EDGE *edge0;
-    CELL *cell;
     WALL **list;
-    int x, z, no, n, num = 0, front;
+    int x, z, no, n, num, front;
 
     x = (int)nlFloor(body->pos.x / D_0c271914.size);
     z = (int)nlFloor(body->pos.z / D_0c271914.size);
@@ -148,8 +147,8 @@ int FUN_0c02c068(BODY *body, int type, float radius)
     q.pos = &body->pos;
     q.r = radius;
     q.reach = D_0c126844[type].reach;
-n = D_0c271910[no]->nwall; list = D_0c271910[no]->list; 
-    
+    list = D_0c271910[no]->list; n = D_0c271910[no]->nwall; num = 0;
+
     for (; n != 0; list++, n = n - 1) {
         if (CheckColliWallSegment(&q, *list)) {
             if (q.dist < 0.0f && (*(int *)&(*list)->top & 1)) {
@@ -165,7 +164,7 @@ add:
             if (num > 15) break;
         }
     }
-    
+
     for (n = D_0c271910[no]->npole; n != 0; list++, n = n - 1) {
         if (CheckColliWallPole(&q, *list)) {
             VEC edge[2];
@@ -207,29 +206,31 @@ add:
         }
     }
     if (num != 0) {
-        ROW *row;
+        VEC *row;
         VEC pt[4];
         VEC2 nrm;
         VEC2 arm;
         VEC p;
         ROT *rot = body->rot;
+
         float dist = 3.4028234663852886e+38f;
-        WALL *wall;
         int i, j, corner;
+        WALL *wall;
 
         FUN_0c073360();
         FUN_0c073a60(&body->pos);
         MultiRot4Vec(rot);
-        
+
+        row = D_0c271934[type].p;
         for (i = 0; i < 4; i++) {
-            FUN_0c072230(&D_0c271934[type].p[i], &pt[i]);
+            FUN_0c072230(&row[i], &pt[i]);
         }
         nlPopMatrix(1);
         for (i = 0; i < 4; i++) {
             q.pos = &pt[i];
-            for (j = 0; j < num; j++) {
+            for (j = 0; j < num; j = j + 1) {
                 if (CheckColliWallEdge(&q, D_0c272104[j])) {
-                    if (dist > q.dist && q.dist < 0.0f) {
+                    if (q.dist < dist && q.dist < 0.0f) {
                         dist = q.dist;
                         nrm = q.n;
                         corner = i; wall = D_0c272104[j];
@@ -267,21 +268,27 @@ add:
 
 int CheckColliWallSegment(HIT *q, WALL *w)
 {
-    VEC *pos = q->pos;
-    float y = pos->y;
-    float z, nx, nz, dist, along, dx, dz, d;
+    VEC *pos;
+    float y;
+    register float nz;
+    float z, nx, x;
+    register float dist;
+    float along, dx, dz, d;
 
+    pos = q->pos;
+    y = pos->y;
     if (y > w->top) {
         return 0;
     }
     if (w->bottom - q->reach > y) {
         return 0;
     }
+    x = pos->x;
+    nx = w->n.x;
     nz = w->n.z;
     z = pos->z;
-    nx = w->n.x;
-    dist = nz * z + nx * pos->x + w->r;
-    along = (w->x - pos->x) * nz - (w->z - z) * nx;
+    dist = nx * x + z * nz + w->r;
+    along = (w->x - x) * nz - (w->z - z) * nx;
     if (q->r > dist && dist > -q->r) {
         q->dist = dist;
         if (along < 0.0f) {
@@ -353,9 +360,14 @@ int CheckColliWallPole(HIT *q, WALL *w)
 
 int CheckColliPoleEdge(HIT *q, WALL *w, VEC *edge, float r)
 {
-    float dx, dz, ex, ez, along, len, inv, d, nx, nz;
+    float dx, dz, len, inv, along;
+    float s;
+    register float ez;
+    float ex, d;
+    float nx, nz;
+    float dist;
 
-    nx = w->r;                          /* never used; puts w first in the registers */
+    s = w->r;                           /* never used; puts w first in the registers */
     dx = edge[1].x - edge[0].x;
     dz = edge[1].z - edge[0].z;
     len = _builtin_sqrtf(dx * dx + dz * dz);
@@ -365,46 +377,51 @@ int CheckColliPoleEdge(HIT *q, WALL *w, VEC *edge, float r)
         ex = edge[0].x - w->x;
         ez = edge[0].z - w->z;
         d = _builtin_sqrtf(ex * ex + ez * ez);
-        nx = nz = 1.0f / d;
+        s = 1.0f / d;
         q->t = w->r + r - d;
-        if (!(q->t > 0.0f)) {
+        if (q->t > 0.0f) {
+            q->n.x = s * ex;
+            q->n.z = s * ez;
+            return 2;
+        } else {
             return 0;
         }
-        q->n.x = nx * ex;
-        q->n.z = nz * ez;
-        return 2;
-    } else if (!(len > along)) {
+    } else if (len <= along) {
         ex = edge[1].x - w->x;
         ez = edge[1].z - w->z;
         d = _builtin_sqrtf(ex * ex + ez * ez);
-        nx = nz = 1.0f / d;
+        s = 1.0f / d;
         q->t = w->r + r - d;
-        if (!(q->t > 0.0f)) {
+        if (q->t > 0.0f) {
+            q->n.x = s * ex;
+            q->n.z = s * ez;
+            return 2;
+        } else {
             return 0;
         }
-        q->n.x = nx * ex;
-        q->n.z = nz * ez;
-        return 2;
-    }
-    nx = dz;
-    nx *= inv;
-    nz = dx;
-    nz *= inv;
-    d = w->z * nz - w->x * nx + edge[0].x * nx - edge[0].z * nz;
-    if (0.0f > d) {
-        if (d > -w->r - r) {
-            q->t = w->r + r + d;
+    } else {
+        nx = dz;
+        nz = dx;
+        nz *= inv;
+        nx *= inv;
+        dist = w->z * nz - w->x * nx + edge[0].x * nx - edge[0].z * nz;
+        if (dist < 0.0f) {
+            if (!(dist > -w->r - r)) {
+                return 0;
+            }
+            q->t = w->r + r + dist;
             q->n.x = -nx;
             q->n.z = nz;
             return 1;
+        } else {
+            if (!(w->r + r > dist)) {
+                return 0;
+            }
+            q->t = w->r + r - dist;
+            q->n.x = nx;
+            q->n.z = -nz;
+            return 1;
         }
-        return 0;
-    }
-    if (w->r + r > d) {
-        q->t = w->r + r - d;
-        q->n.x = nx;
-        q->n.z = -nz;
-        return 1;
     }
     return 0;
 }
@@ -451,11 +468,11 @@ void ReflectColliWallBox(BODY *body, VEC2 *arm, VEC2 *n, int type)
 
 void PutColliWall(WALL *w)
 {
-    TRI *tri = &D_0c272148;
+    TRI *tri;
     VEC a, b;
     float len;
 
-    if (D_0c126eec) {
+    if (tri = &D_0c272148, D_0c126eec) {
         nlTriPutTextureInit(tri, -1, 0);
         FUN_0c075740(tri, 1, 0, 0, 0.5f, 0.5f, 0.0f, 5.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 4);
         tri->flag |= 0xC0;
@@ -499,34 +516,36 @@ void PutColliWall(WALL *w)
 
 void FUN_0c02cc30(WALL *w)
 {
-    WALL *wl = w;           /* the copy puts it before tri */
     TRI *tri;
     int i;
+    float bottom;
     float s, c;
     float px, z, x, pz, size;
 
+    bottom = w->bottom;                 /* never used; puts w before tri */
     if (tri = &D_0c272528, D_0c126ef0) {
         nlTriPutTextureInit(tri, -1, 0);
         FUN_0c075740(tri, 2, 1, 0, 0.5f, 0.5f, 1.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 34);
-        tri->flag |= 0xC0;
+        D_0c272528.flag |= 0xC0;        /* Sega goes through tri here; with tri->flag the float registers rotate */
         D_0c126ef0 = 0;
     }
-    if (*(int *)&wl->bottom & 1) {
+    if (*(int *)&w->bottom & 1) {
         FUN_0c075a00(1.0f, tri, 0.7f, 0.0f);
     } else {
         FUN_0c075a00(1.0f, tri, 0.0f, 0.7f);
     }
-    x = wl->x;
-    z = wl->z;
+
+    x = w->x;
+    z = w->z;
     for (i = 0; i <= 16; i++) {
         FUN_0c072150(i * 0x1000, &s, &c);
-        px = x + c * wl->r;
-        pz = z + s * wl->r;
-        nlTriPutSetPoint(tri, i * 2, px, wl->top, pz, c, 0.0f, s, 0.0f, 0.0f);
-        nlTriPutSetPoint(tri, i * 2 + 1, px, wl->bottom, pz, c, 0.0f, s, 0.0f, 0.0f);
+        px = x + c * w->r;
+        pz = z + s * w->r;
+        nlTriPutSetPoint(tri, i * 2, px, w->top, pz, c, 0.0f, s, 0.0f, 0.0f);
+        nlTriPutSetPoint(tri, i * 2 + 1, px, w->bottom, pz, c, 0.0f, s, 0.0f, 0.0f);
     }
-    size = wl->r + (wl->top - wl->bottom) * 0.5f;
-    nlTriPutSetClipping(tri, x, (wl->top + wl->bottom) * 0.5f, z, size);
+    size = w->r + (w->top - w->bottom) * 0.5f;
+    nlTriPutSetClipping(tri, x, (w->top + w->bottom) * 0.5f, z, size);
     nlObjPutUseViewMatrix(tri);
 }
 

@@ -4,6 +4,10 @@
     python3 -I tools/shcdbg/allocsim.py t.c                          # every web in the order it was coloured; says if the replay is exact
     python3 -I tools/shcdbg/allocsim.py t.c --want 41=r5 --want 60=r4    # which priori changes (one web, then two) give these registers
     python3 -I tools/shcdbg/allocsim.py t.c --want 41=60             # ... put webs 41 and 60 in the same register or stack slot
+    python3 -I tools/shcdbg/allocsim.py t.c --want i=r14 --want 14=r12 --register    # which locals to declare `register` for that
+
+--register tries every group of up to five locals and parameters in seconds, without compiling. `register` adds 65,535 to each web of a local; one that
+has it already counts as without. A name in --want stands for all webs of that local.
 
 A web is named by its number in the printed list (the order SHC made the webs in, close to the order of first use). t.c is cut the same way
 as for webs.py, with --func N for the N-th function (-1 = the last). KEEP the definitions of functions whose address yours takes: a prototype in their place
@@ -82,6 +86,24 @@ class Function:
         self.const = ['CONST' in w['name'] for w in self.web]
         self.float = [bool(v) and abs(int(v[1])) > 0x30000000 for v in value]
         self.learn()
+        text = open(path, encoding='latin1').read()
+        for i, w in enumerate(self.web):            # float locals look like any other web: the declaration tells
+            n = w['name'].strip()
+            if re.fullmatch(r'[A-Za-z_]\w*', n) and re.search(r'\bfloat\s+(?:[^;(){}*]*,\s*)?%s\s*[,;=)]' % n, text) \
+               and not re.search(r'\b(?:int|short|char|long|unsigned)\s+(?:[^;(){}]*,\s*)?%s\s*[,;=)]|\*\s*%s\s*[,;=)]' % (n, n), text): self.float[i] = True
+        self.learn()
+        wrong = self.wrong()
+        while wrong:                                # what is left, for example a float temp: the one that explains most
+            start, best = list(self.float), None
+            for i in range(len(self.web)):
+                if start[i] or self.const[i]: continue
+                self.float = list(start); self.float[i] = True; self.learn()
+                if best is None or self.wrong() < best[0]: best = (self.wrong(), list(self.float))
+            if not best or best[0] >= wrong: self.float = start; self.learn(); break
+            wrong, self.float = best; self.learn()
+
+    def wrong(self):
+        return sum(x != y for x, y in zip(self.colour(self.pri), self.actual))
 
     def learn(self):
         """Which registers each web may take is read back from what SHC did; a web of another register file is left where it is."""
@@ -129,6 +151,34 @@ class Function:
         return '%d:%s@%d' % (i, w['name'][:34], w['life'][0])
 
 
+REGISTER = 65535
+
+
+def groups(f, wants, keep, most=5):
+    """Which locals to declare `register` so that the wanted webs get their registers."""
+    local = {}
+    for i, w in enumerate(f.web):
+        if re.fullmatch(r'[A-Za-z_]\w*', w['name'].strip()): local.setdefault(w['name'].strip(), []).append(i)
+    pri = [p - REGISTER if p > REGISTER else p for p in f.pri]
+    now = {n for n, ws in local.items() if any(f.pri[i] > REGISTER for i in ws)}
+    f.kind = ['saved' if not f.float[i] and (k == 'stack' or k == 'fixed') else k for i, k in enumerate(f.kind)]   # these may get a register now
+    hits, best = [], (0, None)
+    for size in range(min(most, len(local)) + 1):
+        for group in itertools.combinations(sorted(local), size):
+            q = list(pri)
+            for n in group:
+                for i in local[n]: q[i] += REGISTER
+            reg = f.colour(q)
+            ok = sum(reg[a] == (reg[b] if same else b) for a, b, same in wants)
+            if ok == len(wants): hits.append(group)
+            if ok > best[0]: best = (ok, group)
+        if hits and size > len(hits[0]): break      # the smallest groups, and one size more
+    show = lambda g: 'register ' + ', '.join(g) if g else 'no register at all'
+    print('%d locals; `register` now on: %s' % (len(local), ', '.join(sorted(now)) or 'none'))
+    if not hits: print('no group of up to %d gives all %d; best gives %d: %s' % (most, len(wants), best[0], show(best[1] or ())))
+    for g in hits[:keep]: print('  ' + show(g))
+
+
 def solve(f, wants, keep):
     base = f.colour(f.pri)
 
@@ -160,6 +210,7 @@ def main():
     p.add_argument('--func', type=int, default=0)
     p.add_argument('--flags', default='')
     p.add_argument('--want', action='append', default=[], metavar='WEB=REG|WEB')
+    p.add_argument('--register', action='store_true', help='find the locals to declare register')
     p.add_argument('--top', type=int, default=20)
     a = p.parse_args()
     f = Function(a.file, a.flags, a.func)
@@ -167,13 +218,16 @@ def main():
     bad = [i for i, (x, y) in enumerate(zip(got, f.actual)) if x != y]
     print('%d webs; replay %s' % (len(f.web), 'exact' if not bad else 'WRONG on ' + ', '.join(f.show(i) for i in bad[:8])))
     if a.want:
-        if bad:
+        if bad and not (a.register and len(bad) * 10 <= len(f.web)):
             sys.exit('the replay must be exact before it can answer')
+        if bad: print('[NOTE] the replay is not exact: take the groups as hints and compile them')
         wants = []
         for w in a.want:
             left, right = w.split('=')
-            wants.append((int(left), NUMBER[right], False) if right in NUMBER else (int(left), int(right), True))
-        return solve(f, wants, a.top)
+            webs_ = [int(left)] if left.isdigit() else [i for i, x in enumerate(f.web) if x['name'].strip() == left]
+            if not webs_: sys.exit('no web of ' + left)
+            wants += [(i, NUMBER[right], False) if right in NUMBER else (i, int(right), True) for i in webs_]
+        return (groups if a.register else solve)(f, wants, a.top)
     print('  web profit priori  place      life  name')
     prof = f.profits(f.pri)
     for i in f.order:

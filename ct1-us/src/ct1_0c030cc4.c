@@ -30,6 +30,10 @@ extern float D_0c08ecc0[][7];         /* the first float of a kind: how much it 
 #define WORD(d, i) (((float *)&(d))[i])
 extern VEC D_0c26c11c;                  /* the first thing met */
 extern VEC D_0c26c13c;                  /* the last thing met */
+extern volatile VEC D_0c26c128;         /* volatile: only so does the compiler load these addresses at each use, like Sega */
+extern volatile int D_0c26c138;
+extern volatile VEC D_0c26c148;
+extern volatile int D_0c26c158;
 extern int D_0c26c15c;                  /* a bit for each kind met */
 extern float D_0c26c160;                /* what GetCollisionFirst met */
 extern float D_0c26c164;
@@ -125,9 +129,9 @@ RESULT *GetCollision(VEC *pos, VEC *vel, float rest, float radius)
             v.z += s * poly->n.z;
             if (i == 0) {
                 *(VEC *)&WORD(D_0c26c11c, 0) = p;
-                *(VEC *)&WORD(D_0c26c11c, 3) = poly->n;
+                D_0c26c128 = poly->n;
                 WORD(D_0c26c11c, 6) = t;
-                *(int *)&WORD(D_0c26c11c, 7) = poly->kind;
+                D_0c26c138 = poly->kind;
             }
             left -= t;
             hit.t = left;
@@ -135,13 +139,13 @@ RESULT *GetCollision(VEC *pos, VEC *vel, float rest, float radius)
         } else {
             if (i != 0) {
                 t = hit.t;
-                *(VEC *)&WORD(D_0c26c13c, 0) = p;
-                *(VEC *)&WORD(D_0c26c13c, 3) = hit.poly->n;
+                *(volatile VEC *)&D_0c26c13c = p;
+                D_0c26c148 = hit.poly->n;
                 WORD(D_0c26c13c, 6) = t;
-                *(int *)&WORD(D_0c26c13c, 7) = hit.poly->kind;
+                D_0c26c158 = hit.poly->kind;
             } else {
-                *(int *)&WORD(D_0c26c11c, 7) = *(int *)&WORD(D_0c26c13c, 7) = -1;
                 t = 1.0f;
+                D_0c26c138 = D_0c26c158 = -1;
             }
             p.x += t * v.x;
             p.y += t * v.y;
@@ -221,22 +225,28 @@ int CheckCollisionPoly(QUERY *q, POLY *poly, HIT *hit)
 {
     VEC *p;
     VEC a, b, c;
-    float speed, t;
+    register float speed, t;
+    float x, y, r;
 
-    speed = nlInnerProduct(&q->vel, &poly->n);
+    p = &poly->n;
+    speed = nlInnerProduct(&q->vel, p);
     if (!(0.0f > speed)) {
         return 0;
     }
-    t = (-nlInnerProduct(&poly->n, &q->pos) - poly->d + q->radius) / speed;
+    t = (-nlInnerProduct(p, &q->pos) - poly->d + q->radius) / speed;
     if (!(hit->t > t) || q->radius / speed > t) {
         return 0;
     }
     p = poly->p;
     nlCalcPoint(p, &a);
-    if (a.x * a.x + a.y * a.y > poly->r * poly->r) {
+    x = a.x;
+    y = a.y;
+    r = poly->r;
+    if (x * x + y * y > r * r) {
         return 0;
     }
-    nlCalcPoint(++p, &b);
+    p++;
+    nlCalcPoint(p, &b);
     if (poly->nvert != 3) {
         if (a.x * b.y - a.y * b.x > 0.0f) {
             return 0;
@@ -245,11 +255,13 @@ int CheckCollisionPoly(QUERY *q, POLY *poly, HIT *hit)
         a.x = b.x;
         a.y = b.y;
     }
-    nlCalcPoint(++p, &c);
+    p++;
+    nlCalcPoint(p, &c);
     if (b.x * c.y - b.y * c.x > 0.0f) {
         return 0;
     }
-    nlCalcPoint(++p, &b);
+    p++;
+    nlCalcPoint(p, &b);
     if (c.x * b.y - c.y * b.x > 0.0f) {
         return 0;
     }
@@ -280,7 +292,7 @@ RESULT *GetCollision2D(VEC *pos, float tol)
     no = D_0c26c0fc.w * z + x;
     if (no < 0 || no >= D_0c26c0fc.num || D_0c26c0f8[no] == 0) {
         D_0c26c19c = -1;
-        return (RESULT *)&D_0c26c180;
+        return (RESULT *)0x0c26c180;
     }
     best = -1;
 
@@ -307,7 +319,7 @@ RESULT *GetCollision2D(VEC *pos, float tol)
     }
     if (num == 0) {
         D_0c26c19c = -1;
-        return (RESULT *)&D_0c26c180;
+        return (RESULT *)0x0c26c180;
     }
     if (high > low) {
         below = best;
@@ -327,12 +339,13 @@ RESULT *GetCollision2D(VEC *pos, float tol)
         }
         below = best;
     }
-    *(float *)0x0c26c180 = pos->x;          /* by address: this gives Sega's add #4 from x to y */
+    /* y is stepped to from x (add #4) and z from the height (add #-16), as in Sega's code */
+    *(float *)0x0c26c180 = pos->x;
     *(float *)0x0c26c184 = D_0c26c198 = D_0c26c1c8[best];
-    *(float *)0x0c26c188 = pos->z;
+    WORD(D_0c26c198, -4) = pos->z;
     D_0c26c18c = D_0c26c1a0[best]->n;
     D_0c26c19c = D_0c26c1a0[best]->kind;
-    return (RESULT *)&D_0c26c180;
+    return (RESULT *)0x0c26c180;
 }
 
 int GetCollision2DHeight(VEC *pos, POLY *poly, float *height)
