@@ -794,12 +794,25 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **Take the tricks out before you add more.** RailroadAreaCheck was stuck at 24 with a dummy constant local, a `volatile` and an odd `if`. Written plainly, with
   `n = p->block >> 5; bit = p->block & 31;` as two locals, it was 0. A trick that fixes one tie often hides the real shape of another line.
 - **codediff.py 0 can still fail the link on pool order.** RailroadAreaCheck had 0 with two addresses swapped in the pool, in a version with `for (i = 0, A = 0, B = 0; ...)`, a `volatile` B and a local for 100.0f. Compare the pool too.
-- **A loop that is entered from the side can be a plain `goto` loop.** With `while` or `do`, SHC gives the names used in the loop more weight and moves constants into other registers.
-  menuCursorBox went from 183 to 57 when the `while` became `move: ... test: if ((1 << *cur) & mask) goto move;`.
+- **A loop that is entered from the side can be a plain `goto` loop.** With `while` or `do`, constants move into other registers (a guess: names used in the loop weigh more).
+  menuCursorBox went from about 170 to 57 when the `while` became `move: ... test: if ((1 << *cur) & mask) goto move;`.
 - **`mov rN,r0; nop; cmp/eq #0,r0` on a value that is always 0 is a `switch`.** `port = 0; if (port == 0)` is folded away; `port = 0; switch (port) { case 0: ... }` is not (menuReadPad).
 - **Two shorts on the stack: try `short now[2]` as well as a struct.** menuReadPad went from 86 to 0, with the copy written per element.
 - **`flag &= ~15; flag |= 2;` is not `flag = (flag & ~15) | 2;`** The two-line form goes through `mov r2,r0; nop` (SetWindow 16 to 6, and the 6 is only padding in the jump table).
-- **A button test `((b) & 16) != 0) << 3`** gives `movt; add #-1; neg` and shifts. `(b) & 16 ? 8 : 0` gives branches (menuReadPad 492 to 121).
+- **A button test `(((b) & 16) != 0) << 3`** gives `movt; add #-1; neg` and shifts. `(b) & 16 ? 8 : 0` gives branches (menuReadPad, 436 or more against 121).
 - **`muls.w` and `exts.b` on an array index mean SHC knows the array is small.** Declare the real size, `extern WINDOW D[2];`, not `D[]`.
 - **With `-round=zero`, write the plain number.** `0.2f` gives Sega's 3E4CCCCC. A long decimal that was read back from the bytes gives 3E4CCCCB.
 - **Look for the twin in the other game** once a function is 0. CT1 carBodyTilt is CT2 FUN_0c013a30 with a struct 4 bytes bigger: 0 on the first try.
+- **Look for unoptimised code first: it is the cheapest code in the game.** Signs: every argument is stored on the stack at the start, `bra` over nothing (`a000 0009`), and a second
+  exit that nothing reaches. The CT1 sound driver (0C07DB1C-0C07FDF8, 58 functions, 8.9 KB) went from 1 KB to all exact in one sitting. Options: `+r32 -optimize=0 -extra=a=400`.
+- **What decides the bytes in unoptimised code**, all seen in that driver:
+  - `register` locals get r14, r13, r12, r11 in the order they are declared. Other locals go on the stack, the first one highest. An unused local still takes its 4 bytes.
+  - `if ((err = f()) != 0) return err;` keeps the value in r0 (`tst r0,r0`). Two lines load it again from the stack.
+  - `if (a) return 0; else { ... }` keeps a pointer in its register over the test. Without the `else` it is loaded again (nlsndStreamGetParam 5 to 0).
+  - `((int *)p)[3]` keeps `p` in a register for the next line; `p->len` does not. A byte offset that is added to the address first (`add #84`) is `*(int *)((int)p + 84)`.
+  - Keep an address that is only passed around as an `int` and cast it where it is used (nlsndStreamInit 21 to 9).
+  - A last `return;` in a void function leaves a second exit behind the real one. `codediff.py` now prints `EXITS` when that count differs.
+- **`-optimize=0` with `+r32` puts the compares of a `switch` in order of value; with `+r01` or `+sa2backupflags` they stay in source order.** codediff.py was 0 with all three, only the link showed it.
+- **A group that is "not closed" may only need its solved neighbour.** `closedgroups.py` skipped every group that touches a solved unit; joined with it, 26 more groups close in CT1 today. It now lists them, for both games.
+- **`for (i = 0; i < sizeof(T) / 4; i++)` with a signed `i`**: the limit is unsigned, and that stops SHC from turning the index into a pointer walk (texture strip setters, both games).
+- **The same nl library source needs other options per game.** CT1 calls `_divls` for `/ 4` (`+r32`), CT2 has it inline (`+res00`).
