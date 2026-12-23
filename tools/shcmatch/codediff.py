@@ -105,7 +105,7 @@ def main():
     for fn, w in listing(args[0], os.path.abspath(args[1]), args[2:]).items():
         n, places, ok = compare(*w) if w else (0, [], True)
         print('CODE %s %d%s' % (fn, n, '' if ok else '   (jump table: pools not left out)'))
-        if w and exits(w[0]) != exits(w[1] + more.get(fn, [])):
+        if w and ok and exits(w[0]) != exits(w[1] + more.get(fn, [])):
             print('  EXITS ours %d, Sega %d: a `return;` that nothing reaches, not in the score' % (exits(w[0]), exits(w[1] + more.get(fn, []))))
         if '-q' in sys.argv:
             continue

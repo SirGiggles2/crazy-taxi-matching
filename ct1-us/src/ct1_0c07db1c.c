@@ -742,7 +742,6 @@ void nlsndStreamStop(short ch)
     nlsndSeqRequest(cmd);
     D_0c2b4bc4[ch].playing = 0;
     return;
-    return;
 }
 
 void FUN_0c07f502(short ch)                 /* does nothing */
