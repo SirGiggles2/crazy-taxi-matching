@@ -1,4 +1,4 @@
-/* Partial, not a build unit yet: 0C02F1C8-0C02F6F4, options +res00. Only FUN_0c02f4ca (SetSpark) differs (registers in the loop). */
+/* @unit 0C02F1C8-0C02F6F4 +res00 */
 /* Crazy Taxi 2 US 0C02F1C8-0C02F6F4: sparks (names from Crazy Taxi 1) */
 
 typedef struct { float x, y, z; } VEC;
@@ -92,7 +92,7 @@ void FUN_0c02f208(void)
                 nlAddVector(&s->vel, &v);
             }
             FUN_0c072230(&s->pos, &D_0c275940[i].p[D_0c277154]);
-            s->vel.y -= 0.287f;
+            s->vel.y -= 0.1366666f * 2.1f;
             FUN_0c073c40(&s->vel, &s->vel, 0.9025f);
             D_0c275940[i].color = D_0c1270c4[s->cnt];
         } else {
@@ -138,7 +138,7 @@ next:
 void FUN_0c02f4ca(VEC *pos, VEC *vel, int n)
 {
     VEC v;
-    int room;
+    register int room, i;
     float speed;
 
     room = 90 - D_0c277148;
@@ -146,18 +146,23 @@ void FUN_0c02f4ca(VEC *pos, VEC *vel, int n)
     if (speed < 0.2f) {
         return;
     }
-    if (n > room && (n = (n + 1) >> 1) > room) {
-        D_0c277148 = 90;
-        D_0c27714c += n - room;
-        if (D_0c27714c >= 90) {
-            D_0c27714c -= 90;
+    if (n > room) {
+        n = (n + 1) >> 1;
+        if (n > room) {
+            D_0c277148 = 90;
+            D_0c27714c += n - room;
+            if (D_0c27714c >= 90) {
+                D_0c27714c -= 90;
+            }
+        } else {
+            D_0c277148 += n;
         }
     } else {
         D_0c277148 += n;
     }
     FUN_0c073360();
     FUN_0c072ff0();
-    for (; n != 0; n--) {
+    for (i = n; i != 0; i--) {
         D_0c2764a0[D_0c277150].pos = *pos;
         D_0c2764a0[D_0c277150].vel.x = (vel->x + (FUN_0c070e80() + -0.5f) * speed) * 2.0f;
         D_0c2764a0[D_0c277150].vel.y = (vel->y + (FUN_0c070e80() + -0.5f) * speed) * 2.0f;
