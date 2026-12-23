@@ -756,3 +756,8 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **Score 0 is not a match.** Two holes hid real differences until the full link. Functions with no row in functions.txt are not scored: add rows in your
   scratch copy. Functions with names of 31 letters or more were skipped without a word by `fcmp.py`, because SHC puts the comment on the next line
   (fixed here).
+- **The function in front can change this one.** SHC does not start each function with a fresh choice of scratch register. Dummy functions put in front
+  moved Result_Face_Put from 6 to 4, TggleObjShadow from 5 to 9 and Start_JumpDistance from 4 to 12 or more. Fix a file from the top down, and score a
+  function with the ones before it.
+- **A difference that prints the same on both sides is not a C problem.** getNearCoursePoint showed 8, all pairs alike: Sega's constant pool, filled by the
+  functions before it, sits in the middle. The C was right. It needs the whole file, not more tries.

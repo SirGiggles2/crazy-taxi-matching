@@ -355,6 +355,7 @@ void nlInitLibrary0(int mode, int flags, int vsync, int kind)
     D_0c2b5060.f68 = 0;
     h = D_0c2b0628.h;
     w = D_0c2b0628.w;
+    /* '=' on purpose: Sega's bytes hold the assignment, so this branch never runs. */
     if (kind = 0) {
         hh = h;
         if (D_0c2b0628.wide == 1) {
