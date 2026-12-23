@@ -1,4 +1,4 @@
-/* Partial, not a build unit yet: 0C046A5C-0C0487FC, options -extra=a=400 -round=zero +r01. */
+/* @unit 0C046A5C-0C0487FC -extra=a=400 -round=zero +r01 */
 typedef struct { float x, y, z; } VEC;
 typedef struct { unsigned short x, y, z; } SVEC;
 
@@ -214,7 +214,7 @@ PCAR *TrainCarInit(int type, int lane, VEC *pos)
         calcCheckExec(car, car->flags);
         return car;
     }
-    return car;
+    /* no return here: Sega's branch skips the move to r0, which still holds set_event's 0 */
 }
 
 /* TrailerInit */
@@ -630,7 +630,7 @@ void trailerExec(PCAR *car)
 }
 
 /* getCourseDistPoint: the point of the line at this distance */
-VEC getCourseDistPoint(int dir, VEC *from, float dist, int lane, int seg)
+VEC getCourseDistPoint(int dir, float dist, VEC *from, int lane, int seg)
 {
     VEC cur, last, mid;
     int step;
@@ -786,7 +786,6 @@ void trainExec(PCAR *car)
     VEC joint, old, v, dir, front, tail;
     PCAR *prev;
     GROUND *g;
-    VEC *from;
 
     technicalCheck(car);
     if (!(car->flags & 1)) {
@@ -809,8 +808,8 @@ void trainExec(PCAR *car)
     car->i88 = prev->i88;
     old = car->pos;
     car->vel.y -= 0.735f * 0.1f;
-    front = getCourseDistPoint(-1, &joint, 40.0f, car->lane, prev->seg);
-    tail = getCourseDistPoint(-1, &front, 90.0f, car->lane, car->seg);
+    front = getCourseDistPoint(-1, 40.0f, &joint, car->lane, prev->seg);
+    tail = getCourseDistPoint(-1, 90.0f, &front, car->lane, car->seg);
     g = GetCollision2D(&front, 10.0f);
     if (g->code != -1) {
         car->normal = g->normal;
@@ -839,10 +838,9 @@ void trainExec(PCAR *car)
     nlPopMatrix(1);
     nlPopMatrix(1);
     nlSubVector3op(&car->vel, &car->pos, &old);
-    joint = getCourseDistPoint(1, &front, 30.0f, car->lane, car->seg);
+    joint = getCourseDistPoint(1, 30.0f, &front, car->lane, car->seg);
     nlSubVector(&front, &joint);
-    from = &tail;
-    joint = getCourseDistPoint(1, from, 30.0f, car->lane, car->seg);
+    joint = getCourseDistPoint(1, 30.0f, &tail, car->lane, car->seg);
     nlSubVector(&tail, &joint);
     nlPushUnitMatrix();
     nlRotateAZ(-car->ang.z);
