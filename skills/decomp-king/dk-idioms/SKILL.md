@@ -817,3 +817,16 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **A group that is "not closed" may only need its solved neighbour.** `closedgroups.py` skipped every group that touches a solved unit; joined with it, 26 more groups close in CT1 today. It now lists them, for both games.
 - **`for (i = 0; i < sizeof(T) / 4; i++)` with a signed `i`**: the limit is unsigned, and that stops SHC from turning the index into a pointer walk (texture strip setters, both games).
 - **The same nl library source needs other options per game.** CT1 calls `_divls` for `/ 4` (`+r32`), CT2 has it inline (`+res00`).
+- **Only scratch registers wrong (r1/r2/r3 rotated), same instructions: change the control flow, not the arithmetic.** SHC picks the next scratch register from the ones used before, and
+  `else` carries that history on. Seen in the CT2 sound driver (0C07BDC0-0C07D21C):
+  - `if (mode == 0x100) return -1; else { ... }` instead of the same without `else`: 10 to 0 (FUN_0c07c44e).
+  - One `return 1;` after an if/else chain instead of one in each branch, and `else` after a `return`: the last step to 0 in US_0c07c9f0.
+  - The order of the `case` blocks and `else` after a `return` together: 4 to 0 (FUN_0c07c738). The CT1 source had the right case order.
+- **Several cases end in the same few instructions:** try one shared copy with `goto` (US_0c07c9f0).
+- **`char *` fields for addresses that are stepped** (`p->src += n * 4`) and an `unsigned` count: 42 to 26 in US_0c07c9f0; with `int` fields SHC used one more stack slot.
+- **Two saved registers swapped:** `register` on one local fixed it (FUN_0c07c8be, 20 to 0), also in optimised code.
+- **`if (n < 0 || n >= 16) return -128;` and two separate lines are not the same code** (FUN_0c07c9a4, 4 to 0 with `||`; FUN_0c07b864 needed the two lines). Try both.
+- **A wrong size in `functions.txt` (0) makes codediff compare with nothing.** Set the size first.
+- **At a small score, let a script mix spellings.** One compile takes a fraction of a second; 100 to 1,900 mixes of 2 to 10 choices per place solved the last three functions of that driver.
+- **Outside help for SHC:** [kodachi](https://github.com/reshaped/kodachi) (the SHC compilers as readable C, with the register allocator),
+  [shc-decomp-guide](https://github.com/FrescoFlacko/shc-decomp-guide) (look up a symptom in `SHC_DISCOVERIES.md`). We have not tested their claims on Crazy Taxi yet.
