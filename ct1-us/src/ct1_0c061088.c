@@ -1466,7 +1466,7 @@ void Drv_Put(void)
 void drvJolt(void)
 {
     VEC v;
-    float d;
+    float d, k, k2, damp;
     int a;
 
     v.x = nlInnerProduct(D_0c2aa720, &D_0c2aa678);
@@ -1482,35 +1482,49 @@ void drvJolt(void)
     if (v.z > 1.0f) v.z = 1.0f;
     else if (v.z < -1.0f) v.z = -1.0f;
     FcvStoreBuffer(TaxiDriver.motion, TaxiDriver.frame, &D_0c2aa8f8);
+    k = 0.85f;
+    k2 = 7.0f;
+    damp = 0.8f;
     d = D_0c2aa8f8.pos.y - TaxiDriver.buf.pos.y;
     if (d > -0.5f && d < 0.5f) D_0c2aa9c4.y += 0.5f * v.y;
-    if (d < 0.0f) D_0c2aa9c4.y -= d * 7.0f / 65.0f;
-    else D_0c2aa9c4.y -= d * 0.85f / 65.0f;
-    D_0c2aa9c4.y *= 0.8f;
+    if (d >= 0.0f) {
+        k *= d;
+        D_0c2aa9c4.y -= k / 65.0f;
+    } else {
+        k2 *= d;
+        D_0c2aa9c4.y -= k2 / 65.0f;
+    }
+    D_0c2aa9c4.y *= damp;
     if (D_0c2aa9c4.y > 5.0f) D_0c2aa9c4.y = 5.0f;
     else if (D_0c2aa9c4.y < -1.0f) D_0c2aa9c4.y = -1.0f;
     D_0c2aa8f8.pos.y += D_0c2aa9c4.y;
 
+    k = 0.5f;
+    damp = 0.85f;
     a = D_0c2aa8f8.rot[4].z - TaxiDriver.buf.rot[4].z;
     D_0c2aa9c4.z4 += -(int)(v.x * 2730.0f);
-    D_0c2aa9c4.z4 -= (int)((float)a * 0.5f / 65.0f);
-    D_0c2aa9c4.z4 = (int)((float)D_0c2aa9c4.z4 * 0.85f);
+    D_0c2aa9c4.z4 -= (int)((float)a * k / 65.0f);
+    D_0c2aa9c4.z4 = (int)((float)D_0c2aa9c4.z4 * damp);
     D_0c2aa8f8.rot[4].z += D_0c2aa9c4.z4;
     if (D_0c2aa8f8.rot[4].z > 3641) D_0c2aa8f8.rot[4].z = 3641;
     else if (D_0c2aa8f8.rot[4].z < -3641) D_0c2aa8f8.rot[4].z = -3641;
 
+    k = 3.0f;
+    damp = 0.8f;
     a = D_0c2aa8f8.rot[5].y - TaxiDriver.buf.rot[5].y;
     D_0c2aa9c4.y5 += -(int)(v.x * 2730.0f);
-    D_0c2aa9c4.y5 -= (int)((float)a * 3.0f / 15.0f);
-    D_0c2aa9c4.y5 = (int)((float)D_0c2aa9c4.y5 * 0.8f);
+    D_0c2aa9c4.y5 -= (int)((float)a * k / 15.0f);
+    D_0c2aa9c4.y5 = (int)((float)D_0c2aa9c4.y5 * damp);
     D_0c2aa8f8.rot[5].y += D_0c2aa9c4.y5;
     if (D_0c2aa8f8.rot[5].y > 3641) D_0c2aa8f8.rot[5].y = 3641;
     else if (D_0c2aa8f8.rot[5].y < -3641) D_0c2aa8f8.rot[5].y = -3641;
 
+    damp = 0.95f;
+    k = 0.6f;
     a = D_0c2aa8f8.rot[5].z - TaxiDriver.buf.rot[5].z;
     D_0c2aa9c4.z5 += (int)(v.z * 2730.0f);
-    D_0c2aa9c4.z5 -= (int)((float)a * 0.6f / 15.0f);
-    D_0c2aa9c4.z5 = (int)((float)D_0c2aa9c4.z5 * 0.95f);
+    D_0c2aa9c4.z5 -= (int)((float)a * k / 15.0f);
+    D_0c2aa9c4.z5 = (int)((float)D_0c2aa9c4.z5 * damp);
     D_0c2aa8f8.rot[5].z += D_0c2aa9c4.z5;
     if (D_0c2aa8f8.rot[5].z > 20025) D_0c2aa8f8.rot[5].z = 20025;
     else if (D_0c2aa8f8.rot[5].z < 8192) D_0c2aa8f8.rot[5].z = 8192;
