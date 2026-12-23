@@ -1352,8 +1352,8 @@ void fcvSolveIK(int leg, VEC *from, VEC *to, int *a, int *b)
 {
     float upper[2] = { 2.5079758167266846f, 4.050958633422852f };
     float lower[2] = { 2.514476776123047f, 4.2466278076171875f };
-    float upper2[2] = { 6.289943218231201f, 16.410268783569336f };
-    float lower2[2] = { 6.322594165802002f, 18.03384780883789f };
+    float upper2[2] = { 6.2899434f, 16.410268783569336f };
+    float lower2[2] = { 6.322594165802002f, 18.033849f };
     VEC ax, ay, az;
     VEC vx, vy, vz;
     VEC way, dir;

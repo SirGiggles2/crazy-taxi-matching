@@ -13,8 +13,11 @@ class Runs(unittest.TestCase):
         self.assertEqual(self.names('acd'), [['c', 'd'], ['a']])
 
     def test_shared_pool_or_call_shuts_a_run(self):
-        self.assertEqual(self.names('acd', refs=[(10, 28)]), [['c'], ['a']])  # open b keeps a constant in d's pool
-        self.assertEqual(self.names('cd', refs=[(18, 2)]), [['d']])           # c calls a, which is open
+        self.assertEqual(self.names('acd', refs=[(10, 28, False)]), [['c'], ['a']])  # open b keeps a constant in d's pool
+        self.assertEqual(self.names('cd', refs=[(18, 2, True)]), [['d']])           # c calls a, which is open
+
+    def test_call_from_outside_is_fine(self):
+        self.assertEqual(self.names('acd', refs=[(10, 28, True)]), [['c', 'd'], ['a']])
 
     def test_linked_and_locked_left_out(self):
         self.assertEqual(self.names(linked=[(0, 8)]), [['b', 'c', 'd']])
@@ -22,7 +25,7 @@ class Runs(unittest.TestCase):
 
     def test_references(self):
         code = struct.pack('<4H', 0xD301, 0xBFFE, 0x9001, 0xC700)
-        self.assertEqual(list(f.references(code, 0, 0, 8)), [(0, 8), (2, 2), (4, 10), (6, 8)])
+        self.assertEqual(list(f.references(code, 0, 0, 8)), [(0, 8, False), (2, 2, True), (4, 10, False), (6, 8, False)])
 
 
 if __name__ == '__main__':

@@ -767,8 +767,8 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **`register` on a float local does not swap fr4 and fr5.** windowGotBike (`ct1_0c03e7e0.c`, 6 halfwords, `f` and `D_0c29f7bc.z` swapped) stayed at 12 through
   385 declaration orders and `register` mixes, about 2,350 wordings of its divisions and 265 forms of its externs. Do not repeat these; look at the types or a neighbour
   in the same file instead (2026-12-23).
-- **Look for finished code inside unfinished drafts.** `python3 tools/shcmatch/finishedruns.py ct1` lists runs of functions at 0 in a draft that share no pool, `bsr` or `bra`
-  with the rest. Two such runs were 1,210 bytes with no matching work (GetCollision2D to Check2DArea, fcvSolveIK). A run whose pool holds constants of the function in
+- **Look for finished code inside unfinished drafts.** `python3 tools/shcmatch/finishedruns.py ct1` lists runs of functions at 0 in a draft that share no pool
+  with the rest and call nothing outside by `bsr` (being called from outside is fine). Two such runs were 2,900 bytes with no matching work (GetCollision2D to PutGrid, fcvSolveIK). A run whose pool holds constants of the function in
   front does not link (fcvCalcPosition and fcvHermite were tried).
 - **`if (p->ref)` and `if (p->ref != 0)` are not the same to SHC 5.0r32.** The first moved r0 to r3 round by one and took nlReloadPalette from 8 to 0. Try it for a flag test
   in front of a scratch register that is one off. In `switch` it changes the meaning, so never there.

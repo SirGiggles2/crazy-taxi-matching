@@ -2,7 +2,7 @@
 """Finished code that sits unlinked in a draft.   python3 tools/shcmatch/finishedruns.py ct1|ct2 [draft.c ...]     (repo root, WSL)
 
 A draft (line 1 `/* Partial, not a build unit yet: ...`) often waits for one hard function while others in it are done. This lists each run of
-functions that codediff.py gives 0 and that shares no literal pool, bsr or bra with code outside the run. Such a run can be a build unit of its own.
+functions that codediff.py gives 0, that shares no literal pool with code outside the run and has no bsr or bra out of it (one into it is fine). Such a run can be a build unit of its own.
 Runs inside a linked unit, and runs with a function named in learn/benchmark.json, are left out. It writes nothing but codediff's build folder.
 A run is a candidate only: cut it out with every declaration and inline helper it uses, give constant tables a @data range, and link it.
 """
@@ -14,15 +14,15 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 
 
 def references(code, base, start, end):
-    """(from, to) for each pc-relative load and each bsr/bra of the functions [start, end)."""
+    """(from, to, is a call) for each pc-relative load and each bsr/bra of the functions [start, end)."""
     for p in range(start, end, 2):
         op = struct.unpack_from('<H', code, p - base)[0]
         if op >> 12 in (0xA, 0xB):
-            yield p, p + 4 + 2 * (((op & 0xFFF) ^ 0x800) - 0x800)
+            yield p, p + 4 + 2 * (((op & 0xFFF) ^ 0x800) - 0x800), True
         elif op >> 12 == 0xD or op >> 8 == 0xC7:
-            yield p, (p & ~3) + 4 + 4 * (op & 0xFF)
+            yield p, (p & ~3) + 4 + 4 * (op & 0xFF), False
         elif op >> 12 == 9:
-            yield p, p + 4 + 2 * (op & 0xFF)
+            yield p, p + 4 + 2 * (op & 0xFF), False
 
 
 def runs(funcs, end, done, refs, linked, locked):
@@ -36,7 +36,7 @@ def runs(funcs, end, done, refs, linked, locked):
             a, b, names = edge[i], edge[j], [n for _, n in funcs[i:j]]
             if any(n not in done or n in locked for n in names) or any(u < b and a < v for u, v in linked):
                 continue
-            if all((a <= x < b) == (a <= y < b) for x, y in refs):
+            if all(a <= y < b if a <= x < b else call or not a <= y < b for x, y, call in refs):
                 found.append((b - a, a, b, names))
                 break
     keep = []

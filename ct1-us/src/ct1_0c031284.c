@@ -1,5 +1,5 @@
-/* @unit 0C031284-0C031552 -macsave=1 +r01 -round=zero -extra=a=400 */
-/* Crazy Taxi 1 US 0C031284-0C031552: height of the ground under a point, and which 2D area holds it. Cut from the draft ct1_0c030cc4.c. */
+/* @unit 0C031284-0C031BEC -macsave=1 +r01 -round=zero -extra=a=400 */
+/* Crazy Taxi 1 US 0C031284-0C031BEC: the second half of the course collision file. Ground under a point, 2D areas, and the grid. Cut from the draft ct1_0c030cc4.c. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { float x, z; } VEC2;
@@ -42,11 +42,23 @@ extern float D_0c26c198;
 extern int D_0c26c19c;
 extern POLY *D_0c26c1a0[];
 extern float D_0c26c1c8[];
+extern CELL *D_0c26c0a8[10];
+extern float D_0c26c0d0[10];
 extern VEC D_0c08cfd0;
+extern int D_0c08cfdc[9][9];
+extern VEC2 D_0c08d120[25][4];
+extern VEC2 D_0c08e040[96][4];
 
 float nlFloor(float x);
+void nlSingleLine(VEC *a, VEC *b, unsigned int color);
+void PutGridPoly(int x, int z, float ymin, float ymax, float size);
+void PutCollisionPoly(POLY *poly);
 
 int GetCollision2DHeight(VEC *pos, POLY *poly, float *height);
+int Check2DAreaEdge(VEC *pos, VEC *a, VEC *b);
+int isPosInArea(VEC *pos, VEC2 *area);
+int CheckAreaGrid(VEC *pos, int start);
+void MakeCollisionCellList(VEC *pos, VEC *vel);
 
 RESULT *GetCollision2D(VEC *pos, float tol)
 {
@@ -188,4 +200,276 @@ int Check2DArea(VEC *pos, VEC *area, int num)
         area++;
     }
     return 1;
+}
+
+int Check2DAreaEdge(VEC *pos, VEC *a, VEC *b)
+{
+    int i, j, side;
+    float x;
+
+    i = a->x < pos->x ? 0 : a->x > pos->x ? 2 : 1;
+    i += a->z < pos->z ? 0 : a->z > pos->z ? 6 : 3;
+    j = b->x < pos->x ? 0 : pos->x < b->x ? 2 : 1;
+    j += b->z < pos->z ? 0 : b->z > pos->z ? 6 : 3;
+    side = D_0c08cfdc[i][j];
+    if (side == 3) {
+        x = a->x + (b->x - a->x) * (pos->z - a->z) / (b->z - a->z);
+        side = pos->x > x ? 0 : x > pos->x ? 1 : 2;
+    }
+    return side;
+}
+
+int Check2DAreaDX(VEC *pos, VEC *area, int num)
+{
+    VEC *p;
+    VEC *last;
+    VEC *first;
+    int side, sum = 0;
+
+    first = area;
+    p = area;
+    for (num--; num; --num) {
+        last = p;
+        p++;
+        side = Check2DAreaEdge(pos, p, last);
+        if (side == 2) {
+            return 1;
+        }
+        sum += side;
+    }
+    side = Check2DAreaEdge(pos, first, p);
+    if (side == 2) {
+        return 1;
+    }
+    sum += side;
+    if (sum & 1) {
+        return 1;
+    }
+    return 0;
+}
+
+int isPosInArea(VEC *pos, VEC2 *area)
+{
+    VEC2 *p;
+    float x0, z0, x1, z1;
+    int i;
+
+    p = &area[3];
+    x0 = p->x - pos->x;
+    z0 = p->z - pos->z;
+    for (i = 4; i != 0; i = i - 1) {
+        x1 = area->x - pos->x;
+        z1 = area->z - pos->z;
+        z0 = z0 * x1;
+        x0 = x0 * z1;
+        if (x0 - z0 < 0.0f) {
+            return 0;
+        }
+        x0 = x1;
+        z0 = z1;
+        area++;
+    }
+    return 1;
+}
+
+int CheckAreaGrid(VEC *pos, int down)
+{
+    int up, i;
+
+    if (down < 0 || down >= 25) {
+        down = 0;
+    }
+    if ((up = down + 1) >= 25) {
+        up = 0;
+    }
+    for (i = 13; i != 0; i--) {
+        if (isPosInArea(pos, D_0c08d120[down])) {
+            return down;
+        }
+        if (isPosInArea(pos, D_0c08d120[up])) {
+            return up;
+        }
+        down--;
+        if (down < 0) {
+            down = 24;
+        }
+        up++;
+        if (up >= 25) {
+            up = 0;
+        }
+    }
+    return -1;
+}
+
+int getAreaFromPos(VEC *pos, int down)
+{
+    int up, i;
+
+    if (down < 0 || down >= 96) {
+        down = 0;
+    }
+    if ((up = down + 1) >= 96) {
+        up = 0;
+    }
+    for (i = 48; i != 0; i--) {
+        if (isPosInArea(pos, D_0c08e040[down])) {
+            return down;
+        }
+        if (isPosInArea(pos, D_0c08e040[up])) {
+            return up;
+        }
+        down--;
+        if (down < 0) {
+            down = 95;
+        }
+        up++;
+        if (up >= 96) {
+            up = 0;
+        }
+    }
+    return -1;
+}
+
+void MakeCollisionCellList(VEC *pos, VEC *vel)
+{
+    int x, z, dx, dz, no, i;
+    float ex, ez, sx, sz, tx, tz, t;
+
+    x = (int)nlFloor(pos->x / D_0c26c0fc.size);
+    z = (int)nlFloor(pos->z / D_0c26c0fc.size);
+    dx = (int)(nlFloor((pos->x + vel->x) / D_0c26c0fc.size) - x);
+    dz = (int)(nlFloor((pos->z + vel->z) / D_0c26c0fc.size) - z);
+    x -= D_0c26c0fc.x;
+    z -= D_0c26c0fc.z;
+    no = D_0c26c0fc.w * z + x;
+    if (no < 0 || no >= D_0c26c0fc.num) {
+        D_0c26c0a8[0] = 0;
+        return;
+    }
+    if (dx == 0 && dz == 0) {
+        D_0c26c0a8[0] = D_0c26c0f8[no];
+        D_0c26c0d0[0] = 3.4028234663852886e+38f;
+        return;
+    }
+    ex = (D_0c26c0fc.x + x) * D_0c26c0fc.size;
+    if (dx > 0) {
+        ex += D_0c26c0fc.size;
+        sx = D_0c26c0fc.size;
+    } else {
+        sx = -D_0c26c0fc.size;
+    }
+    ez = (D_0c26c0fc.z + z) * D_0c26c0fc.size;
+    if (dz > 0) {
+        ez += D_0c26c0fc.size;
+        sz = D_0c26c0fc.size;
+    } else {
+        sz = -D_0c26c0fc.size;
+    }
+    if (dz == 0) {
+        dx = dx > 0 ? 1 : dx < 0 ? -1 : 0;
+        tx = (ex - pos->x) / vel->x;
+        tz = 3.4028234663852886e+38f;
+    } else if (dx == 0) {
+        dz = dz > 0 ? 1 : dz < 0 ? -1 : 0;
+        tx = 3.4028234663852886e+38f;
+        tz = (ez - pos->z) / vel->z;
+    } else {
+        dx = dx > 0 ? 1 : dx < 0 ? -1 : 0;
+        dz = dz > 0 ? 1 : dz < 0 ? -1 : 0;
+        tx = (ex - pos->x) / vel->x;
+        tz = (ez - pos->z) / vel->z;
+    }
+    for (i = 0; i < 10; i++) {
+        D_0c26c0a8[i] = D_0c26c0f8[no];
+        if (tz > tx) {
+            t = tx;
+            ex += sx;
+            tx = (ex - pos->x) / vel->x;
+            x += dx;
+        } else {
+            t = tz;
+            ez += sz;
+            tz = (ez - pos->z) / vel->z;
+            z += dz;
+        }
+        if (t > 1.0f) {
+            D_0c26c0d0[i] = 3.4028234663852886e+38f;
+            break;
+        }
+        D_0c26c0d0[i] = t;
+        no = D_0c26c0fc.w * z + x;
+        if (no < 0 || no >= D_0c26c0fc.num) {
+            if (i < 9) {
+                D_0c26c0a8[i + 1] = 0;
+            }
+            D_0c26c0d0[i] = 3.4028234663852886e+38f;
+            break;
+        }
+    }
+    if (D_0c1ebf54 == 0) {
+        D_0c26c0d0[i - 1] = 3.4028234663852886e+38f;
+    } else {
+        D_0c26c0d0[9] = 3.4028234663852886e+38f;
+    }
+}
+
+POLY **PutCollisionObj(VEC *pos, int *num)
+{
+    int x, z, no, n;
+    POLY **list;
+
+    x = (int)nlFloor(pos->x / D_0c26c0fc.size);
+    z = (int)nlFloor(pos->z / D_0c26c0fc.size);
+    x -= D_0c26c0fc.x;
+    z -= D_0c26c0fc.z;
+    no = D_0c26c0fc.w * z + x;
+    if (no < 0 || no >= D_0c26c0fc.num) {
+        return 0;
+    }
+    if (D_0c26c0f8[no] == 0) {
+        return 0;
+    }
+    PutGridPoly(D_0c26c0fc.x + x, D_0c26c0fc.z + z, D_0c26c0f8[no]->ymin, D_0c26c0f8[no]->ymax, D_0c26c0fc.size);
+    list = D_0c26c0f8[no]->list;
+    n = D_0c26c0f8[no]->npoly;
+    *num = n;
+    for (; n != 0; n--) {
+        PutCollisionPoly(*list++);
+    }
+    return D_0c26c0f8[no]->list;
+}
+
+void PutGrid(VEC *pos)
+{
+    VEC b, a;
+    float size, depth;
+    unsigned int color;
+    int i, j;
+
+    D_0c0ec22c = CheckAreaGrid(pos, D_0c0ec22c);
+    a.x = pos->x * 1e-05f;
+    a.y = -(pos->z * 1e-05f);
+    a.z = -0.5f;
+    nlSingleLine(&a, &a, 0xFF00FF00);
+    for (i = 0; i < 25; i++) {
+        if (i == D_0c0ec22c) {
+            depth = -0.5f;
+            size = 1e-05f;
+            color = 0xFFFF0000;
+        } else {
+            depth = -1.0f;
+            size = 2e-05f;
+            color = 0xFF00FF00;
+        }
+        b.x = D_0c08d120[i][3].x * size;
+        b.y = -(D_0c08d120[i][3].z * size);
+        b.z = depth;
+        for (j = 0; j < 4; j++) {
+            a.x = D_0c08d120[i][j].x * size;
+            a.y = -(D_0c08d120[i][j].z * size);
+            a.z = depth;
+            nlSingleLine(&b, &a, color);
+            b = a;
+        }
+    }
 }

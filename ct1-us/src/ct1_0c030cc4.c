@@ -1,7 +1,7 @@
 /* Partial, not a build unit yet: 0C030CC4-0C031BEC, options -macsave=1 +r01 -round=zero -extra=a=400. */
 /* The course collision: the polygons of the course sit in a grid of cells, and these functions find what a move, a
    point or an area meets.
-   GetCollision2D, GetCollision2DHeight and Check2DArea are also linked, from ct1_0c031284.c: change both. */
+   GetCollision2D to the end is also linked, from ct1_0c031284.c: change both. */
 typedef struct { float x, y, z; } VEC;
 typedef struct { float x, z; } VEC2;
 typedef struct { VEC n; float d; float r; VEC p[4]; int kind; int nvert; } POLY;
