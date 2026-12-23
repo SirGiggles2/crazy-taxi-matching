@@ -2246,7 +2246,7 @@ F 0c080050 60 inf_strnchr
 F 0c08008c 128 ntInfSplitTelNumber
 F 0c08010c 112 ld_load_and_run
 F 0c08017c 56 ntLDBrowser
-D 0c0801b4 0 data_0c0801b4
+F 0c0801b4 54 _bfslu
 F 0c0801ec 170 _divls
 F 0c0802a0 158 _divlu
 F 0c080348 190 _modls
