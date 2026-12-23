@@ -1901,6 +1901,8 @@ F 0c089550 10 nlFastSinCos
 F 0c089560 294 nlObjPutCheapEnvMap
 D 0c08a1b8 0 data_0c08a1b8
 D 0c08a1c4 0 data_0c08a1c4
+D 0c096788 0 data_0c096788
+D 0c096794 0 data_0c096794
 D 0c0ce414 0 data_0c0ce414
 D 0c0ce568 0 data_0c0ce568
 D 0c0d1950 0 data_0c0d1950
