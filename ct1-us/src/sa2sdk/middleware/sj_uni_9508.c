@@ -1,0 +1,54 @@
+/* @unit 0C169508-0C16954E +r13 +sa2sdkflags +inc=sdk_sa2/sdk/include */
+/* Extracted from reshaped's Sonic Adventure 2 sdk/middleware/sj_uni.c (see sdk_sa2/ORIGIN.md). */
+/* CRI's general joints: stream joints whose lines are lists of the chunks
+ * put on them */
+#include <machine.h>
+#include <sg_xpt.h>
+#include <sj.h>
+
+/* how many general joints there are, and how many lines each has */
+#define OBJ_MAX 64
+#define LIN_MAX 4
+
+/* a chunk on a line, or a free node of the pool */
+struct sjuni_node {
+    struct sjuni_node *next; /* null at a list's end */
+    Sint32 unk_04;
+    SJCK ck;
+};
+
+/* a general joint. its nodes lie in work, the caller's storage. each line
+ * is a list of nodes, from its front chunk to its last. pool is the list of
+ * the free nodes */
+struct sjuni {
+    SJ_OBJ sj;
+    Sint8 used; /* TRUE while the joint is in use */
+    Sint8 mode; /* SJUNI_MODE_SEPA or SJUNI_MODE_JOIN */
+    UUID *uuid;
+    struct sjuni_node *work;
+    Sint32 nnode; /* the nodes work holds */
+    struct sjuni_node *pool;
+    struct sjuni_node *line[LIN_MAX];
+    /* the error function, or null, and the obj it is passed */
+    void (*err_func)(void *obj, Sint32 ecode);
+    void *err_obj;
+};
+
+Sint32 SJUNI_GetNumData(SJ sj, Sint32 id)
+{
+    struct sjuni *uni = (struct sjuni *)sj;
+    struct sjuni_node *node;
+    Sint32 nbyte;
+
+    if (id < 0 || id >= LIN_MAX) {
+        if (uni->err_func != NULL) {
+            uni->err_func(uni->err_obj, SJ_ERR_PRM);
+        }
+        return 0;
+    }
+    nbyte = 0;
+    for (node = uni->line[id]; node != NULL; node = node->next) {
+        nbyte += node->ck.len;
+    }
+    return nbyte;
+}
