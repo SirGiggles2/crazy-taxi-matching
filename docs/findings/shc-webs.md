@@ -124,6 +124,10 @@ answer. Asked again, `n` one lower was enough: `p->rideon == 0 || p->rideon == 1
 - `f(&x.mat[0])` instead of `f(x.mat)` turns r0 to r3 round by one: psgSeatMatrix 30 -> 0. The first change alone had made its score worse (16 -> 30),
   so keep a change that puts r8 to r14 right even when the total rises.
 
+**A callee in the same source file gets no register.** SHC keeps the address of an unknown function in a register when it is called more than once. A function that is defined in the
+same file is loaded again, or reached by `bsr`, at each call. So score with the neighbours *defined* (stand-in bodies will do), not only declared: the passenger states psgFrameState1,
+2 and 4 score 101, 65 and 244 alone and 0 with psgSetState and psgEnterState1 to 5 defined in front. Read the other way round, it tells which functions share a source file.
+
 ### 4. Stack slots go by use count
 
 Webs with no register share stack colours. The compiler adds up the uses in each colour (one use counts 1, 2 in a loop, 3 in a nested loop)

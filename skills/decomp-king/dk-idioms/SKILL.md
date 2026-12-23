@@ -836,3 +836,15 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **At a small score, let a script mix spellings.** One compile takes a fraction of a second; 100 to 1,900 mixes of 2 to 10 choices per place solved the last three functions of that driver.
 - **Outside help for SHC:** [kodachi](https://github.com/reshaped/kodachi) (the SHC compilers as readable C, with the register allocator),
   [shc-decomp-guide](https://github.com/FrescoFlacko/shc-decomp-guide) (look up a symptom in `SHC_DISCOVERIES.md`). We have not tested their claims on Crazy Taxi yet.
+
+### Lessons of the course loading, driver and menu files [ct1-round7]
+
+- **Constants loaded in the wrong order, pool right (or the other way round):** write them out at each use, no locals. loadCity's last 3 halfwords.
+- **The same call written at the end of both `if` arms**, not once behind the `if`: gdc_CarSoundLoad 4 -> 0, loadCity 79 -> 26.
+- **A one-case `switch` for `if (x != -1)`:** loadCity 26 -> 0.
+- **`X` and `&X[0]` are not the same for an array:** named, X is numbered and loaded first; with `&X[0]` the other address of the call comes first, in the pool and in the code.
+  codediff.py does not see the pool order. After a 0, look at the order of the pool words too, or link.
+- **`x *= f` on an int gives the pointer in front of it one use less than `x = x * f`.** drvJolt 18 -> 14.
+- **A pointer to a local struct (`VEC *d1 = &v`) together with a float local for the member that is tested twice:** drvJolt 14 -> 4.
+- **With `-round=zero` float literals are cut off, not rounded.** Give more digits, or the last bit is one too low.
+- **When a function calls a neighbour of its own source file, score it with the neighbour in the file** (a stand-in body will do): EditEntryName, callWarnning.
