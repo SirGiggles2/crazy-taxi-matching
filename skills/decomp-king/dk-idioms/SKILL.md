@@ -527,6 +527,31 @@ Each line was scored on the function named (instructions that differ, before and
   at or just above the float you want. codediff does not compare constants, only the link does.
 - Order of `extern` lines and prototypes has no effect on registers (tried on exec_loop_Replay).
 - wibo can hang for ever at start, about once in a few hundred runs. Run it with a 10 second limit and try again; kill the whole process group.
+- **`extern int D[];` with `D[0]` instead of `extern int D;`** swaps the r1/r2 scratch pick (Sound_Request 6 to 0). `extern char D[]` for a block
+  whose address is passed on puts the address in r0 (Drv_CallActionStart 4 to 0). Try it one global at a time.
+- `else return 0;` when the listing has the `return 0` block after the body (Sound_Request 31 to 6). The other way round, a plain
+  `return;` in the `if` and the rest after it, without `else` (gameState2 12 to 0).
+- `D[21][k].no`, a row of one-member structs, gives `shll2; add; mov.l @r2,r1`. Do not keep a local for a constant address
+  (setObjHitSplitSleep 11 to 0).
+- Put a local array with its initialiser inside the block after the test, not at the function top (setObjHitBreakCount 31 to 0). Initialised
+  arrays (`int m[12] = {...};`, a function table) also beat a struct copy from a data symbol (Drv_Init, Drv_CallActionStart).
+- The local declared last sits lowest on the stack (gameState5 24 to 0).
+- `at = eye = D;` on structs gives two `_quick_odd_mvn` calls with r2 kept.
+- `low[i - 20 + 1]` instead of `low[i - 19]` keeps the shared offset folded (Result_Insert_Rank 219 to 0).
+- `if (a && b) f(); else if (!a) f();` instead of one `||`: SHC merges the two calls and lifts the constants to the function top
+  (gameState0 55 to 30). The same call written twice with other constants, `if (c) f(1, 2); else f(1, 3);`, beats `f(1, c ? 2 : 3)` (30 to 0).
+- `((LVEC *)line)[n + 1].c = 0;`, the whole struct seen as rows of 3 ints, gives base + (n + 1) * 12 with the store at offset 8.
+- Bitfields: SHC fills a word from the top bit down. Flag bits first, the 24-bit field last.
+- Float arguments and their place in the prototype: `f(int, float, float, float, char *)` loads the floats before the pointer
+  (windowPause 2 to 0, not linked yet).
+- **A unit with pc-relative loads cannot start 2 bytes past a longword.** Join it to the functions in front of it.
+- SHC can write the broken line `H'000001DF_D_...` for `&struct + offset` in a pool next to an initialised function table. Name the address
+  with its own symbol.
+- **A search can drift away from what the code does.** At a low score that stops falling, write the function again from the listing, with
+  only the spellings that helped (setObjHitBreakOff 20 to 0, Sound_Init 10 to 0).
+- Do not leave a search's temporary files in `ct1-us/src/`: ct2exact refuses the count. After merging a new functions.txt run
+  `split_asm.py` again, or units.py reports a data range that is not on a file boundary.
+- Follow the solved functions next to yours in the same file: camGetOffShot4 matched on the first try.
 
 ### Longword pool in a separately compiled suffix
 

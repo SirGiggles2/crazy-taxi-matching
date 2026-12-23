@@ -127,16 +127,13 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 196	game	82	0C039994	0C03A490	2812	58	927	27	558	0.275	BupInit vmuExit BupGetInfo BupSave BupErrStrBusy BupErrStrInvalidParameter BupErrStrIllegalDisk BupErrStrUnknownDisk BupErrStrNoDisk BupErrStrUnformat BupErrStrDiskFull BupErrStrFileNotFound BupErrStrFileExist BupErrStrCannotOpen BupErrStrCannotCreate BupErrStrExecutableFileExist BupErrStrCannotDelete BupErrStrAccessDenied BupErrStrVerifyError BupErrStrWriteError BupErrStrFileBroken BupErrStrBupfileCrc BupErrStrBupfileIllegal BupErrStrGenericError BupErrStrUnknownError BupOpStrMounted BupOpStrUnmounted BupOpStrFormatDisk BupOpStrCloseFile BupOpStrReadFile BupOpStrWriteFile BupOpStrDeleteFile BupOpStrRenameFile BupOpStrDefragDisk BupOpStrSetFileAttr BupOpStrLoadFile BupOpStrSaveFile BupOpStrSaveExecFile BupOpStrLoadFileEx BupOpStrReadImage BupOpStrWriteImage BupOpStrDeleteFileEx BupOpStrConnect BupOpStrRemove BupOpStrRewriteExecFile BupGetOperationString __init_dteapi_cc_f BupCompleteCallback BupProgressCallback DispBackupHeadInfo saveBufferInit rtcGetSeconds CopyBackupBuffer CompBackupBuffer LoadBackupData SaveBackupData MakeBackupHeadInfo SaveVMSicon	FUN_0c03155a BupSave FUN_0c0316e0 FUN_0c0316e6 FUN_0c031738 FUN_0c03173e FUN_0c031744 FUN_0c03174a FUN_0c031750 FUN_0c031756 FUN_0c03175c FUN_0c031762 FUN_0c031768 FUN_0c03176e FUN_0c031774 FUN_0c03177a FUN_0c031780 FUN_0c031786 FUN_0c03178c FUN_0c031792 FUN_0c031824 FUN_0c0318a2 DispBackupHeadInfo saveBufferInit rtcGetSeconds FUN_0c031aee CompBackupBuffer
 199	game	147	0C05FAF4	0C05FC1C	296	1	87	0	0	0.294	pfCrazyBoxRecordTimePut	-
 201	game	38	0C02C296	0C02C4F4	606	8	199	2	44	0.306	gameState2 gameState3 gameState8 gameState9 gameState10 gameState11 gameState4 gameState5	FUN_0c01d336 FUN_0c01d368
-203	game	134	0C059FC4	0C05A4CC	1288	7	484	4	222	0.321	Result_Wobble Init_RS_Light Init_RS_Fog Result_Light Result_SetFog Result_SetBackColor Result_Insert_Rank	Result_Wobble FUN_0c057624 FUN_0c05763e CarSel_SetLight
 205	game	115	0C04C7A4	0C04DB8E	5098	6	1781	0	0	0.349	PutCourse_Init PutCourse PutCourse_Sky findSplineSection getPieceWindow PutCourse_CheckPiece	-
-209	game	175	0C071260	0C0713E8	392	2	145	0	0	0.370	Sound_Init Sound_Request	-
 211	game	56	0C033374	0C033578	516	1	198	0	0	0.384	InitColliWall	-
 212	game	178	0C07160C	0C071FA4	2456	11	950	0	0	0.387	HesLate breathFrameTime breathResetOne breathSteer breathMove breathPut breathExecOne KeepYourBreath AreYouBreathing LetsMakeAquarium ShallWeHaveSomeRelaxation	-
 213	game	41	0C02C810	0C02CC04	1012	4	419	1	48	0.395	exec_loop_Replay gameState12 gameState13 GameExecState	gameState13
 214	game	78	0C038948	0C0389B8	112	1	45	0	0	0.402	PutShotLandmark	-
 217	game	37	0C02BD84	0C02C296	1298	3	546	1	36	0.409	game_init gameState0 gameStateDrive	game_init
 220	game	90	0C03E7E0	0C03EEB0	1744	5	730	0	0	0.419	windowGotBike menuSetMode menuGoBack menuRecordViewHandler menuControllerHandler	-
-226	game	70	0C037A18	0C037D90	888	3	388	0	0	0.437	setObjHitSplitSleep setObjHitBreakSet setObjHitBreakCount	-
 227	game	79	0C0389B8	0C039718	3424	13	1562	0	0	0.456	num2char char2num CheckXWord PutNameEntryScreen PutNameEntryRank PutNameEntryDrum PutNameEntryName CheckNameEntryPad ExecNameEntrySelect ExecNameEntryScroll ExecNameEntryDecide gameState14 gameState15	-
 228	game	43	0C02CDF0	0C02D330	1344	8	697	4	166	0.462	GS_GameOver GS_GuestIn GS_GuestResult GS_GuestOut GS_GuestEject GS_TripMetor init_GameSystem exec_GameSystem	GS_GuestResult GS_GuestEject FUN_0c01e13c exec_GameSystem
 232	game	172	0C06CB98	0C06D4AC	2324	4	1087	0	0	0.468	Psg_Execute psgSetCurrent GetPsgPos psgFrame	-
@@ -155,7 +152,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 260	game	102	0C0465B8	0C04757C	4036	7	2174	0	0	0.539	trainCarDrive CableControlInit trainControlInit TrainCarInit TrailerInit TrainInit cableControlExec	-
 262	game	164	0C066FB4	0C0689D4	6688	5	3651	0	0	0.546	SklPlay SklIpPlay SklSfPlay fcvRotate sklRotate	-
 264	game	13	0C0200E4	0C020A10	2348	4	1289	0	0	0.549	putPlayerCarByView putPlayerCar carRumble init_CarSound	-
-265	game	73	0C037FC4	0C0380B4	240	1	133	0	0	0.554	setObjHitBreakOff	-
 269	game	100	0C0460C4	0C04627C	440	1	258	0	0	0.586	RailroadAreaCheck	-
 271	game	54	0C030CC4	0C031BEC	3880	16	2566	4	488	0.587	InitCollision GetCollision GetCollisionFirst FindCollisionHit CheckCollisionPoly GetCollision2D GetCollision2DHeight Check2DArea Check2DAreaEdge Check2DAreaDX isPosInArea CheckAreaGrid getAreaFromPos MakeCollisionCellList PutCollisionObj PutGrid	Check2DAreaDX isPosInArea getAreaFromPos PutCollisionObj
 272	game	55	0C031BEC	0C033374	6024	13	3679	3	202	0.591	colliBoxShapeInit InitColliObj CleanColliObj colliNodeAlloc ExecColliObj SetColliObj KillColliObj ChangeColliObj colliObjPairHit colliBoxAhead colliSphereSphere colliBoxBox colliBoxSphere	colliNodeAlloc KillColliObj colliBoxAhead
@@ -164,7 +160,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 275	game	14	0C020A10	0C0210D4	1732	3	1031	0	0	0.595	exec_CarSound carEngineTorque carGearbox	-
 276	game	165	0C0689D4	0C06A1FA	6182	5	3705	0	0	0.599	humanDraw VSklIpPlay VSklSfPlay vsklRotate GetAverageAngle	-
 278	game	16	0C022410	0C0227B8	936	1	581	0	0	0.621	carAngularMotion	-
-280	game	161	0C064D8C	0C065008	636	2	400	0	0	0.629	camGetOffShot4 camGetOffEnd	-
 283	game	61	0C034B88	0C034EC8	832	1	572	0	0	0.688	PutKyakuStopArea	-
 284	game	49	0C030150	0C0301A4	84	1	59	0	0	0.702	TggleObjShadow	-
 285	game	180	0C0721B8	0C072B04	2380	10	1695	0	0	0.712	BigOneResetState BigOnePut BigOneFollowTaxi BigOneSwimMove BigOneKeyValue BigOneRotate BigOneHomeAngle LoadBigOne thunk_BigOneResetState BigOneSwims	-
