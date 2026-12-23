@@ -64,6 +64,7 @@ F 0c02238e 102 carCalcInertia
 F 0c022410 926 carAngularMotion
 F 0c0227c8 2230 carWheelCollision
 F 0c0230bc 226 carBodyTilt
+D 0c0231b0 0 data_0c0231b0
 F 0c0231b4 1250 carGroundCheck
 F 0c023696 1628 init_CarMain
 F 0c023cf2 2552 exec_CarMain

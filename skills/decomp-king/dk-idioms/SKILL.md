@@ -778,3 +778,20 @@ The number is instructions that differ in codediff.py, before and after. All are
   (CT2 FUN_0c044ba0 is 4, CT1 ndPeriCheck2 is 8) and some totals were too high (Drv_StartGetOff 11 is 3). Score a saved draft again before you trust its number.
 - **Look for solved units on other branches first.** `git grep -E "^/\* @unit" <branch> -- ct1-us/src ct2-us/src` over all remote branches found 5 linked units, 5,112 bytes, that
   the current stack lacked. One had been listed as open here.
+
+### [ct1-round16] (2026-12-23)
+
+- **A yes/no function is often one `return a || b || c;`.** `if (a || b) return 1; return 0;` gives other code: SHC then keeps global addresses in registers.
+  With the single `return`, it loads every address again and computes in r0. That one change took IsBoyFriend 39 to 0, kyakuInDestArea 111 to 0 and kyakuInDestArea2 77 to 0.
+- **`!(m == 2 && (a || b))` is not `!(m == 2 && a) && !(m == 2 && b)`.** The second tests `m` again for each part (kyakuStopAllowed and kyakuStopAreaVisible, 8 to 0).
+- **Check the argument order when a call mixes pointers and floats.** Whole-number arguments go in r4-r7 and floats in fr4-fr11, counted separately, so `f(&a, x, y)` and
+  `f(x, y, &a)` use the same registers. The only sign is one `mov r15,r4` in the wrong place (carBodyTilt 12 to 0: it is `TOANG2(x, y, &ang)`).
+  `python3 tools/shcmatch/argorder.py ct1 draft.c` tries the other orders. It found nothing in 35 other open drafts and candidates (the biggest ones were only partly tried).
+- **A pointer stored on the stack and never read back** can mean there is no local at all: write `car->box[1].z - car->box[3].z` instead of `box = car->box;` (carBodyTilt 141 to 41).
+- **`x = x + y` instead of `x += y`** on a struct member moved r0 and r3 after a call (carBodyTilt 41 to 12).
+- **Declare a global struct as an array** (`extern CAR D[]; D[0].speed`) when Sega loads the start and adds the offset; `D.speed` folds the offset into the address
+  (kyakuMiniGameAreaOk 15 to 0).
+- **Take the tricks out before you add more.** RailroadAreaCheck was stuck at 24 with a dummy constant local, a `volatile` and an odd `if`. Written plainly, with
+  `n = p->block >> 5; bit = p->block & 31;` as two locals, it was 0. A trick that fixes one tie often hides the real shape of another line.
+- **codediff.py 0 can still fail the link on pool order.** RailroadAreaCheck had 0 with two addresses swapped in the pool, because a store was written after `i = 0`.
+- **Look for the twin in the other game** once a function is 0. CT1 carBodyTilt is CT2 FUN_0c013a30 with a struct 4 bytes bigger: 0 on the first try.
