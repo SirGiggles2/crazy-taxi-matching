@@ -52,6 +52,8 @@ team verify ct1 "$RANGE" "$WORKER" "$ISSUE_NUMBER"
   the queue row its filename points to, or the whole game if there is no clue.
   Read the PR yourself. If it is clear, repeat the command with `--reviewed NUMBER`.
   The claim records that. A known overlap cannot be waved through.
+* **A PR opened after your claim does not block you.** The tool prints a note so
+  you can tell its author.
 * **Your own draft PR does not block you** in **verify** if its description says
   `Closes #ISSUE` and the same account opened both.
 * **Lowest open issue number wins an overlap.** Verify your issue number

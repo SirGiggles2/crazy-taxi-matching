@@ -1,4 +1,5 @@
 """Offline, half-open US ranges for the team board. One checkout per invocation."""
+from bisect import bisect_right
 import csv
 import json
 import re
@@ -31,8 +32,11 @@ def _ranges(game, path, text):
     spans = SPAN.findall(comment)
     if not spans:
         raise ValueError(f"Missing range in {path}.")
-    for a, b in spans:
+    for i, (a, b) in enumerate(spans):
         lo, hi = int(a, 16), int(b, 16)
+        # A data-only unit has an empty code range and real ranges after it.
+        if i == 0 and lo == hi and len(spans) > 1 and marker[1].lower() == "@unit":
+            continue
         if not BASE <= lo < hi <= BASE + SIZES[game]:
             raise ValueError(f"Invalid US range in {path}: {a}-{b}.")
         yield game, lo, hi
@@ -81,12 +85,17 @@ def _index(root, game):
     locks = root / "tools/shcmatch/learn/benchmark.json"
     locked = set(json.loads(locks.read_text(encoding="utf8"))["functions"][game])
     taken = list(built)
-    for line in (folder / "functions.txt").read_text(encoding="utf8").splitlines():
-        if line.startswith("F "):
-            _, addr, size, name = line.split()[:4]
-            if name in locked:
-                lo = int(addr, 16)
-                taken.append((lo, lo + max(2, int(size)), f"Locked benchmark {name}."))
+    table = [line.split()[:4] for line in (folder / "functions.txt").read_text(encoding="utf8").splitlines()
+             if line.startswith(("F ", "D "))]
+    starts = sorted({int(row[1], 16) for row in table})
+    for kind, addr, size, name in table:
+        if kind == "F" and name in locked:
+            lo = int(addr, 16)
+            hi = lo + int(size)
+            if hi == lo:  # Unknown size. Protect everything up to the next symbol.
+                i = bisect_right(starts, lo)
+                hi = starts[i] if i < len(starts) else BASE + SIZES[game]
+            taken.append((lo, hi, f"Locked benchmark {name}."))
     # A queue row can still name a locked function missing from functions.txt.
     for row in rows:
         names = locked.intersection(row["names"].split())

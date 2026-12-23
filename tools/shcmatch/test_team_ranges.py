@@ -74,6 +74,11 @@ class Checkout(unittest.TestCase):
                    json.dumps({"functions": {"ct1": {"held": {}, "ghost": {}}, "ct2": {}}}))
         self.assertEqual(ranges.lost_locks(self.root, "ct1"), ["ghost"])
 
+    def test_locked_function_of_unknown_size(self):
+        self.write("ct1-us/functions.txt", "F 0c010100 0 held\nD 0c010110 4 next\n")
+        self.assertIn("Locked", ranges.blocked(self.root, "ct1", 0x0C01010E, 0x0C010110))
+        self.assertEqual("", ranges.blocked(self.root, "ct1", 0x0C010110, 0x0C010112))
+
     def test_invalid(self):
         for lo, hi in [(0, 4), (3, 4), (4, 4), (10, 8), (0x0c010001, 0x0c010002), (0x0c010002, 0xffffffff)]:
             self.assertTrue(ranges.blocked(self.root, "ct1", lo, hi))
@@ -104,6 +109,12 @@ class PullFiles(unittest.TestCase):
             fetch = Mock(return_value=self.header)
             self.assertEqual(ranges.pull_ranges([dict(details, filename=self.path)], fetch), self.expected)
             fetch.assert_called_once_with(self.path)
+
+    def test_data_only_unit(self):
+        text = "/* @unit 0C010010-0C010010 @ddata 0C010030-0C010040 */"
+        self.assertEqual(ranges.pull_ranges([{"filename": self.path}], lambda _: text), self.expected[1:])
+        with self.assertRaises(ValueError):
+            ranges.pull_ranges([{"filename": self.path}], lambda _: "/* @unit 0C010010-0C010010 */")
 
     def test_multiline_partial(self):
         partial = "/* partial, not in the build.\nTo register: @unit 0c010010-0c010020 @data 0c010030-0c010040 */"

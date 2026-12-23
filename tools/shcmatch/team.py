@@ -114,10 +114,12 @@ def pull_holds(n):
     head = pr["head"]["sha"]
     pages = api(f"pulls/{n}/files?per_page=100", "--paginate", "--slurp")
     files = [f for page in pages for f in page]
+    holds = list(pending_ranges(files, fetcher(head)))
     if len(files) != pr["changed_files"] or api(f"pulls/{n}")["head"]["sha"] != head:
+        # Keep the ranges we did read. A review may only waive the unknown part.
         why = "GitHub did not list every file, or the PR changed. Try again."
-        return [(whole(game), why) for game in team_ranges.SIZES]
-    return list(pending_ranges(files, fetcher(head)))
+        holds.extend((whole(game), why) for game in team_ranges.SIZES)
+    return holds
 
 
 def linked(pull, issue):
@@ -136,6 +138,10 @@ def check_pulls(scope, items, number=None, reviewed=()):
         for other, problem in pull_holds(n):
             if not overlaps(scope, other):
                 continue
+            if issue and n > number:
+                # Issues and PRs share one number sequence. The earlier claim wins.
+                print(f"Note: newer PR #{n} may overlap your claim #{number}. Tell its author.")
+                break
             if not problem:
                 raise ValueError(f"Overlaps pending PR #{n}. Coordinate with its author first.")
             if n not in reviewed:
@@ -180,13 +186,19 @@ def show_board():
             print(f"UNRESOLVED {game.upper()} locked names without an address:", " ".join(lost))
 
 
-def show_free(game, limit):
+def show_free(game, limit, reviewed=()):
     """Queue rows nobody holds right now. Still claim one before editing."""
     items = live()
     held = [scope for _, scope in claims(items, game)]
     for row in items:
         if "pull_request" in row:
-            held.extend(scope for scope, _ in pull_holds(row["number"]))
+            n = row["number"]
+            for scope, problem in pull_holds(n):
+                if problem and n in reviewed:
+                    continue
+                if problem and scope[0] == game:
+                    print(f"PR #{n} holds {hexes(scope)}. {problem} Read it, then add --reviewed {n}.")
+                held.append(scope)
     rows = [r for r in team_ranges.candidates(ROOT) if r["game"] == game
             and not any(overlaps((game, r["start"], r["end"]), h) for h in held)]
     print(f"{len(rows)} free in {game.upper()}")
@@ -249,12 +261,14 @@ def main():
         p = commands.add_parser(name)
         p.add_argument("game", choices=["ct1", "ct2"])
         p.add_argument("scope", help="US START-END or queue START")
-        p.add_argument("--reviewed", type=int, action="append", default=[], metavar="PR",
-                       help="you read this unclear PR yourself and it does not overlap")
         if name in ("claim", "verify"):
             p.add_argument("worker", help="unique public worker or branch name")
         if name == "verify":
             p.add_argument("issue", type=int)
+    for name in ("free", "check", "claim", "verify"):
+        commands.choices[name].add_argument(
+            "--reviewed", type=int, action="append", default=[], metavar="PR",
+            help="you read this unclear PR yourself and it does not overlap")
     a = parser.parse_args()
     if a.cmd == "learn":
         learn(a.term)
@@ -272,7 +286,7 @@ def main():
                                 "tools/shcmatch/learn/benchmark.json", "README.md", "docs/findings"], cwd=ROOT):
         raise ValueError("Use a clean main checkout for claims.")
     if a.cmd == "free":
-        return show_free(a.game, a.limit)
+        return show_free(a.game, a.limit, a.reviewed)
     scope = parse(f"claim {a.game} {a.scope}")
     title = "claim " + hexes(scope)
     local_check(scope)

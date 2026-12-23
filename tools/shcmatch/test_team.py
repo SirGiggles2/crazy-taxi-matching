@@ -100,8 +100,8 @@ class Claims(unittest.TestCase):
         file = {"filename": "ct1-us/src/ct1_0c030cc4.c", "status": "removed"}
         self.assertFalse(list(team.pending_ranges([file], None)))
 
-    def pull(self, stub, scope=None, body="", number=None, issue_user=1, reviewed=()):
-        items = [{"number": 7, "title": "claim", "user": {"id": issue_user}},
+    def pull(self, stub, scope=None, body="", number=None, issue_user=1, reviewed=(), issue=12):
+        items = [{"number": issue, "title": "claim", "user": {"id": issue_user}},
                  {"number": 10, "pull_request": {}, "user": {"id": 1}, "body": body}]
         with patch.object(team, "api", stub):
             team.check_pulls(scope or self.task, items, number, reviewed)
@@ -160,12 +160,25 @@ class Claims(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "may overlap"):
                 self.pull(stub)
 
+    def test_review_keeps_ranges_read_before_a_change(self):
+        file = {"filename": "ct1-us/src/a.c", "status": "added", "patch": "+" + self.unit}
+        for stub in (GitHubStub([file], heads=("aa", "bb")), GitHubStub([file], count=9)):
+            with self.assertRaisesRegex(ValueError, "Overlaps"):
+                self.pull(stub, reviewed=[10])
+
+    def test_newer_pr_cannot_block_an_earlier_claim(self):
+        file = {"filename": "ct1-us/src/a.c", "status": "added", "patch": "+" + self.unit}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.pull(GitHubStub([file]), body="Closes #9", number=7, issue=7)
+        self.assertIn("newer PR #10", out.getvalue())
+
     def test_own_linked_draft(self):
         file = {"filename": "ct1-us/src/a.c", "status": "added", "patch": "+" + self.unit}
-        self.pull(GitHubStub([file]), body="Closes #7", number=7)
-        for body, user in (("Closes #77", 1), ("See #7", 1), ("Closes #7", 2)):
+        self.pull(GitHubStub([file]), body="Closes #12", number=12)
+        for body, user in (("Closes #121", 1), ("See #12", 1), ("Closes #12", 2)):
             with self.assertRaisesRegex(ValueError, "Overlaps"):
-                self.pull(GitHubStub([file]), body=body, number=7, issue_user=user)
+                self.pull(GitHubStub([file]), body=body, number=12, issue_user=user)
 
     def test_free_skips_held_rows(self):
         rows = [dict(game="ct1", start=lo, end=lo + 16, priority="queue", names=hex(lo))
@@ -180,6 +193,17 @@ class Claims(unittest.TestCase):
             team.show_free("ct1", 5)
         self.assertEqual(out.getvalue().splitlines(),
                          ["1 free in CT1", "CT1 0C050000-0C050010 queue 0xc050000"])
+
+    def test_free_explains_and_waives_unclear_prs(self):
+        row = dict(game="ct1", start=0x0C050000, end=0x0C050010, priority="queue", names="f")
+        for reviewed, first in (((), "PR #10 holds CT1"), ((10,), "1 free in CT1")):
+            out = io.StringIO()
+            with patch.object(team, "live", return_value=[{"number": 10, "pull_request": {}, "title": "x"}]), \
+                 patch.object(team, "pull_holds", return_value=[(team.whole("ct1"), "Unknown.")]), \
+                 patch.object(team.team_ranges, "candidates", return_value=[row]), \
+                 contextlib.redirect_stdout(out):
+                team.show_free("ct1", 5, reviewed)
+            self.assertTrue(out.getvalue().startswith(first), out.getvalue())
 
     def test_recheck_after_create(self):
         mine = {"number": 8, "title": "claim CT1 0C03165C-0C0316A6", "html_url": "test"}
