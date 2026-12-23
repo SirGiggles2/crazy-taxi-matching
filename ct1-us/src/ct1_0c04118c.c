@@ -1,5 +1,7 @@
 /* Partial, not a build unit yet: 0C04118C-0C0427AC, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Crazy Taxi 1 US 0C04118C-0C0427AC: traffic control: which cars appear where, parked cars, traffic level, technical bonus */
+/* codediff.py: 12 of 14 functions 0; open are pcarSpawn 74 (register and stack ties) and trafficSectionControl 527 (Sega recomputes common
+ * subexpressions in each block, ours shares them). The others reach those two by bsr, so nothing here links before both are exact. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { unsigned short x, y, z; } SVEC;
@@ -47,7 +49,7 @@ extern int D_0c29f83c[2][328][3];       /* near points of each lane, one bit for
 extern STATUS D_0c2a16fc[];
 extern GROUP *D_0c2a213c;
 extern int D_0c2a2140;
-extern PARK (*D_0c2a2144)[20];
+extern PARK *D_0c2a2144;
 extern int D_0c2a2148;  /* lowest level, frames, combos to the next level */
 extern int D_0c2a214c;
 extern int D_0c2a2150;
@@ -59,7 +61,7 @@ extern int D_0c2a216c;
 extern int D_0c2a2b10;
 extern LANE *D_0c2a4350;
 extern int D_0c2a4354;                  /* lanes */
-extern int D_0c2a4c98[];
+extern int D_0c2a4c98;
 extern int D_0c0a0fd8[8];
 extern int D_0c0a0ff8[8];
 extern int D_0c0a1018[8];
@@ -138,12 +140,12 @@ int courseCarType(int kind)
     return D_0c0a1058[no].base + r % D_0c0a1058[no].num;
 }
 
-int pcarSpawn(int dir, int lane, int seg, int dist, int *step, int flag, int *count)
+int pcarSpawn(int dir, register int lane, register int seg, int dist, int *step, int flag, int *count)
 {
     int type, kind, a, b;
-    VEC *pos;
+    VEC *pts;
 
-    if ((unsigned int)D_0c2a2168 >= 100) return 0;
+    if ((unsigned int)D_0c2a2168 < 100) {
     kind = (D_0c2a4350[lane].kind->code >> 4) & 15;
     type = courseCarType(kind);
     if (type >= 10) *step = (float)*step + 6.4f;
@@ -155,16 +157,14 @@ int pcarSpawn(int dir, int lane, int seg, int dist, int *step, int flag, int *co
         b = -10 - *step;
     }
     if (courseStatusGet(lane, a, 0, b) == 0) {
-        VEC *pts = D_0c2a4350[lane].pts;
-        pos = pts + seg;
-        if (nlLength(&D_0c29f7f0.car->pos, pos) < D_0c29f7d8 * 0.5f) return 0;
-        {
-            if (*count == 0) *step = dist;
-            else (*count)--;
-            if (*count == 0 || flag == 0) PcarInit(type, lane, pos);
-            if (dir != 2 && (*count == 0 || flag == 1) && seg > 4) stopingCarSpawn(lane, pos);
-            return 1;
+        pts = D_0c2a4350[lane].pts; if (nlLength(&D_0c29f7f0.car->pos, &pts[seg]) < D_0c29f7d8 * 0.5f) return 0; {
+        if (*count == 0) *step = dist;
+        else (*count)--;
+        if (*count == 0 || flag == 0) PcarInit(type, lane, &pts[seg]);
+        if (dir != 2 && (*count == 0 || flag == 1) && seg > 4) stopingCarSpawn(lane, &pts[seg]);
+        return 1;
         }
+    }
     }
     return 0;
 }
@@ -187,15 +187,12 @@ void courseStatusInit(int mode)
 
     if (mode == 0) {
         for (i = 0; i < D_0c2a4354; i++) {
-            n = (*D_0c2a4350[i].num >> 5) + 1; D_0c2a16fc[i].num = n;
-            D_0c2a16fc[i].bits = nlMalloc(D_0c2a16fc[i].num * 4);
+            D_0c2a16fc[i].num = n = (*D_0c2a4350[i].num >> 5) + 1;
+            D_0c2a16fc[i].bits = nlMalloc(n * 4);
         }
     }
-#undef i
-#undef n
     for (i = 0; i < D_0c2a4354; i++) {
-        p = D_0c2a16fc[i].bits;
-        if (p != 0) {
+        if ((p = D_0c2a16fc[i].bits) != 0) {
             n = D_0c2a16fc[i].num;
             for (j = 0; j < n; j++) *p++ = 0;
         } else {
@@ -217,61 +214,55 @@ void courseStatusEntry(int lane, int seg)
 
 int courseStatusGet(int lane, int seg, int side, int num)
 {
-    int i, len, bit, word, k, old, n, shift;
+    register int i, len, word, bit;
+    int old, n, shift;
     LANE *l;
     int bits = 0;
-    int *p = D_0c2a16fc[lane].bits;
+    register int *p = D_0c2a16fc[lane].bits;
 
     n = abs(num);
     shift = n >> 5;
-    l = D_0c2a4350;
-
-    if (num >= 0) {
+    if (l = D_0c2a4350, num >= 0) {
         len = *l[lane].num;
         for (i = 0; i <= n; i++) {
             word = seg;
-            bit = seg;
             word >>= 5;
-            bit &= 31;
+            bit = seg & 31;
             if (p[word] & (1 << bit)) {
                 word = i;
-                if (word != 0) {
-                    word--;
+                if (i != 0) {
+                    word = i - 1;
                     word >>= shift;
                     word++;
                 }
                 bits |= 1 << word;
             }
             if (++seg >= len) {
-                old = l[lane].kind->next[side];
-                if (old == 0) {
-                    side++;
-                    old = l[lane].kind->next[side & 1];
-                }
-                lane = old;
+                old = lane;
+                lane = l[old].kind->next[side];
+                if (lane == 0) lane = l[old].kind->next[++side & 1];
                 len = *l[lane].num;
-                p = D_0c2a16fc[lane].bits; seg = 0;
+                seg = 0;
+                p = D_0c2a16fc[lane].bits;
                 if (p == 0) break;
             }
         }
     } else {
         for (i = 0; i <= n; i++) {
-            word = seg;
-            bit = seg;
-            word >>= 5;
-            bit &= 31;
+            word = seg >> 5;
+            bit = seg & 31;
             if (p[word] & (1 << bit)) {
                 word = i;
-                if (word != 0) {
-                    word--;
+                if (i != 0) {
+                    word = i - 1;
                     word >>= shift;
                     word++;
                 }
                 bits |= 1 << word;
             }
-            seg--;
-            if (seg < 0) {
-                lane = l[lane].kind->prev;
+            if (--seg < 0) {
+                old = lane;
+                lane = l[old].kind->prev;
                 seg = *l[lane].num - 1;
                 p = D_0c2a16fc[lane].bits;
                 if (p == 0) break;
@@ -301,19 +292,19 @@ void parkingControl(int mode, VEC *pos)
         if (course == 0 || course == 17) {
             D_0c2a213c = D_0c0f0628;
             D_0c2a2140 = 16;
-            D_0c2a2144 = D_0c0ee5a8;
+            D_0c2a2144 = (PARK *)D_0c0ee5a8;
         } else if (course == 1) {
             D_0c2a213c = D_0c0f0828;
             D_0c2a2140 = 10;
-            D_0c2a2144 = D_0c0ef9a8;
+            D_0c2a2144 = (PARK *)D_0c0ef9a8;
         } else if (course == 16) {
             D_0c2a213c = D_0c0f0968;
             D_0c2a2140 = 2;
-            D_0c2a2144 = D_0c0f09a8;
+            D_0c2a2144 = (PARK *)D_0c0f09a8;
         } else if (course == 15) {
             D_0c2a213c = D_0c0f0c28;
             D_0c2a2140 = 9;
-            D_0c2a2144 = D_0c0f0d48;
+            D_0c2a2144 = (PARK *)D_0c0f0d48;
         }
         for (i = 0; i < D_0c2a2140; i++) D_0c2a213c[i].on = 0;
         return;
@@ -331,34 +322,34 @@ void parkingControl(int mode, VEC *pos)
         }
     }
     g = D_0c2a213c;
-    for (i = 0; i < D_0c2a2140; i++, g++) {
+    for (i = 0; i < D_0c2a2140; g++, i++) {
         if (nlLength(pos, &g->pos) < D_0c29f7d8 + g->r + 30.0f) {
             if (g->on == 0) {
-                p = D_0c2a2144[i];
+                p = &D_0c2a2144[i * 20];
                 switch (g->kind) {
                 case 4:
-                    for (j = 0; j < g->num; j++, p++)
+                    for (j = 0; j < g->num; p++, j++)
                         if ((extRand() & 7) < 6) ParkingCarInit(courseCarType(3), i, g->lane, &p->pos, p->ang);
                     break;
                 case 2:
-                    for (j = 0; j < g->num; j++, p++)
+                    for (j = 0; j < g->num; p++, j++)
                         if ((extRand() & 7) < 6) ParkingCarInit(courseCarType(1), i, g->lane, &p->pos, p->ang);
                     break;
                 case 6:
-                    for (j = 0; j < g->num; j++, p++) ParkingCarInit(11, i, g->lane, &p->pos, p->ang);
+                    for (j = 0; j < g->num; p++, j++) ParkingCarInit(11, i, g->lane, &p->pos, p->ang);
                     break;
                 case 5:
-                    for (j = 0; j < g->num; j++, p++) ParkingCarInit(0, i, g->lane, &p->pos, p->ang);
+                    for (j = 0; j < g->num; p++, j++) ParkingCarInit(0, i, g->lane, &p->pos, p->ang);
                     break;
                 case 1:
-                    for (j = 0; j < g->num; j++, p++)
+                    for (j = 0; j < g->num; p++, j++)
                         if ((extRand() & 3) == 0) ParkingCarInit(courseCarType(1), i, g->lane, &p->pos, p->ang);
                     break;
                 case 3:
-                    for (j = 0; j < g->num; j++, p++) ParkingCarInit(courseCarType(1), i, g->lane, &p->pos, p->ang);
+                    for (j = 0; j < g->num; p++, j++) ParkingCarInit(courseCarType(1), i, g->lane, &p->pos, p->ang);
                     break;
                 case 7:
-                    for (j = 0; j < g->num; j++, p++) {
+                    for (j = 0; j < g->num; p++, j++) {
                         if (i == 0) {
                             if (j < 11) ParkingCarInit(D_0c0a1080[0], i, g->lane, &p->pos, p->ang | 0x80000000);
                             else ParkingCarInit(D_0c0a1080[0] + 1, i, g->lane, &p->pos, p->ang | 0x80000000);
@@ -408,8 +399,10 @@ void trafficControl(int mode)
         else D_0c29f7d8 = 900.0f;
     } else D_0c29f7d8 = 1700.0f;
     if (D_0c29f834 != 0) D_0c29f834--;
-    if (D_0c2a4c98[0] != 2) trafficLevelControl(1);
-    if (getGoiToolFlag(2) == 1 && D_0c2a4c98[0] != 2) trafficSectionControl(1, &D_0c29f7f0.pos, D_0c29f7d8);
+    if (D_0c2a4c98 != 2) trafficLevelControl(1);
+    if (getGoiToolFlag(2) == 1) {
+        if (D_0c2a4c98 != 2) trafficSectionControl(1, &D_0c29f7f0.pos, D_0c29f7d8);
+    }
     parkingControl(1, &D_0c29f7f0.pos);
     RailroadAreaCheck(1, &D_0c1775c0);
     D_0c29f7f0.seg = D_0c29f7f0.car->seg;
@@ -469,15 +462,17 @@ void trafficLevelControl(int mode)
 
 void trafficSectionControl(int mode, VEC *pos, float len)
 {
-    AREA *area = &D_0c0c2bac[D_0c1ebf30 + MiniGame_No];
-    int start, end, i, j, course, bit, pt, num, dens, last, lane, word, mask, n;
+    register int i, j, bit, pt, num, n;
+    int start, end, course, dens, last, lane, word, mask, k;
     int step, flag, count;
-    int *p;
-    VEC *pts;
+    register int *p;
+    int (*now)[3];
+    register VEC *pts;
 
-    if (area->on == 1) {
-        start = area->start;
-        end = start + area->num;
+    course = D_0c1ebf30 + MiniGame_No;
+    if (D_0c0c2bac[course].on == 1) {
+        start = D_0c0c2bac[course].start;
+        end = start + D_0c0c2bac[course].num;
     } else {
         start = end = 0;
     }
@@ -490,9 +485,9 @@ void trafficSectionControl(int mode, VEC *pos, float len)
         setTechnicalBonus(-1, 0);
         course = D_0c1ebf30 + MiniGame_No;
         if (course == 0 || course == 17) {
-            for (i = 0; i < 34; i++) signalInit(0, i);
+            for (i = 0, n = 34; i < n; i++) signalInit(0, i);
         } else if (course == 1) {
-            for (i = 0; i < 44; i++) signalInit(1, i);
+            for (i = 0, n = 44; i < n; i++) signalInit(1, i);
         }
         if (course == 0 || course == 17) CableControlInit(0);
         if (course == 1) trainControlInit();
@@ -508,7 +503,7 @@ void trafficSectionControl(int mode, VEC *pos, float len)
         pt = 0;
         bit = 0;
         j = 0;
-        p = &D_0c29f83c[D_0c29f838][i][0];
+        p = &D_0c29f83c[D_0c29f838][i][j];
         while (j < 3) {
             if (nlLength(pos, &pts[pt]) < len) *p |= 1 << bit;
             pt += 15;
@@ -522,6 +517,7 @@ void trafficSectionControl(int mode, VEC *pos, float len)
         }
     }
     for (i = start; i < end; i++) {
+        pts = D_0c2a4350[i].pts;
         num = *D_0c2a4350[i].num;
         dens = D_0c0c2d80[(D_0c2a4350[i].kind->code >> 8) & 15];
         if (dens > 8) {
@@ -532,8 +528,9 @@ void trafficSectionControl(int mode, VEC *pos, float len)
         pt = 0;
         bit = 0;
         j = 0;
+        now = D_0c29f83c[D_0c29f838];
         while (j < 3) {
-            if (D_0c29f83c[D_0c29f838][i][j] & (1 << bit)) {
+            if (now[i][j] & (1 << bit)) {
                 if (bit != 0) {
                     lane = i;
                     word = j;
@@ -550,9 +547,9 @@ void trafficSectionControl(int mode, VEC *pos, float len)
                 }
                 mask = 1 << last;
                 if (!(D_0c29f83c[(D_0c29f838 + 1) & 1][i][j] & (1 << bit))) {
-                    if (!(D_0c29f83c[D_0c29f838][lane][word] & mask)) {
+                    if (!(now[lane][word] & mask)) {
                         n = 14;
-                        if (pt + 14 >= num) n -= pt + 14 - num + 1;
+                        if (pt + n >= num) n -= n - num + pt + 1;
                         if (extRand() & 15) {
                             step = dens;
                             count = 0;
@@ -561,11 +558,15 @@ void trafficSectionControl(int mode, VEC *pos, float len)
                             count = extRand() % 3;
                         }
                         flag = extRand() & 1;
-                        for (; n >= 0; n--)
-                            if (pt + n >= num - step || pcarSpawn(1, i, pt + n, dens, &step, flag, &count)) n -= step;
+                        for (; n >= 0; n--) {
+                            if (n + pt < num - step) {
+                                if (pcarSpawn(1, i, n + pt, dens, &step, flag, &count) == 0) continue;
+                            }
+                            n -= step;
+                        }
                     } else {
                         n = 14;
-                        if (pt - 14 <= 0) n -= 14 - pt + 1;
+                        if (pt - n <= 0) n -= n - pt + 1;
                         if (extRand() & 15) {
                             step = dens;
                             count = 0;
@@ -574,10 +575,14 @@ void trafficSectionControl(int mode, VEC *pos, float len)
                             count = extRand() % 3;
                         }
                         flag = extRand() & 1;
-                        for (; n >= 0; n--)
-                            if (pt - n >= num - step || pcarSpawn(0, i, pt - n, dens, &step, flag, &count)) n -= step;
+                        for (; n >= 0; n--) {
+                            if (pt - n < num - step) {
+                                if (pcarSpawn(0, i, pt - n, dens, &step, flag, &count) == 0) continue;
+                            }
+                            n -= step;
+                        }
                     }
-                } else if (!(D_0c29f83c[D_0c29f838][lane][word] & mask)) {
+                } else if (!(now[lane][word] & mask)) {
                     step = dens;
                     count = 0;
                     pcarSpawn(2, i, pt, dens, &step, 0, &count);

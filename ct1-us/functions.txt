@@ -1922,6 +1922,8 @@ D 0c096788 0 data_0c096788
 D 0c096794 0 data_0c096794
 D 0c09cd50 0 data_0c09cd50
 D 0c09d104 0 data_0c09d104
+D 0c0a0fb4 0 data_0c0a0fb4
+D 0c0a0fb6 0 data_0c0a0fb6
 D 0c0ce414 0 data_0c0ce414
 D 0c0ce568 0 data_0c0ce568
 D 0c0cf648 0 data_0c0cf648
