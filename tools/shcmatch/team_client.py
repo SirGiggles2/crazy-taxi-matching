@@ -23,6 +23,10 @@ def read(path):
     return json.loads(path.read_text(encoding="utf8"))
 
 
+class Refused(ValueError):
+    """The coordinator answered no. Silence is a plain ValueError."""
+
+
 @contextlib.contextmanager
 def locked(path):
     """One process at a time, on Windows and Linux."""
@@ -130,10 +134,10 @@ class Client:
     @staticmethod
     def accept(result, board):
         if result["status"] == "error":
-            raise ValueError(result["reason"])
+            raise Refused(result["reason"])
         if result["status"] == "granted":
             lease = board["leases"].get(result["lease"]["version"])
             if not lease or ("pr" not in lease and lease["expires"] <= time.time()):
-                raise ValueError("That assignment already ended. Ask again.")
+                raise Refused("That assignment already ended. Ask again.")
             return dict(result, lease=lease)
         return result

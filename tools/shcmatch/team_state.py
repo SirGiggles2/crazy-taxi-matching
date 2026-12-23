@@ -118,7 +118,8 @@ class Board:
             raise ValueError(f"Close issue #{item['issue']} to release it")
         if r["op"] == "release":
             why = clean_summary(r.get("summary", "")) or "released"
-            self.state["cooldown"][repr(scope(item))] = self.now + 3600
+            # After a real try, `next` offers it to nobody for a day. Anyone can still claim it.
+            self.state["cooldown"][repr(scope(item))] = self.now + (86400 if r.get("summary") else 3600)
             drop(self.state, self.now, item["version"], why)
             return dict(status="released")
         if r["op"] == "submit":

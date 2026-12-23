@@ -40,6 +40,30 @@ team status jake-01
 * Requests go through one public issue per machine named `Taxi requests ...`. Leave it open.
   Workers on the machine share it, so their renewals are sent together.
 
+## Let it run by itself
+
+The worker loop takes a range, runs your agent on it, checks in every 15 minutes, hands the result over and
+takes the next one. Linux or WSL. Run it from a current checkout of upstream main:
+
+```bash
+export TAXI_CT1=/path/to/ct1/1ST_READ.BIN TAXI_CT2=/path/to/ct2/1ST_READ.BIN    # one is enough
+python3 -I tools/shcmatch/team.py run jake-01 --game ct1 --max-jobs 5 --max-minutes 240 -- tools/shcmatch/agent.sh claude -p
+python3 -I tools/shcmatch/team.py pause jake-01        # finish the current range, then stop
+```
+
+* Any agent that reads its task from standard input works. Its permission and model options are yours: add them
+  after its name. An agent that must ask before every edit cannot work alone. This runs an AI with your account
+  on your machine and can cost money, so watch the first job.
+* Each job gets a clean copy of the repository in `~/.local/state/crazy-taxi/workers/NAME/jobs`. A finished job
+  leaves `work.patch`, the agent's log and its result. A failed job keeps the whole copy.
+  Old job folders are never deleted for you.
+* The loop stops the agent and everything it started when the claim is lost, when nobody confirmed a check-in and the
+  hour is nearly over, or at `--max-minutes`. Any failure ends the loop, so a broken setup cannot use up the queue.
+* Give each loop on a machine its own name. The compiler folder is separate for each name.
+* The agent writes `{"summary": "..."}` or `{"summary": "...", "pr": 31}` to the file in `TEAM_RESULT`. The loop
+  submits or releases for it. `next` does not offer a range again for a day after a release with a summary.
+* To connect another program, pass it after `--` in place of `agent.sh`. It finds its task in the `TEAM_INPUT` file.
+
 ## When something looks wrong
 
 | Message | What to do |
@@ -81,4 +105,4 @@ New pushes to an unclaimed PR can go unseen for ten minutes, so claim before you
 not worker names or a request that says `human`. Anyone can open a PR with unclear ranges, which holds
 new work in that game until a maintainer reviews or closes it. Current owners are not affected. In the offline load test 300 workers on 30 machines used 240 of the 1,000 hourly
 requests GitHub gives an Action. Real traffic has not been measured.
-Run the tests with `python3 -I tools/shcmatch/test_team_queue.py`.
+Run the tests with `python3 -I tools/shcmatch/test_team_queue.py` and `python3 -I tools/shcmatch/test_team_worker.py`.
