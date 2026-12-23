@@ -6,12 +6,19 @@
 Whole-number arguments go in r4-r7 and floats in fr4-fr11, counted separately. So f(int *p, float x) and
 f(float x, int *p) use the same registers, and a wrong order shows only as a load in the wrong place.
 The order inside each kind is fixed by the registers, so only the interleavings are tried.
+Two orders can both give 0 (f(x, &a, y) and f(x, y, &a) did for carBodyTilt): look at other callers to choose.
+Not valid when both kinds are too many for the registers (over 4 whole numbers and over 8 floats).
 One callee is changed at a time. Prints the sum of differing instructions, draft first, then every order
 that is better. Nothing is written: change the prototype and the calls by hand. Exact bytes still need the link."""
 import itertools, os, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def blank(text):
+    """The same text with comments turned into spaces, so that a call in a comment is not read as code."""
+    return re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m[0]), text, flags=re.S)
 
 
 def close(text, start):
@@ -94,6 +101,7 @@ def main():
     a = sys.argv[1:]; most = 60
     if "--max" in a: k = a.index("--max"); most = int(a[k + 1]); del a[k:k + 2]
     game, path, only = a[0], a[1], a[2:]; text = open(path, encoding="latin1").read()
+    first, rest = text.partition("\n")[::2]; text = first + "\n" + blank(rest)      # line 1 holds the options
     jobs = [("draft", text)]
     for name, params in callees(text).items():
         if only and name not in only: continue

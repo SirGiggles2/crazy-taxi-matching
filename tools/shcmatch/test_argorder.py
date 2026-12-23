@@ -25,6 +25,11 @@ class ArgOrder(unittest.TestCase):
         self.assertIn("void f(float x, float y, short *p);", t)
         self.assertIn("f(k(1, 2) - 1.0f, c->y, &c->a[1]);", t)
 
+    def test_calls_in_comments_are_ignored(self):
+        t = a.blank("void f(int a, float b); /* f( is\n   never f(p) */\nf(1, 2.0f);\n")
+        self.assertEqual(t.count("\n"), 3)
+        self.assertIn("f(2.0f, 1);", a.reorder(t, "f", (1, 0)))
+
     def test_refuses_other_argument_count(self):
         self.assertIsNone(a.reorder("void f(int a, float b);\nx = f(1);\n", "f", (1, 0)))
 

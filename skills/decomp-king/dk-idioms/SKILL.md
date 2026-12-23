@@ -785,7 +785,7 @@ The number is instructions that differ in codediff.py, before and after. All are
   With the single `return`, it loads every address again and computes in r0. That one change took IsBoyFriend 39 to 0, kyakuInDestArea 111 to 0 and kyakuInDestArea2 77 to 0.
 - **`!(m == 2 && (a || b))` is not `!(m == 2 && a) && !(m == 2 && b)`.** The second tests `m` again for each part (kyakuStopAllowed and kyakuStopAreaVisible, 8 to 0).
 - **Check the argument order when a call mixes pointers and floats.** Whole-number arguments go in r4-r7 and floats in fr4-fr11, counted separately, so `f(&a, x, y)` and
-  `f(x, y, &a)` use the same registers. The only sign is one `mov r15,r4` in the wrong place (carBodyTilt 12 to 0: it is `TOANG2(x, y, &ang)`).
+  `f(x, y, &a)` use the same registers. The only sign is one `mov r15,r4` in the wrong place (carBodyTilt 12 to 0: it is `TOANG2(x, y, &ang)`). `f(x, &a, y)` gave 0 too, so take the order from another caller.
   `python3 tools/shcmatch/argorder.py ct1 draft.c` tries the other orders. It found nothing in 35 other open drafts and candidates (the biggest ones were only partly tried).
 - **A pointer stored on the stack and never read back** can mean there is no local at all: write `car->box[1].z - car->box[3].z` instead of `box = car->box;` (carBodyTilt 141 to 41).
 - **`x = x + y` instead of `x += y`** on a struct member moved r0 and r3 after a call (carBodyTilt 41 to 12).
@@ -793,5 +793,13 @@ The number is instructions that differ in codediff.py, before and after. All are
   (kyakuMiniGameAreaOk 15 to 0).
 - **Take the tricks out before you add more.** RailroadAreaCheck was stuck at 24 with a dummy constant local, a `volatile` and an odd `if`. Written plainly, with
   `n = p->block >> 5; bit = p->block & 31;` as two locals, it was 0. A trick that fixes one tie often hides the real shape of another line.
-- **codediff.py 0 can still fail the link on pool order.** RailroadAreaCheck had 0 with two addresses swapped in the pool, because a store was written after `i = 0`.
+- **codediff.py 0 can still fail the link on pool order.** RailroadAreaCheck had 0 with two addresses swapped in the pool, in a version with `for (i = 0, A = 0, B = 0; ...)`, a `volatile` B and a local for 100.0f. Compare the pool too.
+- **A loop that is entered from the side can be a plain `goto` loop.** With `while` or `do`, SHC gives the names used in the loop more weight and moves constants into other registers.
+  menuCursorBox went from 183 to 57 when the `while` became `move: ... test: if ((1 << *cur) & mask) goto move;`.
+- **`mov rN,r0; nop; cmp/eq #0,r0` on a value that is always 0 is a `switch`.** `port = 0; if (port == 0)` is folded away; `port = 0; switch (port) { case 0: ... }` is not (menuReadPad).
+- **Two shorts on the stack: try `short now[2]` as well as a struct.** menuReadPad went from 86 to 0, with the copy written per element.
+- **`flag &= ~15; flag |= 2;` is not `flag = (flag & ~15) | 2;`** The two-line form goes through `mov r2,r0; nop` (SetWindow 16 to 6, and the 6 is only padding in the jump table).
+- **A button test `((b) & 16) != 0) << 3`** gives `movt; add #-1; neg` and shifts. `(b) & 16 ? 8 : 0` gives branches (menuReadPad 492 to 121).
+- **`muls.w` and `exts.b` on an array index mean SHC knows the array is small.** Declare the real size, `extern WINDOW D[2];`, not `D[]`.
+- **With `-round=zero`, write the plain number.** `0.2f` gives Sega's 3E4CCCCC. A long decimal that was read back from the bytes gives 3E4CCCCB.
 - **Look for the twin in the other game** once a function is 0. CT1 carBodyTilt is CT2 FUN_0c013a30 with a struct 4 bytes bigger: 0 on the first try.
