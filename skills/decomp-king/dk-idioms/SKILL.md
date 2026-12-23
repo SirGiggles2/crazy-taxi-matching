@@ -739,8 +739,6 @@ The number is instructions that differ in codediff.py, before and after. All are
 (`+r32 -align16 -macsave=1 -round=zero`).
 - **Dead saves of arguments mean mixed signs.** `mov.l r4,@r15; mov.l r5,@(4,r15); mov.l @r15,r4` before a call is
   `void f(unsigned int a, unsigned int b) { g(a, b); }` where g takes `int`. nlSysSetTimeOutCount 6 to 0, nlCreateVertexBuffer_clx16 17 to 0.
-- **What a called function returns changes the registers, even when nobody reads it.** frameFlip 16 to 0 when `kmRender` became
-  `int kmRender(void)` instead of `void`.
 - **A `volatile int` local keeps its store and is not read back in the test.** `while ((v = DMAOR) != 0x8201)` in sys_init, 5 to 0.
 - **The nl timer code reads hardware registers through plain pointers.** nlSysMetricsInit and nlSysMetricsInitSetClock went 26 to 0
   when `volatile` was taken off.
@@ -748,5 +746,13 @@ The number is instructions that differ in codediff.py, before and after. All are
   `[][5]` 3, `[8][5]` 2 (extu.b), `[16][5]` 0 (exts.w).
 - **`while (1) ;` at the end lets SHC drop the r14 and pr saves.** `while (1) { if (0) break; }` keeps them. nlFatalErrorTrap needed
   that, plus a `volatile int e; e = no;` copy that nobody reads, 8 to 0.
-- **Functions with no name are not scored.** codediff.py skips code that has no row in functions.txt. FUN_0c0735e0 was wrong while every named
-  function said 0, and only the link showed it. Give each one a row before you trust a file.
+- **A register is used again too early or too late? The code was split over an inlined helper and a pointer.** nlCreateVertexBuffer_clx22 sat at 34 through
+  thousands of small edits. `tools/shcdbg/webs.py` prints the compiler's own register table, and it showed the address of a
+  global living through the whole function in our build, but only up to the call in Sega's. What fixed it, one step at a time: a local pointer
+  `p = &global` passed to a `#pragma inline` helper that fills in the fields (28), then the last ratio written out where it is stored,
+  `p->f60 = e * 100.0f / n;`, with no local for it (0).
+- **One local or none is a real choice.** Four ratios have a `float` local and the fifth has none. Try each one written out in place.
+- **`p = adr | 0xa0000000;` with `unsigned int p` loads the constant first**, then does `or r4,r14`. `int p`, or `adr |= ...`, gives 13.
+- **Score 0 is not a match.** Two holes hid real differences until the full link. Functions with no row in functions.txt are not scored: add rows in your
+  scratch copy. Functions with names of 31 letters or more were skipped without a word by `fcmp.py`, because SHC puts the comment on the next line
+  (fixed here).

@@ -92,7 +92,8 @@ syms = {m_[0]: int(m_[1], 16) for m_ in re.findall(r'(_\w+)\s*\n?\s*H\'([0-9A-Fa
 funcs, cur = [], None
 # A literal used by one function can be emitted after a different function in the unit.
 pool_symbols = {}
-for line in text.splitlines():
+# The compiler puts '; function:' on the next line when the label is 32 characters or more.
+for line in re.sub(r'(?m)^(_\w+:)[ \t\r]*\n[ \t]+(; function: )', r'\1 \2', text).splitlines():
     mm = re.match(r'^(_\w+):\s*; function: (\w+)', line)
     if mm:
         sym = mm.group(1)
