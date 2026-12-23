@@ -55,12 +55,9 @@ void nlFastSinCos(int ang, float *s, float *c);
 void nlMultiMatrix(void *m);
 float nlFloor(float x);
 
-/* Two functions of the same source file, further on. Calling them through an object's address makes SHC load the address again
-   at every call, as it does for a function of the same file. */
-extern int fcvRotate;
-extern int GetAverageAngle;
-#define FCVROTATE ((void (*)(IROT *))&fcvRotate)
-#define AVERAGE ((int (*)(int, int, float))&GetAverageAngle)
+/* Same source file, further on (0C0687AC and 0C06A186): their addresses are loaded again at every call. */
+void fcvRotate(IROT *r);
+int GetAverageAngle(int a, int b, float t);
 
 void fcvCalcPosition(int *c, float t, VEC *out);
 void fcvCalcAngle(int *c, float t, IROT *out);
@@ -77,8 +74,7 @@ extern VEC D_0c0d43b4;
 extern int D_0c13daa0;
 extern int D_0c13daa4[];
 extern int D_0c13daa8;
-extern VEC D_0c13daac[];
-extern VEC D_0c13dab8[];
+extern VEC D_0c13daac[2];
 extern int D_0c13dac4;
 extern OBJ D_0c492da0;
 extern OBJ D_0c493068;
@@ -202,9 +198,9 @@ static void putModel(OBJ **p)
     }
 }
 
-void FcvPlay(int *mot, int kind, float t)
+void FcvPlay(FCV *f, float t, int kind)
 {
-    FCV *f = (FCV *)mot;
+    int *mot = (int *)f;
     OBJ **model = D_0c131eb8[kind];
     VEC foot0, foot1, hand0, hand1;
     VEC from;
@@ -430,7 +426,7 @@ void FcvPlay(int *mot, int kind, float t)
         break;
     }
     if (D_0c13daa4[0] != 0) {
-        nlGetTranslate(D_0c13daac);
+        nlGetTranslate(&D_0c13daac[0]);
     }
     nlGetPushedMatrix(0);
     nlTranslate(3.6611f, 0.056f, -1.7876f);
@@ -617,7 +613,7 @@ void FcvPlay(int *mot, int kind, float t)
         break;
     }
     if (D_0c13daa8 != 0) {
-        nlGetTranslate(D_0c13dab8);
+        nlGetTranslate(&D_0c13daac[1]);
     }
     nlPushMatrix(0);
     nlTranslate(1.1603f, 0.1486f, -1.1764f);
@@ -742,9 +738,9 @@ void FcvInterpolateBuffer(FCVBUF *dst, FCVBUF *src, float t)
     p = dst->ang;
     q = src->ang;
     for (i = 0; i < 12; i++) {
-        p->x = (short)AVERAGE(p->x, q->x, s);
-        p->y = (short)AVERAGE(p->y, q->y, s);
-        p->z = (short)AVERAGE(p->z, q->z, s);
+        p->x = (short)GetAverageAngle(p->x, q->x, s);
+        p->y = (short)GetAverageAngle(p->y, q->y, s);
+        p->z = (short)GetAverageAngle(p->z, q->z, s);
         p++;
         q++;
     }
@@ -759,9 +755,9 @@ void FcvInterpolateBuffer3op(FCVBUF *a, FCVBUF *b, FCVBUF *out, float t)
         nlGetAverageVector(&a->pos[i], &b->pos[i], s, t, &out->pos[i]);
     }
     for (i = 0; i < 12; i++) {
-        out->ang[i].x = (short)AVERAGE(a->ang[i].x, b->ang[i].x, s);
-        out->ang[i].y = (short)AVERAGE(a->ang[i].y, b->ang[i].y, s);
-        out->ang[i].z = (short)AVERAGE(a->ang[i].z, b->ang[i].z, s);
+        out->ang[i].x = (short)GetAverageAngle(a->ang[i].x, b->ang[i].x, s);
+        out->ang[i].y = (short)GetAverageAngle(a->ang[i].y, b->ang[i].y, s);
+        out->ang[i].z = (short)GetAverageAngle(a->ang[i].z, b->ang[i].z, s);
     }
 }
 
@@ -787,10 +783,10 @@ void FcvPlayBuffer(FCVBUF *buf, int kind)
     nlGetTranslate(&hand1);
     nlPopMatrix(1);
     nlTranslateV(&buf->pos[0]);
-    FCVROTATE(&buf->ang[0]);
+    fcvRotate(&buf->ang[0]);
     nlRotateAY(0x4000);
     nlPushMatrix(0);
-    FCVROTATE(&buf->ang[1]);
+    fcvRotate(&buf->ang[1]);
     putModel(&model[8]);
     switch (kind) {
     case 1:
@@ -847,7 +843,7 @@ void FcvPlayBuffer(FCVBUF *buf, int kind)
     nlPushMatrix(0);
     nlRotateAZ(-0x4000);
     nlTranslate(0.0f, 4.4849f, 0.0f);
-    FCVROTATE(&buf->ang[2]);
+    fcvRotate(&buf->ang[2]);
     putModel(&model[1]);
     switch (kind) {
     case 1:
@@ -987,13 +983,13 @@ void FcvPlayBuffer(FCVBUF *buf, int kind)
         break;
     }
     if (D_0c13daa4[0] != 0) {
-        nlGetTranslate(D_0c13daac);
+        nlGetTranslate(&D_0c13daac[0]);
     }
     nlPopMatrix(1);
     nlPushMatrix(0);
     nlTranslate(3.6611f, 0.056f, -1.7876f);
     nlGetTranslate(&from);
-    FCVROTATE(&buf->ang[3]);
+    fcvRotate(&buf->ang[3]);
     nlPushMatrix(0);
     fcvSolveIK(0, &from, &foot0, &a, &b);
     nlRotateAZ(a);
@@ -1046,7 +1042,7 @@ void FcvPlayBuffer(FCVBUF *buf, int kind)
         break;
     }
     nlTranslate(2.5145f, 0.0f, 0.0f);
-    FCVROTATE(&buf->ang[4]);
+    fcvRotate(&buf->ang[4]);
     putModel(&model[2]);
     if (D_0c13daa0 != 0) {
         switch (kind) {
@@ -1065,7 +1061,7 @@ void FcvPlayBuffer(FCVBUF *buf, int kind)
     nlPushMatrix(0);
     nlTranslate(3.6611f, 0.056f, 1.7876f);
     nlGetTranslate(&from);
-    FCVROTATE(&buf->ang[5]);
+    fcvRotate(&buf->ang[5]);
     nlPushMatrix(0);
     fcvSolveIK(0, &from, &foot1, &a, &b);
     nlRotateAZ(a);
@@ -1105,7 +1101,7 @@ void FcvPlayBuffer(FCVBUF *buf, int kind)
     nlRotateAZ(b);
     putModel(&model[6]);
     nlTranslate(2.5145f, 0.0f, 0.0f);
-    FCVROTATE(&buf->ang[6]);
+    fcvRotate(&buf->ang[6]);
     putModel(&model[5]);
     if (D_0c13daa0 != 0) {
         switch (kind) {
@@ -1120,7 +1116,7 @@ void FcvPlayBuffer(FCVBUF *buf, int kind)
     nlPopMatrix(1);
     nlPopMatrix(1);
     nlPushMatrix(0);
-    FCVROTATE(&buf->ang[7]);
+    fcvRotate(&buf->ang[7]);
     putModel(&model[15]);
     switch (kind) {
     case 2:
@@ -1178,12 +1174,12 @@ void FcvPlayBuffer(FCVBUF *buf, int kind)
         break;
     }
     if (D_0c13daa8 != 0) {
-        nlGetTranslate(D_0c13dab8);
+        nlGetTranslate(&D_0c13daac[1]);
     }
     nlPushMatrix(0);
     nlTranslate(1.1603f, 0.1486f, -1.1764f);
     nlGetTranslate(&from);
-    FCVROTATE(&buf->ang[8]);
+    fcvRotate(&buf->ang[8]);
     nlPushMatrix(0);
     fcvSolveIK(1, &from, &hand0, &a, &b);
     nlRotateAZ(a);
@@ -1208,14 +1204,14 @@ void FcvPlayBuffer(FCVBUF *buf, int kind)
     nlRotateAZ(b);
     putModel(&model[10]);
     nlTranslate(4.2466f, 0.0f, 0.0f);
-    FCVROTATE(&buf->ang[9]);
+    fcvRotate(&buf->ang[9]);
     putModel(&model[9]);
     nlPopMatrix(1);
     nlPopMatrix(1);
     nlPushMatrix(0);
     nlTranslate(1.1603f, 0.1486f, 1.1764f);
     nlGetTranslate(&from);
-    FCVROTATE(&buf->ang[10]);
+    fcvRotate(&buf->ang[10]);
     nlPushMatrix(0);
     fcvSolveIK(1, &from, &hand1, &a, &b);
     nlRotateAZ(a);
@@ -1240,7 +1236,7 @@ void FcvPlayBuffer(FCVBUF *buf, int kind)
     nlRotateAZ(b);
     putModel(&model[13]);
     nlTranslate(4.2466f, 0.0f, 0.0f);
-    FCVROTATE(&buf->ang[11]);
+    fcvRotate(&buf->ang[11]);
     putModel(&model[12]);
     nlPopMatrix(1);
     nlPopMatrix(1);
@@ -1383,4 +1379,47 @@ void fcvSolveIK(int leg, VEC *from, VEC *to, int *a, int *b)
     c1 = (len2 - lower2[leg] - upper2[leg]) / (lower[leg] * upper[leg] * 2.0f);
     *a = nlArcCos(c0);
     *b = -nlArcCos(c1);
+}
+
+/* Outside the range, only for the comparison: Sega's file goes on to 0C06A1FA with fcvRotate and GetAverageAngle in it. filler() makes
+   the distance. Take these three out when the parts of the file are joined. */
+extern int D_0c13db04;
+extern volatile int fill;
+#define F10 fill = 1; fill = 1; fill = 1; fill = 1; fill = 1; fill = 1; fill = 1; fill = 1; fill = 1; fill = 1;
+#define F100 F10 F10 F10 F10 F10 F10 F10 F10 F10 F10
+void filler(void)
+{
+    F100 F100 F100 F100 F100 F100 F100 F100 F100 F100 F100 F100
+    F100 F100 F100 F100 F100 F100 F100 F100 F100 F100 F100 F100
+}
+
+void fcvRotate(IROT *r)
+{
+    float sx, sy, sz, cx, cy, cz;
+
+    nlFastSinCos(r->x, &sx, &cx);
+    nlFastSinCos(r->y, &sy, &cy);
+    nlFastSinCos(r->z, &sz, &cz);
+    CELL(D_0c13db04, 0, 0) = cy * cz;
+    CELL(D_0c13db04, 0, 1) = cy * sz;
+    CELL(D_0c13db04, 0, 2) = -sy;
+    CELL(D_0c13db04, 1, 0) = sx * sy * cz - cx * sz;
+    CELL(D_0c13db04, 1, 1) = sx * sy * sz + cx * cz;
+    CELL(D_0c13db04, 1, 2) = sx * cy;
+    CELL(D_0c13db04, 2, 0) = cx * sy * cz + sx * sz;
+    CELL(D_0c13db04, 2, 1) = cx * sy * sz - sx * cz;
+    CELL(D_0c13db04, 2, 2) = cx * cy;
+    nlMultiMatrix(&D_0c13db04);
+}
+
+int GetAverageAngle(int a, int b, float t)
+{
+    int d = a - b;
+
+    if ((short)d < (short)d + 0x8000) {
+        b += (int)((float)(short)d * t);
+    } else {
+        b -= (int)((float)((short)b - (short)a) * t);
+    }
+    return b;
 }
