@@ -188,7 +188,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 216	game	119	0C04F410	0C04FDCC	2492	12	1048	2	76	0.408	Init_nd_StartWait nd_StartWait_InitSprite Exec_nd_StartWait nd_StartWait_MoveCar nd_StartWait_PutCar nd_StartWait_PutDriver nd_StartWait_PutKyaku nd_StartWait_PutMessage nd_StartWait_Camera nd_StartWait_Stub nd_StartWait_SetLight nd_StartWait_SetFog	FUN_0c02274c FUN_0c059d88
 217	game	37	0C02BD84	0C02C296	1298	3	546	1	36	0.409	game_init gameState0 gameStateDrive	game_init
 218	game	74	0C0380B4	0C038260	428	1	176	0	0	0.411	setObjHitScatter	-
-219	game	34	0C02B84C	0C02BAD8	652	1	269	0	0	0.413	AdvStateTitle	-
 220	game	90	0C03E7E0	0C03EEB0	1744	5	730	0	0	0.419	windowGotBike menuSetMode menuGoBack menuRecordViewHandler menuControllerHandler	-
 221	game	66	0C035884	0C036A40	4540	14	2047	5	332	0.420	InitEffect Put2DObj Put2DObjUp ExecEffectSmoke ExecEffectSpray SetEffect ExecBubble SetBubble ExecEffect PutCollisionEffect MoveHelicopter SetHelicopter InitHelicopter ExecHelicopter	Put2DObj Put2DObjUp PutCollisionEffect SetHelicopter FUN_0c02f096
 222	game	131	0C057E24	0C0580B8	660	3	300	1	48	0.424	Put_SEGA_LOGO2 SEGA_LOGO_SetColor SEGA_LOGO_SetFog	SEGA_LOGO_SetColor
@@ -199,7 +198,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 227	game	79	0C0389B8	0C039718	3424	13	1562	0	0	0.456	num2char char2num CheckXWord PutNameEntryScreen PutNameEntryRank PutNameEntryDrum PutNameEntryName CheckNameEntryPad ExecNameEntrySelect ExecNameEntryScroll ExecNameEntryDecide gameState14 gameState15	-
 228	game	43	0C02CDF0	0C02D330	1344	8	697	4	166	0.462	GS_GameOver GS_GuestIn GS_GuestResult GS_GuestOut GS_GuestEject GS_TripMetor init_GameSystem exec_GameSystem	GS_GuestResult GS_GuestEject FUN_0c01e13c exec_GameSystem
 229	game	160	0C06381C	0C064D8C	5488	15	2535	0	0	0.462	camPlayScript KyaCamera camSave camRestore camGetOnScript camGetOnSelect camGetOnNear camGetOnMid camGetOnFar camGetOnReturn camGetOffScript camGetOffSelect camGetOffShot1 camGetOffShot2 camGetOffShot3	-
-230	game	114	0C04C5EC	0C04C7A4	440	4	294	2	196	0.462	table search Reflection General_Key_Control	FUN_0c04906c FUN_0c0490e6
 231	game	139	0C05DA94	0C05E0BC	1576	7	729	0	0	0.463	Init_Balloon Exec_Crazy_Balloons Set_Balloon Init_Balloon_Obj Exec_Balloon_Event Exec_Balloon Move_Balloon	-
 232	game	172	0C06CB98	0C06D4AC	2324	4	1087	0	0	0.468	Psg_Execute psgSetCurrent GetPsgPos psgFrame	-
 233	game	159	0C0636A0	0C06381C	380	2	178	0	0	0.468	drvPredictPath Drv_PickSomeoneUp	-
@@ -212,7 +210,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 240	game	57	0C033578	0C034694	4380	11	2584	5	874	0.492	CheckColliWall CheckColliWallBox CheckColliWallSegment CheckColliWallEdge CheckColliWallPole CheckColliPoleEdge ReflectColliWallBox PutColliWall PutColliPole ViewColliWall ColliWallTest	CheckColliWallEdge CheckColliWallPole CheckColliPoleEdge ViewColliWall ColliWallTest
 241	game	169	0C06A8F8	0C06AFFC	1796	2	885	0	0	0.493	psgEnterState1 psgEnterState2	-
 242	game	71	0C037D90	0C037E98	264	1	131	0	0	0.496	setObjHitShed	-
-243	game	155	0C060CE8	0C060F7C	660	3	328	0	0	0.497	Chat_Iraira Chat_PickSomeoneUp Chat_HeyTaxi	-
 244	game	97	0C042DF0	0C043E08	4120	8	2054	0	0	0.499	carBoxVertexInit carBalanceRoll carBalance putCarModel putTrainModel carEntry entryCarPut carListShiftBack	-
 245	game	162	0C065008	0C065BB0	2984	1	1492	0	0	0.500	FcvPlay	-
 246	game	85	0C03DC94	0C03E148	1204	4	604	0	0	0.502	windowPause windowTryAgain windowRecordEntry windowNameSelect	-
@@ -220,13 +217,11 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 248	game	68	0C036ED0	0C03793C	2668	7	1424	1	114	0.512	SetObjFly setObjPlace setObjGroupExec setObjGroupOpen ExecSetObject InitSetObject MoveDefPosTbl	setObjGroupOpen
 249	game	51	0C03022C	0C0307EC	1472	18	891	10	268	0.512	InitProportionalText pfSetFont pfLocate pfSetZ pfSize pfSetAspectRatio pfColor pfOffsetColor pfOffsetOff pfLength pfCleanString pfAddChar pfAddString pfAddNumber pfPutc pfPuts pfSetFilterMode pfPutSEGALogo	FUN_0c027fbe pfSize FUN_0c02802a FUN_0c02803a FUN_0c028058 FUN_0c028196 FUN_0c0281a4 FUN_0c0281b6 FUN_0c02877a pfPutSEGALogo
 250	game	87	0C03E270	0C03E354	228	1	117	0	0	0.513	windowNameEntry	-
-251	game	24	0C029120	0C02937C	604	1	310	0	0	0.513	ExecStartCamera	-
 252	game	72	0C037E98	0C037FC4	300	1	154	0	0	0.513	setObjHitBreakSide	-
 253	game	105	0C04795C	0C047D64	1032	1	531	0	0	0.515	trailerExec	-
 254	game	118	0C04E298	0C04F410	4472	14	2312	0	0	0.517	nd_peopleInitialize crowdSpawn crowdCreate crowdTask pedSpawn pedInit pedUpdate pedDodgeCheck pedGetSubwayFlag pedCarNotInSubway pedIsSpecialModel pedDraw pedStand pedPickIdle	-
 255	game	140	0C05E0C0	0C05EB08	2632	13	1453	3	160	0.520	nd_Init_Puru2 ndPuru2Check ndPuru2Start nd_Exec_Puru2 ndPuru2Stop ndPuru2Reset ndInitPeripheralPack ndGetPeripheral ndPeriCheck ndPeriCheck2 ndCheckButtonFrame ndGetButtonFrame ndCurrentPeriCheck	ndPuru2Check ndPuru2Reset FUN_0c058000
 256	game	154	0C060704	0C060CE8	1508	3	791	0	0	0.525	Chat_Direction Chat_Crush Chat_Choin	-
-257	game	95	0C042A14	0C042C54	576	1	305	0	0	0.530	carResistance	-
 258	game	113	0C04C328	0C04C5EC	708	8	477	4	188	0.532	Set_AD AngleR_Set general_spline_point Current_to_Target_angleY Current_to_Target_angleX HomingPos1 HomingPosX HomingPosXY	Current_to_Target_angleY FUN_0c048f5e HomingPos1 FUN_0c048fd6
 259	game	106	0C047D64	0C0487FC	2712	3	1450	0	0	0.535	getCourseDistPoint trainCarExec trainExec	-
 260	game	102	0C0465B8	0C04757C	4036	7	2174	0	0	0.539	trainCarDrive CableControlInit trainControlInit TrainCarInit TrailerInit TrainInit cableControlExec	-

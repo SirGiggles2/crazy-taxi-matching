@@ -1903,6 +1903,8 @@ D 0c08a1b8 0 data_0c08a1b8
 D 0c08a1c4 0 data_0c08a1c4
 D 0c0d1950 0 data_0c0d1950
 D 0c0d1974 0 data_0c0d1974
+D 0c0d3004 0 data_0c0d3004
+D 0c0d30f8 0 data_0c0d30f8
 D 0c0d40d8 0 data_0c0d40d8
 D 0c0d425c 0 data_0c0d425c
 D 0c0d48f8 0 data_0c0d48f8
