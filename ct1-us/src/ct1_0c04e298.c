@@ -1,4 +1,4 @@
-/* partial, not in the build (12/14 functions byte-exact, 34/4,472B left: crowdTask 8B, pedDraw 26B prologue order). To register: @unit 0C04E298-0C04F410 -macsave=1 -extra=a=400 -round=zero +r01 */
+/* @unit 0C04E298-0C04F410 -macsave=1 -extra=a=400 -round=zero +r01 */
 /* Crazy Taxi 1 US 0C04E298-0C04F410: pedestrians and crowds */
 
 typedef struct {
@@ -336,8 +336,7 @@ void crowdTask(CROWD *ev)
 
     spawned = 0;
     car = D_0c176e4c;
-    empty = 0;
-    for (i = 0; i < ev->data->count; i++) {
+    for (i = empty = 0; i < ev->data->count; i++) {
         if (ev->peds[i].state >= 0) {
             if (ev->peds[i].state != 0) {
                 pedUpdate(&ev->peds[i]);
@@ -361,17 +360,20 @@ void crowdTask(CROWD *ev)
                 }
             }
         }
-    } else if (pt.z > 1200.0f) {
-        int bit;
-        int mask;
-        bit = ev->id % 32;
-        if (bit > 0)
-            mask = 1 << (bit - 1);
-        else
-            mask = 0;
-        D_0c2a4d24[ev->id >> 5] &= ~mask;
-        D_0c2a4ca0 -= ev->spawned;
-        nlCloseEvent(ev);
+    } else {
+        dist = 1200.0f;
+        if (pt.z > dist) {
+            int bit;
+            int mask;
+            bit = ev->id % 32;
+            if (bit > 0)
+                mask = 1 << (bit - 1);
+            else
+                mask = 0;
+            D_0c2a4d24[ev->id >> 5] &= ~mask;
+            D_0c2a4ca0 -= ev->spawned;
+            nlCloseEvent(ev);
+        }
     }
 }
 
@@ -613,17 +615,37 @@ int pedIsSpecialModel(int id)
         id == 590 || id == 591 || id == 687 || id == 752;
 }
 
+/* The near arm is written out twice and three arms end in their own return: SHC merges the
+   copies, and this is what puts Sega's loads at the top in their order. */
 void pedDraw(PED *p, float distCam, float distCar)
 {
     VEC pad;
     float d1 = 300.0f;
+
     if (distCam < d1) {
         nlPushMatrix(0);
-        goto body3d;
+        if (p->state == 1) {
+            nlTranslateV(&p->pos);
+            if (p->dir == 1) {
+                nlRotateAY(p->ang);
+            } else {
+                nlRotateAY(p->ang + 0x8000);
+            }
+            humanDraw(D_0c0d4fb8[p->motionIdx], p->modelType + 5, p->animFrame, 0);
+            CalcShadow2Matrix(&p->shadowNrm);
+            nlObjPutUseViewMatrix(&D_0c5aa038);
+        } else if (p->state == 2) {
+            nlTranslateV(&p->dodgePos);
+            nlRotateAY(p->ang);
+            humanDraw(D_0c0d500c[p->motionIdx], p->modelType + 5, p->animFrame, 1);
+            CalcShadow2Matrix(&p->shadowNrm);
+            nlObjPutUseViewMatrix(&D_0c5aa038);
+        }
+        nlPopMatrix(1);
+        return;
     } else if (D_0c1775e0 == 6) {
         if (distCar < 300.0f) {
             nlPushMatrix(0);
-body3d:
             if (p->state == 1) {
                 nlTranslateV(&p->pos);
                 if (p->dir == 1) {
@@ -632,15 +654,17 @@ body3d:
                     nlRotateAY(p->ang + 0x8000);
                 }
                 humanDraw(D_0c0d4fb8[p->motionIdx], p->modelType + 5, p->animFrame, 0);
-                goto shadow;
+                CalcShadow2Matrix(&p->shadowNrm);
+                nlObjPutUseViewMatrix(&D_0c5aa038);
             } else if (p->state == 2) {
                 nlTranslateV(&p->dodgePos);
                 nlRotateAY(p->ang);
                 humanDraw(D_0c0d500c[p->motionIdx], p->modelType + 5, p->animFrame, 1);
-shadow:
                 CalcShadow2Matrix(&p->shadowNrm);
                 nlObjPutUseViewMatrix(&D_0c5aa038);
             }
+            nlPopMatrix(1);
+            return;
         } else {
             nlPushMatrix(0);
             nlTranslateV(&p->pos);
@@ -655,7 +679,6 @@ shadow:
         nlRotateAY(D_0c1775da + 0x8000);
         nlObjPutUseViewMatrix(D_0c12ec44[p->modelType]);
     }
-pop:
     nlPopMatrix(1);
 }
 
