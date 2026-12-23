@@ -1,4 +1,5 @@
 /* Partial, not a build unit yet: 0C033578-0C034694, options -macsave=1 +r01 -round=zero -extra=a=400. */
+/* CheckColliWallEdge to the end are linked from ct1_0c033cec.c; they stay here because CheckColliWallBox calls them with bsr. */
 typedef struct { float x, y, z; } VEC;
 typedef struct { float x, z; } VEC2;
 typedef struct { float x, y, z; char p0c[16]; float spin; } ROT;
@@ -265,21 +266,27 @@ add:
 
 int CheckColliWallSegment(HIT *q, WALL *w)
 {
-    VEC *pos = q->pos;
-    float y = pos->y;
-    float z, nx, nz, dist, along, dx, dz, d;
+    VEC *pos;
+    float y;
+    register float nz;
+    float z, nx, x;
+    register float dist;
+    float along, dx, dz, d;
 
+    pos = q->pos;
+    y = pos->y;
     if (y > w->top) {
         return 0;
     }
     if (w->bottom - q->r > y) {
         return 0;
     }
+    x = pos->x;
+    nx = w->n.x;
     nz = w->n.z;
     z = pos->z;
-    nx = w->n.x;
-    dist = nz * z + nx * pos->x + w->r;
-    along = (w->x - pos->x) * nz - (w->z - z) * nx;
+    dist = nx * x + z * nz + w->r;
+    along = (w->x - x) * nz - (w->z - z) * nx;
     if (q->r > dist && dist > -q->r) {
         q->dist = dist;
         if (along < 0.0f) {
@@ -351,9 +358,14 @@ int CheckColliWallPole(HIT *q, WALL *w)
 
 int CheckColliPoleEdge(HIT *q, WALL *w, VEC *edge, float r)
 {
-    float dx, dz, ex, ez, along, len, inv, d, nx, nz;
+    float dx, dz, len, inv, along;
+    float s;
+    register float ez;
+    float ex, d;
+    float nx, nz;
+    float dist;
 
-    nx = w->r;                          /* never used; puts w first in the registers */
+    s = w->r;                           /* never used; puts w first in the registers */
     dx = edge[1].x - edge[0].x;
     dz = edge[1].z - edge[0].z;
     len = _builtin_sqrtf(dx * dx + dz * dz);
@@ -363,46 +375,51 @@ int CheckColliPoleEdge(HIT *q, WALL *w, VEC *edge, float r)
         ex = edge[0].x - w->x;
         ez = edge[0].z - w->z;
         d = _builtin_sqrtf(ex * ex + ez * ez);
-        nx = nz = 1.0f / d;
+        s = 1.0f / d;
         q->t = w->r + r - d;
-        if (!(q->t > 0.0f)) {
+        if (q->t > 0.0f) {
+            q->n.x = s * ex;
+            q->n.z = s * ez;
+            return 2;
+        } else {
             return 0;
         }
-        q->n.x = nx * ex;
-        q->n.z = nz * ez;
-        return 2;
-    } else if (!(len > along)) {
+    } else if (len <= along) {
         ex = edge[1].x - w->x;
         ez = edge[1].z - w->z;
         d = _builtin_sqrtf(ex * ex + ez * ez);
-        nx = nz = 1.0f / d;
+        s = 1.0f / d;
         q->t = w->r + r - d;
-        if (!(q->t > 0.0f)) {
+        if (q->t > 0.0f) {
+            q->n.x = s * ex;
+            q->n.z = s * ez;
+            return 2;
+        } else {
             return 0;
         }
-        q->n.x = nx * ex;
-        q->n.z = nz * ez;
-        return 2;
-    }
-    nx = dz;
-    nx *= inv;
-    nz = dx;
-    nz *= inv;
-    d = w->z * nz - w->x * nx + edge[0].x * nx - edge[0].z * nz;
-    if (0.0f > d) {
-        if (d > -w->r - r) {
-            q->t = w->r + r + d;
+    } else {
+        nx = dz;
+        nz = dx;
+        nz *= inv;
+        nx *= inv;
+        dist = w->z * nz - w->x * nx + edge[0].x * nx - edge[0].z * nz;
+        if (dist < 0.0f) {
+            if (!(dist > -w->r - r)) {
+                return 0;
+            }
+            q->t = w->r + r + dist;
             q->n.x = -nx;
             q->n.z = nz;
             return 1;
+        } else {
+            if (!(w->r + r > dist)) {
+                return 0;
+            }
+            q->t = w->r + r - dist;
+            q->n.x = nx;
+            q->n.z = -nz;
+            return 1;
         }
-        return 0;
-    }
-    if (w->r + r > d) {
-        q->t = w->r + r - d;
-        q->n.x = nx;
-        q->n.z = -nz;
-        return 1;
     }
     return 0;
 }
@@ -451,11 +468,11 @@ void ReflectColliWallBox(BODY *body, VEC2 *arm, VEC2 *n, int type)
 
 void PutColliWall(WALL *w)
 {
-    TRI *tri = &D_0c26e7a0;
+    TRI *tri;
     VEC a, b;
     float len;
 
-    if (D_0c0ec68c) {
+    if (tri = &D_0c26e7a0, D_0c0ec68c) {
         nlTriPutTextureInit(tri, -1, 0);
         nlTriPutSetAttrib(tri, 1, 0, 0, 0.5f, 0.5f, 0.0f, 5.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 4);
         tri->flag |= 0xC0;
