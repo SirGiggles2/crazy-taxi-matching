@@ -106,6 +106,8 @@ class Client:
                 waiting.append((path, record))
         if not waiting or any(record.get("sent") for _, record in waiting):
             return
+        for path, record in waiting[:12]:    # gh can time out after GitHub took it
+            write(path, dict(record, tried=True))
         self.publish([record["data"] for _, record in waiting[:12]])
         for path, record in waiting[:12]:
             write(path, dict(record, sent=True))
@@ -142,7 +144,7 @@ class Client:
             for path in self.home.glob("request-*.json"):
                 record = read(path)
                 if ours(record["data"]):
-                    if record.get("sent"):
+                    if record.get("sent") or record.get("tried"):
                         sent.append(ident(record["data"]))
                     else:
                         path.unlink()

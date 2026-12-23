@@ -701,6 +701,17 @@ class Queue(unittest.TestCase):
         abandon(ask(0))
         self.assertFalse(self.hub.board()["leases"])
         self.assertEqual([h["worker"] for h in self.hub.board()["history"]], ["w0"])
+        # gh timed out after GitHub took the request.
+        real = client.publish
+
+        def late(items):
+            real(items)
+            raise OSError("timed out")
+        with patch.object(client, "publish", late), self.assertRaises(OSError):
+            self.talk(client, ask(2), lambda: None)
+        abandon(ask(2))
+        self.assertFalse(self.hub.board()["leases"])
+        self.assertEqual([h["worker"] for h in self.hub.board()["history"]], ["w0", "w2"])
 
     def test_client_mailbox_recovery(self):
         self.run_queue()

@@ -159,6 +159,8 @@ class Loop(unittest.TestCase):
             self.assertFalse(self.alive("pid"))
 
     def test_impatient_stop_still_kills_everything(self):
+        # A shell starts background jobs with Ctrl-C ignored. Test the normal case.
+        self.addCleanup(signal.signal, signal.SIGINT, signal.signal(signal.SIGINT, signal.default_int_handler))
         for sig in (signal.SIGHUP, signal.SIGINT):
             timers = [threading.Timer(t, os.kill, (os.getpid(), sig)) for t in (1, 1.2, 1.4)]
             for t in timers:
@@ -185,6 +187,38 @@ class Loop(unittest.TestCase):
         hub = Coordinator(self.base)
         with patch.object(worker, "save", side_effect=OSError("No space")), self.assertRaisesRegex(OSError, "No space"):
             self.go("", 1, hub)
+        self.assertEqual(hub.ops(), ["next", "release"])
+
+    def test_second_signal_does_not_cancel_giving_back(self):
+        twice = lambda: [os.kill(os.getpid(), signal.SIGHUP) for _ in range(2)]
+
+        class Impatient(Coordinator):
+            def send(self, req):
+                if req["op"] == "release":
+                    twice()
+                return super().send(req)
+
+            def abandon(self, req):
+                twice()
+                super().abandon(req)
+        hub = Impatient(self.base)
+        with self.assertRaisesRegex(ValueError, "status 3"):
+            self.go("sys.exit(3)", hub=hub)
+        self.assertEqual(hub.ops(), ["next", "release"])
+        hub = Impatient(self.base, next=[KeyboardInterrupt()])
+        with self.assertRaises(KeyboardInterrupt):
+            self.go("", hub=hub)
+        self.assertEqual(hub.ops(), ["next", "abandon"])
+
+    def test_full_disk_after_the_work_still_hands_over(self):
+        real = worker.save
+
+        def save(path, value):
+            if value.get("summary"):
+                raise OSError("No space")
+            real(path, value)
+        with patch.object(worker, "save", save):
+            hub = self.go(DONE % 'dict(summary="x")')
         self.assertEqual(hub.ops(), ["next", "release"])
 
     def test_unanswered_next_is_taken_back_and_retried(self):

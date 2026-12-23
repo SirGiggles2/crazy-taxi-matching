@@ -48,6 +48,16 @@ class Signals:
         else:
             raise KeyboardInterrupt
 
+    @classmethod
+    @contextlib.contextmanager
+    def hold(cls):
+        """Finish this step even if we are told to stop twice."""
+        cls.quiet = True
+        try:
+            yield
+        finally:
+            cls.quiet = False
+
 
 def save(path, value):
     temp = path.with_suffix(".tmp")
@@ -247,7 +257,9 @@ def job(command, home, lease, deadline, client):
         state.update(status="stopped", why=str(e) or type(e).__name__)
         if not lease.lost and clock() < lease.ends - MARGIN:
             try:
-                lease.request("release")
+                say("Giving the range back. This can take a few minutes.")
+                with Signals.hold():
+                    lease.request("release")
                 state["status"] = "stopped and released"
             except Exception as problem:
                 say(f"Release not confirmed: {problem}. It ends by itself within the hour.")
@@ -255,9 +267,11 @@ def job(command, home, lease, deadline, client):
             save(folder / "checkpoint.json", state)
         raise
     state.update(data, status="handing over")
-    save(folder / "checkpoint.json", state)
+    with contextlib.suppress(OSError):    # a full disk must not stop the handover
+        save(folder / "checkpoint.json", state)
     state["status"] = hand_over(lease, data)
-    save(folder / "checkpoint.json", state)
+    with contextlib.suppress(OSError):
+        save(folder / "checkpoint.json", state)
     try:
         pack(cache, tree, item["base"], folder / "work.patch")
     except (OSError, ValueError, subprocess.SubprocessError) as e:
@@ -321,7 +335,8 @@ def run(worker, game, jobs, minutes, command, client):
                     raise
                 except BaseException as e:
                     say("No answer. Making sure no range stays reserved for us.")
-                    client.abandon(request)
+                    with Signals.hold():
+                        client.abandon(request)
                     silent += 1
                     if silent > 5 or not isinstance(e, Exception):
                         raise
