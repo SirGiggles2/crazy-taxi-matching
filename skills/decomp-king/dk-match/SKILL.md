@@ -5,7 +5,7 @@ description: Worker playbook for byte-matching one Crazy Taxi unit or function w
 
 # dk-match: match one unit
 
-You own one claimed unit (dk-triage). You do not commit and you do not check your own result: dk-check does.
+Verify the public claim per docs/coordination.md before editing. You own one claimed unit (dk-triage). You do not commit and you do not check your own result: dk-check does.
 Read dk-idioms and dk-ghidra before the first try.
 
 ## 1. Private copy (WSL)
@@ -33,7 +33,7 @@ Several workers may share one Windows scratch folder: keep all your files in a s
 
 - **Asm**: `python3 $SD --func <name>`. Pool loads show their values; calls show their targets.
 - **Ghidra draft**: dk-ghidra.
-- **Ledger**: `grep -E '"fn": *"<name>"' "/path/to/crazy-taxi-matching/tools/shcmatch/ledger/$G.jsonl"`. Do not repeat a logged try.
+- **Ledger**: `python3 tools/shcmatch/team.py learn "<name>" --live`. Do not repeat a logged try.
 - **Baseline**: `FCMP_DIR=build/fc python3 $FC src/$U.c --score` for every function of the unit. Keep it.
 
 ## 3. The try loop
@@ -105,7 +105,7 @@ the unit to dk-check. Exact coverage requires a linked, unmasked byte comparison
 
 ## 5. Ledger (every try)
 
-Append one JSON line to `tools/shcmatch/ledger/<game>.jsonl` in the repo:
+Append one JSON line to `tools/shcmatch/ledger/notes/<game>-<start>-<issue>-<worker>.jsonl` in the repo:
 
 ```json
 {"t": "2026-12-09T22:10:00", "game": "ct1", "unit": "grp_12", "fn": "pfAddChar", "agent": "codex-3", "try": 4, "idea": "store pointer back before byte store", "score_before": 3, "score_after": 0, "result": "candidate", "idiom": "store-order"}

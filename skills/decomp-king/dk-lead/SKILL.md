@@ -24,7 +24,9 @@ Run **dk-setup**. Its smoke test must pass. If it fails, stop and fix setup; do 
    the worker has a new idea for it.
 3. **Sweeps first** (dk-sweeps). If a mechanical fix applies to many functions (struct copies, pools), run it before
    handing out hand work. It is cheaper.
-4. **Hand out.** One unit per worker. Each worker claims its unit, then follows dk-match. Give each worker the prompt
+4. **Hand out.** Follow docs/coordination.md for public claims before assigning work.
+   A local mkdir only coordinates workers on this machine. Give each worker a verified issue number.
+   One unit per worker. Each worker claims its unit, then follows dk-match. Give each worker the prompt
    below, filled in.
 5. **Check.** A different agent runs dk-check for each result and records whether it is a candidate or exact.
 6. **Harvest** (dk-harvest). Save, log, add new idioms.
@@ -46,7 +48,7 @@ Use the dk-match skill (skills/decomp-king/dk-match/SKILL.md). Read dk-idioms an
 Game: [ct1|ct2]. Unit: [grp_N or file]. Functions to match: [names, with start scores].
 Claim (dk-triage, Claims): W=${SHCWORK:-$HOME/shcmatch-work}; mkdir -p "$W/claims"; mkdir "$W/claims/[game]-[unit]".
 If that second mkdir fails, the unit is taken: stop and say so.
-Budget: [25] tries per function. Log every try to tools/shcmatch/ledger/[game].jsonl.
+Budget: [25] tries per function. Log every try to tools/shcmatch/ledger/notes/[game]-[start]-[issue]-[worker].jsonl.
 Do not commit. Do not edit ct2-us/src or crazy-taxi-decomp. Create your private copy using dk-match.
 Deliver: the dk-match report, with the full path of your final C file.
 ```
