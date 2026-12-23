@@ -583,6 +583,7 @@ F 0c040090 30 padPortAConnected
 F 0c0400ae 54 CheckSetDrive
 F 0c0400e4 170 CheckDrive
 F 0c04018e 98 PutVMSMessage
+F 0c0401f0 18 D_0c0401f0
 F 0c040202 70 sysCfgRead
 F 0c040248 20 GetNowLanguage
 F 0c0402bc 28 SetAudio
