@@ -733,3 +733,20 @@ and CT2 `buGetVersion` have identical short bodies. The CT1 read targets a sound
 register. Build it with `nlsndSeqRequest` so SHC places the constants together.
 In `ct1_0c07ea8c.c` the two comment-only markers affect SHC's pool placement
 without emitting instructions. See [the port notes](../../../docs/findings/sonic-shared-ports.md).
+
+## CT1 lessons, 2026-12-23, seventh batch [ct1-round14]
+The number is instructions that differ in codediff.py, before and after. All are in linked, byte-equal files of the nl library
+(`+r32 -align16 -macsave=1 -round=zero`).
+- **Dead saves of arguments mean mixed signs.** `mov.l r4,@r15; mov.l r5,@(4,r15); mov.l @r15,r4` before a call is
+  `void f(unsigned int a, unsigned int b) { g(a, b); }` where g takes `int`. nlSysSetTimeOutCount 6 to 0, nlCreateVertexBuffer_clx16 17 to 0.
+- **What a called function returns changes the registers, even when nobody reads it.** frameFlip 16 to 0 when `kmRender` became
+  `int kmRender(void)` instead of `void`.
+- **A `volatile int` local keeps its store and is not read back in the test.** `while ((v = DMAOR) != 0x8201)` in sys_init, 5 to 0.
+- **The nl timer code reads hardware registers through plain pointers.** nlSysMetricsInit and nlSysMetricsInitSetClock went 26 to 0
+  when `volatile` was taken off.
+- **`exts.w` or `extu.b` on an index shows how big the table was declared.** SHC knows the largest offset. nlSetVertexMode: a table of structs 61,
+  `[][5]` 3, `[8][5]` 2 (extu.b), `[16][5]` 0 (exts.w).
+- **`while (1) ;` at the end lets SHC drop the r14 and pr saves.** `while (1) { if (0) break; }` keeps them. nlFatalErrorTrap needed
+  that, plus a `volatile int e; e = no;` copy that nobody reads, 8 to 0.
+- **Functions with no name are not scored.** codediff.py skips code that has no row in functions.txt. FUN_0c0735e0 was wrong while every named
+  function said 0, and only the link showed it. Give each one a row before you trust a file.

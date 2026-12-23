@@ -1313,10 +1313,12 @@ F 0c0734e0 6 __nl_sysver_include__
 F 0c0734f0 74 sys_init
 F 0c073540 24 frameFlip
 F 0c073560 118 nlSetVertexMode
+D 0c073654 0 data_0c073654
 F 0c0736f0 154 nlSysInitStripContextVtx
 F 0c0737b0 152 nlSysInitStripContextBG
 F 0c073850 8 nlSetBackColor
 F 0c073860 108 nlCreateVertexBuffer_clx16
+D 0c073904 0 data_0c073904
 F 0c073910 484 nlInitLibrary0
 F 0c073b10 4 nlInitLibraryDC
 F 0c073b50 22 nlSetFogVertexColor
@@ -1330,6 +1332,7 @@ F 0c073d50 20 nlGetCurrentScanLine
 F 0c073e40 98 nl_system_config_init
 F 0c073eb0 6 nlSysSetTextureSize
 F 0c073ec0 52 nlSysUseLatency2V
+D 0c073f74 0 data_0c073f74
 F 0c073f80 100 nlSysSetDirectListTypeLatency2V
 F 0c074040 6 nlSysCreatePunchBuffer
 F 0c074050 84 nlSysSetVertexBufferBaseAddress
@@ -1340,6 +1343,7 @@ F 0c074270 12 nlSysTextureNoWaitDMA
 F 0c0742c0 68 nlSysMetricsInit
 F 0c074310 80 nlSysMetricsInitSetClock
 F 0c074360 8 getSystemMetrics
+D 0c0743e8 0 data_0c0743e8
 F 0c0743f0 146 nlSysMetricsGetFrameBuffer
 F 0c074490 182 nlSysMetricsGetFrameBufferUser
 F 0c074550 6 nlSysMetricsReadTimer
@@ -1358,6 +1362,7 @@ F 0c074730 6 nlSysMetricsGetVertexTimeOutCount
 F 0c074740 14 nlSysSetTimeOutCount
 F 0c074750 8 discardVertexBuffer
 F 0c074760 160 nlSetBackColorZ
+D 0c07485c 0 data_0c07485c
 F 0c074860 52 nlArcCos
 F 0c0748a0 52 nlArcCosec
 F 0c0748e0 52 nlArcCot
