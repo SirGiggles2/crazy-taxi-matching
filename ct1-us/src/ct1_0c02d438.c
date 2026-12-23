@@ -1,7 +1,25 @@
-/* @unit 0C02D438-0C02DDF4 -macsave=1 -extra=a=400 -round=zero +r01 */
-/* Crazy Taxi 1 US 0C02D438-0C02DDF4: files and sound streams from the disc: loading a file, music and voices, the disc error message
- * First draft from consolesplayingconsoles/crazy-taxi-decomp (European release). */
+/* @unit 0C02D438-0C02F34C -macsave=1 -extra=a=400 -round=zero +r01 */
+/* Crazy Taxi 1 US 0C02D438-0C02F34C: everything read from the disc: a file, sound streams (music and voices), the disc error message;
+ * the course pieces (288 blocks of 8 KB, which piece sits where, loading pieces as the car comes near);
+ * landmark textures, the tables, objects and textures of a course. Sega's file goes on in ct1_0c02f34c.c (draft).
+ * First draft of the parts up to gdc_CourseStartLoadReq from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
+typedef struct { float x, y, z; } VEC;
+typedef struct { int w; } ADXF;
+typedef struct {
+    unsigned char state;        /* 00: 0 free, 1 wanted, 2 to open, 3 reading, 4 ready */
+    int no;                     /* 04: file number of the piece, -1 none */
+    int len;                    /* 08: blocks that follow and belong to the piece */
+    int age;                    /* 0C */
+    int used;                   /* 10 */
+    int buf;                    /* 14 */
+} BLOCK;
+typedef struct {
+    float r;                    /* 00 */
+    VEC pos;                    /* 04 */
+    int blocks;                 /* 10: size in blocks of 8 KB */
+} PIECE;
+typedef struct { int i0, i4, id, iC; } TEX;     /* id -1 ends the list */
 typedef struct {
     int no;                     /* 00 */
     float x, y, z;              /* 04 */
@@ -11,10 +29,71 @@ typedef struct {
     float f2c;                  /* 2C */
     int i30, flag;              /* 30 */
 } SPR;
-typedef struct { int w; } ADXT;
-typedef struct { int w; } ADXF;
 
-extern int D_0c1ebf28, D_0c1ebf54, D_0c1ebf58, D_0c29eec8, D_0c29eeb8;
+typedef struct { char c0[56]; int push; } PAD;
+
+extern BLOCK D_0c26a2fc[289];
+extern ADXF *D_0c26a2f8;
+extern int D_0c26be14;
+extern int D_0c26be18;
+extern int D_0c0e91cc;
+extern int *D_0c26be1c, *D_0c26be20;            /* file number of each piece, large and small */
+extern PIECE *D_0c1ec520, *D_0c1ec524;          /* the pieces, large and small */
+extern int D_0c26be24, D_0c26be28;              /* number of pieces */
+extern TEX *D_0c0e91c8;                         /* texture list of the course */
+extern int D_0c1ebf28;
+extern int CourseMode;
+extern int D_0c29eec8;
+extern int D_0c1ec528;                          /* landmark in memory */
+extern int D_0c26be9c;                          /* landmark wanted */
+extern int D_0c26be98;                          /* landmark: reading */
+extern int D_0c0e91d4;                          /* landmark: errors */
+extern ADXF *D_0c26be94;
+extern int D_0c08b9d8[], D_0c08bdd4[], D_0c08c194[], D_0c08c544[], D_0c08c7d4[], D_0c08c9dc[];
+extern TEX D_0c144cb0[], D_0c1461c0[], D_0c147610[];
+extern PIECE D_0c0e413c[], D_0c0e553c[], D_0c0e6810[], D_0c0e7a94[], D_0c0e8778[], D_0c0e91b4[];
+extern int MiniGame_No, D_0c17720c;
+extern int D_0c0c71bc[], *D_0c1231f0;
+extern PAD D_0c1ebf6c;
+extern float D_0c0e91d0;
+extern char D_0c08c9e0[], D_0c08c9e8[], D_0c08c9ec[], D_0c08c9f4[];
+extern char D_0c26be2c[], D_0c269ee4[];
+extern char D_0c08c9fc[], D_0c08ca08[];
+extern char D_0c08ca14[], D_0c08ca20[], D_0c08ca2c[];
+extern char D_0c08ca38[], D_0c08ca48[], D_0c08ca58[], D_0c08ca68[];
+
+int ADXF_LoadPartition(int no, char *name, void *work, int files);
+ADXF *ADXF_OpenAfs(int part, int no);
+int ADXF_GetFsizeSct(ADXF *f);
+int ADXF_ReadNw32(ADXF *f, int sectors, int to);
+int ADXF_GetStat(ADXF *f);
+void ADXF_Close(ADXF *f);
+void nlSetCommonTextureOffset(int no);
+void texLoadIndexed(int no, void *data);
+void D_0c079a00(int obj, TEX *tex);
+void nlMvSetShadowObjPutPol(void *model);
+void nlDispStripLoadTexture(int id, TEX *tex);
+void nlDispStripFreeTexture(int id);
+unsigned int texFreeMem(void);
+void nlSetFontSize(int w, int h);
+void nlObjPutFreeTextureOnce(int obj);
+void nlObjPutUseViewMatrix(int obj);
+float nlLength(VEC *a, VEC *b);
+void nlPrintColor(int color);
+void nlLocate(int x, int y);
+void nlPrintf(char *fmt, ...);
+void frameFlip(void);
+void D_0c07d018(SPR *spr);
+void gdc_CourseBlockReadNext(void);
+
+#define LAND_BUF 0xce98000
+#define PIECE_BUF 0xc640000
+#define MODEL_POS (*(VEC *)(PIECE_BUF + 8))     /* centre and radius in the head of a piece */
+#define MODEL_R (*(float *)(PIECE_BUF + 20))
+
+typedef struct { int w; } ADXT;
+
+extern int D_0c1ebf54, D_0c1ebf58, D_0c29eeb8;
 extern signed char D_0c1ec52c;
 extern ADXT *D_0c1ec530[4], *D_0c1ec540[1];
 extern char D_0c1ec544[], D_0c1fcdc8[], D_0c20d64c[], D_0c21ded0[], D_0c22e754[], D_0c267818[], D_0c267844[];
@@ -25,13 +104,7 @@ extern OPT D_0c2881f0;
 extern int D_0c267dd8, D_0c267ddc, D_0c267de0, D_0c267de4, D_0c267de8, D_0c267dec, D_0c267df0, D_0c267df4, D_0c267df8;
 extern int D_0c0e4138;
 extern int D_0c267e00[], D_0c2692c8[];
-void D_0c07d018(SPR *spr);
 ADXF *ADXF_Open(char *name, void *);
-void ADXF_Close(ADXF *f);
-int ADXF_GetFsizeSct(ADXF *f);
-int ADXF_ReadNw32(ADXF *f, int sectors, void *to);
-int ADXF_GetStat(ADXF *f);
-int ADXF_LoadPartition(int no, char *name, void *work, int files);
 ADXT *ADXT_Create(int channels, void *work, int size);
 void ADXT_SetReloadSct(ADXT *t, int sectors);
 void ADXT_SetAutoRcvr(ADXT *t, int mode);
@@ -109,7 +182,7 @@ retry:
         } while (f == 0);
         if (size == 0) sct = ADXF_GetFsizeSct(f);
         else sct = size / 2048;
-        ADXF_ReadNw32(f, sct, to);
+        ADXF_ReadNw32(f, sct, (int)to);
         do {
             stat = ADXF_GetStat(f);
             if (stat == 4) {
@@ -424,4 +497,753 @@ int fsInit(void)
     } while (n > 0);
     if (n == 0) return 0;
     return 1;
+}
+
+void gdc_CourseBlockInit(void)
+{
+    BLOCK *p = D_0c26a2fc;
+    int i;
+
+    for (i = 0; i < 288; i++) {
+        p->len = 0;
+        p->no = -1;
+        p->age = 1000;
+        p->state = 0;
+        p->used = 0;
+        p->buf = 0xc640000 + 0x2000 * i;
+        p++;
+    }
+    p->state = 4;
+    p->len = 0;
+    p->age = 0;
+    p->no = -1;
+    p->used = 0;
+    p->buf = 0xc640000;
+}
+
+int gdc_CourseBlockFind(int need)
+{
+    BLOCK *p = D_0c26a2fc;
+    int i, start, old, best, len, n, age;
+
+    old = 0;
+    start = best = -1;
+    i = 0;
+    for (; i <= 288; i++) {
+        if (p->state == 0 && len <= need) {
+            if (start == -1) {
+                len = p->len + 1;
+                age = p->age;
+                start = i;
+                n = 1;
+            } else {
+                len += p->len + 1;
+                age += p->age;
+                n++;
+            }
+            i += p->len;
+            p += p->len + 1;
+        } else {
+            if (start != -1) {
+                if (len >= need) {
+                    age = age / n;
+                    if (best == -1) {
+                        best = start;
+                        old = age;
+                    } else if (age > old) {
+                        best = start;
+                        old = age;
+                    }
+                }
+                start = -1;
+                len = 0;
+            }
+            if (p->state != 0) {
+                i += p->len;
+                p += p->len + 1;
+            } else {
+                i--;
+            }
+        }
+    }
+    return best;
+}
+
+void gdc_CourseBlockReset(void)
+{
+    D_0c26be14 = -1;
+    D_0c26be18 = 0;
+    D_0c0e91cc = 0;
+    gdc_CourseBlockInit();
+}
+
+void gdc_CourseBlockReadNext(void)
+{
+    BLOCK *p = D_0c26a2fc;
+    int i, age = 0, sct;
+    ADXF *f;
+
+    for (i = 0; i < 288; i++) {
+        if (p->state == 1 && age < p->age) {
+            D_0c26be14 = i;
+            age = p->age;
+        }
+        i += p->len;
+        p += p->len + 1;
+    }
+    if (D_0c26be14 != -1) {
+        D_0c26be18 = 1;
+        D_0c26a2fc[D_0c26be14].state = 2;
+        p = &D_0c26a2fc[D_0c26be14];
+        D_0c26a2f8 = ADXF_OpenAfs(0, p->no);
+        if ((f = D_0c26a2f8) == 0) {
+        } else {
+            sct = ADXF_GetFsizeSct(D_0c26a2f8);
+            ADXF_ReadNw32(D_0c26a2f8, sct, p->buf);
+            p->state = 3;
+        }
+    } else {
+        D_0c26be18 = 0;
+    }
+}
+
+void gdc_CourseLoadExec(void)
+{
+    BLOCK *p = D_0c26a2fc, *b;
+    int i, age = 0, stat, sct;
+
+    for (i = 0; i < 288; i++) {
+        if (p->used <= 0) {
+            if (p->state == 4) p->state = 0;
+            p->age++;
+        }
+        if (p->state == 1) {
+            p->age++;
+            if (D_0c26be18 != 1 && age < p->age) {
+                D_0c26be14 = i;
+                age = p->age;
+            }
+        }
+        p->used = 0;
+        i += p->len;
+        p += p->len + 1;
+    }
+    if (D_0c26be18 != 1) {
+        if (D_0c26be14 != -1) {
+            D_0c26be18 = 1;
+            D_0c26a2fc[D_0c26be14].state = 2;
+        } else {
+            D_0c26be18 = 0;
+        }
+    }
+    if (D_0c26be18 == 1) {
+        b = &D_0c26a2fc[D_0c26be14];
+        switch (b->state) {
+        case 2:
+            D_0c26a2f8 = ADXF_OpenAfs(0, b->no);
+            if (D_0c26a2f8 == 0) return;
+            sct = ADXF_GetFsizeSct(D_0c26a2f8);
+            ADXF_ReadNw32(D_0c26a2f8, sct, b->buf);
+            b->state = 3;
+        case 3:
+            stat = ADXF_GetStat(D_0c26a2f8);
+            if (stat == 3) {
+                D_0c0e91cc = 0;
+                b->state = 4;
+                b->age = 0;
+                D_0c26be18 = 2;
+                ADXF_Close(D_0c26a2f8);
+                nlSetCommonTextureOffset(2000);
+                D_0c079a00(b->buf, D_0c0e91c8);
+                nlObjPutFreeTextureOnce(b->buf);
+                nlSetCommonTextureOffset(0);
+                D_0c26be14 = -1;
+                gdc_CourseBlockReadNext();
+            } else if (stat == 4) {
+                ADXF_Close(D_0c26a2f8);
+                b->state = 2;
+                D_0c0e91cc++;
+                if (D_0c0e91cc > 10) D_0c1ebf28++;
+            }
+            break;
+        }
+    }
+}
+
+void gdc_CoursePut(int no, int small, float dist)
+{
+    BLOCK *p;
+    int i, id, n;
+    float f;
+
+    if (small == 0) {
+        id = D_0c26be1c[no];
+        n = D_0c1ec520[no].blocks;
+    } else {
+        id = D_0c26be20[no];
+        n = D_0c1ec524[no].blocks;
+    }
+    p = D_0c26a2fc;
+    for (i = 0; i < 288; i++) {
+        if (p->no == id) {
+            if (p->state == 4) {
+                nlObjPutUseViewMatrix(p->buf);
+            } else if (p->state == 0) {
+                nlObjPutUseViewMatrix(p->buf);
+                p->state = 4;
+                p->age = 0;
+            }
+            p->used++;
+            return;
+        }
+        i += p->len;
+        p += p->len + 1;
+    }
+    i = gdc_CourseBlockFind(n);
+    if (i == -1) return;
+    p = &D_0c26a2fc[i];
+    p->state = 1;
+    p->no = id;
+    f = 120.0f - dist * 0.4f;
+    if (f < 0.0f) f = 0.0f;
+    p->age = f + 90.0f;
+    p->used++;
+    p->len = n - 1;
+    if (n > 1) {
+        p++;
+        for (i = 1; i < n; i++) {
+            p->state = 0;
+            p->age = 1000;
+            p->used = 0;
+            p->len = 0;
+            p->no = -1;
+            p++;
+        }
+    }
+}
+
+void gdc_CourseReq(int no, int small, float dist)
+{
+    BLOCK *p;
+    int i, id, n;
+    float f;
+
+    if (small == 0) {
+        id = D_0c26be1c[no];
+        n = D_0c1ec520[no].blocks;
+    } else {
+        id = D_0c26be20[no];
+        n = D_0c1ec524[no].blocks;
+    }
+    p = D_0c26a2fc;
+    for (i = 0; i < 288; i++) {
+        if (p->no == id) {
+            if (p->state == 0) {
+                p->state = 4;
+                f = 90.0f - dist * 0.2f;
+                if (f < 0.0f) f = 0.0f;
+                p->age = f;
+            }
+            p->used++;
+            return;
+        }
+        i += p->len;
+        p += p->len + 1;
+    }
+    i = gdc_CourseBlockFind(n);
+    if (i == -1) return;
+    p = &D_0c26a2fc[i];
+    p->state = 1;
+    p->no = id;
+    p->age = 0;
+    p->used++;
+    p->len = n - 1;
+    if (n > 1) {
+        p++;
+        for (i = 1; i < n; i++) {
+            p->state = 0;
+            p->age = 1000;
+            p->used = 0;
+            p->len = 0;
+            p->no = -1;
+            p++;
+        }
+    }
+}
+
+void gdc_CourseLoadWait(void)
+{
+    gdc_CourseLoadExec();
+    frameFlip();
+    while (D_0c26be18 != 0) {
+        gdc_CourseLoadExec();
+        frameFlip();
+    }
+}
+
+void gdc_CoursePointLoadReq(VEC pos, float dist)
+{
+    PIECE *c;
+    VEC v;
+    int i;
+    float len;
+
+    pos.y = 0.0f;
+    c = D_0c1ec520;
+    for (i = 0; i < D_0c26be24; i++) {
+        v = c->pos;
+        v.y = 0.0f;
+        len = nlLength(&v, &pos);
+        if (c->r + dist > len) gdc_CourseReq(i, 0, len);
+        c++;
+    }
+    c = D_0c1ec524;
+    for (i = 0; i < D_0c26be28; i++) {
+        v = c->pos;
+        v.y = 0.0f;
+        len = nlLength(&v, &pos);
+        if (c->r + dist > len) gdc_CourseReq(i, 1, len);
+        c++;
+    }
+}
+
+void gdc_CoursePointChk(VEC pos)
+{
+    PIECE *c;
+    VEC v;
+    int i;
+    float len;
+
+    pos.y = 0.0f;
+    c = D_0c1ec520;
+    if (D_0c1ebf6c.push & 16) D_0c0e91d0 += 10.0f;
+    if (D_0c1ebf6c.push & 32) D_0c0e91d0 -= 10.0f;
+    nlLocate(1, 40);
+    nlPrintColor(0xffff0000);
+    nlPrintf(D_0c08c9e0, D_0c0e91d0);
+    nlPrintf(D_0c08c9e8);
+    for (i = 0; i < D_0c26be24; i++) {
+        v = c->pos;
+        v.y = 0.0f;
+        len = nlLength(&v, &pos);
+        if (c->r + D_0c0e91d0 > len) nlPrintf(D_0c08c9ec, i);
+        c++;
+    }
+    nlPrintf(D_0c08c9f4);
+    c = D_0c1ec524;
+    for (i = 0; i < D_0c26be28; i++) {
+        v = c->pos;
+        v.y = 0.0f;
+        len = nlLength(&v, &pos);
+        if (c->r + D_0c0e91d0 > len) nlPrintf(D_0c08c9ec, i);
+        c++;
+    }
+    nlPrintColor(-1);
+}
+
+void gdc_CourseStartLoadReq(void)
+{
+    VEC at;
+    int i;
+    float zero;
+
+    switch (CourseMode) {
+    case 0:
+        at.x = 375.0f;
+        at.y = 1504.0f;
+        at.z = 1696.0f;
+        gdc_CoursePointLoadReq(at, 2000.0f);
+        break;
+    case 1:
+        if (D_0c17720c != 1) {
+            at.x = 288.46f;
+            at.y = 2304.12f;
+            at.z = 4535.49f;
+        } else {
+            at.x = -1087.71f;
+            at.y = 102.08f;
+            at.z = -6556.46f;
+        }
+        gdc_CoursePointLoadReq(at, 1700.0f);
+        break;
+    case 2:
+        i = D_0c0c71bc[MiniGame_No];
+        zero = 0.0f;
+        for (; i < D_0c1231f0[MiniGame_No] + D_0c0c71bc[MiniGame_No]; i++) gdc_CourseReq(i, 0, zero);
+        break;
+    }
+}
+
+void gdc_LandmarkInit(void)
+{
+    D_0c1ec528 = -1;
+    D_0c26be9c = 0;
+    D_0c26be98 = 0;
+    D_0c0e91d4 = 0;
+}
+
+void gdc_FileLoadInitAll(int city)
+{
+    int i = 0;
+
+    D_0c0e91d4 = 0;
+    if (city == 0) {
+        while (ADXF_LoadPartition(3, D_0c08c9fc, D_0c26be2c, 41) != 0) {
+            i++;
+            if (i > 10) D_0c1ebf28++;
+        }
+    } else {
+        while (ADXF_LoadPartition(3, D_0c08ca08, D_0c26be2c, 41) != 0) {
+            i++;
+            if (i > 10) D_0c1ebf28++;
+        }
+    }
+    do {
+        D_0c26be94 = ADXF_OpenAfs(3, 0);
+    } while (D_0c26be94 == 0);
+    ADXF_ReadNw32(D_0c26be94, 16, LAND_BUF);
+    while (ADXF_GetStat(D_0c26be94) != 3) ;
+    ADXF_Close(D_0c26be94);
+    nlSetCommonTextureOffset(0);
+    texLoadIndexed(122, (void *)LAND_BUF);
+    D_0c1ec528 = 0;
+    D_0c26be9c = 0;
+    D_0c26be98 = 0;
+}
+
+int gdc_LandmarkReq(int no)
+{
+    if (D_0c26be98 == 1) ADXF_Close(D_0c26be94);
+    D_0c26be94 = ADXF_OpenAfs(3, no);
+    if (D_0c26be94 != 0) {
+        D_0c26be9c = no;
+        ADXF_ReadNw32(D_0c26be94, 16, LAND_BUF);
+        D_0c26be98 = 1;
+    } else {
+        return -1;
+    }
+}
+
+void gdc_LandmarkLoadExec(void)
+{
+    int stat;
+
+    if (D_0c26be98 == 1) {
+        stat = ADXF_GetStat(D_0c26be94);
+        if (stat == 3) {
+            D_0c0e91d4 = 0;
+            ADXF_Close(D_0c26be94);
+            D_0c1ec528 = D_0c26be9c;
+            D_0c26be98 = 0;
+            nlSetCommonTextureOffset(0);
+            texLoadIndexed(122, (void *)LAND_BUF);
+        } else if (stat == 4) {
+            D_0c0e91d4++;
+            gdc_LandmarkReq(D_0c26be9c);
+            if (D_0c0e91d4 > 10) D_0c1ebf28++;
+        }
+    }
+}
+
+void gdc_CourseObjTexLoad(int *obj)
+{
+    nlSetCommonTextureOffset(2000);
+    while (*obj) D_0c079a00(*obj++, D_0c0e91c8);
+}
+
+void gdc_CourseObjGroupSet(int city)
+{
+    switch (CourseMode) {
+    case 0:
+        nlMvSetShadowObjPutPol((void *)0xc5e0000);
+        nlMvSetShadowObjPutPol((void *)0xc5e2630);
+        nlMvSetShadowObjPutPol((void *)0xc5e4c60);
+        nlMvSetShadowObjPutPol((void *)0xc5e7290);
+        nlMvSetShadowObjPutPol((void *)0xc5e98c0);
+        nlMvSetShadowObjPutPol((void *)0xc5ebef0);
+        nlMvSetShadowObjPutPol((void *)0xc5ee520);
+        nlMvSetShadowObjPutPol((void *)0xc5f0b50);
+        nlMvSetShadowObjPutPol((void *)0xc5f3180);
+        nlMvSetShadowObjPutPol((void *)0xc5f57b0);
+        nlMvSetShadowObjPutPol((void *)0xc5f7de0);
+        nlMvSetShadowObjPutPol((void *)0xc5fa410);
+        nlMvSetShadowObjPutPol((void *)0xc5fca40);
+        nlMvSetShadowObjPutPol((void *)0xc5ff070);
+        nlMvSetShadowObjPutPol((void *)0xc6016a0);
+        nlMvSetShadowObjPutPol((void *)0xc603cd0);
+        nlMvSetShadowObjPutPol((void *)0xc606300);
+        nlMvSetShadowObjPutPol((void *)0xc608930);
+        nlMvSetShadowObjPutPol((void *)0xc60af60);
+        nlMvSetShadowObjPutPol((void *)0xc60d590);
+        nlMvSetShadowObjPutPol((void *)0xc60fbc0);
+        nlMvSetShadowObjPutPol((void *)0xc6121f0);
+        nlMvSetShadowObjPutPol((void *)0xc614820);
+        nlMvSetShadowObjPutPol((void *)0xc616e50);
+        nlMvSetShadowObjPutPol((void *)0xc619480);
+        nlMvSetShadowObjPutPol((void *)0xc61bab0);
+        nlMvSetShadowObjPutPol((void *)0xc61e0e0);
+        nlMvSetShadowObjPutPol((void *)0xc620710);
+        nlMvSetShadowObjPutPol((void *)0xc622d40);
+        nlMvSetShadowObjPutPol((void *)0xc625370);
+        nlMvSetShadowObjPutPol((void *)0xc62a1e8);
+        nlMvSetShadowObjPutPol((void *)0xc6279a0);
+        nlMvSetShadowObjPutPol((void *)0xc627e48);
+        break;
+    case 1:
+        nlMvSetShadowObjPutPol((void *)0xc5e9e28);
+        nlMvSetShadowObjPutPol((void *)0xc5e9fa0);
+        nlMvSetShadowObjPutPol((void *)0xc5ea118);
+        nlMvSetShadowObjPutPol((void *)0xc5ea290);
+        nlMvSetShadowObjPutPol((void *)0xc5ea408);
+        nlMvSetShadowObjPutPol((void *)0xc5ea580);
+        nlMvSetShadowObjPutPol((void *)0xc5ea6f8);
+        nlMvSetShadowObjPutPol((void *)0xc5ea870);
+        nlMvSetShadowObjPutPol((void *)0xc5ea9e8);
+        nlMvSetShadowObjPutPol((void *)0xc5eab60);
+        nlMvSetShadowObjPutPol((void *)0xc5eacd8);
+        nlMvSetShadowObjPutPol((void *)0xc5eae50);
+        nlMvSetShadowObjPutPol((void *)0xc5eafc8);
+        nlMvSetShadowObjPutPol((void *)0xc5eb140);
+        nlMvSetShadowObjPutPol((void *)0xc5eb2b8);
+        nlMvSetShadowObjPutPol((void *)0xc5eb430);
+        nlMvSetShadowObjPutPol((void *)0xc5eb5a8);
+        nlMvSetShadowObjPutPol((void *)0xc5eb720);
+        nlMvSetShadowObjPutPol((void *)0xc5eb898);
+        nlMvSetShadowObjPutPol((void *)0xc5eba10);
+        nlMvSetShadowObjPutPol((void *)0xc5ebb88);
+        nlMvSetShadowObjPutPol((void *)0xc5ebd00);
+        nlMvSetShadowObjPutPol((void *)0xc5ebe78);
+        nlMvSetShadowObjPutPol((void *)0xc5ebff0);
+        nlMvSetShadowObjPutPol((void *)0xc5ec168);
+        nlMvSetShadowObjPutPol((void *)0xc5ec2e0);
+        nlMvSetShadowObjPutPol((void *)0xc5ec458);
+        nlMvSetShadowObjPutPol((void *)0xc5ec5d0);
+        nlMvSetShadowObjPutPol((void *)0xc5ec748);
+        nlMvSetShadowObjPutPol((void *)0xc5ec8c0);
+        nlMvSetShadowObjPutPol((void *)0xc5eca38);
+        nlMvSetShadowObjPutPol((void *)0xc5e0000);
+        nlMvSetShadowObjPutPol((void *)0xc5e1d98);
+        nlMvSetShadowObjPutPol((void *)0xc5e3650);
+        nlMvSetShadowObjPutPol((void *)0xc5e5ca0);
+        nlMvSetShadowObjPutPol((void *)0xc5e72a8);
+        nlMvSetShadowObjPutPol((void *)0xc5e85a8);
+        nlMvSetShadowObjPutPol((void *)0xc5e9ca8);
+        nlMvSetShadowObjPutPol((void *)0xc5ecbb0);
+        nlMvSetShadowObjPutPol((void *)0xc5ed4a0);
+        nlMvSetShadowObjPutPol((void *)0xc5edd90);
+        nlMvSetShadowObjPutPol((void *)0xc5ee680);
+        nlMvSetShadowObjPutPol((void *)0xc5eef70);
+        nlMvSetShadowObjPutPol((void *)0xc5ef860);
+        nlMvSetShadowObjPutPol((void *)0xc5f0150);
+        nlMvSetShadowObjPutPol((void *)0xc5f0a40);
+        nlMvSetShadowObjPutPol((void *)0xc5f1330);
+        nlMvSetShadowObjPutPol((void *)0xc5f1c20);
+        nlMvSetShadowObjPutPol((void *)0xc5f2510);
+        nlMvSetShadowObjPutPol((void *)0xc5f2e00);
+        nlMvSetShadowObjPutPol((void *)0xc5f36f0);
+        nlMvSetShadowObjPutPol((void *)0xc5f3fe0);
+        nlMvSetShadowObjPutPol((void *)0xc5f48d0);
+        nlMvSetShadowObjPutPol((void *)0xc5f51c0);
+        nlMvSetShadowObjPutPol((void *)0xc5f5ab0);
+        nlMvSetShadowObjPutPol((void *)0xc5f63a0);
+        nlMvSetShadowObjPutPol((void *)0xc5f6c90);
+        nlMvSetShadowObjPutPol((void *)0xc5f7580);
+        nlMvSetShadowObjPutPol((void *)0xc5f7e70);
+        nlMvSetShadowObjPutPol((void *)0xc5f8760);
+        nlMvSetShadowObjPutPol((void *)0xc5f9050);
+        nlMvSetShadowObjPutPol((void *)0xc5f9940);
+        nlMvSetShadowObjPutPol((void *)0xc5fa230);
+        nlMvSetShadowObjPutPol((void *)0xc5fab20);
+        nlMvSetShadowObjPutPol((void *)0xc5fb410);
+        nlMvSetShadowObjPutPol((void *)0xc5fbd00);
+        nlMvSetShadowObjPutPol((void *)0xc5fc5f0);
+        nlMvSetShadowObjPutPol((void *)0xc5fcee0);
+        break;
+    case 2:
+        nlMvSetShadowObjPutPol((void *)0xc5e0000);
+        nlMvSetShadowObjPutPol((void *)0xc5e1998);
+        nlMvSetShadowObjPutPol((void *)0xc5e0600);
+        break;
+    }
+}
+
+void gdc_CourseTexLoad(void)
+{
+    int i = 0;
+
+    nlSetCommonTextureOffset(2000);
+    for (; D_0c0e91c8[i].id != -1; i++) nlDispStripLoadTexture(2000 + i, &D_0c0e91c8[i]);
+}
+
+int gdc_CourseTexFreeOnce(int id)
+{
+    int i = 100;
+    unsigned int before, now;
+
+    before = texFreeMem();
+    for (; i > 0; i--) {
+        nlDispStripFreeTexture(id);
+        now = texFreeMem();
+        if (now > before) return 1;
+    }
+    return 0;
+}
+
+void gdc_CourseTexFree(void)
+{
+    int i = 0;
+
+    nlSetCommonTextureOffset(2000);
+    if (D_0c0e91c8 != 0) {
+        for (; D_0c0e91c8[i].id != -1; i++) gdc_CourseTexFreeOnce(2000 + i);
+    }
+}
+
+void gdc_CourseSet(int city)
+{
+    int i;
+
+    switch (city) {
+    case 0:
+        i = 0;
+        while (ADXF_LoadPartition(0, D_0c08ca14, D_0c269ee4, 505) != 0) {
+            i++;
+            if (i > 10) D_0c1ebf28++;
+        }
+        D_0c26be1c = D_0c08b9d8;
+        D_0c26be20 = D_0c08bdd4;
+        D_0c26be24 = 255;
+        D_0c26be28 = 240;
+        D_0c0e91c8 = D_0c144cb0;
+        D_0c1ec520 = D_0c0e413c;
+        D_0c1ec524 = D_0c0e553c;
+        break;
+    case 1:
+        i = 0;
+        while (ADXF_LoadPartition(0, D_0c08ca20, D_0c269ee4, 505) != 0) {
+            i++;
+            if (i > 10) D_0c1ebf28++;
+        }
+        D_0c26be1c = D_0c08c194;
+        D_0c26be20 = D_0c08c544;
+        D_0c26be24 = 236;
+        D_0c26be28 = 164;
+        D_0c0e91c8 = D_0c1461c0;
+        D_0c1ec520 = D_0c0e6810;
+        D_0c1ec524 = D_0c0e7a94;
+        break;
+    case 2:
+        i = 0;
+        while (ADXF_LoadPartition(0, D_0c08ca2c, D_0c269ee4, 505) != 0) {
+            i++;
+            if (i > 10) D_0c1ebf28++;
+        }
+        D_0c26be1c = D_0c08c7d4;
+        D_0c26be20 = D_0c08c9dc;
+        D_0c26be24 = 130;
+        D_0c26be28 = 0;
+        D_0c0e91c8 = D_0c147610;
+        D_0c1ec520 = D_0c0e8778;
+        D_0c1ec524 = D_0c0e91b4;
+        break;
+    }
+}
+
+void gdc_CourseSetupAll(void)
+{
+    PIECE *p, *q;
+    ADXF *f;
+    int i, j, sct;
+
+    for (i = 0; i < 3; i++) {
+        switch (i) {
+        case 0:
+            ADXF_LoadPartition(0, D_0c08ca14, D_0c269ee4, 500);
+            D_0c26be1c = D_0c08b9d8;
+            D_0c26be20 = D_0c08bdd4;
+            D_0c26be24 = 255;
+            D_0c26be28 = 240;
+            p = D_0c0e413c;
+            q = D_0c0e553c;
+            nlSetFontSize(16, 16);
+            nlLocate(10, 12);
+            nlPrintf(D_0c08ca38);
+            frameFlip();
+            frameFlip();
+            nlSetFontSize(8, 8);
+            break;
+        case 1:
+            ADXF_LoadPartition(0, D_0c08ca20, D_0c269ee4, 500);
+            D_0c26be1c = D_0c08c194;
+            D_0c26be20 = D_0c08c544;
+            D_0c26be24 = 236;
+            D_0c26be28 = 164;
+            p = D_0c0e6810;
+            q = D_0c0e7a94;
+            nlSetFontSize(16, 16);
+            nlLocate(10, 12);
+            nlPrintf(D_0c08ca48);
+            frameFlip();
+            frameFlip();
+            nlSetFontSize(8, 8);
+            break;
+        case 2:
+            ADXF_LoadPartition(0, D_0c08ca2c, D_0c269ee4, 500);
+            D_0c26be1c = D_0c08c7d4;
+            D_0c26be20 = D_0c08c9dc;
+            D_0c26be24 = 130;
+            D_0c26be28 = 0;
+            p = D_0c0e8778;
+            q = D_0c0e91b4;
+            nlSetFontSize(16, 16);
+            nlLocate(10, 12);
+            nlPrintf(D_0c08ca58);
+            frameFlip();
+            frameFlip();
+            nlSetFontSize(8, 8);
+            break;
+        }
+        for (j = 0; j < D_0c26be24; j++) {
+            do {
+                f = ADXF_OpenAfs(0, D_0c26be1c[j]);
+            } while (f == 0);
+            sct = ADXF_GetFsizeSct(f);
+            ADXF_ReadNw32(f, 4, PIECE_BUF);
+            while (ADXF_GetStat(f) != 3) ;
+            ADXF_Close(f);
+            p->pos = MODEL_POS;
+            p->r = MODEL_R;
+            p->blocks = sct * 2048 / 8192 + 1;
+            p++;
+        }
+        p->pos.x = 0.0f;
+        p->pos.y = 0.0f;
+        p->pos.z = 0.0f;
+        p->r = 0.0f;
+        p->blocks = -1;
+        for (j = 0; j < D_0c26be28; j++) {
+            do {
+                f = ADXF_OpenAfs(0, D_0c26be20[j]);
+            } while (f == 0);
+            sct = ADXF_GetFsizeSct(f);
+            ADXF_ReadNw32(f, 4, PIECE_BUF);
+            while (ADXF_GetStat(f) != 3) ;
+            ADXF_Close(f);
+            q->pos = MODEL_POS;
+            q->r = MODEL_R;
+            q->blocks = sct * 2048 / 8192 + 1;
+            q++;
+        }
+        q->pos.x = 0.0f;
+        q->pos.y = 0.0f;
+        q->pos.z = 0.0f;
+        q->r = 0.0f;
+        q->blocks = -1;
+    }
+    nlSetFontSize(16, 16);
+    nlLocate(10, 12);
+    nlPrintf(D_0c08ca68);
+    frameFlip();
+    frameFlip();
+    nlSetFontSize(8, 8);
 }
