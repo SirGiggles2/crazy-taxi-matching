@@ -265,21 +265,27 @@ add:
 
 int CheckColliWallSegment(HIT *q, WALL *w)
 {
-    VEC *pos = q->pos;
-    float y = pos->y;
-    float z, nx, nz, dist, along, dx, dz, d;
+    VEC *pos;
+    float y;
+    register float nz;
+    float z, nx, x;
+    register float dist;
+    float along, dx, dz, d;
 
+    pos = q->pos;
+    y = pos->y;
     if (y > w->top) {
         return 0;
     }
     if (w->bottom - q->r > y) {
         return 0;
     }
+    x = pos->x;
+    nx = w->n.x;
     nz = w->n.z;
     z = pos->z;
-    nx = w->n.x;
-    dist = nz * z + nx * pos->x + w->r;
-    along = (w->x - pos->x) * nz - (w->z - z) * nx;
+    dist = nx * x + z * nz + w->r;
+    along = (w->x - x) * nz - (w->z - z) * nx;
     if (q->r > dist && dist > -q->r) {
         q->dist = dist;
         if (along < 0.0f) {
