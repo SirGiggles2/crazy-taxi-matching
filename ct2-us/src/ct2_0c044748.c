@@ -391,7 +391,7 @@ PCAR *FUN_0c044edc(int type, int lane, VEC *pos)
         FUN_0c0435e2(car, car->flags);
         return car;
     }
-    return car;
+    /* no return here: Sega's branch skips the move to r0, which still holds set_event's 0 */
 }
 
 /* TrainInit */
@@ -426,7 +426,7 @@ void FUN_0c044f9a(PCAR *prev, int n)
 }
 
 /* getCourseDistPoint: the point of the line at this distance */
-VEC FUN_0c045108(int dir, VEC *from, float dist, int lane, int seg)
+VEC FUN_0c045108(int dir, float dist, VEC *from, int lane, int seg)
 {
     VEC cur, last, mid;
     int step;
@@ -544,7 +544,7 @@ void FUN_0c045284(PCAR *car)
         len = dist / len;
         FUN_0c073c40(&v, &v, len);
         nlAddVector3op(&front, &front, &v);
-        tail = FUN_0c045108(-1, &front, 90.0f, car->lane, car->seg);
+        tail = FUN_0c045108(-1, 90.0f, &front, car->lane, car->seg);
         nlGetAverageVector(&front, &tail, 0.5f, 0.5f, &car->pos);
         g = FUN_0c029b12(&car->pos, 10.0f);
         if (g->code != -1) {
@@ -607,8 +607,8 @@ void FUN_0c04586c(PCAR *car)
     car->i88 = prev->i88;
     old = car->pos;
     car->vel.y -= 0.0735f;
-    front = FUN_0c045108(-1, &joint, 40.0f, car->lane, prev->seg);
-    tail = FUN_0c045108(-1, &front, 90.0f, car->lane, car->seg);
+    front = FUN_0c045108(-1, 40.0f, &joint, car->lane, prev->seg);
+    tail = FUN_0c045108(-1, 90.0f, &front, car->lane, car->seg);
     nlGetAverageVector(&front, &tail, 0.5f, 0.5f, &car->pos);
     g = FUN_0c029b12(&car->pos, 10.0f);
     if (g->code != -1) {
