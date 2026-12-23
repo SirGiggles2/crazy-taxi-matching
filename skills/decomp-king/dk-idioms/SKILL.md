@@ -307,6 +307,13 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   9 to 0, together with the normal scaled in two steps, `nx = dz; nz = dx; nz *= inv; nx *= inv;` (one search, not tested apart). 2026-12-23.
 - **Constants loaded at the top of a function, ours later?** Write the statement that uses them in both branches in front (nd_Exec_Puru2: `pdVibStart(...)` in both
   mode branches, 36 -> 30). SHC merges the copies, but the leftover block pulls the loads up. `webs.py --raw` shows them as `NO_DOM`.
+- **A callee's address stays in a saved register though it is called only twice? One call is inside a loop.** `for (;;) { if (buStat(d) != -1) { nlFree(b); return 0; } }`
+  in place of `while (buStat(d) == -1); nlFree(b); return 0;`: SaveVMSicon 11 -> 0, SaveBackupData 89 -> 44 (then `break` before the last call and `int`
+  parameters in a prototype: 0). CT1 0C039994, linked, 2026-12-23.
+- `f(size = n * 512)` puts the local on the stack (SaveVMSicon 55 -> 11). `err = n; if (n != 23)` with the result in its own local first: LoadBackupData 4 -> 0,
+  where `if ((err = f()) != 23)` stayed at 4. `if (op == 1)` in place of a one-case `switch`: BupProgressCallback 4 -> 0.
+- Two zero bytes after a string where one is enough: the source has an explicit `\0`, as in `"OK\0"`.
+- Many tiny "functions" in a row that each load one address can be the arms of one `switch` (the error texts of the save file: 45 rows of `functions.txt`, two real functions).
 - **Try the types of shared globals on every function of the file.** `int` in place of `unsigned int` for one global opened nd_Exec_Puru2, and all earlier tries on
   ndPuru2Start had been made with the wrong type (13 -> 6 after the change).
 - **No value on the way out?** If Sega sets r0 on one path only, the source may have no final `return` (ndPuru2Stop 5 -> 0, TrainCarInit). Check the callers and
