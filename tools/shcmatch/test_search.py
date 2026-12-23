@@ -38,6 +38,9 @@ class Search(unittest.TestCase):
         both = ['0C01 a\n', '<<<<<<< HEAD\n', '0C02 b\n', '=======\n', '0C02 b\n', '0C02 c\n', '>>>>>>> x\n']
         self.assertEqual(symunion.union(both), ['0C01 a\n', '0C02 b\n', '0C02 c\n'])
         self.assertEqual(symunion.union(['# x\n', 'D 0c09 0 d9\n', 'D 0c02 0 d2\n']), ['# x\n', 'D 0c02 0 d2\n', 'D 0c09 0 d9\n'])
+        self.assertEqual(symunion.union(['F 0c02 4 b\n', 'F 0c01 4 a']), ['F 0c01 4 a\n', 'F 0c02 4 b\n'])
+        diff3 = ['<<<<<<< a\n', 'F 0c01 4 a\n', '||||||| base\n', 'F 0c01 8 a\n', '=======\n', 'F 0c02 4 b\n', '>>>>>>> b\n']
+        self.assertEqual(symunion.union(diff3), ['F 0c01 4 a\n', 'F 0c02 4 b\n'])
         with self.assertRaises(ValueError): symunion.union(['F 0c01 4 a\n', 'F 0c01 8 a\n'])
 
     def test_float_order_moves_prototype_and_call(self):

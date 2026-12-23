@@ -8,9 +8,14 @@ import sys
 
 
 def union(lines):
-    out, seen = [], set()
+    out, seen, base = [], set(), False
     for l in lines:
-        if l[:7] in ('<' * 7, '=' * 7, '>' * 7, '|' * 7): continue
+        mark = l[:7]
+        if mark in ('<' * 7, '=' * 7, '>' * 7, '|' * 7):
+            base = mark == '|' * 7                                  # diff3 style: the common ancestor belongs to neither side
+            continue
+        if base: continue
+        l = l.rstrip('\r\n') + ('\r\n' if l.endswith('\r\n') else '\n')
         k = tuple(l.split())
         if k and k[0][0] != '#':
             if k in seen: continue

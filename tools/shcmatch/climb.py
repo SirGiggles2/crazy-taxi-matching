@@ -13,7 +13,7 @@ import argparse, concurrent.futures, hashlib, os, random, re, shutil, signal, sy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools/shcmatch'))
-import wordsearch
+import codediff, wordsearch
 
 
 def strict_words(ours, sega):
@@ -126,7 +126,7 @@ def main():
         if k in seen: return seen[k]
         tag = 'climb_%d_%s' % (os.getpid(), k); path = os.path.join(tree, 'src', tag + '.c'); n = BAD
         try:
-            open(path, 'w', encoding='latin1', newline='\n').write(s)
+            open(path, 'w', encoding='latin1', newline='\n').write(codediff.with_options(s) or s)      # fcmp.py reads options from a @unit line only
             out = wordsearch.run([sys.executable, '-W', 'ignore', 'tools/shcmatch/codediff.py', a.game, path, fn, '-q'], cwd=ROOT,
                                  env=dict(os.environ, CODEDIFF_DIR='build/' + tag))
             m = re.search(r'^CODE \S+ (\d+)', out[0] if out else '', re.M)
