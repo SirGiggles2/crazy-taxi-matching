@@ -705,12 +705,13 @@ void psgJolt(tagPASSENGER *p, float rate, tagFCVIPBUFFER *buf)
 {
     NLpoint3 acc;
     NLpoint3 *d = &acc;
-    float up;
+    float up, k2, k, damp, t;
     int turn;
+    NLpoint3 *g = &D_0c2aa720;
 
-    d->x = nlInnerProduct(&D_0c2aa720, &D_0c2aa678);
-    d->y = nlInnerProduct(&D_0c2aa720, &D_0c2aa684);
-    d->z = nlInnerProduct(&D_0c2aa720, &D_0c2aa690);
+    d->x = nlInnerProduct(g, &D_0c2aa678);
+    d->y = nlInnerProduct(g, &D_0c2aa684);
+    d->z = nlInnerProduct(g, &D_0c2aa690);
     d->x *= rate / 4.0f;
     d->y *= rate / 2.0f;
     d->z *= rate / 2.0f;
@@ -718,73 +719,91 @@ void psgJolt(tagPASSENGER *p, float rate, tagFCVIPBUFFER *buf)
         d->x = 1.0f;
     else if (d->x < -1.0f)
         d->x = -1.0f;
-    if (d->y > 1.0f)
+    t = d->y;
+    if (t > 1.0f)
         d->y = 1.0f;
-    else if (d->y < 0.0f)
+    else if (t < 0.0f)
         d->y = 0.0f;
-    if (d->z > 1.0f)
+    t = d->z;
+    if (t > 1.0f)
         d->z = 1.0f;
-    else if (d->z < -1.0f)
+    else if (t < -1.0f)
         d->z = -1.0f;
 
+    k = 0.85f;
+    k2 = 7.0f;
+    damp = 0.8f;
     up = D_0c2ab17c[p->rideon].pos[0].y - buf->pos[0].y;
     if (up > -0.5f && up < 0.5f)
         D_0c2ab710[p->rideon].up += d->y * 0.5f;
-    if (up >= 0.0f)
-        D_0c2ab710[p->rideon].up -= up * 0.85f / 65.0f;
-    else
-        D_0c2ab710[p->rideon].up -= up * 7.0f / 65.0f;
-    D_0c2ab710[p->rideon].up *= 0.8f;
+    if (up >= 0.0f) {
+        k *= up;
+        D_0c2ab710[p->rideon].up -= k / 65.0f;
+    } else {
+        k2 *= up;
+        D_0c2ab710[p->rideon].up -= k2 / 65.0f;
+    }
+    D_0c2ab710[p->rideon].up *= damp;
     if (D_0c2ab710[p->rideon].up > 5.0f)
         D_0c2ab710[p->rideon].up = 5.0f;
     else if (D_0c2ab710[p->rideon].up < -1.0f)
         D_0c2ab710[p->rideon].up = -1.0f;
     D_0c2ab17c[p->rideon].pos[0].y += D_0c2ab710[p->rideon].up;
 
+    k = 0.5f;
+    damp = 0.85f;
     turn = D_0c2ab17c[p->rideon].ang[0].z - buf->ang[0].z;
     D_0c2ab710[p->rideon].a.x += -(int)(d->x * 2730.0f);
-    D_0c2ab710[p->rideon].a.x -= (int)((float)turn * 0.5f / 65.0f);
-    D_0c2ab710[p->rideon].a.x = (int)((float)D_0c2ab710[p->rideon].a.x * 0.85f);
+    D_0c2ab710[p->rideon].a.x -= (int)((float)turn * k / 65.0f);
+    D_0c2ab710[p->rideon].a.x = (int)((float)D_0c2ab710[p->rideon].a.x * damp);
     D_0c2ab17c[p->rideon].ang[0].z += D_0c2ab710[p->rideon].a.x;
     if (D_0c2ab17c[p->rideon].ang[0].z > 3641)
         D_0c2ab17c[p->rideon].ang[0].z = 3641;
     else if (D_0c2ab17c[p->rideon].ang[0].z < -3641)
         D_0c2ab17c[p->rideon].ang[0].z = -3641;
 
+    k = 3.0f;
+    damp = 0.8f;
     turn = D_0c2ab17c[p->rideon].ang[1].y - buf->ang[1].y;
     D_0c2ab710[p->rideon].a.z += -(int)(d->x * 2730.0f);
-    D_0c2ab710[p->rideon].a.z -= (int)((float)turn * 3.0f / 15.0f);
-    D_0c2ab710[p->rideon].a.z = (int)((float)D_0c2ab710[p->rideon].a.z * 0.8f);
+    D_0c2ab710[p->rideon].a.z -= (int)((float)turn * k / 15.0f);
+    D_0c2ab710[p->rideon].a.z = (int)((float)D_0c2ab710[p->rideon].a.z * damp);
     D_0c2ab17c[p->rideon].ang[1].y += D_0c2ab710[p->rideon].a.z;
     if (D_0c2ab17c[p->rideon].ang[1].y > 3641)
         D_0c2ab17c[p->rideon].ang[1].y = 3641;
     else if (D_0c2ab17c[p->rideon].ang[1].y < -3641)
         D_0c2ab17c[p->rideon].ang[1].y = -3641;
 
+    k = 0.6f;
+    damp = 0.95f;
     turn = D_0c2ab17c[p->rideon].ang[1].z - buf->ang[1].z;
     D_0c2ab710[p->rideon].b.x += (int)(d->z * 2730.0f) - (int)(d->y * 2730.0f);
-    D_0c2ab710[p->rideon].b.x -= (int)((float)turn * 0.6f / 15.0f);
-    D_0c2ab710[p->rideon].b.x = (int)((float)D_0c2ab710[p->rideon].b.x * 0.95f);
+    D_0c2ab710[p->rideon].b.x -= (int)((float)turn * k / 15.0f);
+    D_0c2ab710[p->rideon].b.x = (int)((float)D_0c2ab710[p->rideon].b.x * damp);
     D_0c2ab17c[p->rideon].ang[1].z += D_0c2ab710[p->rideon].b.x;
     if (D_0c2ab17c[p->rideon].ang[1].z > 20025)
         D_0c2ab17c[p->rideon].ang[1].z = 20025;
     else if (D_0c2ab17c[p->rideon].ang[1].z < 8192)
         D_0c2ab17c[p->rideon].ang[1].z = 8192;
 
+    k = 1.0f;
+    damp = 0.8f;
     turn = D_0c2ab17c[p->rideon].ang[2].x - buf->ang[2].x;
     D_0c2ab710[p->rideon].b.y += -(int)(d->x * 2730.0f);
-    D_0c2ab710[p->rideon].b.y -= (int)((float)turn * 1.0f / 7.0f);
-    D_0c2ab710[p->rideon].b.y = (int)((float)D_0c2ab710[p->rideon].b.y * 0.8f);
+    D_0c2ab710[p->rideon].b.y -= (int)((float)turn * k / 7.0f);
+    D_0c2ab710[p->rideon].b.y = (int)((float)D_0c2ab710[p->rideon].b.y * damp);
     D_0c2ab17c[p->rideon].ang[2].x += D_0c2ab710[p->rideon].b.y;
     if (D_0c2ab17c[p->rideon].ang[2].x > 5461)
         D_0c2ab17c[p->rideon].ang[2].x = 5461;
     else if (D_0c2ab17c[p->rideon].ang[2].x < -5461)
         D_0c2ab17c[p->rideon].ang[2].x = -5461;
 
+    k = 0.5f;
+    damp = 0.92f;
     turn = D_0c2ab17c[p->rideon].ang[2].z - buf->ang[2].z;
     D_0c2ab710[p->rideon].b.z += (int)(d->z * 8192.0f);
-    D_0c2ab710[p->rideon].b.z -= (int)((float)turn * 0.5f / 7.0f);
-    D_0c2ab710[p->rideon].b.z = (int)((float)D_0c2ab710[p->rideon].b.z * 0.92f);
+    D_0c2ab710[p->rideon].b.z -= (int)((float)turn * k / 7.0f);
+    D_0c2ab710[p->rideon].b.z = (int)((float)D_0c2ab710[p->rideon].b.z * damp);
     D_0c2ab17c[p->rideon].ang[2].z += D_0c2ab710[p->rideon].b.z;
     if (D_0c2ab17c[p->rideon].ang[2].z > 8192)
         D_0c2ab17c[p->rideon].ang[2].z = 8192;
