@@ -1,6 +1,6 @@
 # Instructions for any agent
 
-Goal: C that Hitachi SHC compiles to Sega's exact bytes. First run `bash start.sh <CT1 1ST_READ.BIN> <CT2 1ST_READ.BIN>` (one
+Goal: C that Hitachi SHC compiles to Sega's exact bytes. **Current priority: focus on Crazy Taxi 1 (`ct1-us`) first.** First run `bash start.sh <CT1 1ST_READ.BIN> <CT2 1ST_READ.BIN>` (one
 game alone works too); each must print `MATCH`. Work in Linux or WSL from the repo root. `ct1-us/` and `ct2-us/` have the same layout and
 tools. `skills/` and `docs/findings/` are the project's working notes. Where they mention tools, paths or workers that are not here, skip
 that part; this file wins.
@@ -16,12 +16,12 @@ that part; this file wins.
 
 ## Take a file
 
-`docs/findings/ct1-queue.tsv` and `ct2-queue.tsv` list the files you may take: US start and end, size, function names, and the names of
-their byte-equal twins in the other game. Solved and locked files are already removed. Lanes: `game` is the game's own code, start here;
+**Prioritize Crazy Taxi 1 (`ct1-us`) first.** `docs/findings/ct1-queue.tsv` (and `ct2-queue.tsv`) list files you may take: US start and end, size, function names, and the names of
+their byte-equal twins in the other game. Solved and locked files are already removed (check `ct1-us/src/` `@unit` headers too, since the queue can lag recent merges). Lanes: `game` is the game's own code, start here;
 `held` means a function has no old C or score, which is fine for fresh C; `sdk` is library code nobody has matched yet; `bank` looks
 nearly done. Skip files claimed in the issues or marked taken in `README.md`.
 
-**Work on both games together.** They share code, and Crazy Taxi 1 has the real function names:
+**Start in Crazy Taxi 1, then port twins to Crazy Taxi 2.** They share code, and Crazy Taxi 1 has the real function names:
 
 ```bash
 python3 tools/shcmatch/shared.py                 # solved in one game, open in the other: port these first

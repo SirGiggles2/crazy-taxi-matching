@@ -273,6 +273,8 @@ F 0c02ff6a 44 SetFadeColorBaseMulti
 F 0c02ff96 44 SetFadeColorOffsetMulti
 F 0c02ffc2 36 ResetFadeColor
 F 0c02ffe6 66 LightEffect
+F 0c03007c 108 FUN_0c03007c
+F 0c0300e8 104 FUN_0c0300e8
 F 0c030150 84 TggleObjShadow
 F 0c0301a4 62 ChangeObjGroup
 F 0c0301e2 42 PatchPolygon
@@ -368,7 +370,6 @@ F 0c035d6a 384 ExecBubble
 F 0c035eea 80 SetBubble
 F 0c035f68 1202 ExecEffect
 F 0c03641a 54 PutCollisionEffect
-F 0c036450 4 FUN_0c036450
 F 0c036454 1136 MoveHelicopter
 F 0c0368c4 104 SetHelicopter
 F 0c03692c 12 InitHelicopter
@@ -696,7 +697,7 @@ F 0c04b1a8 210 getReplayPassenger
 F 0c04b27a 234 getReplayChangePos
 F 0c04b364 40 gdc_CourseAdvLoadSub
 F 0c04b38c 1032 gdc_CourseAdvLoadReq
-F 0c04b792 2726 replayChangeControl
+F 0c04b794 2724 replayChangeControl
 F 0c04c294 24 CourseTableSet
 F 0c04c2ac 20 CourseTableGet
 F 0c04c2c0 22 CourseControlGet

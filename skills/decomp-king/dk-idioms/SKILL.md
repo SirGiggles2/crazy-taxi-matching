@@ -121,6 +121,13 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   12 -> 0, 2026-12-22).
 - `p->voice++` on a pointer to a 12-byte struct gives `add #12` (Voice_ExecuteChannel, first try, 2026-12-22).
 
+- **Table row walked as `row + i*4` with `add`, not `@(r0,rN)`** (CT1, 2026-12-22): point at a struct that holds the array,
+  `PATTERN *t; t->id[i]`, not `int *t; t[i]`. signalInit 12 to 0.
+- `mov.l pool,r0; mov.l @(4,r0),r0` for a fixed address: declare an array of structs and use `D[0].push`; a plain struct
+  folds to address + 4 (Start_chk 4 to 0).
+- Array offsets narrow to `exts.b`, `extu.b` or `exts.w` by the **declared array size**. Declare the real size.
+- Neighbouring floats: separate externs, not an array (ExecKyakuArea 39 to 0).
+- `table + kind * 4 + (flag & 1)` as a pointer sum gives `extu.b` on both parts (Chat_DamnIt 1 to 0).
 ## Store and load order [store-order] [reload]
 
 - Store the pointer back before the byte store, then read it again: `*(*(char **)G)++ = c; **(char **)G = 0;`
@@ -166,6 +173,12 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   `mode = X; if (mode == 0)` (InitEffect, exact, both games, 2026-12-22).
 - `if (++D > 100)` as `D = D + 1; if (D > 100)` (0C046466, 21 -> 0); separate ifs as an `else if` chain with returns (0C046724, 6 -> 0). 2026-12-22.
 
+- **Same test or body in both arms** (CT1, 2026-12-22): write it twice; SHC merges the copies. DispCredit:
+  `if (kind == 1) { if (t < on) F(); } else { if (t < on) F(); }` 26 to 4 (`||` form 26, `?:` 19). Chk_DispCredit: the whole
+  body once per arm, 23 to 4; `if (x >= 5) f(); else return 0;` instead of an early `return 1` in it, 4 to 0.
+- Bit flags as bit fields (`unsigned b6 : 1`) give `tst #imm,r0`: Chat_DontPass 39 to 4. Not for a 2-bit field that is
+  cleared or set to 2 (TggleObjShadow got worse, 20 to 42).
+- Two tests with separate `if (...) break;` and the bit test in its own local first: getGoiToolSelect 42 to 0.
 ## Arithmetic and constants [arith] [float-lit]
 
 - A CT1 constant a few units below the decimal value can be a product cut off by `-round=zero`: 3D968729 is `0.735f * 0.1f`, not `0.0735f` (2026-12-22).
@@ -190,6 +203,9 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - `d + num` as `to - from + num` when `d` is only a shorthand (convergeRot 0 at once, 0C04707E 4 -> 0). 2026-12-22.
 - `/ 32768.0f` as `* 3.0517578125e-05f` (0C046498, 2 -> 0). Count shifts before reading a factor: three `shll2` and one `shll` are x128. 2026-12-22.
 
+- `tbl[x << 1]` and `tbl[x * 2]` order the shifts differently (Chat_DontPass 4 to 0).
+- A constant loaded **before a call** and compared after it is a local set before the call: `on = 50; t = n % 60;`
+  (DispCredit 4 to 0).
 ## Loops [loop]
 
 - **Two arrays cleared in one loop**: index both, `for (i = 0; i < 4; i++) a[i] = b[i] = 0;`. A pointer local for one of them loaded the two addresses in the
@@ -295,6 +311,8 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   looks like 5.1, and 21 of 24 in 0C074000-0C07C000 look like 5.0 (nlLUDecomp, nlMirrorDouble and nlRotateV look like 5.1). In CT2 only 0C079000-0C07B000 (the nlMv file)
   looks like 5.0: 4 functions, not compiled yet.
 
+- CT1 game code: SHC **5.1r01** (`+r01`) with `-macsave=1 -extra=a=400 -round=zero`. extRand, Chat_DamnIt and Sound_Execute match
+  only on r01, not r03 (CT1, 2026-12-22).
 ## Pool placement [pool-place]
 
 From reshaped's Sonic Adventure decomp (TOOLCHAIN.md:213-224, njModel.c:245-260; Kyle Mayer's write-up, 2026-10-29).
@@ -359,3 +377,29 @@ comment saying why it is there (`/* @hack pool: ... */`), and log it in the ledg
 - Dead push before a tail jump to a function with an ANSI prototype: FUN_0c071a60 (wave 6).
 - A `nop` before the final `lds` (FUN_0c07d904, 10 variants). Untested with `-extra=a=400` (see Compiler options).
 - `mov r4,r14` placed later than Sega's (nlMvSendFan3, wave 4).
+
+## CT1 lessons, 2026-12-22 [ct1-batch]
+Each line was scored on the function named; the number is instructions that differ, before and after.
+- **A callee address loaded again at every call (`mov.l pool,rN; jsr`), never kept in r8-r14, means the callee is defined in the same
+  source file but too far for `bsr`.** Any other callee used this often is kept in a register. windowCardDriveError 62 to 16 with a stand-in
+  `PutVM_Message` body 5 KB earlier in the file. The stand-in is a probe only: match the whole file (it starts at or before 0C03B540).
+- `mov r2,r3; jsr @r3; mov.l r2,@r15` = `f = Func; f();` with a local function pointer (AdvStateReplayInit 22 to 0).
+- `switch (global)` that stores the matched value back (`D = D_sw;` in `case n`) reuses the switch register (AdvNextCourseMode 11 to 0).
+- Separate calls in `if`/`else` beat `?:` in the argument (AdvStateReplay, init_Title2); the test must keep Sega's sense.
+- A float call result in its own local, sums inside the next call: `len = pfLength(s); pfLocate((float)x - len * 0.5f, (float)y);` (20 to 0).
+- `fneg` + `fmac`: `-(p->z - r * K) > _builtin_fabsf(p->x) * D` (CheckClipping 26 to 0).
+- `movt r0; rts; nop`: `if (cond) return 1; return 0;` (3 to 0).
+- A big expression written out in both calls (macro `ANGLE(deg)`) gives the dead stack save and shared stack temp (25 to 0).
+- A global array of unknown size, `D[0].push` written twice, gives a dead `mov.l r5,@r15` (padStepIndex 6 to 0).
+- Float parameter position matters: try it first, last and between the pointers (Bezier, HomingPos1, nlGetAverageVector, PutVM_Message).
+- `s = sqrt(x); s = 1.0f / s;` with one variable (carSteering 38 to 0).
+- `&p->field` is computed again at each use, `&p[1]` is kept: use a struct of two members for a pair (LetsPlayTennis 32 to 0).
+- Separate locals, not an array, when each use rebuilds `mov r15,rN; add #k` (drvPredictPath 119 to 37). `&D[i], &D[i] - 1` shares one
+  scaled index (37 to 20).
+- `x = 0.0f; z = 0.0f;` as two statements gives a zero register and two copies (19 to 0).
+- `mov.b @r3,r0; or #64,r0; mov.b` through a pointer = bit field set (`p->drawn = 1`, 16 to 0).
+- `(D + 1)[i * 2]` gives a second pool address; `n <<= 1` gives `shll`, `n *= 2` gives `add`.
+- **fcmp cannot score a literal pool in the middle of a function** (it counts every pool word). If only `d000/0dea` lines differ, the code
+  is equal: link it. A link that differs only in pool words is a wrong address in `functions.txt` (replayChangeControl was listed 2 bytes
+  early, on the last function's delay slot).
+
