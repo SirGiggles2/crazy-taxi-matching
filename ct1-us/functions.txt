@@ -1933,6 +1933,9 @@ D 0c0d2540 0 data_0c0d2540
 D 0c0d2a2c 0 data_0c0d2a2c
 D 0c0d3004 0 data_0c0d3004
 D 0c0d30f8 0 data_0c0d30f8
+D 0c0d3ad8 0 data_0c0d3ad8
+D 0c0d3b08 0 data_0c0d3b08
+D 0c0d3b54 0 data_0c0d3b54
 D 0c0d40d8 0 data_0c0d40d8
 D 0c0d425c 0 data_0c0d425c
 D 0c0d428c 0 data_0c0d428c
