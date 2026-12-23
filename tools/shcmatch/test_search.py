@@ -30,6 +30,14 @@ class Search(unittest.TestCase):
         self.assertIn('if (n) { if (D_0c000000) i = 2; }', got['nest &&'])
         self.assertTrue(all('if (x && y) z = 1;' in new for new in got.values()))
 
+    def test_climbmoves(self):
+        text = ('void Color(int color);\nvoid Put(float x, char *p);\n\nvoid f(int n)\n{\n    unsigned int c;\n    int i;\n\n    c = n;\n'
+                '    for (i = 0; i < n; i++) {\n        Put(1.5f * i, 0);\n        Put(1.5f, 0);\n    }\n    Color(c);\n}\n')
+        got = {why: new for new, why in climb.moves(text, 'f')}
+        self.assertIn('k0 = 1.5f;\n    for', got['name 1.5f'] + ''.join(new for new, why in climb.moves(text, 'f') if why == 'name 1.5f'))
+        self.assertIn('Put(char *p, float x);', got['swap args of Put']); self.assertIn('Put(0, 1.5f);', got['swap args of Put'])
+        self.assertIn('void Color(unsigned int color);', got['param of Color to unsigned int'])
+
     def test_climb_strict_leaves_out_pool_distances(self):
         self.assertEqual(climb.strict_words([0xD201, 0xC7AB, 0x8B02, 0x6243], [0xD209, 0xC7A9, 0x8B05, 0x6243]), 0)
         self.assertEqual(climb.strict_words([0xD201, 0x6243], [0xD301, 0x6143]), 2)

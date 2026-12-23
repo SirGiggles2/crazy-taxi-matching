@@ -4,7 +4,7 @@
     python3 -W ignore tools/shcmatch/climb.py ct1|ct2 <file.c> <function> -o best.c [-s seconds] [-j jobs] [--strict] [--seed N]     (repo root, WSL)
 
 It nests and joins conditions, swaps neighbour lines, turns compares, rewrites loops, adds temps, reorders declarations and makes globals volatile,
-and it also walks a little uphill. wordsearch.py tries wordings you wrote; this one makes them. Good from a score of about 60 down.
+names repeated constants, moves float arguments in prototypes (climbmoves.py), and it also walks a little uphill. wordsearch.py tries wordings you wrote; this one makes them. Good from a score of about 60 down.
 Score = instructions that differ (codediff.py). With --strict also halfwords with branches and pc loads left out, for wrong load order or registers.
 The rewrites are mechanical and can change what the code does (an odd `volatile`, a swapped line): read the result against the listing and write it
 again cleanly with only the steps that helped. A 0 is not a match: link it.
@@ -13,7 +13,7 @@ import argparse, concurrent.futures, hashlib, os, random, re, shutil, signal, sy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools/shcmatch'))
-import codediff, wordsearch
+import climbmoves, codediff, wordsearch
 
 
 def strict_words(ours, sega):
@@ -109,6 +109,7 @@ def moves(s, FN):
     for g in sorted(set(re.findall(r'\bD_0c\w{6}\b', b))):
         m = re.search(r'^extern (?!volatile)([^;\n]*\b%s\b[^;\n]*);' % g, s[:a], re.M)
         if m: out.append((s[:m.start()] + 'extern volatile ' + m[1] + ';' + s[m.end():], 'volatile ' + g))
+    out += climbmoves.more(s, a, o, z)
     return out
 
 
@@ -154,7 +155,7 @@ def main():
             for i in range(0, len(ms), 4 * a.j):
                 part = ms[i:i + 4 * a.j]
                 res += list(zip(ex.map(score, [m[0] for m in part]), part))
-                if time.time() > end or min(r[0] for r in res) < curn: break
+                if time.time() > end or min(r[0] for r in res) < (1 if cur == s else curn): break      # the start: try every single step, a 0 may be one away
             if not res: break
             n = min(r[0] for r in res)
             ok = [r for r in res if r[0] == n] if n < curn else [r for r in res if r[0] <= curn + 2]      # better, or sideways and a small step up
