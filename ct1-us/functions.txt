@@ -579,6 +579,7 @@ F 0c040090 30 padPortAConnected
 F 0c0400ae 54 CheckSetDrive
 F 0c0400e4 170 CheckDrive
 F 0c04018e 98 PutVMSMessage
+F 0c0401f0 18 D_0c0401f0
 F 0c040202 70 sysCfgRead
 F 0c040248 20 GetNowLanguage
 F 0c0402bc 28 SetAudio
@@ -966,7 +967,7 @@ F 0c05a168 124 Result_SetBackColor
 F 0c05a1e4 732 Result_Insert_Rank
 F 0c05a4cc 828 Init_DCmini
 F 0c05a870 72 Init_DCmini_Standard_Sprite
-F 0c05a8b6 154 Init_Window_Sprite
+F 0c05a8b8 152 Init_Window_Sprite
 F 0c05a950 78 Init_DCmini_CarPos
 F 0c05a9d8 422 execDCmini
 F 0c05abb8 30 Start_JumpDistance
