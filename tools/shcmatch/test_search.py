@@ -48,6 +48,19 @@ class Search(unittest.TestCase):
         self.assertIn('{{|||register }}int i;', out)
 
 
+class Reading(unittest.TestCase):
+    def test_an_empty_alternative_is_not_read_as_a_separator(self):
+        self.assertEqual(wordsearch.parse('{{;|||x;}}')[2], {'#0': [[';', 'x;']]})
+        for bad in ('{{||||x}}', '{{A:a||||b}}'):
+            with self.assertRaises(SystemExit): wordsearch.parse(bad)
+
+    def test_a_note_after_the_options_is_left_out(self):
+        head = '/* Partial, not a build unit yet: 0C010000-0C010040, options -extra=a=400 +r01%s\nint a;\n'
+        for end in (' */', '. */', ', two functions open. */', '. All but -one agree. */'):
+            self.assertEqual(wordsearch.codediff.with_options(head % end).split('\n')[0].split(), '/* @unit 0C010000-0C010040 -extra=a=400 +r01 */'.split())
+        with self.assertRaises(SystemExit): wordsearch.codediff.with_options('/* Partial: 0C010000-0C010040 */\nint a;\n')
+
+
 class Externs(unittest.TestCase):
     def test_every_version_is_whole(self):
         """Externs behind && are found, &x is left alone, and no version loses a brace."""

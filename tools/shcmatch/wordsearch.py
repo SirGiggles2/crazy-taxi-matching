@@ -28,6 +28,8 @@ def parse(text):
     for n, m in enumerate(re.finditer(r'\{\{(.*?)\}\}(?!\})', text, re.S)):
         name = re.match(r'(\w+):(?!:)', m[1])
         body = m[1][name.end():] if name else m[1]
+        if '||||' in body:
+            sys.exit('[ERROR] "||||" in {{%s}}: write ; or /**/ for an empty alternative' % m[1][:60])
         opts = body.split('|||' if '|||' in body else '||')
         key = name[1] if name else '#%d' % n
         if len(opts) != len(alts.get(key, [opts])[0]):
