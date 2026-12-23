@@ -68,6 +68,38 @@ def check(scope, board, number=None):
             raise ValueError(f"Overlap with #{n}. Do not start. Close your duplicate if any.")
 
 
+def pending_ranges(files):
+    """Read added unit headers as text. Never execute a contributor's branch."""
+    for f in files:
+        path = f["filename"]
+        if f["status"] == "removed" or not re.match(r"^ct[12]-us/src/.*[.]c$", path):
+            continue
+        game = path[:3]
+        seen = False
+        for line in f.get("patch", "").splitlines():
+            header = re.match(r"^\+\s*/\*\s*(?:@unit |Partial, not a build unit yet: )"
+                              r"(0C[0-9A-F]{6}-0C[0-9A-F]{6})", line, re.I)
+            if header:
+                seen = True
+                yield parse(f"claim {game} {header[1]}")
+        if not seen:
+            m = re.fullmatch(r"ct[12]-us/src/ct[12]_(0c[0-9a-f]{6})[.]c", path, re.I)
+            if m:
+                start = int(m[1], 16)
+                yield game, start, spans(game).get(start, start + 2)
+
+
+def check_pulls(scope, items):
+    for row in items:
+        if "pull_request" not in row:
+            continue
+        n = row["number"]
+        pages = api(f"pulls/{n}/files?per_page=100", "--paginate", "--slurp")
+        files = [f for page in pages for f in page]
+        if any(overlaps(scope, other) for other in pending_ranges(files)):
+            raise ValueError(f"Overlaps pending PR #{n}. Coordinate with its author first.")
+
+
 def local_check(scope):
     game, start, end = scope
     root = ROOT / (game + "-us")
@@ -182,6 +214,7 @@ def main():
         if "pull_request" in row:
             print("Review open PR", row["number"], row["title"])
     check(scope, list(claims(items, a.game)), getattr(a, "issue", None))
+    check_pulls(scope, items)
     still_current(sha)
     if a.cmd == "check":
         print(title, "available at this check only. Check open PRs too.")
@@ -195,6 +228,7 @@ def main():
         a.issue = issue["number"]
         items = live()
         check(scope, list(claims(items, a.game)), a.issue)
+        check_pulls(scope, items)
         still_current(sha)
     verify_worker(items, a.issue, a.worker)
     print(f"#{a.issue} has priority for {title}. Worker {a.worker}.")

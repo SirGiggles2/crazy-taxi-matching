@@ -6,6 +6,18 @@ are shared by every fork. Use one issue per game and US range. Keep the issue
 open until the PR merges or you hand off the work. This is a cooperative protocol.
 GitHub still lets people bypass it.
 
+## Contributors and maintainers
+
+Use your own GitHub account and a fork. Open claims on the upstream repo even
+if the code lives in your fork. Each contributor can run several agents with
+different worker names. Keep one branch and PR per independent change.
+The maintainer reviews and merges after someone else verifies the result.
+Keep game files and compiler archives on the verifier’s machine.
+
+The checker reads open PR diffs for added unit headers and falls back to
+address-based filenames. Renamed files, truncated diffs and partials can
+hide work. Always keep the issue open and inspect the live PR list too.
+
 ## Before editing
 
 Use a clean checkout of current upstream main for claims. Run GitHub CLI

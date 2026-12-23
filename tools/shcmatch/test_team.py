@@ -67,6 +67,17 @@ class Claims(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Upstream moved"):
                 team.still_current("base")
 
+    def test_pending_pr(self):
+        file = {"filename": "ct1-us/src/ct1_0c030cc4.c", "status": "modified",
+                "patch": "-/* @unit 0C030CC4-0C030CCA */\n+/* @unit 0C030CC4-0C031BEC +r13 */"}
+        with patch.object(team, "api", return_value=[[file]]):
+            with self.assertRaisesRegex(ValueError, "pending PR #10"):
+                team.check_pulls(self.task, [{"number": 10, "pull_request": {}}])
+
+    def test_removed_unit_is_free(self):
+        file = {"filename": "ct1-us/src/ct1_0c030cc4.c", "status": "removed"}
+        self.assertFalse(list(team.pending_ranges([file])))
+
     def test_recheck_after_create(self):
         mine = {"number": 8, "title": "claim CT1 0C03165C-0C0316A6", "html_url": "test"}
         rival = {"number": 7, "title": "claim CT1 0C030CC4-0C031BEC"}
