@@ -34,7 +34,7 @@ def groups(n, most=60):
     return ways[:most]
 
 
-def template(source, function, only=()):
+def template(source, function, only=(), register=False):
     a, b = rules.body_span(source, function)
     text = source[a:b]; code = blank(text)
     brace = code.index('{')
@@ -53,6 +53,7 @@ def template(source, function, only=()):
         if all(re.fullmatch(r'\**\s*\w+', x) for x in items):    # one declaration each, so `register` can be tried on any group
             edits.append((m.start(), m.end(), ''.join('\n    {{|||register }}%s %s;' % (m[1], x) for x in items)))
     declare = ''
+    if register: names = {}
     for name, (kind, where) in names.items():
         if only and name not in only: continue
         if re.search(r'(?<!&)&\s*%s\b(?!\s*(?:->|\[))' % name, code[last:]): continue
@@ -76,10 +77,10 @@ def template(source, function, only=()):
         for i, u in enumerate(reads):
             edits.append((u.start(), u.end(), '{{%s:%s}}' % (name, '|||'.join(name if w[i] == 0 else '%s_%d' % (name, w[i]) for w in ways))))
     taken = [(x, y) for x, y, _ in edits if y > last]
-    for m in re.finditer(r'(?<![\w.>\]])(\w+)(\+\+|--)(?=\s*[;)])', code[last:]):
+    for m in () if register else re.finditer(r'(?<![\w.>\]])(\w+)(\+\+|--)(?=\s*[;)])', code[last:]):
         x, y = m.start() + last, m.end() + last
         if not any(p < y and x < q for p, q in taken): edits.append((x, y, '{{%s|||%s = %s %s 1}}' % (m[0], m[1], m[1], m[2][0])))
-    for m in re.finditer(r'(?<=[;{}\n])(\s*)(\w+) ([-+*])= ([^;{}]+);', code[last:]):
+    for m in () if register else re.finditer(r'(?<=[;{}\n])(\s*)(\w+) ([-+*])= ([^;{}]+);', code[last:]):
         x, y = m.start(2) + last, m.end() + last
         if not any(p < y and x < q for p, q in taken):
             edits.append((x, y, '{{%s|||%s = %s %s (%s);}}' % (text[x:y], m[2], m[2], m[3], m[4])))
@@ -92,8 +93,9 @@ def template(source, function, only=()):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('file'); p.add_argument('function'); p.add_argument('-o', required=True); p.add_argument('--only', default='')
+    p.add_argument('--register', action='store_true', help='only `register`: with up to 9 locals, wordsearch.py -s 60 tries every combination')
     p = p.parse_args()
-    out, n = template(open(p.file, encoding='latin1').read(), p.function, set(filter(None, p.only.split(','))))
+    out, n = template(open(p.file, encoding='latin1').read(), p.function, set(filter(None, p.only.split(','))), p.register)
     if not n: sys.exit('[ERROR] nothing to change in ' + p.function)
     open(p.o, 'w', encoding='latin1', newline='\n').write(out)
     print('%d places in %s' % (n, p.o))

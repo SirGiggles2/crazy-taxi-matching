@@ -130,6 +130,8 @@ after a change of tool. **The count never restarts.**)
 - `python3 -W ignore tools/shcmatch/nudge.py <file.c> <function> -o t.c`, then `wordsearch.py` on `t.c`: second names for locals, `register` groups,
   `i = i + 1`. Checked on 2026-12-23: it solves FUN_0c02e7a6 and Check2DAreaDX from their old near misses in under 5 seconds, takes SetSpark only from 177
   to 86, and brought nothing on 8 other near misses. If the shape of the code is wrong it cannot help.
+- `nudge.py ... --register` offers only `register`; with up to nine locals `wordsearch.py -s 60` then tries every combination. Done on 2026-12-23 for the open
+  near misses outside CT1 0C030CC4 and CT2 0C02BE74: none got better (10 of 16 functions had places to try), so do not repeat it on the same wording.
 - Read the winning wording before you believe it: `wordsearch.py` also accepts C that reads a variable before it is set, and that can score low.
 - `port.py <game folder> <file.c>` also reads a Partial file. Run it before you call a function done: ndPeriCheck2 had codediff 0 with wrong registers, and
   nd_Exec_Puru2 had 24 with equal code.
