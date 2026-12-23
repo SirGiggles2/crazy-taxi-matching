@@ -1,7 +1,6 @@
 /* Partial, not a build unit yet: 0C03DC94-0C03E148, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* codediff.py, with stand-in bodies in front for the callees Sega defined in the same source file
- * (menuPutSprites 0C03A4CA to PutWindow 0C03C6B4) and over 4 KB of padding: windowPause 0, windowTryAgain 0, windowRecordEntry 16,
- * windowNameSelect 51.
+ * (menuPutSprites 0C03A4CA to PutWindow 0C03C6B4) and over 4 KB of padding: all four functions 0.
  * The source file starts at or before 0C03A490, so this links only together with it. */
 /* Crazy Taxi 1 US 0C03DC94-0C03E148: menu windows: pause, try again, choosing a player's record and name
  * First draft from consolesplayingconsoles/crazy-taxi-decomp (European release). */
@@ -76,10 +75,10 @@ void windowRecordEntry(void)
     int i, row, color, n;
 
     windowOpenStep(10);
+    n = 6;
     off = 0xffffffff << D_0c2881f0.num;
     if (D_0c2881f0.num < 4) off &= ~0x10;
     off &= ~0x20;
-    n = 6;
     menuCursor(1, 6, off);
     PutVM_Message(32, 223.0f, 112.0f, 29, 0);
     for (i = 0, row = 0; i < n; i++) {
@@ -98,15 +97,17 @@ void windowRecordEntry(void)
             }
         }
     }
-    if ((p->state & 4) && (D_0c29eed4 & 2)) {
-        if (p->pos[p->depth] < 4) {
-            D_0c29eecc = p->pos[p->depth];
-            memmove(D_0c29ef50, &D_0c2881f0.player[D_0c29eecc], 4);
-            memmove(D_0c29ef54, &D_0c2881f0.player[D_0c29eecc], 4);
-        } else if (p->pos[p->depth] == 4) {
-            D_0c29eecc = D_0c2881f0.num;
-            callNameEntry();
-            return;
+    if (p->state & 4) {
+        if (D_0c29eed4 & 2) {
+            if (p->pos[p->depth] < 4) {
+                D_0c29eecc = p->pos[p->depth];
+                memmove(D_0c29ef50, &D_0c2881f0.player[D_0c29eecc], 4);
+                memmove(D_0c29ef54, &D_0c2881f0.player[D_0c29eecc], 4);
+            } else if (p->pos[p->depth] == 4) {
+                D_0c29eecc = D_0c2881f0.num;
+                callNameEntry();
+                return;
+            }
         }
     }
     windowEnterStep(20);
@@ -114,13 +115,14 @@ void windowRecordEntry(void)
 
 void windowNameSelect(void)
 {
-    CURSOR *p, *r;
+    CURSOR *p, *q, *r;
     int off, old;
 
     windowOpenStep(10);
-    if ((&D_0c29eee0[0])->pos[(&D_0c29eee0[0])->depth] <= 1) off = 0;
-    else if ((&D_0c29eee0[0])->pos[(&D_0c29eee0[0])->depth] == 2) off = ~(1 << D_0c2881fe);
-    else if ((&D_0c29eee0[0])->pos[(&D_0c29eee0[0])->depth] <= 4) off = 0xffffffff << D_0c2881fe;
+    q = &D_0c29eee0[0];
+    if (q->pos[q->depth] <= 1) off = 0;
+    else if (q->pos[q->depth] == 2) off = ~(1 << D_0c2881fe);
+    else if (q->pos[q->depth] <= 4) off = 0xffffffff << D_0c2881fe;
     else off = 15;
     p = &D_0c29eee0[1];
     old = p->pos[p->depth];
@@ -129,14 +131,16 @@ void windowNameSelect(void)
     if ((D_0c1ec050 & 16) || p->pos[p->depth] != old) {
         menuPutSprites(D_0c0a0bf8, D_0c29f75c, 400, D_0c29eecc * 80 + 136);
     }
-    if ((p->state & 4) && (D_0c29eed4 & 2)) {
-        memmove(D_0c29ef50, &D_0c288200[D_0c29eecc], 4);
-        r = &D_0c29eee0[0];
-        if (r->pos[r->depth] == 2) callNameEntry();
-        else if (r->pos[r->depth] == 3) callNameDelete();
-        else if (r->pos[r->depth] == 4) callNameEntry();
-        else windowEnterStep(20);
-        return;
+    if (p->state & 4) {
+        if (D_0c29eed4 & 2) {
+            memmove(D_0c29ef50, &D_0c288200[D_0c29eecc], 4);
+            r = &D_0c29eee0[0];
+            if (r->pos[r->depth] == 2) callNameEntry();
+            else if (r->pos[r->depth] == 3) callNameDelete();
+            else if (r->pos[r->depth] == 4) callNameEntry();
+            else windowEnterStep(20);
+            return;
+        }
     }
     windowEnterStep(20);
 }
