@@ -1,6 +1,8 @@
-/* Partial, not a build unit yet: 0C046268-0C04661C, options -macsave=1 +res00. GoiTool calls two functions further on in the same Sega file */
-/* Crazy Taxi 2 US 0C046268-0C04742C (one of three parts) (one of three parts): small helpers, the course line network and the Goi debug tool
-   (names from Crazy Taxi 1 where the twin has one) */
+/* Partial, not a build unit yet: 0C046268-0C04742C, options -macsave=1 +res00. */
+/* Crazy Taxi 2 US 0C046268-0C04742C: small helpers, the course line network and the Goi debug tool
+   (names from Crazy Taxi 1 where the twin has one).
+   Open: DispVector (FUN_0c046658). GoiTool (FUN_0c0464f0) is right once Sega's next two functions, FUN_0c047624 and FUN_0c0476dc, are in this file.
+   The middle, 0C04661C-0C046E86, is also linked, from ct2_0c04661c.c: change both. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { unsigned short x, y, z; } SVEC;
@@ -9,6 +11,8 @@ typedef struct { VEC *point; int *num; LINK *link; } LINE;      /* one line of t
 typedef struct { int i0, start, num; } AREA;                    /* the lines of one area */
 typedef struct { int no; VEC pos; } ENTRY;
 typedef struct { int a, b, mode; } GOI;
+typedef struct { int on, push; char pad[44]; } PAD;
+typedef struct { VEC x; float xw; VEC y; float yw; VEC z; float zw; VEC t; float tw; } MATRIX;
 
 extern unsigned int D_0c12d6cc;         /* random seed */
 extern int D_0c12d6d0;
@@ -28,7 +32,6 @@ extern int D_0c2aa3f0;
 extern int D_0c2abb60;
 extern float D_0c175e9c;
 extern char D_0c4012f8[];
-
 extern int FUN_0c0702f0(void);
 extern void FUN_0c030eb4(void);
 extern void SetMotionBlurStrength(float);
@@ -44,10 +47,42 @@ extern void nlRotateAX(int);           /* nlRotateAX */
 extern void nlScale(float, float, float);   /* nlScale */
 extern void nlObjPut(void *);        /* nlObjPut */
 extern int FUN_0c07ffac(int);            /* abs */
+extern AREA D_0c0f15e0[];
+extern LINE *D_0c2abb7c;
+extern MATRIX *nlGetMatrix(void *);      /* nlGetMatrix */
+extern void nlUnitMatrix(void);          /* nlUnitMatrix */
+extern void FUN_0c072290(VEC *, VEC *);  /* nlCalcVector */
+extern float nlLength(VEC *, VEC *); /* nlLength */
+extern float _builtin_sqrtf(float);
+extern int D_0c2ab3a8;
+extern ENTRY D_0c2aa728[200];
+extern int D_0c2ab3ac;
+extern int D_0c2ab3b0;
+extern float D_0c2ab3b4;
+extern PAD D_0c1ea858[];
+extern char D_0c0f1410[];
+extern VEC D_0c2abb6c;
+extern float D_0c2abb78;
+extern VEC D_0c0c1720;
+extern VEC D_0c2abb38;
+extern VEC D_0c175e38;
+extern unsigned short D_0c175e50;
+extern unsigned short D_0c175e52;
+extern float FUN_0c072148(int);
+extern float FUN_0c072140(int);
+extern void nlObjPutSetLightDirectionV(VEC *);         /* nlObjPutSetLightDirectionV */
+extern void FUN_0c076130(float);
+extern void nlLocate(int, int);      /* nlLocate */
+extern void nlPrintf(char *, ...);   /* nlPrintf */
+extern void nlSubVector(VEC *, VEC *);  /* nlSubVector */
+extern void nlAddVector(VEC *, VEC *);  /* nlAddVector */
+extern float FUN_0c073c60(VEC *);        /* length of a vector */
+extern void FUN_0c073360(void);          /* nlPushUnitMatrix */
 
 void FUN_0c0471c4(int no, VEC *pos);
 void FUN_0c047216(int mode);
 void FUN_0c04739a(int mode);
+float getNearCoursePoint(int mode, int line, int *index, VEC *pos);
 
 /* extRandomSeed */
 void FUN_0c046460(int seed)
@@ -137,7 +172,8 @@ float screenOutCheck(VEC *pos)
 void FUN_0c046658(VEC *dir, VEC *pos, float scale, int type)
 {
     SVEC ang;
-    void *obj;
+    register void *obj;
+    register void (*put)(void *);
 
     TOANG(dir->x, dir->y, -dir->z, &ang.x, &ang.y);
     nlPushMatrix(0);
@@ -145,6 +181,7 @@ void FUN_0c046658(VEC *dir, VEC *pos, float scale, int type)
     nlRotateAY(ang.y);
     nlRotateAX(ang.x);
     nlScale(scale, scale, scale);
+    put = nlObjPut;
     switch (type) {
     case 3:
         obj = D_0c4012f8;
@@ -163,11 +200,11 @@ void FUN_0c046658(VEC *dir, VEC *pos, float scale, int type)
         break;
     case 1:
     default:
-        nlRotateAX(0x8000);
         obj = D_0c4012f8;
+        nlRotateAX(0x8000);
         break;
     }
-    nlObjPut(obj);
+    put(obj);
     nlPopMatrix(1);
 }
 
@@ -204,4 +241,453 @@ int FUN_0c046772(short from, short to, float rate, float max)
     if ((float)d < -max) d = (int)-max;
     else if ((float)d > max) d = (int)max;
     return d;
+}
+
+/* getYXZrot */
+void FUN_0c046814(SVEC *ang)
+{
+    VEC v;
+    MATRIX *m;
+
+    nlPushMatrix(0);
+    m = nlGetMatrix(0);
+    ang->y = nlArcTan2(m->z.x, m->z.z);
+    ang->x = -nlArcTan2(m->z.y, _builtin_sqrtf(m->z.x * m->z.x + m->z.z * m->z.z));
+    v = m->x;
+    nlUnitMatrix();
+    nlRotateAX(-ang->x);
+    nlRotateAY(-ang->y);
+    FUN_0c072290(&v, &v);
+    ang->z = nlArcTan2(v.y, v.x);
+    nlPopMatrix(1);
+}
+
+/* getNearLineIndexAll */
+float FUN_0c0468aa(int area, VEC *pos)
+{
+    int i, index, start, end;
+    float min, d;
+    VEC *near;
+
+    start = D_0c0f15e0[area].start;
+    end = start + D_0c0f15e0[area].num;
+    min = 3.4028235e38f;
+    near = 0;
+    for (i = start; i < end; i++) {
+        index = 0;
+        d = getNearCoursePoint(0, i, &index, pos);
+        if (d < min) {
+            min = d;
+            near = &D_0c2abb7c[i].point[index];
+        }
+    }
+    if (near) *pos = *near;
+    return min;
+}
+
+/* getNearLineIndexAll2 */
+float FUN_0c04693c(int area, VEC *pos, int *outIndex, int *outLine)
+{
+    int i, index, start, end;
+    float min, d;
+    VEC *near;
+
+    start = D_0c0f15e0[area].start;
+    end = D_0c0f15e0[area].num + start;
+    min = 3.4028235e38f;
+    near = 0;
+    for (i = start; i < end; i++) {
+        index = 0;
+        d = getNearCoursePoint(0, i, &index, pos);
+        if (d < min) {
+            min = d;
+            near = &D_0c2abb7c[i].point[index];
+            *outIndex = index;
+            *outLine = i;
+        }
+    }
+    if (near) {
+        pos->x = near->x;
+        pos->y = near->y;
+        pos->z = near->z;
+    }
+    return min;
+}
+
+/* getNearLineIndex */
+float FUN_0c0469e2(int mode, VEC *point, int num, int *index, VEC *pos)
+{
+    register int i, j, near;
+    int k;
+    register float min, min2, d;
+    float first, e;
+
+    near = 0;
+    min = 3.4028235e38f;
+    switch (mode) {
+    case 2:
+        k = *index;
+        e = first = nlLength(pos, &point[k]);
+        do {
+            i = k;
+            min2 = e;
+            k--;
+            if (k < 0) k = num - 1;
+            e = nlLength(pos, &point[k]);
+        } while (e < min2);
+        k = *index;
+        e = first;
+        do {
+            near = k;
+            min = e;
+            k++;
+            if (k >= num) k = 0;
+            e = nlLength(pos, &point[k]);
+        } while (e < min);
+        if (min > min2) {
+            min = min2;
+            near = i;
+        }
+        break;
+    case 1:
+        i = *index;
+        d = nlLength(pos, &point[i]);
+        do {
+            near = i;
+            min = d;
+            i++;
+            if (i >= num) i = 0;
+            d = nlLength(pos, &point[i]);
+        } while (d < min);
+        break;
+    case 4:
+        for (j = 0, i = *index; j < 7; j++, i--) {
+            if (i < 0) i += num;
+            e = nlLength(pos, &point[i]);
+            if (e < min) {
+                min = e;
+                near = i;
+            }
+        }
+    case 3:
+        for (j = 0, i = *index; j < 7; j++, i++) {
+            if (i >= num) i -= num;
+            e = nlLength(pos, &point[i]);
+            if (e < min) {
+                min = e;
+                near = i;
+            }
+        }
+        break;
+    case 0:
+    default:
+        for (i = 0; i < num; i++) {
+            d = nlLength(pos, &point[i]);
+            if (d < min) {
+                min = d;
+                near = i;
+            }
+        }
+    }
+    *index = near;
+    return min;
+}
+
+float getNearCoursePoint(int mode, int line, int *index, VEC *pos)
+{
+    int i, j, near, num;
+    float min, min2, d;
+    VEC *point;
+
+    near = 0;
+    point = D_0c2abb7c[line].point;
+    num = *D_0c2abb7c[line].num;
+    min = 3.4028235e38f;
+    switch (mode) {
+    case 2:
+        i = *index;
+        d = min = nlLength(pos, &point[i]);
+        do {
+            j = i;
+            min2 = d;
+            i--;
+            if (i < 0) i = num - 1;
+            d = nlLength(pos, &point[i]);
+        } while (d < min2);
+        i = *index;
+        d = min;
+        do {
+            near = i;
+            min = d;
+            i++;
+            if (i >= num) i = 0;
+            d = nlLength(pos, &point[i]);
+        } while (d < min);
+        if (min > min2) {
+            min = min2;
+            near = j;
+        }
+        break;
+    case 1:
+        i = *index;
+        d = nlLength(pos, &point[i]);
+        do {
+            near = i;
+            min = d;
+            i++;
+            if (i >= num) i = 0;
+            d = nlLength(pos, &point[i]);
+        } while (d < min);
+        break;
+    case 4:
+        for (j = 0, i = *index; j < 7; j++, i--) {
+            if (i < 0) i += num;
+            d = nlLength(pos, &point[i]);
+            if (d < min) {
+                min = d;
+                near = i;
+            }
+        }
+    case 3:
+        for (j = 0, i = *index; j < 7; j++, i++) {
+            if (i >= num) i -= num;
+            d = nlLength(pos, &point[i]);
+            if (d < min) {
+                min = d;
+                near = i;
+            }
+        }
+        break;
+    case 0:
+    default:
+        for (i = 0; i < num; i++) {
+            d = nlLength(pos, &point[i]);
+            if (d < min) {
+                min = d;
+                near = i;
+            }
+        }
+    }
+    *index = near;
+    return min;
+}
+
+/* getNearLinkedLine */
+float FUN_0c046d8c(int mode, int side, int *line, int *index, VEC *pos)
+{
+    int num, first, start, i, l, old;
+    float min, d;
+    VEC *point;
+
+    point = D_0c2abb7c[*line].point;
+    num = *D_0c2abb7c[*line].num;
+    first = num;
+    start = *index;
+    min = FUN_0c0469e2(mode, point, num, index, pos);
+    l = *line;
+    i = *index;
+    switch (mode) {
+    case 2:
+        while (i == 0) {
+            old = l;
+            l = D_0c2abb7c[l].link->prev;
+            if (l == old) break;
+            point = D_0c2abb7c[l].point;
+            num = *D_0c2abb7c[l].num;
+            i = num - 1;
+            d = FUN_0c0469e2(mode, point, num, &i, pos);
+            if (d < min) {
+                min = d;
+                *line = l;
+                *index = i;
+            }
+        }
+    case 1:
+        while (i == num - 1) {
+            old = l;
+            l = D_0c2abb7c[old].link->next[side];
+            if (l == 0) {
+                l = D_0c2abb7c[old].link->next[++side & 1];
+            }
+            if (l == old) break;
+            point = D_0c2abb7c[l].point;
+            num = *D_0c2abb7c[l].num;
+            i = 0;
+            d = FUN_0c0469e2(mode, point, num, &i, pos);
+            if (d < min) {
+                min = d;
+                *line = l;
+                *index = i;
+            }
+        }
+        break;
+    case 4:
+        if (start < 7) {
+            old = l;
+            l = D_0c2abb7c[l].link->prev;
+            if (l == old) break;
+            point = D_0c2abb7c[l].point;
+            num = *D_0c2abb7c[l].num;
+            i = num - 1;
+            d = FUN_0c0469e2(mode, point, num, &i, pos);
+            if (d < min) {
+                min = d;
+                *line = l;
+                *index = i;
+            }
+        }
+    case 3:
+        if (start > first - 8) {
+            old = l;
+            if ((l = D_0c2abb7c[old].link->next[side]) == 0) {
+                l = D_0c2abb7c[old].link->next[++side & 1];
+            }
+            point = D_0c2abb7c[l].point;
+            num = *D_0c2abb7c[l].num;
+            i = 0;
+            d = FUN_0c0469e2(mode, point, num, &i, pos);
+            if (d < min) {
+                min = d;
+                *line = l;
+                *index = i;
+            }
+        }
+        break;
+    case 0:
+    default:
+        break;
+    }
+    return min;
+}
+
+/* getCoursePointMove */
+void FUN_0c046fde(int *line, int *index, int side)
+{
+    LINE *p = &D_0c2abb7c[*line];
+
+    if (*index >= 0) {
+        while (*index >= *p->num) {
+            *index -= *p->num;
+            if ((*line = p->link->next[side]) == 0) {
+                *line = p->link->next[++side & 1];
+            }
+            p = &D_0c2abb7c[*line];
+        }
+    } else {
+        while (*index < 0) {
+            *line = p->link->prev;
+            p = &D_0c2abb7c[*line];
+            *index += *p->num;
+        }
+    }
+}
+
+/* getShortRootPoint */
+int FUN_0c04707e(int from, int to, int num)
+{
+    int d = to - from;
+
+    if (FUN_0c07ffac(d) <= (num - 1) >> 1) return d;
+    else if (to > from) return to - from - num;
+    return to - from + num;
+}
+
+int getRootDistance(VEC *point, int num, VEC *pos, int from, VEC *pos2, int to, float *dist)
+{
+    int d;
+    VEC v;
+
+    d = FUN_0c04707e(from, to, num);
+    if (FUN_0c07ffac(d) <= 1) {
+        *dist = nlLength(pos, pos2);
+    } else {
+        if (d < 0) v = point[(to + 1) % num];
+        else v = point[(to - 1) % num];
+        v.x += pos->x - point[from].x;
+        v.y += pos->y - point[from].y;
+        v.z += pos->z - point[from].z;
+        *dist = (float)(FUN_0c07ffac(d) - 1) * 300.0f + nlLength(&v, pos2);
+    }
+    return d;
+}
+
+/* goiToolPointEntry */
+void FUN_0c0471c4(int no, VEC *pos)
+{
+    if (no < 0) {
+        D_0c2ab3a8 = 0;
+        return;
+    }
+    if (D_0c2ab3a8 >= 200) return;
+    D_0c2aa728[D_0c2ab3a8].no = no;
+    D_0c2aa728[D_0c2ab3a8].pos = *pos;
+    D_0c2ab3a8++;
+}
+
+/* goiToolLight */
+void FUN_0c047216(int mode)
+{
+    VEC dir, pos;
+
+    if (mode == 0) {
+        D_0c2ab3ac = 0x2200;
+        D_0c2ab3b0 = 0x2900;
+        D_0c2ab3b4 = 0.65f;
+    } else {
+        if (D_0c1ea858[0].on & 4) {
+            D_0c2ab3b4 += (float)(((D_0c1ea858[0].on & 0x10) && D_0c2ab3b4 < 1.0f) - ((D_0c1ea858[0].on & 0x20) && D_0c2ab3b4 > 0.0f)) * 0.01f;
+        } else {
+            D_0c2ab3ac += (((D_0c1ea858[0].on & 0x10) != 0) - ((D_0c1ea858[0].on & 0x20) != 0)) * 128;
+            D_0c2ab3b0 += (((D_0c1ea858[0].on & 0x80) != 0) - ((D_0c1ea858[0].on & 0x40) != 0)) * 128;
+            D_0c2ab3ac &= 0xFFFF;
+            D_0c2ab3b0 &= 0xFFFF;
+        }
+        dir.x = FUN_0c072148(D_0c2ab3ac) * FUN_0c072140(D_0c2ab3b0);
+        dir.y = FUN_0c072140(D_0c2ab3ac);
+        dir.z = FUN_0c072148(D_0c2ab3ac) * FUN_0c072148(D_0c2ab3b0);
+        nlObjPutSetLightDirectionV(&dir);
+        FUN_0c076130(D_0c2ab3b4);
+        pos.x = 0.0f;
+        pos.y = 20.0f;
+        pos.z = -50.0f;
+        FUN_0c046658(&dir, &pos, 1.0f, 1);
+        nlLocate(30, 40);
+        nlPrintf(D_0c0f1410, D_0c2ab3ac, D_0c2ab3b0, D_0c2ab3b4);
+    }
+}
+
+#define RAD2ANG(r) ((int)((r) * 65536.0f / 6.2831855f + 0.5f) & 0xFFFF)
+
+/* goiToolCamera */
+void FUN_0c04739a(int mode)
+{
+    VEC w, v;
+    int key;
+
+    if (mode == 0) {
+        D_0c2abb6c = D_0c0c1720;
+        D_0c2abb78 = 0.0f;
+    } else {
+        D_0c2abb6c.y -= (float)((((key = D_0c1ea858[0].on) & 0x80) && D_0c2abb6c.y > -0.08f) - ((key & 0x40) && D_0c2abb6c.y < 0.08f)) * 0.004f;
+        D_0c2abb6c.y *= 0.8f;
+        D_0c2abb6c.x += (float)((((key = D_0c1ea858[0].on) & 0x20) && D_0c2abb6c.x < 0.06f) - ((key & 0x10) && D_0c2abb6c.x > -0.06f)) * 0.004f;
+        D_0c2abb6c.x *= 0.8f;
+        D_0c2abb78 += (float)((((key = D_0c1ea858[0].on) & 4) && D_0c2abb78 < 8.0f) - ((key & 2) && D_0c2abb78 > -8.0f)) * 0.4f;
+        D_0c2abb78 *= 0.8f;
+        v = D_0c2abb38;
+        nlSubVector(&v, &D_0c175e38);
+        FUN_0c073360();
+        nlRotateAY(D_0c175e52 + RAD2ANG(D_0c2abb6c.y));
+        nlRotateAX(D_0c175e50 + RAD2ANG(D_0c2abb6c.x));
+        w.x = w.y = 0.0f;
+        w.z = -D_0c2abb78;
+        FUN_0c072290(&w, &w);
+        nlAddVector(&D_0c175e38, &w);
+        w.x = w.y = 0.0f;
+        w.z = -FUN_0c073c60(&v);
+        FUN_0c072290(&w, &w);
+        nlAddVector(&w, &D_0c175e38);
+        D_0c2abb38 = w;
+        nlPopMatrix(1);
+    }
 }
