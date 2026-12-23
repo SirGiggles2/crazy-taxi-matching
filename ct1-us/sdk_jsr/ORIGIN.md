@@ -20,3 +20,7 @@ Put wibo on PATH, use the standard hybrid SDK for SDK_PATH and point SDK_R13_PAT
 The split and build use only the game copy you provide. SDK wrappers always compile again so edits to nested includes are picked up.
 
 The [upstream license notice](https://github.com/reshaped/jet-set-radio/tree/fed6789237bde7be45fdf471760ac552bcdef5f0#license) lists files covered by the included MIT license. Its scope here is sdk/gcc and the listed zam.h, ninja_zam.h and dc/render.h headers when present. The remaining SDK files are outside that MIT grant.
+
+The additional CT1 unit `src/ct1_0c151074.c` adapts the suffix of reshaped's
+`sdk/sofdec/adx_fs.c` at the same revision. It uses the legacy error call
+declaration for CT1. Its two pools identify the message base and imports.
