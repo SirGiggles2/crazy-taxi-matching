@@ -985,7 +985,9 @@ F 0c05abe8 64 Start_Excellent
 F 0c05ac28 18 End_Excellent
 F 0c05ac3a 72 Start_Fault
 F 0c05ac82 6 thunk_callTryAgain
-F 0c05accc 530 Put_ReadySetGo
+F 0c05accc 116 Put_ReadySetGo
+F 0c05ad40 240 Put_Ready
+F 0c05ae30 174 Put_Go
 F 0c05af20 1228 Put_JumpDistance
 F 0c05b418 48 Exec_Excellent
 F 0c05b448 250 Exec_Fault
