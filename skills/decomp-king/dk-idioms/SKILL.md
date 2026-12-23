@@ -169,6 +169,10 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - `y < ground` and `ground > y` are the same compare, but the right side is loaded first. 2026-12-22.
 - `v = c ? a & X : a & Y; w = v + k;` with the whole sum written in both arms: SHC merges the tails (ParkingCarInit, exact, 2026-12-22).
 - `if (a && b)` <-> nested ifs: try both. Nested won in FUN_0c053158 (63 -> 51), `&&` in Put_Ranking (314 -> 234). 2026-12-22.
+- **One wrong scratch register inside an `if (a && b) { ... }`: try `if (a) { if (b) { ... } }`.** The branches are the same, but the registers picked
+  inside the body change (AdvStateLogo, callee r2 to r1, 4 to 0 after 18 other spellings, 2026-12-23).
+- **A bad `fcmp` score can be an exact function.** AdvStateTitle scored 172 and cableCarExec 176 only because their literal pools sit in the middle.
+  Run `codediff.py` on every parked draft before you change C, then link (2026-12-23).
 - **A separate `if (...) return` restarts SHC's r3/r2 (fr3/fr2) choice; `||` and `else` go on with it.** This explained most register-only
   differences in the nl math library (CT2 0C070E30, 38 functions, 2026-12-22). So try, both ways:
   - `if (a || b) return K;` <-> two ifs with the same return (nlCosec 4 -> 0, nlLog 2 -> 0);
@@ -511,6 +515,136 @@ Each line was scored on the function named; the number is instructions that diff
 - **`continue` in a `for` body keeps the loop's first test** (`bra test; mov #0,rN` at the entry) even when both sides are constants; an `if`
   around the body lets SHC drop it (ExecEndRoll 156 to pool words only, linked MATCH).
 - Down to register names or order? Stop hand-trying: put the choices in the file as `{{a|||b}}` and run `tools/shcmatch/alts.py`.
+
+## CT1 lessons, 2026-12-23 [ct1-night]
+Each line was scored on the function named (instructions that differ, before and after). The files link to `MATCH`.
+- **Only r1/r2/r3 rotated at the start of a function? Join it to the unit in front of it.** `init_Title2` sat at 8 as its own unit and
+  went to 0, unchanged, inside `ct1_0c02b48c.c`. The register pick carries over from the function before (see "position" above).
+- **Read the global again instead of keeping a local.** `if (D == 1 && n_frames > 51) ... else if (D == 3 && ...)` with the globals written
+  out each time: nd_StartWait_PutKyaku 105 to 0. With `step = D; n = frames;` SHC keeps different registers.
+- `case 0: x = 0; break; case 1: x = 1; break; case 2: x = 0; ...` with every case written out. SHC merges equal bodies and keeps the last
+  copy, so the body order in the listing looks odd, and the extra writes change which global gets which register
+  (nd_StartWait_PutCar 46 to 0).
+- `if (++D > 180)` and `D++; if (D > 180)` differ: the second has the extra `mov r3,r1` before the compare (hudDrawJudgement 13 to 0).
+- An `if`/`else` that stores to the same field beats `D.x = c ? a : b;` when a float constant stands in the branch slot
+  (nd_StartWait_PutMessage 10 to 0).
+- A value kept in r14 across a call with no later use: something reads it and throws the result away. A dead statement `p->kind;` gives it
+  (setObjPieceExec 15 to 0). `if (p) { }` leaves a `tst`.
+- **`mov rA,r1; add #20,r1; mov.l rB,@r1` where `mov.l rB,@(20,rA)` would do: a float field written through an int cast**,
+  `*(int *)&v->u = 0;`. A plain int field gives the short form (FUN_0c03007c 10 to 0; its unit is not matched yet).
+- `mov.l @(x,r4),..; add #24,r4` on the parameter's own register: walk with one new variable, `c = (char *)obj; c += 24;`, not
+  `m = obj->mesh` (same function, 25 to 12).
+- Loop test through a reused pointer: `top = (MESH *)m->flag; } while (top != 0);` (FUN_0c0300e8 4 to 0). The unit is not matched yet.
+- Lookup `table[(who - 1) * 5 + n % 2 + 3]`: write the constant before the last term, `(who - 1) * 5 + 3 + n % 2`. With `+ 3` last SHC folds
+  it into the address (Chat_Getoff 60 to 0).
+- `a.x = 0; a.z = a.y = 0;` picks other registers than three statements. codediff does not show it here, the link does (Chat_Getoff).
+- A chain of `mov.l pool,r1; cmp/eq r1,r0; bt` is a `switch` on an int with address cases (Chat_Getoff).
+- `nlInitHeapMemory(p, ...)` with the pointer just stored, not the array name, moves the next call to r1 (Initialize_Replay).
+- `register int`, declaration order and a turned compare (`15 == no`) finished Initialize_Replay_Part.
+- Float argument first or int argument first changes only the order of two loads: swap them in the prototype (Init_nd_StartWait 4 to 0).
+- `volatile` on one field and `long` on another gave the exact load order in CalcHomingAngle (6 to 0). Sega's own types are not known.
+- **`-round=zero` cuts decimals off, it does not round.** `1.3333334f` is one bit high, `1.3333333f` is right. For a speed in km/h use a decimal
+  at or just above the float you want. codediff does not compare constants, only the link does.
+- Order of `extern` lines and prototypes has no effect on registers (tried on exec_loop_Replay).
+- wibo can hang for ever at start, about once in a few hundred runs. Run it with a 10 second limit and try again; kill the whole process group.
+- **`extern int D[];` with `D[0]` instead of `extern int D;`** swaps the r1/r2 scratch pick (Sound_Request 6 to 0). `extern char D[]` for a block
+  whose address is passed on puts the address in r0 (Drv_CallActionStart 4 to 0). Try it one global at a time.
+- `else return 0;` when the listing has the `return 0` block after the body (Sound_Request 31 to 6). The other way round, a plain
+  `return;` in the `if` and the rest after it, without `else` (gameState2 12 to 0).
+- `D[21][k].no`, a row of one-member structs, gives `shll2; add; mov.l @r2,r1`. Do not keep a local for a constant address
+  (setObjHitSplitSleep 11 to 0).
+- Put a local array with its initialiser inside the block after the test, not at the function top (setObjHitBreakCount 31 to 0). Initialised
+  arrays (`int m[12] = {...};`, a function table) also beat a struct copy from a data symbol (Drv_Init, Drv_CallActionStart).
+- The local declared last sits lowest on the stack (gameState5 24 to 0).
+- `at = eye = D;` on structs gives two `_quick_odd_mvn` calls with r2 kept.
+- `low[i - 20 + 1]` instead of `low[i - 19]` keeps the shared offset folded (Result_Insert_Rank 219 to 0).
+- `if (a && b) f(); else if (!a) f();` instead of one `||`: SHC merges the two calls and lifts the constants to the function top
+  (gameState0 55 to 30). The same call written twice with other constants, `if (c) f(1, 2); else f(1, 3);`, beats `f(1, c ? 2 : 3)` (30 to 0).
+- `((LVEC *)line)[n + 1].c = 0;`, the whole struct seen as rows of 3 ints, gives base + (n + 1) * 12 with the store at offset 8.
+- Bitfields: SHC fills a word from the top bit down. Flag bits first, the 24-bit field last.
+- Float arguments and their place in the prototype: `f(int, float, float, float, char *)` loads the floats before the pointer
+  (windowPause 2 to 0, not linked yet).
+- **A unit with pc-relative loads cannot start 2 bytes past a longword.** Join it to the functions in front of it.
+- SHC can write the broken line `H'000001DF_D_...` for `&struct + offset` in a pool next to an initialised function table. Name the address
+  with its own symbol.
+- **A search can drift away from what the code does.** At a low score that stops falling, write the function again from the listing, with
+  only the spellings that helped (setObjHitBreakOff 20 to 0, Sound_Init 10 to 0).
+- Do not leave a search's temporary files in `ct1-us/src/`: ct2exact refuses the count. After merging a new functions.txt run
+  `split_asm.py` again, or units.py reports a data range that is not on a file boundary.
+- Follow the solved functions next to yours in the same file: camGetOffShot4 matched on the first try.
+- **Give an extern array its real size: `extern BUFFER D[9];`, not `D[]`.** From the size SHC knows how large the index can get, and then it
+  multiplies with `muls.w`/`mulu.w` plus `exts.w`/`extu.b` or `exts.b`, and does not turn the loop into pointer steps. Those instructions in the
+  listing mean: a sized array. Read the size from the loop bound or from the distance to the next symbol (Act_Init went from 96 to 0 in codediff.py with nothing else changed).
+- Neighbour symbols whose distances equal count * size (`D+4`, `D+4+9*4`, ...) can be one struct, but separate sized arrays matched here: Sega
+  loads each address from the pool. One struct loads one address and adds.
+- `do { n--; *--p = 0; } while (n > 0);` or the `while` form, with `n` declared before `p`, gives the `cmp/pl` loop (ResetPinFlag 2 to 0). A pointer one past
+  the end has its own pool word, although a global has the same address.
+- `x == 3 ? 1 : 0` ends in `movt r0; rts; nop`, `return x == 3;` puts movt in the delay slot (IsSeaFog 3 to 0).
+- `if (m != 1 && m != 2) return 0;` with `m = port % 6` in a local, not a `switch` (Start_LoadSave 23 to 0).
+- A function that saves pr, calls one function, restores pr and then goes straight on with a new prologue is two functions: the last call of the
+  first one falls through into the second (Exec_Fog).
+- **A function in the listing's next file is called with `jsr`, one in the same file with `bsr`.** Take the unit's end from that (Chat_Init is not in the
+  Act_Init file).
+
+## CT1 lessons, 2026-12-23, third batch [ct1-round10]
+The number is instructions that differ in codediff.py, before and after. All but navi_GetRouteTbl are in linked, byte-equal files.
+- **Scratch register choice carries over from the function before it in the same source file.** The same code compiled first in a file and compiled second
+  can use r1 or r2 for the same job. If only r0-r3 names differ, add the function in front of it to the file (Result_Class_Line_Put 22 to 0, by
+  joining it to the file with Result_Class_Text_Put). No source change will fix it alone.
+- **Arguments passed in registers are loaded last one first.** If a constant such as `mov #0,r4` comes early, that int is LAST in the prototype:
+  `menuPutHelpBar(float x, float y, int no)` (menuTopHandler 4 to 0), and the int first in `PutStringFixPfont` moved after the floats
+  (menuRecordsHandler 32 to 8, then 0 by trying each place).
+- **One store order fault with one division: a chain.** `s.h = s.w = n / 10.0f;` (Put_TimeUp 18 to 4 to 0; the chain order decides which is stored first).
+- **The same call in four branches, not a `?:` argument**, when Sega repeats the argument loads and jumps to one shared `jsr` (Put_Stop_and_Brake 43 to 0).
+- `i * 17 + 64` inside the loop, not a second counter, gives Sega's extra register (Result_Score_Line_Put 24 to 0).
+- A repeated test is really there: `if (n != 0 || (n == 0 && mode == 14))` (Start_Party_Remain_Voice 6 to 0). Look for a second `tst` or `cmp/eq` on the same value.
+- A byte flag read as `D[0]`, element of an array, loads its address in r0 (HesLate 4 to 0). A plain `char D` uses the next scratch register.
+- Two globals 4 bytes apart that have two pool entries are two separate globals. Write them as an array only when one is read as `@(4,rN)`
+  (menuTopHandler 17 to 4).
+- `D &= 0xfffb` for a short flag, not `D &= ~4`: the constant loads later (Reset_JumpDistance 6 to 0).
+- A local table copied to the stack is an initialiser plus `@data`, not a struct copy (Psg_GetCharaKind 2 to 0).
+- `int *t = D;` for a table read in several `case`s keeps one scratch register (Result_Check_Digit_Disp 4 to 0).
+- **A unit's end is the end of its last pool, floats too.** `fill.py: unit code is N bytes, 4 over its end` means `functions.txt` has a `D` row that is
+  really the last float of the pool. Move the end and delete that row (0C0596A4, 0C058310).
+- **Look how a solved file declares the same global first.** `D_0c2a4350` is a `LANE *`; as a made-up struct with an offset navi_GetRouteTbl was 124
+  off, as `D[area + 319]` 0.
+- A sized array with a small index range adds `exts.b`; an array of unknown size, or a pointer, does not.
+- Hardware register: `volatile int *reg`, then `v = *reg; v &= ...; v |= ...; *reg = v;`. In one line it is 7 words off.
+- **Choose work with `tools/shcmatch/closedgroups.py`.** It lists the open groups that hold all their `bsr` targets and shared pools, so they can link today.
+- **A file can be locked by one function.** 0C02AF70-0C02B2D0 shares one pool with the benchmark functions TOANG and TOANG2, so it cannot
+  be a unit while they are locked. `closedgroups.py` leaves such groups out; do not add them by hand.
+
+## CT1 lessons, 2026-12-23, second batch [ct1-round9]
+The number is instructions that differ in codediff.py, before and after. "Same file" lessons were proven with stand-in bodies only.
+- **Two locals for one value.** `k = X; pad = k;`, first use reads `k`, later uses read `pad`: the long-lived copy moves to a callee-saved
+  register (Exec_FogColor 31 to 0, windowTryAgain 12 to 0).
+- `A = 0; B = A;`, copying the global just stored, gives the odd `mov` and the right order (Init_Fog 17 to 0).
+- **The order of float and int parameters in the prototype decides the order the arguments are loaded.** Try every order:
+  `PutVM_Message(int, float, float, int, PLAYER *)` (windowNameErase 6 to 0), `putString(int, float, float, float, char *)`
+  (windowBoxAdvice 10 to 0).
+- **Write the address-of expression again instead of a pointer local**: `(&D[1])->pos[(&D[1])->depth]`, or `D[0] = x; f(&D[0]);`. Sega's address temp
+  comes from this (Chat_Geton 36 to 0). In windowTryAgain the pointer local was right, so try both.
+- `register` on ONE float local chooses fr4 or fr5: `c = D.x; d = T.x; d -= c; c += d * T.rate; D.x = c;` (Exec_FogDensity 25 to 0).
+- **Callee address loaded again for each call, never kept: the callee is in the same source file.** Put stand-in bodies for all such callees, plus over 4 KB
+  of code, in front of your function. windowRecordEntry 68 to 36, windowBoxAdvice 14 to 10. The stand-ins never go into a build unit.
+- `a = b = c = 0;` as one chain fixes which register holds 0. The order in the chain matters.
+- No local for a repeated value: write `no % 5`, `no / 5` or the global itself each time.
+- `D[no] = f(); if (D[no] != 0)` becomes `if ((D[no] = f()) != 0)`.
+- Two neighbouring option bytes as members of one struct fix the order of a float expression (gdc_VolStreamSong 10 to 0).
+- Heap code: `(char *)&p->prev + size` keeps `add #4` apart (nlMalloc 8 to 0); `(BLOCK *)((char *)&b->next + size)` for the neighbour (nlFree 47 to 0).
+- Retry loops with `retry:` and `goto retry;`, and `else { return 0; }` (gdc_FileLoad 75 to 0). An `if` with an empty body and the work in `else`
+  (gdc_CourseBlockReadNext 12 to 0).
+- `1U << n` gives `shld`, `1 << n` gives `shad`.
+- **One pointer local for each stretch of code.** Sega loads the same address again after some calls: use a new local there (`r = &D[0];`), and set
+  the first one after the first call (`f(); q = &D[0];`), not in its declaration (windowNameSelect 111 to 0).
+- `if (a) { if (b) { ... } }` and `if (a && b)` give different registers inside. Try both (windowRecordEntry 16 to 4).
+- A loop bound that Sega keeps in a register: its own local, `n = 6;` and `i < n`, with `for (i = 0, row = 0; ...)` (windowRecordEntry 36 to 16). Where
+  `n = 6;` stands decides the last lines: between the first call and the next statement gave 4 to 0.
+- A loop counter used in the body stops SHC from making a `dt` loop.
+- `float zero = 0.0f;` passed in a loop gives `fldi0 fr15`.
+- `first = no; last = no + 1;`, in that order (LoadGroupTexture 2 to 0).
+- Constant tables on the stack: a local array with an initialiser plus `@data`, not a struct copy (Chat_Geton).
+- **A struct of chars is copied by `_slow_mvn`, a struct of ints by `_quick_mvn`.** codediff.py does not show this; the link does.
 
 ### Longword pool in a separately compiled suffix
 
