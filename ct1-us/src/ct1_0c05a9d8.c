@@ -1,4 +1,6 @@
 /* Partial, not a build unit yet: 0C05A9D8-0C05C308, options -macsave=1 -extra=a=400 -round=zero +r01. */
+typedef struct { int n[5]; } DIGITS;
+/* Partial, not a build unit yet: 0C05A9D8-0C05C308, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Crazy Taxi 1 US 0C05A9D8-0C05C308: run one Crazy Box game: the game's own step, jump distance, Ready/Go, EXCELLENT and fault signs,
  * Crazy Jump, Crazy Bowling and its pins, and the end check. The part from Put_Pin_Count on was drafted from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
@@ -15,7 +17,7 @@ extern int D_0c130034[10][2];
 extern int D_0c12ff1c[7][10];
 extern int D_0c12ff0c[], D_0c12ff10[], D_0c12ff14[];
 extern int D_0c2a6e4c, D_0c2a6e50, D_0c2a6e54, D_0c2a6e58, D_0c2a6e5c;
-extern int D_0c2a6e14, D_0c177250, D_0c1ec4b4, MiniGame_No;
+extern int D_0c2a6e14, D_0c177250, D_0c1ec4b4;
 extern unsigned short D_0c2a6e24;       /* signs on screen */
 extern int D_0c2a6e28;                  /* fault shown */
 extern int D_0c2a6e2c;                  /* EXCELLENT shown */
@@ -31,6 +33,7 @@ extern int D_0c2a6f60;
 extern int D_0c2a6f20;
 extern int D_0c12fec0;                  /* distance in cm */
 extern int D_0c2a523c;
+extern int MiniGame_No;
 extern int D_0c1ebf58;
 extern int D_0c29eeb8;
 extern int D_0c29eec8;                  /* language */
@@ -159,9 +162,10 @@ void execDCmini(void)
     if ((D_0c2a6e24 & 32) == 32) Exec_Fault();
     if ((D_0c2a6e24 & 64) == 64) Put_Record_Window();
     if ((D_0c2a6e24 & 256) == 256) Put_PoleMarriageKiss();
-    if (D_0c1ec4a8.run == 1 && D_0c0cfc30[MiniGame_No] * 60 > D_0c2a6df0 && D_0c2a6dfc == 0)
-        D_0c2a6df0 = D_0c0cfc30[MiniGame_No] * 60 - D_0c1ec4a8.sec;
-    if (D_0c2a6e2c == 0 && D_0c2a6e28 == 0 && MiniGame_No != 0 && MiniGame_No != 20) Set_Record_Time();
+    if (D_0c1ec4a8.run == 1) {
+        if (D_0c0cfc30[MiniGame_No] * 60 > D_0c2a6df0) { if (D_0c2a6dfc == 0) D_0c2a6df0 = D_0c0cfc30[MiniGame_No] * 60 - D_0c1ec4a8.sec; }
+    }
+    if (D_0c2a6e2c == 0 && D_0c2a6e28 == 0) { if (MiniGame_No != 0 && MiniGame_No != 20) Set_Record_Time(); }
     if (D_0c29eeb8 == 0) D_0c2a6f60 = 0;
     if (D_0c29eeb8 != 0 && D_0c2a6f60 == 0) {
         gdc_StopStreamVoice(0);
@@ -286,14 +290,17 @@ void Put_Go(void)
 }
 
 /* the taxi is where the distance counts */
-#define JUMPING ((MiniGame_No == 0 && D_0c176e4c[0].pos.y > -5100.0f) \
-    || (MiniGame_No == 20 && D_0c176e4c[0].pos.z >= 1350.0f && D_0c176e4c[0].pos.z <= 1950.0f))
+#define JUMPING ((MiniGame_No == 0 && car->pos.y > -5100.0f) \
+    || (MiniGame_No == 20 && car->pos.z >= 1350.0f && car->pos.z <= 1950.0f))
 
+/* a digit, read by its address: with d[k] SHC keeps the addresses across the blocks */
+#define DIGIT(k) *(int *)((int)d + (k) * 4)
 void Put_JumpDistance(void)
 {
     int d[5] = { 0, 0, 0, 0, 0 };
-    int *p = d;
+    CAR *car = D_0c176e4c;
     int n;
+    int c;
 
     pfSetFont(0);
     pfColor(0xffffaa00, -1, 0xffffaa00, -1);
@@ -310,14 +317,15 @@ void Put_JumpDistance(void)
         nd_SprPut(&D_0c2a6da8, 550, 555.0f, 83.0f);
     }
     ResetFadeColor();
-    n = D_0c12fec0 = (int)(*D_0c2a6e64 * 100.0f);
+    D_0c12fec0 = (int)(*D_0c2a6e64 * 100.0f);
+    n = D_0c12fec0;
     if (n < 0) n = 0;
     if (n > 99999) n = 99999;
-    p[4] = n / 10000;
-    p[3] = n / 1000 % 10;
-    p[2] = n / 100 % 10;
-    p[1] = n / 10 % 10;
-    p[0] = (n - p[4] * 10000) % 10;
+    d[4] = n / 10000;
+    d[3] = n / 1000 % 10;
+    d[2] = n / 100 % 10;
+    d[1] = n / 10 % 10;
+    d[0] = (n - d[4] * 10000) % 10;
     if (MiniGame_No == 0 && *D_0c2a6e64 >= 150.0f) nlObjPutSetFadeColor(0.0f, 1.0f, 1.0f);
     else nlObjPutSetFadeColor(1.0f, 1.0f, 0.0f);
     D_0c2a6da8.w = 1.0f;
@@ -325,8 +333,9 @@ void Put_JumpDistance(void)
     if (D_0c29eec8 == 1) {
         pfSetFont(0);
         pfLocate(590.0f, 100.0f);
-        if (MiniGame_No == 0 && *D_0c2a6e64 >= 150.0f) pfColor(0xff00ffff, 0xff00ffff, 0xff00ffff, 0xff00ffff);
-        else pfColor(0xffffff00, 0xffffff00, 0xffffff00, 0xffffff00);
+        if (MiniGame_No == 0 && *D_0c2a6e64 >= 150.0f) c = 0xff00ffff;
+        else c = 0xffffff00;
+        pfColor(c, c, c, c);
         pfSize(1.0f, 1.0f);
         pfPuts("yd");
     } else {
@@ -338,26 +347,26 @@ void Put_JumpDistance(void)
     D_0c2a6da8.attr = 0x200a;
     D_0c2a6da8.x = 464.0f;
     if (JUMPING) {
-        D_0c2a6da8.tex = p[4] + 80;
+        D_0c2a6da8.tex = DIGIT(4) + 80;
         D_0c2a6da8.w = 1.0f;
         D_0c2a6da8.h = 1.0f;
-        if (p[4] != 0) D_0c07d018(&D_0c2a6da8);
+        if (DIGIT(4) != 0) D_0c07d018(&D_0c2a6da8);
     } else if (MiniGame_No == 0) {
         D_0c2a6da8.tex = 530;
         D_0c07d018(&D_0c2a6da8);
     }
     D_0c2a6da8.x = 488.0f;
     if (JUMPING) {
-        D_0c2a6da8.tex = p[3] + 80;
+        D_0c2a6da8.tex = DIGIT(3) + 80;
         D_0c2a6da8.w = 1.0f;
         D_0c2a6da8.h = 1.0f;
-        if (p[3] != 0 || p[4] != 0) D_0c07d018(&D_0c2a6da8);
+        if (DIGIT(3) != 0 || DIGIT(4) != 0) D_0c07d018(&D_0c2a6da8);
     } else {
         D_0c2a6da8.tex = 530;
         D_0c07d018(&D_0c2a6da8);
     }
     if (JUMPING) {
-        D_0c2a6da8.tex = p[2] + 80;
+        D_0c2a6da8.tex = DIGIT(2) + 80;
         D_0c2a6da8.w = 1.0f;
         D_0c2a6da8.h = 1.0f;
     } else {
@@ -373,7 +382,7 @@ void Put_JumpDistance(void)
     D_0c07d018(&D_0c2a6da8);
     D_0c2a6da8.y -= 16.0f;
     if (JUMPING) {
-        D_0c2a6da8.tex = p[1] + 80;
+        D_0c2a6da8.tex = DIGIT(1) + 80;
         D_0c2a6da8.w = 1.0f;
         D_0c2a6da8.h = 1.0f;
     } else {
@@ -382,7 +391,7 @@ void Put_JumpDistance(void)
     D_0c2a6da8.x = 548.0f;
     D_0c07d018(&D_0c2a6da8);
     if (JUMPING) {
-        D_0c2a6da8.tex = p[0] + 80;
+        D_0c2a6da8.tex = DIGIT(0) + 80;
         D_0c2a6da8.w = 1.0f;
         D_0c2a6da8.h = 1.0f;
     } else {
@@ -438,10 +447,8 @@ void Exec_Fault(void)
 void Set_Record_Time(void)
 {
     int n, min;
-    float f;
 
-    f = (float)D_0c2a6df0 / 60.0f;
-    n = (int)nlRoundUp(f * 100.0f);
+    n = (int)nlRoundUp((float)D_0c2a6df0 / 60.0f * 100.0f);
     min = n / 6000;
     n -= min * 6000;
     D_0c2a6dec = min * 10000 + n;
