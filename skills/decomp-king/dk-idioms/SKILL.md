@@ -418,11 +418,23 @@ comment saying why it is there (`/* @hack pool: ... */`), and log it in the ledg
 - Candidates to try: the Open "mixed group units move the shared pool" case, and pools off by one in otherwise
   matching CT2 Kamui code.
 
+### Two solutions from the shared queue
+
+* **CT2 ExecEffect, 0C02E7A6.** SHC swapped fr12 and fr13 for the two float constants.
+  Changing literal spellings and option sets failed. Name the single speed result
+  separately for slip, wheel and water tests. The three locals in `ct2_0c02dfa8.c`
+  preserve one call and give the retail register order. All 4,640 bytes match.
+* **CT1 ADXF, 0C151074.** Using the JSR header's variadic error prototype made this
+  unit eight bytes too long. CT1 loads the message in R4. Defining
+  `ADXERR_LEGACY_CALL` before the header selected its existing register convention.
+  SHC R13 with `+jsrsizeflags` matched all 448 bytes, including both pools.
+
 ## Open (do not burn tries; log `open` and move on)
 
-- **Two float constants swapped between fr12 and fr13** (CT2 ExecEffect 0C02E7A6: `-0.4f` and `1.0f`; Put_Pass_Time 0C051E22: 252/255 and 143/255; 2026-12-22).
-  Everything else in both functions agrees. Tried without any effect: at least 1,800 and 2,200 automatic wordings (literal spellings, float locals and their order,
-  operand order, arm order, `switch`) and 16 option sets on 5.1r01, 5.1r03 and 5.0r32. The Crazy Taxi 1 versions match. Not tried: the functions earlier in the file.
+- **Put_Pass_Time 0C051E22.** Six words differ in the CT2 clock unit.
+  The 252/255 and 143/255 color constants get fr12 and fr13 in the opposite order.
+  More than 2,200 wordings failed. The CT2 ExecEffect result above suggests testing
+  live ranges of other locals. Verify the whole file before counting it.
 
 - **The nlPerspective family** (CT2 0C0745B0 and 0C074EB0; w5 and w6, about 175 tries, 2026-12-22): the wrong callee-saved register holds the nlTan, cosine and
   ArcTan pointers. Best so far 22, with a `#pragma inline` helper for `nlArcTan(1.0f / x)` in the else arm only. Not tried: a permuter that only adds,
