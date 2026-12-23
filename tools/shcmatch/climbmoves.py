@@ -104,3 +104,13 @@ def more(s, a, o, z):
         for q in re.finditer(r'(?:(?<=[(, ])|^)(unsigned int|unsigned|int)(?= \w+\s*(?:,|$))', m[2]):
             i = m.start(2) + q.start(); new = 'unsigned int' if q[1] == 'int' else 'int'
             yield s[:i] + new + s[i + len(q[1]):], 'param of %s to %s' % (m[1], new)
+    # a lone global that is really element 0 of an array: SHC then treats its address as an address constant, not as a number, and
+    # hands out other registers. Works for counters (D[0]++) and for structs (car[0].pos)
+    for m in re.finditer(r'^(extern (?:volatile |const |unsigned )*\w+ )([^;\n()]*);', s[:a], re.M):
+        names = [x.strip() for x in m[2].split(',')]
+        for g in names:
+            if not re.fullmatch(r'[A-Za-z_]\w*', g) or not re.search(r'\b%s\b' % g, b): continue
+            rest = [x for x in names if x != g]
+            t = (m[1] + ', '.join(rest) + ';\n' if rest else '') + m[1] + g + '[];'
+            tail = re.sub(r'(?<!\w)&%s\b(?!\s*[.\[]|->)' % g, g + '@', s[m.end():])
+            yield s[:m.start()] + t + re.sub(r'\b%s\b(?!@)' % g, g + '[0]', tail).replace(g + '@', g), 'array ' + g

@@ -37,6 +37,13 @@ class Search(unittest.TestCase):
         self.assertIn('k0 = 1.5f;\n    for', got['name 1.5f'] + ''.join(new for new, why in climb.moves(text, 'f') if why == 'name 1.5f'))
         self.assertIn('Put(char *p, float x);', got['swap args of Put']); self.assertIn('Put(0, 1.5f);', got['swap args of Put'])
         self.assertIn('void Color(unsigned int color);', got['param of Color to unsigned int'])
+        text = 'extern int D_0c000001, D_0c000002;\n\nvoid f(void)\n{\n    D_0c000001++;\n    g(&D_0c000001, D_0c000002);\n}\n'
+        got = {why: new for new, why in climb.moves(text, 'f')}
+        self.assertIn('extern int D_0c000002;\nextern int D_0c000001[];', got['array D_0c000001'])
+        self.assertIn('D_0c000001[0]++;\n    g(D_0c000001, D_0c000002);', got['array D_0c000001'])
+        text = 'extern CAR car;\n\nvoid f(void)\n{\n    car.go = 0;\n    g(&car.pos, &car);\n}\n'
+        got = {why: new for new, why in climb.moves(text, 'f')}
+        self.assertIn('extern CAR car[];', got['array car']); self.assertIn('car[0].go = 0;\n    g(&car[0].pos, car);', got['array car'])
 
     def test_climb_strict_leaves_out_pool_distances(self):
         self.assertEqual(climb.strict_words([0xD201, 0xC7AB, 0x8B02, 0x6243], [0xD209, 0xC7A9, 0x8B05, 0x6243]), 0)
