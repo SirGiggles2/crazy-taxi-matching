@@ -335,3 +335,14 @@ blank sprite from the original US image. The byte checks cover each entire code 
 - `sdk/sofdec/lsc_err.c`
 - `sdk/sofdec/lsc_ini.c`
 - `sdk/sofdec/lsc_svr.c`
+
+## Additional US matches
+
+These also come from reshaped and the SA2 contributors at the revision above.
+The wrappers under `src/sa2sdk/` build `runtime/abs.c` and `runtime/_umemcmp.c`.
+The Kamui copy unit uses only the C function `kmiMemCopy4` from
+`sdk/ninja/kmcopy_kamui_lib.c` with its original `copy_elements.h`.
+The two empty middleware functions come from `sdk/middleware/mw_rnacs.c`.
+
+The Shinobi wrapper builds `sy_g2_fifo_wait_empty.c`.
+The unit at `0C14E4BC` adapts the end of `sdk/sofdec/adx_fs.c`.

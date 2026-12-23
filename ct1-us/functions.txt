@@ -1672,6 +1672,7 @@ F 0c07c060 52 nlMvSendFace5
 F 0c07c0a0 860 nlMvSendFace6
 F 0c07c0e0 52 nlMvSendFace7
 F 0c07c120 4 nlMvDummy
+D 0c07c124 0 data_0c07c124
 F 0c07c130 484 nlMvPutStrip
 F 0c07c320 22 nlMvInitParam
 F 0c07c340 156 nlMvSendTriangle
@@ -1792,6 +1793,7 @@ F 0c080a2c 188 _quick_mvn
 F 0c080ae8 20 _quick_odd_mvn
 F 0c080b5c 56 _slow_mvn
 F 0c080b94 14 abs
+D 0c080ba2 0 data_0c080ba2
 F 0c080ba4 52 memcmp
 F 0c080bd8 68 memmove
 F 0c080c1c 24 memset
@@ -1814,6 +1816,7 @@ F 0c083caa 202 nlObjPut_vtxcolbridge_spd_ofst_x
 F 0c083ea0 262 displayStrip_tex_spd_ofst
 F 0c083fc0 244 displayTriangle_tex_spd_ofst
 F 0c0848f0 4 nlObjPutLoadTextureCallBack
+D 0c0848f4 0 data_0c0848f4
 F 0c085320 46 nl_objput_mv_get_and_calc
 F 0c085350 60 nl_objput_mv_calc_p0p1_A
 F 0c08538c 30 nl_objput_mv_send_p2
@@ -1863,16 +1866,19 @@ F 0c0886ec 74 _log10
 F 0c088736 386 _log10_core
 F 0c0888b8 266 _log10_series
 F 0c0889d4 76 _lsfts
+D 0c088a22 0 data_0c088a22
 F 0c088a24 26 _pow5
 F 0c088a48 84 _rsfts
 D 0c088a9e 0 data_0c088a9e
 F 0c088aa0 120 _sub
+D 0c088b1a 0 data_0c088b1a
 F 0c088b1c 52 _umemcmp
 F 0c088b50 244 _unpack
 F 0c088c64 72 _divws
 F 0c088cb4 420 _div64
 F 0c088e58 58 _duchek
 F 0c088e9c 76 _lsft
+D 0c088eea 0 data_0c088eea
 F 0c088eec 94 _mult64
 F 0c088f5c 32 _mvito4b
 F 0c088f7c 294 _power
@@ -1882,7 +1888,9 @@ F 0c089238 62 _add
 F 0c08927c 186 _mult
 F 0c08934c 132 _pow10
 F 0c0893e4 70 _rsft
+D 0c08942a 0 data_0c08942a
 F 0c08942c 34 _mvsto2b
+D 0c08944e 0 data_0c08944e
 F 0c089460 68 nlAtan256
 F 0c089540 6 nlFastSin
 F 0c089548 8 nlFastCos
@@ -2347,6 +2355,7 @@ F 0c15645c 106 kmiInitializeHardware
 F 0c1564c6 6 thunk_kmiWriteRegister
 F 0c1565a0 40 kmiWaitAccurate
 F 0c1565c8 10 kmiFatalErrorEntry
+D 0c1565e8 0 data_0c1565e8
 F 0c156600 46 kmiMemCopy8
 F 0c15661e 16 kmiMemCopy4
 F 0c15662e 6 kmiPurgeCache
@@ -2377,6 +2386,7 @@ F 0c156c30 4 kmiNullCallback7
 F 0c156c34 62 kmiDefaultFatalErrorCallback
 F 0c156c72 6 _kmyiDefaultPALEXTCallbackFunc
 D 0c156c78 0 data_0c156c78
+D 0c156c94 0 data_0c156c94
 F 0c156ca0 92 kmiWriteDispModeRegisters
 F 0c156cfc 16 kmiWaitVlank
 F 0c156d0c 144 kmInitDevice
@@ -2998,6 +3008,7 @@ F 0c168d90 4 SJMEM_GetUuid
 F 0c168d94 6 SJMEM_EntryErrFunc
 F 0c168d9a 10 SJMEM_Reset
 F 0c168da4 46 SJMEM_GetNumData
+D 0c168dd2 0 data_0c168dd2
 F 0c168df0 114 SJMEM_GetChunk
 F 0c168e62 64 SJMEM_PutChunk
 F 0c168ea2 128 SJMEM_UngetChunk
@@ -3032,6 +3043,7 @@ F 0c169472 30 SJUNI_Destroy
 F 0c169490 4 SJUNI_GetUuid
 F 0c169494 6 SJUNI_EntryErrFunc
 F 0c16949a 80 SJUNI_Reset
+D 0c1694ea 0 data_0c1694ea
 F 0c169508 70 SJUNI_GetNumData
 F 0c16954e 204 SJUNI_GetChunk
 F 0c16961a 200 SJUNI_PutChunk

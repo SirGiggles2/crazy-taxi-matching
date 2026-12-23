@@ -17,7 +17,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 17	sdk	446	0C16E5B4	0C16E5C8	20	1	0	1	10	inf	syBtFlRead	FUN_0c16a4d0
 18	sdk	447	0C16E5C8	0C16E5DC	20	1	0	1	10	inf	syBtFlWrite	FUN_0c16a4e4
 19	sdk	448	0C16E5DC	0C16E5F0	20	1	0	1	10	inf	syBtFlDeleteSct	FUN_0c16a4f8
-20	sdk	335	0C1565C8	0C1565E8	32	1	0	1	10	inf	kmiFatalErrorEntry	kmiFatalErrorEntry
 21	sdk	463	0C170530	0C170550	32	1	0	0	0	inf	syG2DmaSuspend	-
 22	sdk	264	0C088A24	0C088A48	36	1	0	1	26	inf	_pow5	FUN_0c095a90
 23	sdk	379	0C160B56	0C160B7C	38	1	0	1	34	inf	pdVmsLcdBltAsm	pdVmsLcdBltAsm
@@ -41,15 +40,12 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 43	sdk	9	0C01193A	0C011980	70	2	0	0	0	inf	bootDevWaitNotBusy bootDevWaitBusy	-
 44	sdk	236	0C07FCA8	0C07FCF4	76	1	0	0	0	inf	nlsndG2DmaHandleOpen	-
 45	sdk	238	0C07FDAC	0C07FDF8	76	1	0	0	0	inf	nlsndG2DmaGetStatus	-
-46	sdk	263	0C0889D4	0C088A22	78	1	0	0	0	inf	_lsfts	-
-47	sdk	271	0C088E9C	0C088EEA	78	1	0	0	0	inf	_lsft	-
 48	sdk	247	0C08550C	0C08555C	80	1	0	1	74	inf	_slow_strcpy	_slow_strcpy
 49	sdk	251	0C0875A4	0C0875F4	80	1	0	1	58	inf	cos	cos
 50	sdk	268	0C088C64	0C088CB4	80	1	0	1	72	inf	_divws	_divws
 51	sdk	214	0C078E60	0C078EB4	84	1	0	1	52	inf	nl_set_cnv_proj_pers	nl_set_cnv_proj_pers
 52	sdk	213	0C078DC0	0C078E18	88	2	0	2	46	inf	nlMakeFastModelProjectMatrixVM nlSetScaleFactor	nlMakeFastModelProjectMatrixVM FUN_0c074f20
 53	sdk	426	0C16BBB4	0C16BC0C	88	1	0	0	0	inf	syIntBrkHandler	-
-54	sdk	338	0C156C34	0C156C94	96	2	0	1	62	inf	kmiDefaultFatalErrorCallback _kmyiDefaultPALEXTCallbackFunc	kmiDefaultFatalErrorCallback
 55	sdk	232	0C07FA7C	0C07FAE4	104	1	0	0	0	inf	nlsndStreamDetune	-
 56	sdk	399	0C1654EC	0C165554	104	1	0	0	0	inf	kbCfgIni	-
 57	sdk	216	0C079160	0C0791CC	108	4	0	4	84	inf	nlObjPutSetFadeColor nlObjPutSetFadeColorBase nlObjPutSetFadeColorOffset nlObjPutSetTrnslMode	FUN_0c076230 FUN_0c076250 FUN_0c076260 FUN_0c076270
@@ -58,7 +54,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 60	sdk	235	0C07FC34	0C07FCA8	116	3	0	0	0	inf	nlsndG2DmaInit nlsndSetG2TransMode nlsndGetG2TransMode	-
 61	sdk	260	0C0884EC	0C088560	116	1	0	1	112	inf	longjmp	longjmp
 62	sdk	459	0C1701C0	0C170238	120	4	0	2	72	inf	mwSbGetTrnsStat mwlSbClearTrnsReq mwlSbDummyFunc mwlSbGetWorkTbl	mwSbGetTrnsStat FUN_0c16ba4c
-63	sdk	266	0C088AA0	0C088B1A	122	1	0	0	0	inf	_sub	-
 64	sdk	275	0C0891BC	0C089238	124	1	0	0	0	inf	_setsbit	-
 65	sdk	203	0C077260	0C0772E4	132	1	0	1	132	inf	nlPushMatrix	nlPushMatrix
 66	sdk	432	0C16C0B0	0C16C138	136	1	0	0	0	inf	syG2DmaEndIntrruptHandler	-
@@ -84,7 +79,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 89	sdk	192	0C076240	0C076328	232	4	0	4	182	inf	nlCalcVectors nlClearMatrix nlCopyMatrix nlDetMatrix	FUN_0c0722b0 FUN_0c0722f0 nlCopyMatrix nlDetMatrix
 90	sdk	253	0C087638	0C087730	248	1	0	0	0	inf	_in_coss	-
 91	sdk	425	0C16BA88	0C16BB80	248	1	0	0	0	inf	syIntExpHandler	-
-92	sdk	257	0C087F88	0C088084	252	1	0	1	228	inf	_in_fmods	_in_fmods
 93	sdk	309	0C14F73C	0C14F838	252	3	0	0	0	inf	adxini_rnaerr_cbfn ADXT_Init ADXT_Finish	-
 94	sdk	312	0C15036C	0C15046C	256	1	0	0	0	inf	ADXT_InsertSilence	-
 96	sdk	261	0C0885E8	0C0886EC	260	1	0	1	222	inf	_calcnpw	_calcnpw
@@ -135,7 +129,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 147	sdk	308	0C14F2F4	0C14F73C	1096	9	0	6	534	inf	pdVibIsReady pdVibSetStopTime pdVibStart pdVibGetInfo pdVibSetUnitInfo pdVibGetUnitInfoCallback pdVibEnumUnitCallback pdVibEnumerateUnit pdVibGetDirection	pdVibIsReady pdVibSetStopTime pdVibGetInfo pdVibGetUnitInfoCallback pdVibEnumUnitCallback pdVibEnumerateUnit
 148	sdk	2	0C0105D4	0C010A88	1204	14	0	0	0	inf	bootTimerTick bootInitLink bootCopyBuffer bootRecvToBuffer bootSendFromBuffer bootPollLink bootRecvHeader bootSendData bootRecvData bootEndTransfer bootCopyWords bootFillWords bootWritePortInv bootJumpUncached	-
 150	sdk	411	0C16669C	0C166BC4	1320	20	0	6	106	inf	ADXSTM_Init ADXSTM_Finish ADXSTMF_Create ADXSTMF_Destroy ADXSTM_OpenFname ADXSTM_OpenRange ADXSTM_OpenFileRange ADXSTM_Close ADXSTM_Start ADXSTM_Stop ADXSTM_Tell ADXSTM_Seek ADXSTM_EntryEosFunc ADXSTM_SetEos adxstm_sj_internal_error adxstmf_stat_exec ADXSTMF_ExecHndl ADXSTM_ExecServer ADXSTM_GetStat ADXSTM_GetCurOfst	ADXSTM_Close ADXSTM_EntryEosFunc ADXSTM_SetEos adxstm_sj_internal_error FUN_0c1626d0 FUN_0c162436
-151	sdk	337	0C1566A0	0C156C04	1380	18	0	15	610	inf	kmiInitCallback kmiResetCallback kmiRegisterCallback kmSetEORCallback kmSetVSyncCallback kmSetHSyncCallback kmSetHSyncLine kmGetCurrentScanline kmSetTexOverflowCallback kmSetStripOverRunCallback kmSetEndOfVertexCallback kmSetEndOfYUVCallback kmSetWaitVsyncCallback kmfSetFatalErrorCallback kmSetPALEXTCallback kmiNullCallback0 kmiNullCallback1 kmiNullCallback2	kmiInitCallback kmSetEORCallback kmSetVSyncCallback kmSetHSyncCallback kmSetHSyncLine kmSetTexOverflowCallback kmSetStripOverRunCallback kmSetEndOfVertexCallback kmSetEndOfYUVCallback kmSetWaitVsyncCallback kmfSetFatalErrorCallback kmSetPALEXTCallback FUN_0c06967a FUN_0c080770 vmsio_exit
 152	sdk	186	0C0754A0	0C075ACC	1580	16	0	9	464	inf	nlInitFont nlPrintSetZ nlPrintTileClipMode nlInitPrint nlPrintMonitorMode nlPrintSetOpaqueMode nlPrintSetGarbagedTexture nlPrintInitFontTexture nlCharacter nlPrnIndentOn nlPrnIndentOff nlSetFontSize nlPuts nlLocate nlPrintColor nlPrintf	nlInitPrint FUN_0c071450 nlPrintSetGarbagedTexture nlPrintInitFontTexture FUN_0c071700 ETD_EntryRecvFunc nlLocate FUN_0c071920 nlPrintf
 153	sdk	220	0C079730	0C079D80	1616	10	0	4	296	inf	nlObjPutLoadTextureOnce_Sub nlObjPutLoadTextureOnce nlObjPutLoadTextureOnceGI nlObjPutLoadTextureGI nlObjPutSetGarbagedTexture_Sub nlObjPutSetGarbagedTexture nlObjPutFreeTextureOnce_Sub nlObjPutFreeTextureOnce nlObjPutSetPaletteHeaderAddress nlObjPutSetPaletteOffset	FUN_0c0752c0 FUN_0c075310 FUN_0c075320 nlObjPutSetGarbagedTexture_Sub
 154	sdk	212	0C078760	0C078DB8	1624	9	0	6	452	inf	nlPerspective_L_0c079730 nlProjectScreen nlProjectScreen3D nlMakeProjConvMat nlSetWindowSize nlScreenPoint nlChangeFastProjectMatrix nlFastScreenPoint nlMakeFastModelProjectMatrix	nlProjectScreen nlProjectScreen3D nlMakeProjConvMat nlScreenPoint FUN_0c074dc0 nlFastScreenPoint
