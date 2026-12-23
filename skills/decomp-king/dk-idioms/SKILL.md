@@ -314,6 +314,13 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
   where `if ((err = f()) != 23)` stayed at 4. `if (op == 1)` in place of a one-case `switch`: BupProgressCallback 4 -> 0.
 - Two zero bytes after a string where one is enough: the source has an explicit `\0`, as in `"OK\0"`.
 - Many tiny "functions" in a row that each load one address can be the arms of one `switch` (the error texts of the save file: 45 rows of `functions.txt`, two real functions).
+- **Several exits with the same clean-up: write the clean-up and `return;` in every arm,** no shared goto. SHC merges the copies and the address loads at the
+  top come in Sega's order. CT1 pedDraw 12 -> 0; without the `return` in each arm 96 shapes stayed at 56 or more.
+- `else { dist = 1200.0f; if (z > dist) ... }`: a float local used again for a constant gives the constant that local's register. crowdTask 8 -> 6. Counters
+  set to zero where they are used, `spawned = 0; car = ...; for (i = empty = 0; ...)`: 6 -> 0.
+- `if (half) d = a * h * 0.5f; else d = a * h;` written out: pfSize 15 -> 0, pfPutSEGALogo 28 -> 0. `if (!(z > 0.0f)) return;`: pfSetZ 10 -> 0.
+  `*((p = header) + 2) &= x; *(p + 2) |= y;`: pfSetFont 24 -> 0. A hardware header as `int[8]`, not a struct: pfSetFilterMode 8 -> 0.
+- **The CT2 twin may have other constants:** the far distance is 1000000.0f in CT1 and FLT_MAX in CT2. codediff sees no difference, `port.py` does.
 - **Put neighbouring drafts into one file before you tune them.** getNearLineIndex 12 -> 0, getNearCoursePoint 8 -> 0, getRootDistance 8 -> 0 with no other change.
 - **Drop pointer locals to global arrays:** `D[0].on` written at each use took goiToolLight 35 -> 0, `D[1].push & a ... D[1].push & b` took goiToolCourseMap 22 -> 10.
 - `if ((l = p->next[side]) == 0)` in one expression: getNearLinkedLine 4 -> 0. No `break` after the last case: getNearCoursePoint 12 -> 8. CT1 0C049612 and

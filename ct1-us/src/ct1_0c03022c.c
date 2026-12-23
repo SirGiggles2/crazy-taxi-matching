@@ -1,7 +1,7 @@
-/* @unit 0C03022C-0C0304C8 +r01 -macsave=1 -extra=a=400 -round=zero */
+/* @unit 0C03022C-0C0307F0 +r01 -macsave=1 -extra=a=400 -round=zero */
 /*
- * Proportional text printing, first part: font choice, position, size, colour and the string buffer.
- * One Sega file with ct1_0c0304c8.c, which holds the rest and is not linked yet.
+ * Proportional text printing, the whole Sega file: font choice, position, size, colour, the string buffer, and drawing through
+ * the store queues.
  */
 typedef struct {
     int unk0;
@@ -39,6 +39,7 @@ extern float D_0c26bf10;       /* character height of the font */
 extern float D_0c26bf14;       /* texture u for one pixel */
 extern char D_0c26bf18[];      /* string buffer */
 extern char *D_0c26c018;       /* end of the string in the buffer */
+extern int D_0c26c01c[];       /* digits */
 extern int D_0c0ebfb0[8];      /* polygon header */
 extern FONTVERTEX D_0c0ebfd0[4];
 extern int D_0c0ec020[4];      /* colours */
@@ -48,10 +49,17 @@ extern int D_0c0ec058[4];
 extern GLYPH *D_0c0ec068[4];
 extern float D_0c0ec078[4];
 extern float D_0c0ec088[4];
+extern float D_0c08cbec[11];
+extern float D_0c08cc18[11];
 extern int D_0c2b0620;
 extern TEXENTRY *D_0c2ac120;
 extern TEXINFO *D_0c2afe58;
+extern int *D_0c2b615c;        /* vertex buffer, [2]: next free address */
 
+#define QACR0 (*(unsigned int *)0xFF000038)
+#define QACR1 (*(unsigned int *)0xFF00003C)
+
+extern void _builtin_prefetch(void *);
 void pfSetFont(int font);
 void pfSize(float w, float h);
 void pfSetAspectRatio(float ratio);
@@ -187,4 +195,114 @@ void pfAddString(char *s)
     while (*s != 0)
         *D_0c26c018++ = *s++;
     *D_0c26c018 = 0;
+}
+
+void pfAddNumber(int n, int width)
+{
+    int i;
+
+    if (n < 0) {
+        n = -n;
+        *D_0c26c018++ = '-';
+    }
+    for (i = 0;;) {
+        if (n < 10) {
+            D_0c26c01c[i++] = n;
+            break;
+        }
+        D_0c26c01c[i] = n % 10;
+        n /= 10;
+        i++;
+    }
+    if (width - i > 0) {
+        for (width -= i; width; width--)
+            *D_0c26c018++ = '0';
+    }
+    while (1) {
+        *D_0c26c018++ = D_0c26c01c[--i] + '0';
+        if (!i)
+            break;
+    }
+    *D_0c26c018 = 0;
+}
+
+void pfPutc(char c)
+{
+    unsigned int dst = D_0c2b615c[2];
+    int *vp = (int *)D_0c0ebfd0;
+    int *col = D_0c0ec020;
+    int *ofs = D_0c0ec030;
+    int *sq;
+    int *p, *q;
+    int i;
+    int j;
+
+    if (c < 32 || c > 127)
+        return;
+    c -= 32;
+    if (D_0c26bef0[c].u < 0.0f) {
+        D_0c0ec040 += (D_0c26bef0[c].width - 1.0f) * D_0c26befc;
+        return;
+    }
+    D_0c0ebfd0[0].x = D_0c0ebfd0[1].x = D_0c0ec040;
+    D_0c0ebfd0[2].x = D_0c0ebfd0[3].x = D_0c0ec040 + D_0c26bef0[c].width * D_0c26befc;
+    D_0c0ebfd0[0].y = D_0c0ebfd0[2].y = D_0c0ec044;
+    D_0c0ebfd0[1].y = D_0c0ebfd0[3].y = D_0c0ec044 + D_0c26bf0c;
+    D_0c0ebfd0[0].u = D_0c0ebfd0[1].u = D_0c26bef0[c].u * D_0c26bf14;
+    D_0c0ebfd0[2].u = D_0c0ebfd0[3].u = (D_0c26bef0[c].u + D_0c26bef0[c].width) * D_0c26bf14;
+    D_0c0ebfd0[0].v = D_0c0ebfd0[2].v = D_0c08cbec[D_0c26bef0[c].row];
+    D_0c0ebfd0[1].v = D_0c0ebfd0[3].v = D_0c08cc18[D_0c26bef0[c].row];
+    D_0c0ec040 += (D_0c26bef0[c].width - 1.0f) * D_0c26befc;
+
+    QACR1 = QACR0 = dst >> 24;
+    q = sq = (int *)((dst & 0x03FFFFFF) | 0xE0000000);
+    p = D_0c0ebfb0;
+    for (i = 8; i; i--)
+        *q++ = *p++;
+    _builtin_prefetch(sq);
+    sq += 8;
+    for (i = 4; i; i--) {
+        if (i == 1)
+            *sq++ = 0xF0000000;
+        else
+            *sq++ = 0xE0000000;
+        *sq++ = *vp++;
+        *sq++ = *vp++;
+        *sq++ = *vp++;
+        *sq++ = *vp++;
+        *sq++ = *vp++;
+        *sq++ = *col++;
+        *sq = *ofs++;
+        _builtin_prefetch(sq);
+        sq++;
+    }
+    *(D_0c2b615c + 2) = (*(D_0c2b615c + 2) & 0xFC000000) | ((int)sq & 0x03FFFFFF);
+}
+
+void pfPuts(char *s)
+{
+    while (*s)
+        pfPutc(*s++);
+}
+
+void pfSetFilterMode(int mode)
+{
+    if (mode)
+        D_0c0ebfb0[2] |= 0x2000;
+    else
+        D_0c0ebfb0[2] &= ~0x6000;
+}
+
+void pfPutSEGALogo(void)
+{
+    int font = D_0c26bef4;
+
+    pfSetFont(1);
+    D_0c26bf10 = 64.0f;
+    if (D_0c26bef8)
+        D_0c26bf0c = D_0c26bf00 * D_0c26bf10 * 0.5f;
+    else
+        D_0c26bf0c = D_0c26bf00 * D_0c26bf10;
+    pfPutc(127);
+    pfSetFont(font);
 }
