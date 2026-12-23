@@ -142,6 +142,10 @@ after a change of tool. **The count never restarts.**)
 - `nudge.py ... --register` offers only `register`; with up to nine locals `wordsearch.py -s 60` then tries every combination. Done on 2026-12-23 for the open
   near misses outside CT1 0C030CC4 and CT2 0C02BE74: none got better (10 of 16 functions had places to try), so do not repeat it on the same wording.
 - Read the winning wording before you believe it: `wordsearch.py` also accepts C that reads a variable before it is set, and that can score low.
+- **All at 0 but nothing links? Take the code in front or behind and join.** A `bsr`, a tail `bra` or a shared pool that leaves your file proves one source file. The fare display
+  (0C053F48) had eight finished functions and 0 linked bytes; with the functions in front written too, 0C05296C-0C054A18 matched on the first link (+5,740 bytes, about 70,000 tokens).
+- A codediff score in a draft depends on the length of the functions around it: a small score can come and go although that function did not change.
+- Wrong argument registers or load order at a call: put the float parameters first in the prototype (HomingPosX, fcvCalcPosition) before you tune registers.
 - `port.py <game folder> <file.c>` also reads a Partial file. Run it before you call a function done: ndPeriCheck2 had codediff 0 with wrong registers, and
   nd_Exec_Puru2 had 24 with equal code.
 
