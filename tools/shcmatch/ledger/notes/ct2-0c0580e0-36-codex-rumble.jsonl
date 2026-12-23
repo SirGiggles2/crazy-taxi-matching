@@ -1,0 +1,1 @@
+{"t": "2026-12-23T21:43:44+00:00", "game": "ct2", "unit": "ct2_0c0580e0", "fn": "ndPuru2Check", "agent": "codex-rumble", "idea": "Port CT1 0C05E0C0 with nested tests and PAD[0]. Use CT2 R03 -macsave=1 +res00 and CT2 pool 0C0581A4. Full build MATCH and cmp.", "result": "exact", "try": 1}
