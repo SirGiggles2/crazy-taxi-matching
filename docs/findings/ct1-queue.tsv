@@ -165,16 +165,12 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 285	game	180	0C0721B8	0C072B04	2380	10	1695	0	0	0.712	BigOneResetState BigOnePut BigOneFollowTaxi BigOneSwimMove BigOneKeyValue BigOneRotate BigOneHomeAngle LoadBigOne thunk_BigOneResetState BigOneSwims	-
 288	game	108	0C048984	0C048AA0	284	1	237	0	0	0.835	signalExec	-
 289	held	27	0C02A808	0C02A814	12	1	0	0	0	inf	thunk_MainLoop	-
-290	held	142	0C05EF3C	0C05EF68	44	1	0	0	0	inf	Start_CrazyBox_Voice	-
 291	held	167	0C06A394	0C06A3D4	64	2	0	0	0	inf	PatchMotion motionClearRootZ	-
 292	held	149	0C05FD58	0C05FDD8	128	1	0	0	0	inf	LoadGroupTexture	-
 293	held	18	0C0230BC	0C0231B0	244	1	0	0	0	inf	carBodyTilt	-
 294	held	89	0C03E6C8	0C03E7E0	280	1	0	0	0	inf	windowBoxAdvice	-
-295	held	75	0C038260	0C038388	296	7	111	2	74	inf	ResetPinFlag ReturnBreakPinNum ReturnBreakPin setObjHitPin ResetBreakBeachFlag ReturnBreakBeachFlag setObjHitBeach	FUN_0c060022 setObjHitBeach
 296	held	86	0C03E148	0C03E270	296	2	94	0	0	inf	windowNameDelete windowNameErase	-
 297	held	151	0C05FFD4	0C06010C	312	2	158	0	0	inf	Chat_Execute Chat_Geton	-
-300	held	150	0C05FDD8	0C05FFD0	504	4	18	0	0	inf	Act_Init Act_Execute RinAqua_Init RinAqua_Execute	-
-301	held	144	0C05F5E8	0C05F820	568	9	157	3	46	inf	Init_LCD Exec_LCD LCDAccessOK DO_NOT_LCDAccess Set_LCDLogoFlag EndVM_CTLogo Exec_LCDLogoDemo Start_LoadSave End_LoadSave	FUN_0c0584e2 FUN_0c0584ea FUN_0c058688
 302	held	153	0C060490	0C060704	628	1	0	0	0	inf	Chat_TellDestination	-
 303	held	29	0C02AF70	0C02B1EC	636	1	0	0	0	inf	navi_GetRouteTbl	-
 304	held	77	0C038610	0C038948	824	10	228	4	106	inf	InitRenderTexture1st InitRenderTexture2nd MotionBlurOn MotionBlurOff SetMotionBlurStrength SetMotionBlurColor PutRenderTexture ExecRenderTexture1st ExecRenderTexture2nd ShotLandmarkStub	FUN_0c030e54 FUN_0c030eb4 SetMotionBlurStrength ExecRenderTexture1st

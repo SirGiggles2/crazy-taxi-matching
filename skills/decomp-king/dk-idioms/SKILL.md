@@ -552,6 +552,19 @@ Each line was scored on the function named (instructions that differ, before and
 - Do not leave a search's temporary files in `ct1-us/src/`: ct2exact refuses the count. After merging a new functions.txt run
   `split_asm.py` again, or units.py reports a data range that is not on a file boundary.
 - Follow the solved functions next to yours in the same file: camGetOffShot4 matched on the first try.
+- **Give an extern array its real size: `extern BUFFER D[9];`, not `D[]`.** From the size SHC knows how large the index can get, and then it
+  multiplies with `muls.w`/`mulu.w` plus `exts.w`/`extu.b` or `exts.b`, and does not turn the loop into pointer steps. Those instructions in the
+  listing mean: a sized array. Read the size from the loop bound or from the distance to the next symbol (Act_Init 96 to 0 with nothing else changed).
+- Neighbour symbols whose distances equal count * size (`D+4`, `D+4+9*4`, ...) can be one struct, but separate sized arrays matched here: Sega
+  loads each address from the pool. One struct loads one address and adds.
+- `do { n--; *--p = 0; } while (n > 0);` or the `while` form, with `n` declared before `p`, gives the `cmp/pl` loop (ResetPinFlag 2 to 0). A pointer one past
+  the end has its own pool word, although a global has the same address.
+- `x == 3 ? 1 : 0` ends in `movt r0; rts; nop`, `return x == 3;` puts movt in the delay slot (IsSeaFog 3 to 0).
+- `if (m != 1 && m != 2) return 0;` with `m = port % 6` in a local, not a `switch` (Start_LoadSave 23 to 0).
+- A function that saves pr, calls one function, restores pr and then goes straight on with a new prologue is two functions: the last call of the
+  first one falls through into the second (Exec_Fog).
+- **A function in the listing's next file is called with `jsr`, one in the same file with `bsr`.** Take the unit's end from that (Chat_Init is not in the
+  Act_Init file).
 
 ### Longword pool in a separately compiled suffix
 
