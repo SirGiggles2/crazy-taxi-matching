@@ -456,6 +456,34 @@ Each line was scored on the function named; the number is instructions that diff
   around the body lets SHC drop it (ExecEndRoll 156 to pool words only, linked MATCH).
 - Down to register names or order? Stop hand-trying: put the choices in the file as `{{a|||b}}` and run `tools/shcmatch/alts.py`.
 
+## CT1 lessons, 2026-12-23 [ct1-night]
+Each line was scored on the function named (instructions that differ, before and after). The files link to `MATCH`.
+- **Only r1/r2/r3 rotated at the start of a function? Join it to the unit in front of it.** `init_Title2` sat at 8 as its own unit and
+  went to 0, unchanged, inside `ct1_0c02b48c.c`. The register pick carries over from the function before (see "position" above).
+- **Read the global again instead of keeping a local.** `if (D == 1 && n_frames > 51) ... else if (D == 3 && ...)` with the globals written
+  out each time: nd_StartWait_PutKyaku 105 to 0. With `step = D; n = frames;` SHC keeps different registers.
+- `case 0: x = 0; break; case 1: x = 1; break; case 2: x = 0; ...` with every case written out. SHC merges equal bodies and keeps the last
+  copy, so the body order in the listing looks odd, and the extra writes change which global gets which register
+  (nd_StartWait_PutCar 46 to 0).
+- `if (++D > 180)` and `D++; if (D > 180)` differ: the second has the extra `mov r3,r1` before the compare (hudDrawJudgement 7 to 0).
+- An `if`/`else` that stores to the same field beats `D.x = c ? a : b;` when a float constant stands in the branch slot
+  (nd_StartWait_PutMessage 14 to 0).
+- A value kept in r14 across a call with no later use: something reads it and throws the result away. A dead statement `p->kind;` gives it
+  (setObjPieceExec 15 to 0). `if (p) { }` leaves a `tst`.
+- Loop test through a reused pointer: `top = (MESH *)m->flag; } while (top != 0);` (FUN_0c0300e8 4 to 0). The unit is not matched yet.
+- Lookup `table[(who - 1) * 5 + n % 2 + 3]`: write the constant before the last term, `(who - 1) * 5 + 3 + n % 2`. With `+ 3` last SHC folds
+  it into the address (Chat_Getoff 60 to 0).
+- `a.x = 0; a.z = a.y = 0;` picks other registers than three statements. codediff does not show it here, the link does (Chat_Getoff).
+- A chain of `mov.l pool,r1; cmp/eq r1,r0; bt` is a `switch` on an int with address cases (Chat_Getoff).
+- `nlInitHeapMemory(p, ...)` with the pointer just stored, not the array name, moves the next call to r1 (Initialize_Replay).
+- `register int`, declaration order and a turned compare (`15 == no`) finished Initialize_Replay_Part.
+- Float argument first or int argument first changes only the order of two loads: swap them in the prototype (Init_nd_StartWait 4 to 0).
+- `volatile` on one field and `long` on another gave the exact load order in CalcHomingAngle (6 to 0). Sega's own types are not known.
+- **`-round=zero` cuts decimals off, it does not round.** `1.3333334f` is one bit high, `1.3333333f` is right. For a speed in km/h use a decimal
+  at or just above the float you want. codediff does not compare constants, only the link does.
+- Order of `extern` lines and prototypes has no effect on registers (tried on exec_loop_Replay).
+- wibo can hang for ever at start, about once in a few hundred runs. Run it with a 10 second limit and try again; kill the whole process group.
+
 ### Longword pool in a separately compiled suffix
 
 CT1 `SJUNI_IsGetChunk` starts at `0C1697BE`. SHC aligns the pool relative to the unit,
