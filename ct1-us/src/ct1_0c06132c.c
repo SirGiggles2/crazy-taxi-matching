@@ -1,4 +1,7 @@
-/* Partial, not a build unit yet: 0C06132C-0C0636A0, options -macsave=1 -extra=a=400 -round=zero +r01, data 0C0D3B54-0C0D40D8. */
+/* Partial, not a build unit yet: 0C06132C-0C0636A0, options -macsave=1 -extra=a=400 -round=zero +r01. */
+/* Constant data 0C0D3B54-0C0D40D8. The original is one source file with ct1_0c061088.c and ct1_0c0636a0.c: Drv_ExecHorn and
+ * Drv_ExecBikePedal are exact only when Drv_StartAction is defined in the same file (10 and 4 without). Join the three to link. Open:
+ * Drv_StartGetOff 11, drvJolt 32. */
 /* The driver: one entry (Drv_Start*) and one exec function (Drv_Exec*) for each action, then drawing, the jolt of the
  * upper body, and the path the car will take. Actions 0-9 are the car's, 10-18 the bike's. */
 
@@ -288,38 +291,38 @@ void nlRotateAY(int ang);
 void nlObjPutUseViewMatrix(int *obj);
 
 void Drv_StartAction(int no, int a, int b);
-static void Drv_StartReverse(int step);
-static void Drv_StartGetOn(int step);
-static void Drv_StartSeated(int step);
-static void Drv_StartGetOff(int step);
-static void Drv_StartPickUp(int step);
-static void Drv_StartReady(int step);
-static void Drv_StartPsgReact(int step);
-static void Drv_StartChoin(int step);
-static void Drv_StartHorn(int step);
-static void Drv_StartBikePedal(int step);
-static void Drv_StartBikeReverse(int step);
-static void Drv_StartBikeGuest(int step);
-static void Drv_StartBikeReady(int step);
+void Drv_StartReverse(int step);
+void Drv_StartGetOn(int step);
+void Drv_StartSeated(int step);
+void Drv_StartGetOff(int step);
+void Drv_StartPickUp(int step);
+void Drv_StartReady(int step);
+void Drv_StartPsgReact(int step);
+void Drv_StartChoin(int step);
+void Drv_StartHorn(int step);
+void Drv_StartBikePedal(int step);
+void Drv_StartBikeReverse(int step);
+void Drv_StartBikeGuest(int step);
+void Drv_StartBikeReady(int step);
 void Drv_SetMotion(int *motion, float frame);
-static void Drv_ExecDrive(void);
+void Drv_ExecDrive(void);
 float Drv_DriveFrame(void);
-static void Drv_ExecReverse(void);
+void Drv_ExecReverse(void);
 float Drv_ReverseFrame(void);
-static void Drv_ExecGetOn(void);
+void Drv_ExecGetOn(void);
 float Drv_FacePsgFrame(PASSENGER *psg);
-static void Drv_ExecSeated(void);
-static void Drv_ExecGetOff(void);
-static void Drv_ExecPickUp(void);
-static void Drv_ExecReady(void);
-static void Drv_ExecPsgReact(void);
-static void Drv_ExecChoin(void);
-static void Drv_ExecHorn(void);
-static void Drv_ExecBikePedal(void);
+void Drv_ExecSeated(void);
+void Drv_ExecGetOff(void);
+void Drv_ExecPickUp(void);
+void Drv_ExecReady(void);
+void Drv_ExecPsgReact(void);
+void Drv_ExecChoin(void);
+void Drv_ExecHorn(void);
+void Drv_ExecBikePedal(void);
 float Drv_BikePedalStep(void);
-static void Drv_ExecBikeReverse(void);
-static void Drv_ExecBikeGuest(void);
-static void Drv_ExecBikeReady(void);
+void Drv_ExecBikeReverse(void);
+void Drv_ExecBikeGuest(void);
+void Drv_ExecBikeReady(void);
 int Drv_CheckSideClear(PASSENGER *psg, VEC *dir);
 void Drv_ExecBlend(void);
 void Drv_Put(void);
@@ -327,7 +330,7 @@ void drvJolt(void);
 void drvUpdatePartTracks(void);
 void drvPredictPath(void);
 
-static void Drv_StartReverse(int step)
+void Drv_StartReverse(int step)
 {
     TaxiDriver.trackL = D_0c0d3348;
     TaxiDriver.trackR = D_0c0d3350;
@@ -335,7 +338,7 @@ static void Drv_StartReverse(int step)
     TaxiDriver.blendLen = 15.0f;
 }
 
-static void Drv_StartGetOn(int step)
+void Drv_StartGetOn(int step)
 {
     int *farMot[8] = { D_0c8b67bc, D_0c8b51d4, D_0c8b4650, D_0c8b5c78, D_0c8b72b0, D_0c8b3a4c, D_0c8b20e4, D_0c8b2eb8 };
     TRACK *farL[8] = { D_0c0d33a8, D_0c0d33e0, D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8, D_0c0d3410, D_0c0d3370, D_0c0d1ec8 };
@@ -530,7 +533,7 @@ static void Drv_StartGetOn(int step)
     }
 }
 
-static void Drv_StartSeated(int step)
+void Drv_StartSeated(int step)
 {
     PASSENGER *psg = TaxiDriver.psg;
     int *motion;
@@ -550,7 +553,7 @@ static void Drv_StartSeated(int step)
     TaxiDriver.blendLen = 20.0f;
 }
 
-static void Drv_StartGetOff(int step)
+void Drv_StartGetOff(int step)
 {
     int *payMotL[2] = { D_0c8d7120, D_0c8acda0 };
     TRACK *payL1[2] = { D_0c0d39d8, D_0c0d1ec8 };
@@ -760,7 +763,7 @@ static void Drv_StartGetOff(int step)
     }
 }
 
-static void Drv_StartPickUp(int step)
+void Drv_StartPickUp(int step)
 {
     switch ((int)TaxiDriver.psg) {
     case 0:
@@ -776,7 +779,7 @@ static void Drv_StartPickUp(int step)
     Chat_PickSomeoneUp(0);
 }
 
-static void Drv_StartReady(int step)
+void Drv_StartReady(int step)
 {
     int *mot[4] = { D_0c880000, D_0c881d84, D_0c8a3428, D_0c8a55ac };
     TRACK *trackL[4] = { D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8, D_0c0d1ec8 };
@@ -804,7 +807,7 @@ static void Drv_StartReady(int step)
     }
 }
 
-static void Drv_StartPsgReact(int step)
+void Drv_StartPsgReact(int step)
 {
     int *mot0[2] = { D_0c8d2eec, D_0c8eaf88 };
     TRACK *trackL0[2] = { D_0c0d1ec8, D_0c0d1ec8 };
@@ -833,7 +836,7 @@ static void Drv_StartPsgReact(int step)
     }
 }
 
-static void Drv_StartChoin(int step)
+void Drv_StartChoin(int step)
 {
     TaxiDriver.trackL = D_0c0d3338;
     TaxiDriver.trackR = D_0c0d3340;
@@ -841,7 +844,7 @@ static void Drv_StartChoin(int step)
     TaxiDriver.blendLen = 15.0f;
 }
 
-static void Drv_StartHorn(int step)
+void Drv_StartHorn(int step)
 {
     TaxiDriver.trackL = D_0c0d3338;
     TaxiDriver.trackR = D_0c0d3340;
@@ -849,7 +852,7 @@ static void Drv_StartHorn(int step)
     TaxiDriver.blendLen = 2.0f;
 }
 
-static void Drv_StartBikePedal(int step)
+void Drv_StartBikePedal(int step)
 {
     int *mot[3] = { D_0c1358ec, D_0c137900, D_0c1390c4 };
 
@@ -859,7 +862,7 @@ static void Drv_StartBikePedal(int step)
     TaxiDriver.blendLen = 15.0f;
 }
 
-static void Drv_StartBikeReverse(int step)
+void Drv_StartBikeReverse(int step)
 {
     TaxiDriver.trackL = D_0c0d1ee0;
     TaxiDriver.trackR = D_0c0d1ee0;
@@ -867,7 +870,7 @@ static void Drv_StartBikeReverse(int step)
     TaxiDriver.blendLen = 15.0f;
 }
 
-static void Drv_StartBikeGuest(int step)
+void Drv_StartBikeGuest(int step)
 {
     TaxiDriver.trackL = D_0c0d1ee0;
     TaxiDriver.trackR = D_0c0d1ee0;
@@ -875,7 +878,7 @@ static void Drv_StartBikeGuest(int step)
     TaxiDriver.blendLen = 15.0f;
 }
 
-static void Drv_StartBikeReady(int step)
+void Drv_StartBikeReady(int step)
 {
     TaxiDriver.trackL = D_0c0d3ab8;
     TaxiDriver.trackR = D_0c0d3ac8;
@@ -892,13 +895,29 @@ void Drv_SetMotion(int *motion, float frame)
     }
 }
 
+/* By address: with the full names the table is one line too long for the assembler. */
+void D_0c062324(void);        /* Drv_ExecDrive */
+void D_0c0623d2(void);        /* Drv_ExecReverse */
+void D_0c0624a2(void);        /* Drv_ExecGetOn */
+void D_0c0626e0(void);        /* Drv_ExecSeated */
+void D_0c062768(void);        /* Drv_ExecGetOff */
+void D_0c0628d0(void);        /* Drv_ExecPickUp */
+void D_0c062924(void);        /* Drv_ExecReady */
+void D_0c0629dc(void);        /* Drv_ExecPsgReact */
+void D_0c062a30(void);        /* Drv_ExecChoin */
+void D_0c062aa4(void);        /* Drv_ExecHorn */
+void D_0c062b54(void);        /* Drv_ExecBikePedal */
+void D_0c062ccc(void);        /* Drv_ExecBikeReverse */
+void D_0c062d82(void);        /* Drv_ExecBikeGuest */
+void D_0c062e00(void);        /* Drv_ExecBikeReady */
+
 void Drv_Execute(void)
 {
     void (*exec[19])(void) = {
-        Drv_ExecDrive, Drv_ExecReverse, Drv_ExecGetOn, Drv_ExecSeated, Drv_ExecGetOff,
-        Drv_ExecPickUp, Drv_ExecReady, Drv_ExecPsgReact, Drv_ExecChoin, Drv_ExecHorn,
-        Drv_ExecBikePedal, Drv_ExecBikeReverse, Drv_ExecBikeGuest, Drv_ExecBikePedal, Drv_ExecBikeGuest,
-        Drv_ExecBikePedal, Drv_ExecBikeReady, Drv_ExecBikePedal, Drv_ExecBikePedal
+        D_0c062324, D_0c0623d2, D_0c0624a2, D_0c0626e0, D_0c062768,
+        D_0c0628d0, D_0c062924, D_0c0629dc, D_0c062a30, D_0c062aa4,
+        D_0c062b54, D_0c062ccc, D_0c062d82, D_0c062b54, D_0c062d82,
+        D_0c062b54, D_0c062e00, D_0c062b54, D_0c062b54
     };
     void (*f)(void);
 
@@ -909,7 +928,7 @@ void Drv_Execute(void)
     drvPredictPath();
 }
 
-static void Drv_ExecDrive(void)
+void Drv_ExecDrive(void)
 {
     TaxiDriver.b1 = 1;
     if (TaxiDriver.blending) {
@@ -934,7 +953,7 @@ float Drv_DriveFrame(void)
     return f;
 }
 
-static void Drv_ExecReverse(void)
+void Drv_ExecReverse(void)
 {
     TaxiDriver.b1 = 1;
     if (TaxiDriver.blending) {
@@ -956,7 +975,7 @@ float Drv_ReverseFrame(void)
     return f;
 }
 
-static void Drv_ExecGetOn(void)
+void Drv_ExecGetOn(void)
 {
     VEC v;                      /* not used, but Sega's stack frame has room for it */
     PASSENGER *psg = TaxiDriver.psg;
@@ -1024,7 +1043,7 @@ float Drv_FacePsgFrame(PASSENGER *psg)
     return f;
 }
 
-static void Drv_ExecSeated(void)
+void Drv_ExecSeated(void)
 {
     if (TaxiDriver.blending) {
         Drv_ExecBlend();
@@ -1036,7 +1055,7 @@ static void Drv_ExecSeated(void)
     if (TaxiDriver.frame >= (float)(*TaxiDriver.motion - 1)) Drv_StartAction(0, 0, 0);
 }
 
-static void Drv_ExecGetOff(void)
+void Drv_ExecGetOff(void)
 {
     PASSENGER *psg = TaxiDriver.psg;
 
@@ -1075,7 +1094,7 @@ static void Drv_ExecGetOff(void)
     }
 }
 
-static void Drv_ExecPickUp(void)
+void Drv_ExecPickUp(void)
 {
     if (TaxiDriver.blending) {
         Drv_ExecBlend();
@@ -1087,7 +1106,7 @@ static void Drv_ExecPickUp(void)
     if (TaxiDriver.frame >= (float)(*TaxiDriver.motion - 1)) Drv_StartAction(0, 0, 0);
 }
 
-static void Drv_ExecReady(void)
+void Drv_ExecReady(void)
 {
     if (TaxiDriver.blending) {
         Drv_ExecBlend();
@@ -1114,7 +1133,7 @@ static void Drv_ExecReady(void)
     TaxiDriver.time--;
 }
 
-static void Drv_ExecPsgReact(void)
+void Drv_ExecPsgReact(void)
 {
     if (TaxiDriver.blending) {
         Drv_ExecBlend();
@@ -1126,7 +1145,7 @@ static void Drv_ExecPsgReact(void)
     if (TaxiDriver.frame >= (float)(*TaxiDriver.motion - 1)) Drv_StartAction(0, 0, 0);
 }
 
-static void Drv_ExecChoin(void)
+void Drv_ExecChoin(void)
 {
     if (TaxiDriver.blending) {
         Drv_ExecBlend();
@@ -1138,7 +1157,7 @@ static void Drv_ExecChoin(void)
     if (TaxiDriver.frame >= (float)(*TaxiDriver.motion - 1)) Drv_StartAction(0, 0, 0);
 }
 
-static void Drv_ExecHorn(void)
+void Drv_ExecHorn(void)
 {
     if (TaxiDriver.blending) {
         Drv_ExecBlend();
@@ -1161,7 +1180,7 @@ static void Drv_ExecHorn(void)
     }
 }
 
-static void Drv_ExecBikePedal(void)
+void Drv_ExecBikePedal(void)
 {
     float f, speed;
 
@@ -1218,7 +1237,7 @@ float Drv_BikePedalStep(void)
     return f * 2.5f / 10.0f;
 }
 
-static void Drv_ExecBikeReverse(void)
+void Drv_ExecBikeReverse(void)
 {
     TaxiDriver.b1 = 1;
     if (TaxiDriver.blending) {
@@ -1231,7 +1250,7 @@ static void Drv_ExecBikeReverse(void)
     if (D_0c176e4c[0].gear != 0 && D_0c176e4c[0].accel > -0.1f) Drv_StartAction(0, 0, 0);
 }
 
-static void Drv_ExecBikeGuest(void)
+void Drv_ExecBikeGuest(void)
 {
     TaxiDriver.b1 = 1;
     if (TaxiDriver.blending) {
@@ -1245,7 +1264,7 @@ static void Drv_ExecBikeGuest(void)
         Drv_StartAction(0, 0, 0);
 }
 
-static void Drv_ExecBikeReady(void)
+void Drv_ExecBikeReady(void)
 {
     if (TaxiDriver.blending) {
         Drv_ExecBlend();
