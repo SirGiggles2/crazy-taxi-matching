@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One claim board for people and agents. Only the claim command writes to GitHub."""
+"""One claim board for people and agents. claim, next, renew, submit and release post publicly."""
 import argparse
 import base64
 import csv
@@ -9,11 +9,16 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from urllib.parse import quote
+import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/shcmatch"))
 import team_ranges
+from team_client import Client
+from team_github import GitHub, INBOX
+from team_state import scope as area_of
 
 REPO = "SirGiggles2/crazy-taxi-matching"
 CLAIM = re.compile(r"claim\s+(CT[12])\s+(0C[0-9A-F]{6})(?:-(0C[0-9A-F]{6}))?", re.I)
@@ -70,10 +75,10 @@ def check(scope, board, number=None):
             raise ValueError(f"Overlap with #{n}. Do not start. Close your duplicate if any.")
 
 
-def fetcher(head):
+def fetcher(head, read):
     """Read a file as text at one exact commit. Nothing from a PR is ever run."""
     def fetch(path):
-        blob = api(f"contents/{quote(path)}?ref={head}")
+        blob = read(f"contents/{quote(path)}?ref={head}")
         if blob.get("encoding") != "base64":
             raise ValueError(f"Cannot read {path} at {head}.")
         return base64.b64decode(blob["content"]).decode("utf8", errors="replace")
@@ -108,14 +113,15 @@ def pending_ranges(files, fetch):
             yield guess(path if re.match(r"ct[12]-us/", path, re.I) else old), str(e)
 
 
-def pull_holds(n):
+def pull_holds(n, read=None):
     """Every range an open PR touches, read at one fixed revision."""
-    pr = api(f"pulls/{n}")
+    read = read or api
+    pr = read(f"pulls/{n}")
     head = pr["head"]["sha"]
-    pages = api(f"pulls/{n}/files?per_page=100", "--paginate", "--slurp")
+    pages = read(f"pulls/{n}/files?per_page=100", "--paginate", "--slurp")
     files = [f for page in pages for f in page]
-    holds = list(pending_ranges(files, fetcher(head)))
-    if len(files) != pr["changed_files"] or api(f"pulls/{n}")["head"]["sha"] != head:
+    holds = list(pending_ranges(files, fetcher(head, read)))
+    if len(files) != pr["changed_files"] or read(f"pulls/{n}")["head"]["sha"] != head:
         # Keep the ranges we did read. A review may only waive the unknown part.
         why = "GitHub did not list every file, or the PR changed. Try again."
         holds.extend((whole(game), why) for game in team_ranges.SIZES)
@@ -159,8 +165,29 @@ def hexes(scope):
     return f"{scope[0].upper()} {scope[1]:08X}-{scope[2]:08X}"
 
 
+def queue():
+    """The coordinator's saved board, or None while the queue is switched off."""
+    api_client = GitHub(limit=5)
+    tip = api_client.tip()
+    return api_client.snapshot(tip) if tip else None
+
+
+def lease_line(item, now):
+    left = int(item["expires"] - now) // 60
+    state = f"left {left} min"
+    if "pr" in item:
+        days = int(now - item["submitted"]) // 86400
+        state = f"PR #{item['pr']} in review {days} days" + (" STALLED" if days >= 7 else "")
+    return " ".join((hexes(area_of(item)), item["worker"], state, item["version"]))
+
+
 def show_board():
-    rows = live()
+    data = queue()
+    if data:
+        print("Queue paused" if data["paused"] else "Queue on")
+        for item in data["leases"].values():
+            print("  assigned", lease_line(item, time.time()))
+    rows = [r for r in live() if not r["title"].startswith(INBOX)]
     for r in rows:
         pull = "pull_request" in r
         print(f"#{r['number']}", "PR" if pull else "issue",
@@ -190,6 +217,7 @@ def show_free(game, limit, reviewed=()):
     """Queue rows nobody holds right now. Still claim one before editing."""
     items = live()
     held = [scope for _, scope in claims(items, game)]
+    held.extend(area_of(x) for x in ((queue() or {}).get("leases") or {}).values())
     for row in items:
         if "pull_request" in row:
             n = row["number"]
@@ -243,8 +271,46 @@ def still_current(sha):
 
 def verify_worker(items, number, worker):
     row = next((r for r in items if r["number"] == number), None)
-    if not row or (row.get("body") or "").splitlines()[:1] != [f"Worker `{worker}`"]:
+    body = (row or {}).get("body") or ""
+    form = re.match(r"### Worker name\s+(\S+)", body)   # written by the issue form
+    if body.splitlines()[:1] != [f"Worker `{worker}`"] and not (form and form[1] == worker):
         raise ValueError(f"Worker mismatch on #{number}. Check the claim before editing.")
+
+
+def reply(result):
+    print(json.dumps(result, sort_keys=True))
+    return 0 if result["status"] != "wait" else 3
+
+
+def ask(a, scope=None):
+    """Commands answered by the coordinator. Exit 0 is confirmed, 3 means wait, 1 means stop."""
+    client = Client()
+    if a.cmd in ("next", "claim"):
+        req = dict(op=a.cmd, worker=a.worker, run=uuid.uuid4().hex, game=a.game)
+        if scope:
+            req.update(start=scope[1], end=scope[2], human=a.human)
+            if a.pr:
+                req["pr"] = a.pr
+        return reply(client.send(req))
+    leases = client.board(0)["leases"]
+    if a.cmd == "status":
+        mine = [x for x in leases.values() if x["actor"] == client.actor and x["worker"] == a.worker]
+        print(json.dumps(mine, sort_keys=True))
+        return 0
+    item = leases.get(a.version)
+    if (not item or item["actor"] != client.actor or item["worker"] != a.worker
+            or ("pr" not in item and item["expires"] <= time.time())):
+        raise ValueError("You do not own that assignment any more. Stop and ask for a new one.")
+    if a.cmd == "verify":
+        if scope != area_of(item):
+            raise ValueError("That assignment covers a different range. Stop.")
+        return reply(dict(status="granted", lease=item))
+    req = dict(op=a.cmd, worker=a.worker, run=item["run"], version=a.version)
+    if a.cmd == "submit":
+        req["pr"] = a.pr
+    if a.cmd == "release":
+        req["summary"] = a.summary
+    return reply(client.send(req))
 
 
 def main():
@@ -264,7 +330,24 @@ def main():
         if name in ("claim", "verify"):
             p.add_argument("worker", help="unique public worker or branch name")
         if name == "verify":
-            p.add_argument("issue", type=int)
+            p.add_argument("version", help="assignment version, or issue number while the queue is off")
+        if name == "claim":
+            p.add_argument("--human", action="store_true", help="a person, not an AI: 48 hours, not one")
+            p.add_argument("--pr", type=int, help="adopt your own open PR")
+    for name, text in (("next", "ask for the best free range"), ("status", "list your assignments"),
+                       ("renew", "keep an assignment for another hour"),
+                       ("submit", "hold an assignment while its PR is open"),
+                       ("release", "give an assignment back")):
+        p = commands.add_parser(name, help=text)
+        p.add_argument("worker")
+        if name == "next":
+            p.add_argument("--game", choices=["both", "ct1", "ct2"], default="both")
+        elif name != "status":
+            p.add_argument("version")
+        if name == "submit":
+            p.add_argument("pr", type=int)
+        if name == "release":
+            p.add_argument("--summary", default="", help="what you tried and the next idea")
     for name in ("free", "check", "claim", "verify"):
         commands.choices[name].add_argument(
             "--reviewed", type=int, action="append", default=[], metavar="PR",
@@ -277,6 +360,17 @@ def main():
         return
     if a.cmd == "board":
         return show_board()
+    on = a.cmd != "free" and queue()
+    if a.cmd in ("next", "status", "renew", "submit", "release"):
+        if not on:
+            raise ValueError("The queue is off. Use claim and verify instead.")
+        return ask(a)
+    if on and a.cmd in ("claim", "verify"):
+        return ask(a, parse(f"claim {a.game} {a.scope}"))
+    if a.cmd == "verify":
+        if not a.version.isdecimal():
+            raise ValueError("The queue is off. Give the claim's issue number.")
+        a.issue = int(a.version)
     sha = api("commits/main")["sha"]
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if sha != head:
@@ -290,6 +384,9 @@ def main():
     scope = parse(f"claim {a.game} {a.scope}")
     title = "claim " + hexes(scope)
     local_check(scope)
+    for item in (on or {"leases": {}})["leases"].values():
+        if overlaps(scope, area_of(item)):
+            raise ValueError(f"Assigned to worker {item['worker']}.")
     items = live()
     number = getattr(a, "issue", None)
     check(scope, list(claims(items, a.game)), number)
@@ -317,6 +414,6 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
-    except (ValueError, subprocess.CalledProcessError, OSError) as e:
+        sys.exit(main())
+    except (ValueError, subprocess.SubprocessError, OSError) as e:
         sys.exit(f"Stopped. {e}")

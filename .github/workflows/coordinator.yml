@@ -1,0 +1,47 @@
+# Hands out US ranges. Off until a maintainer sets the TAXI_QUEUE variable. See docs/coordinator.md.
+name: Coordinator
+on:
+  issues:
+    types: [opened, edited, reopened, closed]
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Assignment version to release (optional)
+        required: false
+      reason:
+        description: Public reason for the release
+        required: false
+permissions: {}
+concurrency:
+  group: coordinator
+  cancel-in-progress: false
+jobs:
+  queue:
+    if: >-
+      github.repository == 'SirGiggles2/crazy-taxi-matching' && github.ref == 'refs/heads/main' &&
+      !github.event.repository.private && (vars.TAXI_QUEUE == 'on' || vars.TAXI_QUEUE == 'paused') &&
+      (github.event_name != 'issues' || startsWith(github.event.issue.title, 'Taxi requests ') ||
+      startsWith(github.event.issue.title, 'claim '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write       # the coordination branch only
+      issues: write         # answer and close claim issues
+      pull-requests: read
+    steps:
+      - name: Let a burst of requests arrive together
+        if: github.event_name == 'issues'
+        run: sleep 15
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: python3 -I tools/shcmatch/team_dispatch.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAXI_QUEUE: ${{ vars.TAXI_QUEUE }}
+          TAXI_REVIEWED: ${{ vars.TAXI_REVIEWED }}
+          TAXI_RELEASE: ${{ inputs.release }}
+          TAXI_REASON: ${{ inputs.reason }}
