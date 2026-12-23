@@ -63,6 +63,17 @@ class Checkout(unittest.TestCase):
         ranges.clear_cache()
         self.assertEqual("", ranges.blocked(self.root, "ct1", 0x0C010090, 0x0C010092))
 
+    def test_reference_and_lost_locks(self):
+        self.write("ct1-us/src/camera.c", "/* Reference C, not built */")
+        self.assertTrue(ranges.reference(self.root, "ct1-us/src/camera.c"))
+        self.assertFalse(ranges.reference(self.root, "ct1-us/src/partial.c"))
+        self.assertFalse(ranges.reference(self.root, "ct1-us/src/absent.c"))
+        # "missing" is a queue name, so only a name found nowhere is lost.
+        self.assertEqual(ranges.lost_locks(self.root, "ct1"), [])
+        self.write("tools/shcmatch/learn/benchmark.json",
+                   json.dumps({"functions": {"ct1": {"held": {}, "ghost": {}}, "ct2": {}}}))
+        self.assertEqual(ranges.lost_locks(self.root, "ct1"), ["ghost"])
+
     def test_invalid(self):
         for lo, hi in [(0, 4), (3, 4), (4, 4), (10, 8), (0x0c010001, 0x0c010002), (0x0c010002, 0xffffffff)]:
             self.assertTrue(ranges.blocked(self.root, "ct1", lo, hi))

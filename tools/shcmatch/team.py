@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """One claim board for people and agents. Only the claim command writes to GitHub."""
 import argparse
+import base64
 import csv
 import json
 from pathlib import Path
@@ -8,10 +9,11 @@ import re
 import shutil
 import subprocess
 import sys
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/shcmatch"))
-from ct2exact import units
+import team_ranges
 
 REPO = "SirGiggles2/crazy-taxi-matching"
 CLAIM = re.compile(r"claim\s+(CT[12])\s+(0C[0-9A-F]{6})(?:-(0C[0-9A-F]{6}))?", re.I)
@@ -68,60 +70,128 @@ def check(scope, board, number=None):
             raise ValueError(f"Overlap with #{n}. Do not start. Close your duplicate if any.")
 
 
-def pending_ranges(files):
-    """Read added unit headers as text. Never execute a contributor's branch."""
+def fetcher(head):
+    """Read a file as text at one exact commit. Nothing from a PR is ever run."""
+    def fetch(path):
+        blob = api(f"contents/{quote(path)}?ref={head}")
+        if blob.get("encoding") != "base64":
+            raise ValueError(f"Cannot read {path} at {head}.")
+        return base64.b64decode(blob["content"]).decode("utf8", errors="replace")
+    return fetch
+
+
+def whole(game):
+    return game, team_ranges.BASE, team_ranges.BASE + team_ranges.SIZES[game]
+
+
+def guess(path):
+    """Hold the queue row an address-named file sits in, or the whole game if unknown."""
+    game = path[:3].lower()
+    m = re.search(r"/ct[12]_(0c[0-9a-f]{6})[.]c$", path, re.I)
+    for lo, hi in spans(game).items() if m else ():
+        if lo <= int(m[1], 16) < hi:
+            return game, lo, hi
+    return whole(game)
+
+
+def pending_ranges(files, fetch):
+    """Yield (range, problem) for a PR. An unclear file holds a range instead of hiding."""
     for f in files:
         path = f["filename"]
-        if f["status"] == "removed" or not re.match(r"^ct[12]-us/src/.*[.]c$", path):
-            continue
-        game = path[:3]
-        seen = False
-        for line in f.get("patch", "").splitlines():
-            header = re.match(r"^\+\s*/\*\s*(?:@unit |Partial, not a build unit yet: )"
-                              r"(0C[0-9A-F]{6}-0C[0-9A-F]{6})", line, re.I)
-            if header:
-                seen = True
-                yield parse(f"claim {game} {header[1]}")
-        if not seen:
-            m = re.fullmatch(r"ct[12]-us/src/ct[12]_(0c[0-9a-f]{6})[.]c", path, re.I)
-            if m:
-                start = int(m[1], 16)
-                yield game, start, spans(game).get(start, start + 2)
+        try:
+            for scope in team_ranges.pull_ranges([f], fetch):
+                yield scope, ""
+        except (ValueError, subprocess.CalledProcessError) as e:
+            old = f.get("previous_filename") or path
+            if isinstance(e, team_ranges.NoHeader) and team_ranges.reference(ROOT, old):
+                continue
+            yield guess(path if re.match(r"ct[12]-us/", path, re.I) else old), str(e)
 
 
-def check_pulls(scope, items):
+def pull_holds(n):
+    """Every range an open PR touches, read at one fixed revision."""
+    pr = api(f"pulls/{n}")
+    head = pr["head"]["sha"]
+    pages = api(f"pulls/{n}/files?per_page=100", "--paginate", "--slurp")
+    files = [f for page in pages for f in page]
+    if len(files) != pr["changed_files"] or api(f"pulls/{n}")["head"]["sha"] != head:
+        why = "GitHub did not list every file, or the PR changed. Try again."
+        return [(whole(game), why) for game in team_ranges.SIZES]
+    return list(pending_ranges(files, fetcher(head)))
+
+
+def linked(pull, issue):
+    """A worker's own draft closes their claim. It must not block them."""
+    return bool(issue) and pull["user"]["id"] == issue["user"]["id"] and bool(re.search(
+        rf"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#{issue['number']}\b",
+        pull.get("body") or "", re.I))
+
+
+def check_pulls(scope, items, number=None, reviewed=()):
+    issue = next((r for r in items if r["number"] == number and "pull_request" not in r), None)
     for row in items:
-        if "pull_request" not in row:
-            continue
         n = row["number"]
-        pages = api(f"pulls/{n}/files?per_page=100", "--paginate", "--slurp")
-        files = [f for page in pages for f in page]
-        if any(overlaps(scope, other) for other in pending_ranges(files)):
-            raise ValueError(f"Overlaps pending PR #{n}. Coordinate with its author first.")
+        if "pull_request" not in row or linked(row, issue):
+            continue
+        for other, problem in pull_holds(n):
+            if not overlaps(scope, other):
+                continue
+            if not problem:
+                raise ValueError(f"Overlaps pending PR #{n}. Coordinate with its author first.")
+            if n not in reviewed:
+                raise ValueError(f"PR #{n} may overlap. {problem} Read that PR yourself, then "
+                                 f"add --reviewed {n} if it is clear.")
 
 
 def local_check(scope):
-    game, start, end = scope
-    root = ROOT / (game + "-us")
-    if end > 0x0c010000 + (1468208 if game == "ct1" else 1452148):
-        raise ValueError("Outside the US executable.")
-    for path, lo, hi, data in units(root):
-        if overlaps(scope, (game, lo, hi)) or (data and overlaps(scope, (game, *data))):
-            raise ValueError(f"Already covered by {path}.")
-    locked = json.loads((ROOT / "tools/shcmatch/learn/benchmark.json").read_text())["functions"][game]
-    for line in (root / "functions.txt").read_text().splitlines():
-        kind, addr, size, name = line.split()[:4]
-        lo = int(addr, 16)
-        if kind == "F" and name in locked and overlaps(scope, (game, lo, lo + max(2, int(size)))):
-            raise ValueError(f"Locked benchmark {name}.")
-    # Preserve older claims while the project moves from README to issues.
-    for line in (ROOT / "README.md").read_text(encoding="utf8").splitlines():
-        if line.startswith("Already taken"):
-            for part in line.split(";"):
-                if f"Crazy Taxi {game[-1]}" in part:
-                    for addr in re.findall(r"0C[0-9a-f]{6}(?:-0C[0-9a-f]{6})?", part, re.I):
-                        if overlaps(scope, parse(f"claim {game} {addr}")):
-                            raise ValueError(f"Reserved in README at {addr}.")
+    why = team_ranges.blocked(ROOT, *scope)
+    if why:
+        raise ValueError(why)
+
+
+def hexes(scope):
+    return f"{scope[0].upper()} {scope[1]:08X}-{scope[2]:08X}"
+
+
+def show_board():
+    rows = live()
+    for r in rows:
+        pull = "pull_request" in r
+        print(f"#{r['number']}", "PR" if pull else "issue",
+              r["updated_at"], r["user"]["login"], r["title"])
+        worker = re.match(r"Worker `([A-Za-z0-9._/-]+)`", r.get("body") or "")
+        if worker:
+            print("  worker", worker[1])
+        if pull:
+            for scope, problem in pull_holds(r["number"]):
+                print("  UNRESOLVED" if problem else "  holds", hexes(scope), problem)
+        else:
+            try:
+                list(claims([r]))
+            except ValueError as e:
+                print("  UNRESOLVED", e)
+    if not rows:
+        print("No open issues or PRs.")
+    for game in team_ranges.SIZES:
+        for lo, hi, _ in team_ranges.reservations(ROOT, game):
+            print("README holds", hexes((game, lo, hi)))
+        lost = team_ranges.lost_locks(ROOT, game)
+        if lost:
+            print(f"UNRESOLVED {game.upper()} locked names without an address:", " ".join(lost))
+
+
+def show_free(game, limit):
+    """Queue rows nobody holds right now. Still claim one before editing."""
+    items = live()
+    held = [scope for _, scope in claims(items, game)]
+    for row in items:
+        if "pull_request" in row:
+            held.extend(scope for scope, _ in pull_holds(row["number"]))
+    rows = [r for r in team_ranges.candidates(ROOT) if r["game"] == game
+            and not any(overlaps((game, r["start"], r["end"]), h) for h in held)]
+    print(f"{len(rows)} free in {game.upper()}")
+    for r in rows[:limit]:
+        print(hexes((game, r["start"], r["end"])), r["priority"], " ".join(r["names"].split()[:5]))
 
 
 def learn(term):
@@ -168,7 +238,10 @@ def verify_worker(items, number, worker):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="cmd", required=True)
-    commands.add_parser("board")
+    commands.add_parser("board", help="open claims, PR ranges and anything unresolved")
+    free = commands.add_parser("free", help="list queue ranges nobody holds")
+    free.add_argument("game", choices=["ct1", "ct2"])
+    free.add_argument("--limit", type=int, default=15)
     search = commands.add_parser("learn")
     search.add_argument("term")
     search.add_argument("--live", action="store_true", help="also search GitHub issues and PRs")
@@ -176,6 +249,8 @@ def main():
         p = commands.add_parser(name)
         p.add_argument("game", choices=["ct1", "ct2"])
         p.add_argument("scope", help="US START-END or queue START")
+        p.add_argument("--reviewed", type=int, action="append", default=[], metavar="PR",
+                       help="you read this unclear PR yourself and it does not overlap")
         if name in ("claim", "verify"):
             p.add_argument("worker", help="unique public worker or branch name")
         if name == "verify":
@@ -187,19 +262,7 @@ def main():
             search_live(a.term)
         return
     if a.cmd == "board":
-        rows = live()
-        if not rows:
-            print("No open issues or PRs. Also check legacy reservations in README.md.")
-        for r in rows:
-            print(f"#{r['number']}", "PR" if "pull_request" in r else "issue",
-                  r["updated_at"], r["user"]["login"], r["title"])
-            worker = re.match(r"Worker `([A-Za-z0-9._/-]+)`", r.get("body") or "")
-            if worker:
-                print("  worker", worker[1])
-        return
-    scope = parse(f"claim {a.game} {a.scope}")
-    _, start, end = scope
-    title = f"claim {a.game.upper()} {start:08X}-{end:08X}"
+        return show_board()
     sha = api("commits/main")["sha"]
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if sha != head:
@@ -208,27 +271,31 @@ def main():
                                 "ct1-us/functions.txt", "ct2-us/functions.txt",
                                 "tools/shcmatch/learn/benchmark.json", "README.md", "docs/findings"], cwd=ROOT):
         raise ValueError("Use a clean main checkout for claims.")
+    if a.cmd == "free":
+        return show_free(a.game, a.limit)
+    scope = parse(f"claim {a.game} {a.scope}")
+    title = "claim " + hexes(scope)
     local_check(scope)
     items = live()
-    for row in items:
-        if "pull_request" in row:
-            print("Review open PR", row["number"], row["title"])
-    check(scope, list(claims(items, a.game)), getattr(a, "issue", None))
-    check_pulls(scope, items)
+    number = getattr(a, "issue", None)
+    check(scope, list(claims(items, a.game)), number)
+    check_pulls(scope, items, number, a.reviewed)
     still_current(sha)
     if a.cmd == "check":
-        print(title, "available at this check only. Check open PRs too.")
+        print(title, "available at this check only. Claim it before editing.")
         return
     if a.cmd == "claim":
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,79}", a.worker):
             raise ValueError("Use a short public worker or branch name.")
         body = f"Worker `{a.worker}`\n\nBase {sha}\n\nEnd excluded. Progress and lessons go below."
+        if a.reviewed:
+            body += "\n\nRead by hand: " + ", ".join(f"#{n}" for n in sorted(set(a.reviewed)))
         issue = api("issues", "-f", "title=" + title, "-f", "body=" + body)
         print(issue["html_url"], flush=True)
         a.issue = issue["number"]
         items = live()
         check(scope, list(claims(items, a.game)), a.issue)
-        check_pulls(scope, items)
+        check_pulls(scope, items, a.issue, a.reviewed)
         still_current(sha)
     verify_worker(items, a.issue, a.worker)
     print(f"#{a.issue} has priority for {title}. Worker {a.worker}.")

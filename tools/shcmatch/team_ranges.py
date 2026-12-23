@@ -13,12 +13,16 @@ TAG = re.compile(r"@(unit|data|ddata|bdata)\b\s*=?", re.I)
 HEADER = re.compile(r"^\s*/\*\s*(@unit|partial)\b", re.I)
 
 
+class NoHeader(ValueError):
+    """The file never says which US range it covers."""
+
+
 def _ranges(game, path, text):
     """Read a unit or a partial's leading comment. Never guess from a filename."""
     head = text.lstrip("\ufeff \r\n\t")
     marker = HEADER.match(head)
     if not marker:
-        raise ValueError(f"Unknown source range in {path}.")
+        raise NoHeader(f"Unknown source range in {path}.")
     comment, end, _ = head.partition("*/")
     tags = list(TAG.finditer(comment))
     if (not end or any(not SPAN.match(comment, tag.end()) for tag in tags)
@@ -93,6 +97,12 @@ def _index(root, game):
     return rows, built, taken
 
 
+def reservations(root: Path, game):
+    """Older README claims, for display."""
+    queue = {row["start"]: row["end"] for row in _index(root, game)[0]}
+    return list(_reserved((root / "README.md").read_text(encoding="utf8"), game, queue))
+
+
 def clear_cache():
     """Call after changing checkouts in a long-running process."""
     _index.cache_clear()
@@ -108,6 +118,23 @@ def blocked(root: Path, game, start, end):
         if lo < end and start < hi:
             return why
     return ""
+
+
+def reference(root: Path, path):
+    """True for C already on main without a header. It is reading material, not a claim."""
+    file = root / path
+    return file.is_file() and not HEADER.match(
+        file.read_text(encoding="utf-8-sig", errors="replace").lstrip())
+
+
+def lost_locks(root: Path, game):
+    """Locked benchmark names with no address here. A person has to check these."""
+    locks = json.loads((root / "tools/shcmatch/learn/benchmark.json").read_text(encoding="utf8"))
+    known = {name for row in _index(root, game)[0] for name in row["names"].split()}
+    for line in (root / f"{game}-us/functions.txt").read_text(encoding="utf8").splitlines():
+        if line.startswith("F "):
+            known.add(line.split()[3])
+    return sorted(set(locks["functions"][game]) - known)
 
 
 def candidates(root: Path):
