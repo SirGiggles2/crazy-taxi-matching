@@ -32,13 +32,15 @@ Lpool:
 
 
 class ComparisonTests(unittest.TestCase):
-    def score(self, last_instruction=0x0009, shared_pool=False):
+    def score(self, last_instruction=0x0009, shared_pool=False, wrapped_label=False):
         load = 0xD102 if shared_pool else 0xD101
         retail = struct.pack("<9H", 0xE001, *([0x0009] * 5), load, 0x000B, 0x0009)
         assembled = retail[:-2] + struct.pack("<H", last_instruction)
         # The probe starts at +4. Its pool is at +24, or +28 after the other function.
         pool = struct.pack("<I", 0x12345678)
         assembly = ASSEMBLY
+        if wrapped_label:
+            assembly = assembly.replace("_probe: ; function: probe", "_probe:\n          ; function: probe")
         link_map = "_probe H'0E100004\n"
         if shared_pool:
             assembly = assembly.replace("Lpool:", "_owner: ; function: owner\n          RTS\n          NOP\nLpool:")
@@ -103,6 +105,10 @@ class ComparisonTests(unittest.TestCase):
         self.assertIn("SCORE probe 0", output.splitlines())
         self.assertIn("LOADS probe C value", output.splitlines())
         self.assertIn("PAIR probe value 12345678", output.splitlines())
+
+    def test_scores_a_function_whose_label_has_its_own_line(self):
+        output = self.score(wrapped_label=True)
+        self.assertIn("SCORE probe 0", output.splitlines())
 
 
 if __name__ == "__main__":
