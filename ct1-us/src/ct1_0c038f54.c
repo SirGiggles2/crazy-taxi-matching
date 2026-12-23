@@ -1,4 +1,4 @@
-/* Partial, not a build unit yet: 0C038F54-0C039718, options +r01 -round=zero -extra=a=400 -macsave=1. Split from ct1_0c0389b8.c, whose half is linked. codediff here: ExecNameEntrySelect 91 (letter number kept in r5), gameState15 9, CheckNameEntryPad 8, PutNameEntryName 3; those last three were 0 while both halves were one file. */
+/* Partial, not a build unit yet: 0C038F54-0C039718, options +r01 -round=zero -extra=a=400 -macsave=1. Split from ct1_0c0389b8.c, whose half is linked. codediff with both halves in one file: ExecNameEntrySelect 7 (a test of 0 where Sega has bra), the rest 0. In this file alone gameState15, CheckNameEntryPad and PutNameEntryName are not 0. */
 /* Crazy Taxi 1 US 0C038F54-0C039718: name entry for the high score table, input half */
 
 typedef struct {
@@ -183,34 +183,50 @@ void ExecNameEntrySelect(void)
     pfAddNumber(D_0c2841cc / 60, 0);
     pfPuts(D_0c08cbe8);
     if (D_0c2841b0 == 0) {
-        if (D_0c2841b8 != 0) {
-            if (D_0c2841a8 == 44) {
-                D_0c2841cc = 0;
-            } else if (D_0c2841a8 == 43) {
+        if (D_0c2841b8 == 0) {
+            goto stick;
+        }
+        /* The two if (0) gotos are never taken: they stop SHC keeping the letter number in a register. */
+        switch (D_0c2841a8) {
+        case 44:
+            D_0c2841cc = 0;
+            if (0) goto letter;
+            if (0) goto stick2;
+            Sound_Request(0x405a9, 0);
+            D_0c2841d4 = ExecNameEntryScroll;
+            break;
+        default:
+        letter:
+            if (D_0c2841a8 == 43) {
                 if (--D_0c2841d0 < 0) {
                     D_0c2841d0 = 0;
                 }
                 D_0c2841d8[D_0c2841d0] = 0;
+                Sound_Request(0x405a9, 0);
+                D_0c2841d4 = ExecNameEntryScroll;
             } else {
                 D_0c2841d8[D_0c2841d0++] = num2char(D_0c2841a8);
                 if (D_0c2841d0 >= 3) {
                     D_0c2841b4 = 1;
                     D_0c2841b0 = 1;
                 }
+                Sound_Request(0x405a9, 0);
+                D_0c2841d4 = ExecNameEntryScroll;
             }
-            Sound_Request(0x405a9, 0);
-            D_0c2841d4 = ExecNameEntryScroll;
-        } else {
-            if (D_0c2841bc > 0 && (D_0c2841d0 < 3 || D_0c2841a8 != 44)) {
-                D_0c2841b0 = -D_0c2841bc;
-                D_0c2841ac = 16;
-                D_0c2841a8++;
-                Sound_Request(0x304a9, 0);
-            }
-            if (D_0c2841bc < 0 && (D_0c2841d0 < 3 || D_0c2841a8 != 43)) {
-                D_0c2841b0 = -D_0c2841bc;
-                Sound_Request(0x304a9, 0);
-            }
+            break;
+        }
+        goto check;
+    stick:
+    stick2:
+        if (D_0c2841bc > 0 && (D_0c2841d0 < 3 || D_0c2841a8 != 44)) {
+            D_0c2841b0 = -D_0c2841bc;
+            D_0c2841ac = 16;
+            D_0c2841a8++;
+            Sound_Request(0x304a9, 0);
+        }
+        if (D_0c2841bc < 0 && (D_0c2841d0 < 3 || D_0c2841a8 != 43)) {
+            D_0c2841b0 = -D_0c2841bc;
+            Sound_Request(0x304a9, 0);
         }
     } else if (D_0c2841b4 != 0) {
         if (++D_0c2841a8 == 44) {
@@ -229,6 +245,7 @@ void ExecNameEntrySelect(void)
         }
         D_0c2841a8 = (D_0c2841a8 + 45) % 45;
     }
+check:
     if (D_0c2841cc <= 0 && D_0c2841b0 == 0) {
         CheckXWord(D_0c2841d8);
         Voice_ShutUp(0);
