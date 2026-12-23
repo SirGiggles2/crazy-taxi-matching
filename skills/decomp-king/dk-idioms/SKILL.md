@@ -536,3 +536,6 @@ and CT2 `buGetVersion` have identical short bodies. The CT1 read targets a sound
 register. Build it with `nlsndSeqRequest` so SHC places the constants together.
 In `ct1_0c07ea8c.c` the two comment-only markers affect SHC's pool placement
 without emitting instructions. See [the port notes](../../../docs/findings/sonic-shared-ports.md).
+- **`register` on a float local does not swap fr4 and fr5.** windowGotBike (`ct1_0c03e7e0.c`, 6 halfwords, `f` and `D_0c29f7bc.z` swapped) stayed at 12 through
+  385 declaration orders and `register` mixes, about 2,350 wordings of its divisions and 265 forms of its externs. Do not repeat these; look at the types or a neighbour
+  in the same file instead (2026-12-23).

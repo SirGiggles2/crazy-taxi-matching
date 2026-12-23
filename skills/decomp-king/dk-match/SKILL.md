@@ -36,7 +36,7 @@ Several workers may share one Windows scratch folder: keep all your files in a s
 - **Ledger**: `python3 tools/shcmatch/team.py learn "<name>" --live`. Do not repeat a logged try.
 - **Baseline**: `FCMP_DIR=build/fc python3 $FC src/$U.c --score` for every function of the unit. Keep it.
 
-**After a pull or merge that changes `functions.txt`, split `asm/` again** (`python3 tools/1-2-baseline/split_asm.py` in the game folder). With the old split a correct
+**After a pull or merge that changes `functions.txt`, split `asm/` again** (in the game folder: `python3 tools/1-2-baseline/split_asm.py 1ST_READ.BIN "$(cat BASE)" functions.txt .`). With the old split a correct
 main fails to link with undefined names such as `__bfslu`.
 ## 3. The try loop
 

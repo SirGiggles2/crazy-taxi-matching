@@ -251,9 +251,14 @@ def main():
         if bad: print('[NOTE] the replay is not exact: take the answers as hints and compile them')
         wants = []
         for w in a.want:
-            left, right = w.split('=')
+            left, _, right = w.partition('=')
             webs_ = [int(left)] if left.isdigit() else [i for i, x in enumerate(f.web) if x['name'].strip() == left]
             if not webs_: sys.exit('no web of ' + left)
+            if right not in NUMBER and not right.isdigit():
+                sys.exit('--want %s: write WEB=r4..r14 or WEB=WEB. Float registers and r0 to r3 are not simulated' % w)
+            for i in webs_ + ([] if right in NUMBER else [int(right)]):
+                if i >= len(f.web): sys.exit('--want %s: there is no web %d, the last one is %d' % (w, i, len(f.web) - 1))
+                if f.float[i]: sys.exit('--want %s: web %s lives in a float register, which is not simulated' % (w, f.show(i)))
             wants += [(i, NUMBER[right], False) if right in NUMBER else (i, int(right), True) for i in webs_]
         return (groups if a.register else moves if a.order else solve)(f, wants, a.top)
     print('  web profit priori  place      life  name')
