@@ -216,6 +216,13 @@ Read `fcmp -v`. Find the first marked line. Pick the section below that fits it.
 - **Right instructions, swapped registers or stack slots: ask the compiler first.** `python3 -I tools/shcdbg/webs.py one.c --flip i o` prints
   every variable's priority and the smallest change that swaps the two (`docs/findings/shc-webs.md`, SHC 5.1r03). It replaced about 1,500
   blind tries on FUN_0c049f58 (2026-12-22).
+- **Cut a function out with its neighbours' definitions, not prototypes.** If it passes the address of a function from the same file, a
+  prototype adds a shared constant and flips ties all over. Thousands of tries went into `FUN_0c062bda` this way; the plain C was already exact
+  (2026-12-22, `docs/findings/shc-webs.md`).
+- `python3 -I tools/shcdbg/allocsim.py one.c --func -1 --want 3=r5 --want 6=r4` replays the allocator and lists which one or two priori changes
+  give Sega's registers. Random rewrites reach only a handful of really different webs (8 in that case), so ask before you sweep.
+- Constants loaded once at the top of the function, or a loop whose uses count as if it were none: look for
+  `while (p) { NODE *q = p; if (skip) { p = next(p); continue; } ... p = next(p); }`, with the step written twice.
 - Neighbouring globals written as one struct or one array add a shared constant and shift every rank in the function (same doc).
 
 - A block-scoped temporary can stay in a register where a function-scoped one spills (ct2-us AGENTS).
