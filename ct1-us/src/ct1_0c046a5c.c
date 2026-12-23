@@ -353,7 +353,7 @@ void cableControlExec(CABLE *p)
                     p->ang[i] = p->to[i];
                 }
                 car = (PCAR *)p;
-                for (j = 0; j < 4; j++) {
+                for (j = 0; j < 4; j = j + 1) {
                     car = car->parent;
                     if (car->lane == 289 - i && car->seg > 290) {
                         nlPushUnitMatrix();
