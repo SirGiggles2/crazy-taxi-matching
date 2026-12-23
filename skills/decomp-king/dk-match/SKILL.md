@@ -127,6 +127,8 @@ after a change of tool. **The count never restarts.**)
 **Instructions right, only registers or order wrong?** Before hand tries, let two scripts look (no tokens, about a minute each):
 
 - `python3 -W ignore tools/shcmatch/floatpos.py ct1|ct2 <file.c>`: every place for the float parameters of the functions it calls.
+- `python3 -W ignore tools/shcmatch/climb.py ct1|ct2 <file.c> <function> -o best.c`: makes small rewrites by itself, no template. Use it from a score of
+  about 60 down, `--strict` when only load order or registers are left. Read what it changed and write it again cleanly from the listing.
 - `python3 -W ignore tools/shcmatch/nudge.py <file.c> <function> -o t.c`, then `wordsearch.py` on `t.c`: second names for locals, `register` groups,
   `i = i + 1`. Checked on 2026-12-23: it solves FUN_0c02e7a6 and Check2DAreaDX from their old near misses in under 5 seconds, takes SetSpark only from 177
   to 86, and brought nothing on 8 other near misses. If the shape of the code is wrong it cannot help.

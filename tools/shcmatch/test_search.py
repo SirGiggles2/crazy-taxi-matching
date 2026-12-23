@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Tests for wordsearch.py, nudge.py and floatpos.py that need no compiler and no disc: python3 tools/shcmatch/test_search.py"""
+"""Tests for wordsearch.py, nudge.py, floatpos.py, climb.py and symunion.py that need no compiler and no disc: python3 tools/shcmatch/test_search.py"""
 import os, subprocess, sys, tempfile, time, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import floatpos, wordsearch
+import climb, floatpos, symunion, wordsearch
 
 
 class Search(unittest.TestCase):
@@ -22,6 +22,23 @@ class Search(unittest.TestCase):
 
     def test_output_comes_back(self):
         self.assertEqual(wordsearch.run(['sh', '-c', 'echo a; echo b >&2']), ('a\n', 'b\n'))
+
+    def test_climb_rewrites_only_the_named_function(self):
+        text = 'extern int D_0c000000;\nvoid a(void)\n{\n    if (x && y) z = 1;\n}\n\nvoid f(int n)\n{\n    int i;\n\n    if (n && D_0c000000) i = 2;\n}\n'
+        got = {why: new for new, why in climb.moves(text, 'f')}
+        self.assertIn('nest &&', got); self.assertIn('volatile D_0c000000', got)
+        self.assertIn('if (n) { if (D_0c000000) i = 2; }', got['nest &&'])
+        self.assertTrue(all('if (x && y) z = 1;' in new for new in got.values()))
+
+    def test_climb_strict_leaves_out_pool_distances(self):
+        self.assertEqual(climb.strict_words([0xD201, 0xC7AB, 0x8B02, 0x6243], [0xD209, 0xC7A9, 0x8B05, 0x6243]), 0)
+        self.assertEqual(climb.strict_words([0xD201, 0x6243], [0xD301, 0x6143]), 2)
+
+    def test_symunion_keeps_both_sides(self):
+        both = ['0C01 a\n', '<<<<<<< HEAD\n', '0C02 b\n', '=======\n', '0C02 b\n', '0C02 c\n', '>>>>>>> x\n']
+        self.assertEqual(symunion.union(both), ['0C01 a\n', '0C02 b\n', '0C02 c\n'])
+        self.assertEqual(symunion.union(['# x\n', 'D 0c09 0 d9\n', 'D 0c02 0 d2\n']), ['# x\n', 'D 0c02 0 d2\n', 'D 0c09 0 d9\n'])
+        with self.assertRaises(ValueError): symunion.union(['F 0c01 4 a\n', 'F 0c01 8 a\n'])
 
     def test_float_order_moves_prototype_and_call(self):
         text = 'extern void f(int a, VEC *p, float d);\nvoid g(void) { f(1, &q[h(2, 3)], x); }\n'
