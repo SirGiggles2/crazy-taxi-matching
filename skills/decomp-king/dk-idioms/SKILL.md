@@ -821,14 +821,13 @@ The number is instructions that differ in codediff.py, before and after. All are
   `else` carries that history on. Seen in the CT2 sound driver (0C07BDC0-0C07E0C8):
   - `if (mode == 0x100) return -1; else { ... }` instead of the same without `else`: 10 to 0 (FUN_0c07c44e).
   - One `return 1;` after an if/else chain instead of one in each branch, and `else` after a `return`: the last step to 0 in US_0c07c9f0.
-  - Signed and unsigned count too, see the next point.
   - The order of the `case` blocks and `else` after a `return` together: 4 to 0 (FUN_0c07c738). The CT1 source had the right case order.
-- **`n * sizeof(HEADER)` is not `n * 64`.** `sizeof` is unsigned. In FUN_0c07cbbc it moved a constant load and one scratch register to Sega's place (14 to 2) after hundreds of other spellings did nothing.
+- **`n * sizeof(HEADER)` is not `n * 64`.** `sizeof` is unsigned, and only that matters: `n * 64u` or an `(unsigned int)` cast gives the same code. In FUN_0c07cbbc it moved a constant load and one scratch register to Sega's place (14 to 2).
 - **Two zeros in different registers have different types.** SHC shares one zero between all signed uses. Sega had a second `mov #0,r2` for one store and one argument: an `unsigned int` zero.
   Giving it that type also freed the shared zero's rank, so three saved registers fell into place (59 to 31, FUN_0c07cbbc).
 - **A short that is widened again at every use** (`exts.w` each time, not kept in a saved register): put the assignment inside the test, `if ((n = a * 2 + b) > 8)` (FUN_0c07cbbc).
 - **Give a polled address its own variable and mark only the values as `register`** (FUN_0c07d050): poll `p`, then `a = read(p); a |= base;`. With one variable for both the saved registers never fit.
-- **codediff 0 does not check the order of the pool.** FUN_0c07d598 was 0 with three pool words swapped; only the link showed it. The first global named in the source comes first.
+- **codediff 0 does not check the order of the pool.** FUN_0c07d598 was 0 with three pool words swapped; only the link showed it. The global that is used first comes first: in `a = b = x;` that is `b`.
 - **Several cases end in the same few instructions:** try one shared copy with `goto` (US_0c07c9f0).
 - **`char *` fields for addresses that are stepped** (`p->src += n * 4`) and an `unsigned` count: 42 to 26 in US_0c07c9f0; with `int` fields SHC used one more stack slot.
 - **Two saved registers swapped:** `register` on one local fixed it (FUN_0c07c8be, 20 to 0), also in optimised code.
