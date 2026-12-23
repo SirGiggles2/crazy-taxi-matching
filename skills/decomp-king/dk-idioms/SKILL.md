@@ -479,11 +479,15 @@ Each line was scored on the function named (instructions that differ, before and
 - `case 0: x = 0; break; case 1: x = 1; break; case 2: x = 0; ...` with every case written out. SHC merges equal bodies and keeps the last
   copy, so the body order in the listing looks odd, and the extra writes change which global gets which register
   (nd_StartWait_PutCar 46 to 0).
-- `if (++D > 180)` and `D++; if (D > 180)` differ: the second has the extra `mov r3,r1` before the compare (hudDrawJudgement 7 to 0).
+- `if (++D > 180)` and `D++; if (D > 180)` differ: the second has the extra `mov r3,r1` before the compare (hudDrawJudgement 13 to 0).
 - An `if`/`else` that stores to the same field beats `D.x = c ? a : b;` when a float constant stands in the branch slot
-  (nd_StartWait_PutMessage 14 to 0).
+  (nd_StartWait_PutMessage 10 to 0).
 - A value kept in r14 across a call with no later use: something reads it and throws the result away. A dead statement `p->kind;` gives it
   (setObjPieceExec 15 to 0). `if (p) { }` leaves a `tst`.
+- **`mov rA,r1; add #20,r1; mov.l rB,@r1` where `mov.l rB,@(20,rA)` would do: a float field written through an int cast**,
+  `*(int *)&v->u = 0;`. A plain int field gives the short form (FUN_0c03007c 10 to 0; its unit is not matched yet).
+- `mov.l @(x,r4),..; add #24,r4` on the parameter's own register: walk with one new variable, `c = (char *)obj; c += 24;`, not
+  `m = obj->mesh` (same function, 25 to 12).
 - Loop test through a reused pointer: `top = (MESH *)m->flag; } while (top != 0);` (FUN_0c0300e8 4 to 0). The unit is not matched yet.
 - Lookup `table[(who - 1) * 5 + n % 2 + 3]`: write the constant before the last term, `(who - 1) * 5 + 3 + n % 2`. With `+ 3` last SHC folds
   it into the address (Chat_Getoff 60 to 0).
