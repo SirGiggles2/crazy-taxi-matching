@@ -548,23 +548,25 @@ int psgPickExitSide(tagPASSENGER *p)
         side = 0;
     if (side == 1) {
         g = GetCollision2D(&right, 0.0f);
-        if (g->flag != -1) {
+        if (g->flag == -1) {
+            side = !side;
+        } else {
             nlScaleVector(&d, &D_0c2aa678, 20.0f);
             g = GetCollisionFirst(&right, &d, 0.0f);
-            if (g->flag == -1)
-                goto ok;
+            if (g->flag != -1)
+                side = !side;
         }
     } else {
         g = GetCollision2D(&left, 0.0f);
-        if (g->flag != -1) {
+        if (g->flag == -1) {
+            side = !side;
+        } else {
             nlScaleVector(&d, &D_0c2aa678, -20.0f);
             g = GetCollisionFirst(&left, &d, 0.0f);
-            if (g->flag == -1)
-                goto ok;
+            if (g->flag != -1)
+                side = !side;
         }
     }
-    side = !side;
-ok:
     nlPopMatrix(1);
     return side;
 }
@@ -1001,8 +1003,7 @@ void EndPsg_ClearIpBuff(void)
     int i;
 
     for (i = 0, m = mot_0c9726f4; i < 9; i++) {
-        D_0c2aaa2c[i] = 0;
-        FcvStoreBuffer(m, 0.0f, &D_0c2aaa50[i]);
+        FcvStoreBuffer(m, 0.0f, (D_0c2aaa2c[i] = 0, &D_0c2aaa50[i]));
     }
 }
 
