@@ -1,0 +1,1 @@
+{"t": "2026-12-23T12:21:16", "game": "ct1", "unit": "ct1_0c06f8b0", "fn": "psgSeatMatrix", "agent": "coordinator session", "try": 1, "idea": "wordsearch, 477 tries: declaration order, unused local, seat and car set in five ways, order of the conditions, base and index forms", "score_before": 16, "score_after": 16, "metric": "codediff", "result": "same"}
