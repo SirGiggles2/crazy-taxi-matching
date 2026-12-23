@@ -1,4 +1,9 @@
 /* Partial, not a build unit yet: 0C053F48-0C054A18, options -macsave=1 -extra=a=400 -round=zero +r01. */
+/* Crazy Taxi 1 US 0C053F48-0C054A18: time and fare display: the fare drum, its digits and frame, and the second passenger mark.
+ * This is not a source file of its own. hudUpdateFareState ends in a direct branch to Put_Remain_Time_Flash (0C0533AC), so the file starts
+ * before 0C053302 and also holds ct1_0c0534c4.c and ct1_0c053570.c. Compiled behind those functions, all code and pools here are Sega's;
+ * alone, hudUpdateFareState gets a jump through a register instead of the branch. Link it only as part of the joined file.
+ * Constant data: two zero tables at 0C0CF758, then two words nobody reads, 11 and 10 (another 11 stands at 0C0CF754, in front). */
 typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
 extern int D_0c29eeb8;
 extern int D_0c12f80c;              /* frames until the next zoom step */
@@ -58,23 +63,20 @@ void hudDrawTime(void)
         return;
     }
     hudUpdateFareState();
-    if (D_0c2a6438 >= 2) {
-        if ((*D_0c2a6204 != 0 || *D_0c2a6208 != 0 || *D_0c2a620c != 0) &&
-            D_0c2a63bc[6] == 0 && D_0c2a63bc[5] == 0 && D_0c2a63bc[4] == 0 && D_0c2a63bc[3] == 0 &&
-            D_0c2a63bc[2] == 0 && D_0c2a63bc[1] == 0 && D_0c2a63bc[0] == 0) {
-            {
-                Money_Array(old, D_0c2a641c, 7);
-                D_0c2a641c += *D_0c2a6204 + *D_0c2a6208 + *D_0c2a620c;
-                if (D_0c2a641c > 9999999) D_0c2a641c = 9999999;
-                Money_Array(digit, D_0c2a641c, 7);
-                hudSplitFareDigits(old, digit);
-                *D_0c2a6204 = 0;
-                *D_0c2a6208 = 0;
-                *D_0c2a620c = 0;
-                Sound_Request(0x604A9, 0);
-                D_0c2a670c = 0;
-            }
-        }
+    if (D_0c2a6438 >= 2 &&
+        (*D_0c2a6204 != 0 || *D_0c2a6208 != 0 || *D_0c2a620c != 0) &&
+        D_0c2a63bc[6] == 0 && D_0c2a63bc[5] == 0 && D_0c2a63bc[4] == 0 && D_0c2a63bc[3] == 0 &&
+        D_0c2a63bc[2] == 0 && D_0c2a63bc[1] == 0 && D_0c2a63bc[0] == 0) {
+        Money_Array(old, D_0c2a641c, 7);
+        D_0c2a641c += *D_0c2a6204 + *D_0c2a6208 + *D_0c2a620c;
+        if (D_0c2a641c > 9999999) D_0c2a641c = 9999999;
+        Money_Array(digit, D_0c2a641c, 7);
+        hudSplitFareDigits(old, digit);
+        *D_0c2a6204 = 0;
+        *D_0c2a6208 = 0;
+        *D_0c2a620c = 0;
+        Sound_Request(0x604A9, 0);
+        D_0c2a670c = 0;
     }
     hudDrawFare();
     if (D_0c2a63f4[6] == 1 && D_0c2a63f4[5] == 1 && D_0c2a63f4[4] == 1 && D_0c2a63f4[3] == 1 &&
@@ -100,7 +102,7 @@ void hudUpdateFareState(void)
             D_0c2a6440 = 0.0f;
             D_0c2a6438 = 2;
             D_0c2a6434 = 0;
-            D_0c2a623c = D_0c2a6434;
+            D_0c2a623c = 0;
         }
         break;
     case 4:                         /* fall, faster and faster */
@@ -346,3 +348,6 @@ void hudDrawJudgement2(void)
         if (D_0c2a651c > 180) End_Pass_Judgement2();
     }
 }
+
+const int D_0c0cf790 = 11;
+const int D_0c0cf794 = 10;
