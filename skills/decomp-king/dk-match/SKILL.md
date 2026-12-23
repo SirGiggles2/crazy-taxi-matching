@@ -130,6 +130,12 @@ after a change of tool. **The count never restarts.**)
 - `python3 -W ignore tools/shcmatch/nudge.py <file.c> <function> -o t.c`, then `wordsearch.py` on `t.c`: second names for locals, `register` groups,
   `i = i + 1`. Checked on 2026-12-23: it solves FUN_0c02e7a6 and Check2DAreaDX from their old near misses in under 5 seconds, takes SetSpark only from 177
   to 86, and brought nothing on 8 other near misses. If the shape of the code is wrong it cannot help.
+- **Every function at codediff 0 and the link still differs in pool words: move the statement that loads the constant first.** codediff does not see the
+  order of a pool. pfPutc: `p = header;` behind `q = sq = queue;` instead of in front of it, still 0, and 808 more bytes linked. Check such variants with
+  `port.py`, which counts the real differences.
+- A caller whose callee is in the same file but not written yet: compile a stand-in body at its real distance. If the caller then scores 0, its C is right
+  (CT2 GoiTool, 24 -> 0). Too close, SHC writes `bra` for `jmp`.
+- codediff.py now stops on a `partial` line 1 it cannot read: with the default options exact functions had looked wrong (crowdSpawn 133, really 0).
 - `nudge.py ... --register` offers only `register`; with up to nine locals `wordsearch.py -s 60` then tries every combination. Done on 2026-12-23 for the open
   near misses outside CT1 0C030CC4 and CT2 0C02BE74: none got better (10 of 16 functions had places to try), so do not repeat it on the same wording.
 - Read the winning wording before you believe it: `wordsearch.py` also accepts C that reads a variable before it is set, and that can score low.
