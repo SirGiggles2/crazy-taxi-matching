@@ -1049,7 +1049,8 @@ F 0c05ee92 78 Move_ProposalWalker
 F 0c05ef3c 32 Start_CrazyBox_Voice
 F 0c05ef68 128 Init_Fog
 F 0c05efe8 314 Start_Fog
-F 0c05f122 456 Exec_Fog
+F 0c05f122 8 Exec_Fog
+F 0c05f12a 448 ExecFogChange
 F 0c05f322 144 Exec_FogDensity
 F 0c05f3b2 282 Exec_FogColor
 F 0c05f4f4 98 Exec_SeaFog
