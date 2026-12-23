@@ -1032,7 +1032,7 @@ void EndPsg_Execute(ENDPSG *e)
         break;
     case 1:
         if (e->psg.state == 4) {
-            if (e->psg.b0 && !e->psg.b1)
+            if (e->psg.b24 && !e->psg.b25)
                 car->driving = 1;
             if (e->psg.substate == 3) {
                 EndPsg_Kill(e);
