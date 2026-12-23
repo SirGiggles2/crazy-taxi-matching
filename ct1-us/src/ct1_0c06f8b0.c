@@ -920,9 +920,8 @@ void psgPutMarker(tagPASSENGER *p, int on)
     NLpoint3 pos;
     NLpoint3 *c;
 
-    if (D_0c1775e0 == 0 || D_0c1775e0 == 1 || D_0c1775e0 == 9 || D_0c1775e0 == 10) {
-        if (CourseMode == 2 && MiniGame_No == 8 && IsBoyFriend(*(int *)(*(int *)((int)p->f144 + 0x14) + 4), 1) == 0)
-            return;
+    if ((D_0c1775e0 == 0 || D_0c1775e0 == 1 || D_0c1775e0 == 9 || D_0c1775e0 == 10)
+        && !(CourseMode == 2 && MiniGame_No == 8 && IsBoyFriend(*(int *)(*(int *)((int)p->f144 + 0x14) + 4), 1) == 0)) {
         if (*p->f144->f198 == -1)
             return;
         nlPushUnitMatrix();
