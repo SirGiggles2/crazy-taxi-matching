@@ -141,6 +141,7 @@ F 0c02a814 150 navi_GetRouteDataC
 F 0c02a8aa 232 navi_GetRouteDataB
 F 0c02a992 1486 navi_GetRouteYa
 F 0c02af70 636 navi_GetRouteTbl
+D 0c02b1ec 0 data_0c02b1ec
 F 0c02b20c 60 HomingAngle1
 F 0c02b248 20 Fmod
 F 0c02b25c 68 TOANG
@@ -812,6 +813,7 @@ F 0c0521fa 12 End_Default_Sprite
 F 0c052206 64 Start_Pass_Default2_Sprite
 F 0c052246 12 End_Pass_Default2_Sprite
 F 0c052252 64 Start_Pass_Default_Sprite
+D 0c0522e8 0 data_0c0522e8
 F 0c0522f4 10 PTime_Pos_Set
 F 0c0522fe 10 PTime_Scale_Set
 F 0c052308 14 PTime_Color_Set
@@ -1907,6 +1909,8 @@ D 0c09cd50 0 data_0c09cd50
 D 0c09d104 0 data_0c09d104
 D 0c0ce414 0 data_0c0ce414
 D 0c0ce568 0 data_0c0ce568
+D 0c0cf70c 0 data_0c0cf70c
+D 0c0cf714 0 data_0c0cf714
 D 0c0d1950 0 data_0c0d1950
 D 0c0d1974 0 data_0c0d1974
 D 0c0d21e0 0 data_0c0d21e0
@@ -1919,6 +1923,10 @@ D 0c0d425c 0 data_0c0d425c
 D 0c0d428c 0 data_0c0d428c
 D 0c0d48f8 0 data_0c0d48f8
 D 0c0d4990 0 data_0c0d4990
+D 0c0d4e34 0 data_0c0d4e34
+D 0c0d4ec4 0 data_0c0d4ec4
+D 0c0d4f88 0 data_0c0d4f88
+D 0c0d4f94 0 data_0c0d4f94
 D 0c148960 0 data_0c148960
 F 0c148988 8 _INITLIBH
 F 0c148990 8 _FINISHLIBH

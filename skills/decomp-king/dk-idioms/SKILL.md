@@ -578,6 +578,34 @@ Each line was scored on the function named (instructions that differ, before and
 - **A function in the listing's next file is called with `jsr`, one in the same file with `bsr`.** Take the unit's end from that (Chat_Init is not in the
   Act_Init file).
 
+## CT1 lessons, 2026-12-23, third batch [ct1-round10]
+The number is instructions that differ in codediff.py, before and after. All but navi_GetRouteTbl are in linked, byte-equal files.
+- **Scratch register choice carries over from the function before it in the same source file.** The same code compiled first in a file and compiled second
+  can use r1 or r2 for the same job. If only r0-r3 names differ, add the function in front of it to the file (Result_Class_Line_Put 22 to 0, by
+  joining it to the file with Result_Class_Text_Put). No source change will fix it alone.
+- **Arguments passed in registers are loaded last one first.** If a constant such as `mov #0,r4` comes early, that int is LAST in the prototype:
+  `menuPutHelpBar(float x, float y, int no)` (menuTopHandler 4 to 0), and the int first in `PutStringFixPfont` moved after the floats
+  (menuRecordsHandler 32 to 8, then 0 by trying each place).
+- **One store order fault with one division: a chain.** `s.h = s.w = n / 10.0f;` (Put_TimeUp 18 to 4 to 0; the chain order decides which is stored first).
+- **The same call in four branches, not a `?:` argument**, when Sega repeats the argument loads and jumps to one shared `jsr` (Put_Stop_and_Brake 43 to 0).
+- `i * 17 + 64` inside the loop, not a second counter, gives Sega's extra register (Result_Score_Line_Put 24 to 0).
+- A repeated test is really there: `if (n != 0 || (n == 0 && mode == 14))` (Start_Party_Remain_Voice 6 to 0). Look for a second `tst` or `cmp/eq` on the same value.
+- A byte flag read as `D[0]`, element of an array, loads its address in r0 (HesLate 4 to 0). A plain `char D` uses the next scratch register.
+- Two globals 4 bytes apart that have two pool entries are two separate globals. Write them as an array only when one is read as `@(4,rN)`
+  (menuTopHandler 17 to 4).
+- `D &= 0xfffb` for a short flag, not `D &= ~4`: the constant loads later (Reset_JumpDistance 6 to 0).
+- A local table copied to the stack is an initialiser plus `@data`, not a struct copy (Psg_GetCharaKind 2 to 0).
+- `int *t = D;` for a table read in several `case`s keeps one scratch register (Result_Check_Digit_Disp 4 to 0).
+- **A unit's end is the end of its last pool, floats too.** `fill.py: unit code is N bytes, 4 over its end` means `functions.txt` has a `D` row that is
+  really the last float of the pool. Move the end and delete that row (0C0596A4, 0C058310).
+- **Look how a solved file declares the same global first.** `D_0c2a4350` is a `LANE *`; as a made-up struct with an offset navi_GetRouteTbl was 124
+  off, as `D[area + 319]` 0.
+- A sized array with a small index range adds `exts.b`; an array of unknown size, or a pointer, does not.
+- Hardware register: `volatile int *reg`, then `v = *reg; v &= ...; v |= ...; *reg = v;`. In one line it is 7 words off.
+- **Choose work with `tools/shcmatch/closedgroups.py`.** It lists the open groups that hold all their `bsr` targets and shared pools, so they can link today.
+- **A file can be locked by one function.** 0C02AF70-0C02B2D0 shares one pool with the benchmark functions TOANG and TOANG2, so it cannot
+  be a unit while they are locked. `closedgroups.py` leaves such groups out; do not add them by hand.
+
 ## CT1 lessons, 2026-12-23, second batch [ct1-round9]
 The number is instructions that differ in codediff.py, before and after. "Same file" lessons were proven with stand-in bodies only.
 - **Two locals for one value.** `k = X; pad = k;`, first use reads `k`, later uses read `pad`: the long-lived copy moves to a callee-saved
