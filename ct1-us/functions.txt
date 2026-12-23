@@ -767,7 +767,7 @@ F 0c05028c 264 DC_Chari_Command_Check
 F 0c050394 94 DC_Reverse_Command_Check
 F 0c0503f2 114 CarSel_IO
 F 0c050464 450 CarSel_ChangeCar
-F 0c050626 520 CarSel_Select
+F 0c050626 24 CarSel_Select
 F 0c05063e 96 CarSel_GotoMotion
 F 0c0506e4 330 selectDrawDriver
 F 0c05082e 308 selectSetDriverFace
@@ -1919,6 +1919,7 @@ D 0c09cd50 0 data_0c09cd50
 D 0c09d104 0 data_0c09d104
 D 0c0ce414 0 data_0c0ce414
 D 0c0ce568 0 data_0c0ce568
+D 0c0cf648 0 data_0c0cf648
 D 0c0cf69c 0 data_0c0cf69c
 D 0c0cf6a8 0 data_0c0cf6a8
 D 0c0cf70c 0 data_0c0cf70c
