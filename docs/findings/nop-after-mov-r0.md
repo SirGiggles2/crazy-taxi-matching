@@ -19,7 +19,7 @@ and how many have `0009` right after. Results by 64 KB block:
 | CT1 block | movs | with nop |
 |-----------|------|----------|
 | 0C02-0C06 | 664  | 663      |
-| 0C07      | 35   | 18 (game code up to ~0C071B2A; the `nl*` library after it has none, except nlGetMatrix33/33on44) |
+| 0C07      | 35   | 18 (game code up to ~0C071B2A; the `nl*` library up to 0C07A4A0 has none, except nlGetMatrix33/33on44; later `nl*` files have it, see below) |
 | 0C01, 0C08, 0C14-0C17 (boot, runtime, SDK) | 547 | 0 |
 
 The only game miss is `mov r15,r0` in replayChangeControl (0C04BC94): a frame address, followed by `add #48,r0`.
@@ -58,6 +58,9 @@ needs its own look.
 
 - Every CT1 game-code unit (US 0C020000 up to the `nl*` library, about 0C0739C0) needs `-extra=a=400` in its `@unit`
   header. This includes `units-ct1/*` and the saved units under `tools/shcmatch/matched/ct1/units/`.
-- CT1 runtime, SDK and `nl*` library units must not use it. They have no such `nop`.
+- CT1 runtime and SDK units must not use it. They have no such `nop`.
+- The CT1 `nl*` library is per file. `nlintr` (`0C07A4A0-0C07A8A0`) and `nlstrip` (`0C07FDF8-0C080684`) need it (2026-12-24, see
+  `ct1-us/src/gibletto/`). In CT2 the same two files match without it. A second scan found the `nop` in nearly every
+  CT1 function from `nlLineSendHeader` (`0C07AC00`) to `nlsndStreamGetParam` (`0C07F74E`), so try the option there.
 - In CT2, only the `nl*` code at 0C07A000-0C07F000 shows the pattern.
 - Re-score the CT1 ledger tries that failed on a `nop` after `mov Rm,r0`.

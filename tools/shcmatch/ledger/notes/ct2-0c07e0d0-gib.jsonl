@@ -1,0 +1,2 @@
+{"t": "2026-12-24T01:17:26", "game": "ct2", "unit": "0c07e0d0", "fn": "nlstripSetVertexContextTex", "agent": "gib", "try": 1, "idea": "nl_or_GP as an array of two words", "metric": "wrong halfwords", "score_before": null, "score_after": 9, "result": "better", "idiom": "port"}
+{"t": "2026-12-24T01:17:26", "game": "ct2", "unit": "0c07e0d0", "fn": "nlstripSetVertexContextTex", "agent": "gib", "try": 2, "idea": "nl_or_GP as a struct { pcw; tsp; }", "metric": "wrong halfwords", "score_before": 9, "score_after": 0, "result": "matched", "idiom": "struct"}

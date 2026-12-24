@@ -52,6 +52,15 @@ class Checkout(unittest.TestCase):
         self.assertTrue(all(r["game"] == "ct2" for r in rows[3:]))
         self.assertNotIn("plain", [r["names"] for r in rows[3:]])
 
+    def test_kept_functions_stay_open_unless_locked(self):
+        self.write("ct1-us/functions.txt", "F 0c010100 8 one\nF 0c010108 8 two\nF 0c010110 8 held\nF 0c010118 8 four\n")
+        self.write("ct1-us/src/kept.c", "/* @unit 0C010100-0C010120 +asmfunc=two,held -size */")
+        at = lambda a, b: ranges.blocked(self.root, "ct1", ranges.BASE + a, ranges.BASE + b)
+        self.assertIn("covered", at(0x100, 0x108))
+        self.assertEqual("", at(0x108, 0x110))
+        self.assertTrue(at(0x110, 0x118))
+        self.assertIn("covered", at(0x118, 0x120))
+
     def test_half_open_claims_and_data(self):
         for address in [0x44, 0x60, 0xA0, 0xC0]:
             start = ranges.BASE + address

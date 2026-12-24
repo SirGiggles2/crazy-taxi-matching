@@ -26,9 +26,9 @@ Then tell your agent: **"Read AGENTS.md and take one file from the queue."**
 
 | | Exact bytes | Done |
 |---|---|---|
-| Crazy Taxi 1 (1,468,208 bytes) | 251,092 | 17.1% |
-| Crazy Taxi 2 (1,452,148 bytes) | 253,796 | 17.5% |
-| Both | 504,888 | 17.3% |
+| Crazy Taxi 1 (1,468,208 bytes) | 254,664 | 17.3% |
+| Crazy Taxi 2 (1,452,148 bytes) | 257,252 | 17.7% |
+| Both | 511,916 | 17.5% |
 
 Your builds print these numbers. Most of it so far is Sega's library code, solved by reshaped's
 [Sonic Adventure](https://github.com/reshaped/sonic-adventure),
@@ -47,4 +47,4 @@ Already taken: `0C03AF3C-0C03CB40`, `0C03CBA2-0C03F584` in Crazy Taxi 2.
 
 Never post game files, disassembly (except the assembly parts that `AGENTS.md` allows), or tables of bytes copied from the game. Pull requests with them are closed.
 
-Thanks to everyone in [CREDITS.md](CREDITS.md). The parts we made are under the MIT license; [LICENSE](LICENSE) says which.
+Thanks to everyone in [CREDITS.md](CREDITS.md). The parts we made are under the MIT license; [LICENSE](LICENSE) says which. The files in `src/gibletto/` are under the GNU AGPL-3.0.

@@ -125,7 +125,9 @@ The runtime and Shinobi wrappers also build `memmove.c` and `lcd.c`.
 One exception to the unchanged copies above is `sdk/ninja/internal_kamui_lib.c`,
 which contains only the two matching functions. The units at `0C1566A0` and
 `0C156C30` adapt `sdk/ninja/kmcalbac_kamui_lib.c` around the locked callback.
-The middleware units use subsets of `sdk/middleware/sj_mem.c` and `sj_uni.c`.
+The middleware units `sj_mem.c` and `sj_uni.c` build the files of the same name in `sdk/middleware`. The bodies of the locked
+functions and of their twins are left out: the build keeps the original instructions there (`+asmfunc`), and `ct2exact.py` does not count them.
+This game has CRI's older version: `SJMEM_PutChunk` and `SJMEM_UngetChunk` have no test for an empty chunk.
 
 Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and
 an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are

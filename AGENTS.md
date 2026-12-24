@@ -17,6 +17,8 @@ that part; this file wins.
 - **Only `MATCH` counts.** Never change a tool, hash or test to accept a mismatch.
 - A lower score with a lost return value, store or call is not progress.
 - Never add `sdk_sa2/` or `sdk_jsr/` code without its credit line; it is reshaped's work.
+- Code from gibletto's decomps is under the GNU AGPL-3.0. Keep it in `src/gibletto/`, with its notice and a row in that folder's
+  `ORIGIN.md`. Do not paste it into other files.
 - Leave alone every function named in `tools/shcmatch/learn/benchmark.json`. They are a locked test set.
 
 ## Take a file
