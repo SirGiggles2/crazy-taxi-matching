@@ -55,7 +55,7 @@ struct oF8_ushort { char p[0xF8]; unsigned short v; };
 int ADXB_Destroy(int);
 int ADXCRS_Lock(void);
 int ADXCRS_Unlock(void);
-int ADXT_Stop(int);
+int ADXT_StopWithoutLsc(int);
 int CarSel_SetLight(void);
 int CheckAreaGrid(int, int);
 int FUN_0c018b00(int);
@@ -110,9 +110,9 @@ int FUN_0c07ff00(void);
 int FUN_0c0867b0(int, int);
 int FUN_0c149c00(int);
 int FUN_0c149c18(int);
-int FUN_0c14e916(int);
-int FUN_0c14e9a8(int, int, int);
-int FUN_0c14ee68(int, int);
+int ADXT_GetStat(int);
+int ADXT_GetTime(int, int, int);
+int ADXT_Pause(int, int);
 int FUN_0c14fbc2(void);
 int FUN_0c160688(int, int, int);
 int FUN_0c1606b0(void);
@@ -303,7 +303,7 @@ int FUN_0c07f39e(int a4);
 int FUN_0c07f3d0(int a4);
 int syRtcCompareDate(int a4, int a5);
 void pdExecPeripheralServer(void);
-int FUN_0c14e8e4(int a4, int a5, int a6, int a7);
+int ADXT_Stop(int a4, int a5, int a6, int a7);
 int adxf_ChkPrmPt(int a4, int a5);
 int FUN_0c165878(int a4);
 int mpdrv_set_bread(int a4, int a5, int a6, int a7, int a8);
@@ -2266,7 +2266,7 @@ void pdExecPeripheralServer(void)
     pdExecPeripheralServerUser();
 }
 
-int FUN_0c14e8e4(int a4, int a5, int a6, int a7)
+int ADXT_Stop(int a4, int a5, int a6, int a7)
 {
     register int t4;
     register int t7;
@@ -2278,7 +2278,7 @@ int FUN_0c14e8e4(int a4, int a5, int a6, int a7)
             t7 = ((int (*)(int, int, int, int))((*(int *)(((*(int *)((t4 + 0x0))) + 0x14)))))(t4, a5, a6, a7);
         }
     }
-    return ADXT_Stop(a4);
+    return ADXT_StopWithoutLsc(a4);
 }
 
 int adxf_ChkPrmPt(int a4, int a5)
@@ -2436,7 +2436,7 @@ int FUN_0c01e742(int a4)
     register float u3;
 
     *(unsigned int *)(((int)stk + 8)) = a4;
-    FUN_0c14e9a8((*(int *)(((a4 << 2) + 0xC1ECD64))), ((int)stk + 0), (((int)stk + 0) + 0x4));
+    ADXT_GetTime((*(int *)(((a4 << 2) + 0xC1ECD64))), ((int)stk + 0), (((int)stk + 0) + 0x4));
     t2 = *(int *)(((int)stk + 0));
     u3 = *(float *)0xC01E828;
     *(unsigned int *)(((int)stk + 0)) = (int)((float)t2 * u3);
@@ -2447,7 +2447,7 @@ int gdc_GetStreamVoiceStat2(int a4)
 {
     register int t1;
 
-    t1 = FUN_0c14e916((*(int *)(((a4 << 2) + 0xC1ECD54))));
+    t1 = ADXT_GetStat((*(int *)(((a4 << 2) + 0xC1ECD54))));
     if (((int)t1 > (int)0x1) && ((int)t1 < (int)0x5)) {
         return 0x1;
     }
@@ -2456,10 +2456,10 @@ int gdc_GetStreamVoiceStat2(int a4)
 
 int FUN_0c01ecaa(int a4)
 {
-    FUN_0c14ee68(((((struct o0_int *)0xC1ECD54)->v)), a4);
-    FUN_0c14ee68(((((struct o4_int *)0xC1ECD54)->v)), a4);
-    FUN_0c14ee68(((((struct o8_int *)0xC1ECD54)->v)), a4);
-    return (FUN_0c14ee68(((((struct oC_int *)0xC1ECD54)->v)), a4));
+    ADXT_Pause(((((struct o0_int *)0xC1ECD54)->v)), a4);
+    ADXT_Pause(((((struct o4_int *)0xC1ECD54)->v)), a4);
+    ADXT_Pause(((((struct o8_int *)0xC1ECD54)->v)), a4);
+    return (ADXT_Pause(((((struct oC_int *)0xC1ECD54)->v)), a4));
 }
 
 int FUN_0c01ed38(int a4)
@@ -2469,7 +2469,7 @@ int FUN_0c01ed38(int a4)
     register float u3;
 
     *(unsigned int *)(((int)stk + 8)) = a4;
-    FUN_0c14e9a8((*(int *)(((a4 << 2) + 0xC1ECD54))), ((int)stk + 0), (((int)stk + 0) + 0x4));
+    ADXT_GetTime((*(int *)(((a4 << 2) + 0xC1ECD54))), ((int)stk + 0), (((int)stk + 0) + 0x4));
     t2 = *(int *)(((int)stk + 0));
     u3 = *(float *)0xC01EE38;
     *(unsigned int *)(((int)stk + 0)) = (int)((float)t2 * u3);

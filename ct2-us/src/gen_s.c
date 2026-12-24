@@ -114,7 +114,7 @@ int FUN_0c07f950(int, int, int);
 int FUN_0c07ff00(void);
 int FUN_0c14ce88(int);
 int FUN_0c14dc2c(int);
-int FUN_0c14e8e4(int);
+int ADXT_Stop(int);
 int FUN_0c161ad4(int, int);
 int FUN_0c161fe2(int);
 int FUN_0c161ffa(int);
@@ -165,7 +165,7 @@ int strncpy(int, int, int);
 int syExtChkClearG2TimeOut(void);
 int syG2Read(int, int, int, int, int, int);
 int syRtcDateToCount(void);
-int FUN_0c14e7ba(int a4, int a5, int a6, int a7);
+int ADXT_StartSj(int a4, int a5, int a6, int a7);
 float FUN_0c01b93e(int a4, int a5, int a6, float f4);
 int FUN_0c01c468(void);
 void FUN_0c055dce(void);
@@ -217,17 +217,17 @@ int nlExp(float f4);
 int FUN_0c07f13c(int a4, int a5);
 int FUN_0c08f6b4(int a4, int a5, int a6, int a7);
 int kmChangeLatencyModel(int a4, int a5, int a6, int a7);
-int FUN_0c14e936(int a4, int a5, int a6);
+int ADXT_GetTimeSfreq(int a4, int a5, int a6);
 int kmiCheckRenderTexture(int a4);
 int kmChangeContextFogMode(int a4);
 
-int FUN_0c14e7ba(int a4, int a5, int a6, int a7)
+int ADXT_StartSj(int a4, int a5, int a6, int a7)
 {
     register int t3;
     register int t8;
     register int t2;
 
-    FUN_0c14e8e4(a4);
+    ADXT_Stop(a4);
     ADXCRS_Lock();
     t3 = 0x0;
     for (;;) {
@@ -1659,7 +1659,7 @@ int kmChangeLatencyModel(int a4, int a5, int a6, int a7)
     return 0x0;
 }
 
-int FUN_0c14e936(int a4, int a5, int a6)
+int ADXT_GetTimeSfreq(int a4, int a5, int a6)
 {
     int t0;
 

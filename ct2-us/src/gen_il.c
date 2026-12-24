@@ -116,7 +116,7 @@ int syHwInit(void);
 int syHwInit2(void);
 int syRtcInit(void);
 int thunk_FUN_0c0765b0(void);
-int thunk_FUN_0c1616c4(int, int);
+int ADXT_EntryErrFunc(int, int);
 int FUN_0c049f58(int a4, int a5, int a6, int a7, float f4, float f5, float f6);
 int FUN_0c01aa30(void);
 
@@ -912,7 +912,7 @@ int FUN_0c01aa30(void)
     FUN_0c019e3e();
     FUN_0c14de8a();
     FUN_0c14f248();
-    thunk_FUN_0c1616c4(0xC01A9F4, 0x0);
+    ADXT_EntryErrFunc(0xC01A9F4, 0x0);
     (((struct o0_uint *)0xC1EC718)->v) = 0x0;
     FUN_0c03e712();
     (((struct o30_uint *)0xC1EC718)->v) = 0x1;

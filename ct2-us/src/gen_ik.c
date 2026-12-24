@@ -4,7 +4,7 @@
 int FUN_0c01ec7a(int);
 int Voice_ShutUp(int a4);
 
-/* manual: one argument: the original reads only r4; r5-r7 reached FUN_0c01ec7a -> FUN_0c14e8e4 as leftovers neither reads */
+/* manual: one argument: the original reads only r4; r5-r7 reached FUN_0c01ec7a -> ADXT_Stop as leftovers neither reads */
 int Voice_ShutUp(int a4)
 {
     register int t2;

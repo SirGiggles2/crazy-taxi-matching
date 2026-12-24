@@ -43,7 +43,7 @@ void ADXT_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid)
      * the test reads once, where the call in the test would do */
     Sint32 ret;
 
-    ADXT_Stop(adxt);
+    ADXT_StopWithoutLsc(adxt);
     ADXCRS_Lock();
     ret = ADXF_GetFnameRangeEx(patid, fid, adxt_afs_fname, &dir, &ofst, &fnsct);
     if (ret == ADXF_ERR_OK) {
@@ -65,7 +65,7 @@ void ADXT_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid)
 
 void ADXT_StartFname(ADXT adxt, char *fname)
 {
-    ADXT_Stop(adxt);
+    ADXT_StopWithoutLsc(adxt);
     ADXCRS_Lock();
     /* @hack spelling: the assignment inside the test, where a statement of
      * its own would do */
@@ -90,7 +90,7 @@ void ADXT_StartMem2(ADXT adxt, void *adxdat, Sint32 datlen)
 {
     SJ sj;
 
-    ADXT_Stop(adxt);
+    ADXT_StopWithoutLsc(adxt);
     ADXCRS_Lock();
     sj = SJMEM_Create(adxdat, datlen);
     if (sj == NULL) {
@@ -120,7 +120,7 @@ void ADXT_StartMemIdx(ADXT adxt, void *acx, Sint32 no)
     char *adr;
     SJ sj;
 
-    ADXT_Stop(adxt);
+    ADXT_StopWithoutLsc(adxt);
     /* @hack spelling: no's test against the count before its test for a
      * negative, where the other order would do */
     if (no >= SWAP32(word[ACX_COUNT]) || no < 0) {

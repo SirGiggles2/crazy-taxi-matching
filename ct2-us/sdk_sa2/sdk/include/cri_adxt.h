@@ -225,7 +225,7 @@ void ADXT_StartSj(ADXT adxt, SJ sj);
 /* stop the stream and its parts. the stream becomes ADXT_STAT_STOP, and sji
  * null. the call closes the file the stream reads, and destroys the joint an
  * ADXT_PMODE_MEM start made. it stops an ADXT_PMODE_SLFILE stream's LSC */
-void ADXT_Stop(ADXT adxt);
+void ADXT_StopWithoutLsc(ADXT adxt);
 /* the stream's state, an ADXT_STAT_ value */
 Sint32 ADXT_GetStat(ADXT adxt);
 

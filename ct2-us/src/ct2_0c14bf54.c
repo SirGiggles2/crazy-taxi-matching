@@ -3,7 +3,7 @@
    US data addresses from the retail pool: init count 0C171E44, server count 0C171E48,
    object table 0C171924 (0x520 bytes). */
 void ADXERR_CallErrFunc1(char *msg);
-void FUN_0c14edc8(void);
+void ADXT_ExecServer(void);
 void ADXCRS_Init(void);
 void SJUNI_Init(void);
 void SJRBF_Init(void);
@@ -32,7 +32,7 @@ void FUN_0c14bf54(void *obj, char *msg)
 void FUN_0c14bf5e(void)
 {
     *(int *)0x0C171E48 = *(int *)0x0C171E48 + 1;
-    FUN_0c14edc8();
+    ADXT_ExecServer();
 }
 
 void FUN_0c14de8a(void)

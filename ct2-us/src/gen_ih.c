@@ -22,8 +22,8 @@ int FUN_0c058f64(int, int, int, int);
 int FUN_0c059074(int);
 int FUN_0c069e54(int);
 int FUN_0c14e15c(int, int, int);
-int FUN_0c14e8e4(int, int, int, int);
-int FUN_0c14ec14(int, int, int);
+int ADXT_Stop(int, int, int, int);
+int ADXT_SetOutPan(int, int, int);
 int Voice_ShutUp(int, int);
 int gdc_GetVolGainMute(int);
 int FUN_0c069e78(int a4);
@@ -134,10 +134,10 @@ int FUN_0c01ee10(int a4, int a5, int a6, int a7)
 
     *(unsigned int *)(((int)stk + 0)) = a4;
     *(unsigned char *)(((int)stk + 4)) = a5;
-    return FUN_0c14ec14((*(int *)((((*(int *)(((int)stk + 0))) << 2) + 0xC1ECD54))), 0x0, (*(signed char *)(((int)stk + 4))));
+    return ADXT_SetOutPan((*(int *)((((*(int *)(((int)stk + 0))) << 2) + 0xC1ECD54))), 0x0, (*(signed char *)(((int)stk + 4))));
 }
 
 int FUN_0c01e6f0(int a4, int a5, int a6, int a7)
 {
-    return FUN_0c14e8e4((*(int *)0xC1ECD64), a5, a6, a7);
+    return ADXT_Stop((*(int *)0xC1ECD64), a5, a6, a7);
 }

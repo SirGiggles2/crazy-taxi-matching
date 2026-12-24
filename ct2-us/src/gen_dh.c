@@ -143,7 +143,7 @@ int syCblCheck(void);
 int syHwInit(void);
 int syHwInit2(void);
 int syRtcInit(void);
-int thunk_FUN_0c1616c4(int, int);
+int ADXT_EntryErrFunc(int, int);
 int vmsfs_diskfree(int, int);
 int vmsfs_fclose(int, int);
 int vmsfs_fcreate(int, int, int, int);

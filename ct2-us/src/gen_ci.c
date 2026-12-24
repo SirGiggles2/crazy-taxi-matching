@@ -114,7 +114,7 @@ int FUN_0c08ec98(int);
 int FUN_0c08f37a(int);
 int FUN_0c08f3f8(int);
 int FUN_0c09431e(int, int);
-int FUN_0c14e916(int);
+int ADXT_GetStat(int);
 int FUN_0c16a4bc(int, int, int);
 int FUN_0c16a4d0(int, int, int);
 int MakeCollisionCellList(int, int);
@@ -179,7 +179,7 @@ int FUN_0c029866(int a4, int a5, int a6, float f4);
 int FUN_0c060d86(int a4, float f4);
 int FUN_0c08f8c0(int a4);
 int pdVibStart(int a4, int a5, int a6);
-int FUN_0c14ee68(int a4, int a5);
+int ADXT_Pause(int a4, int a5);
 void FUN_0c0390d8(int a4, int a5, float f4, float f5, float f6, float f7);
 int FUN_0c07f6d8(int a4, int a5, int a6);
 int FUN_0c14f130(int a4, int a5, int a6, int a7);
@@ -1176,7 +1176,7 @@ int pdVibStart(int a4, int a5, int a6)
     return t49;
 }
 
-int FUN_0c14ee68(int a4, int a5)
+int ADXT_Pause(int a4, int a5)
 {
     int stk[3];
     int t0;
@@ -1184,7 +1184,7 @@ int FUN_0c14ee68(int a4, int a5)
     register int t7;
 
     *(unsigned int *)(((int)stk + 8)) = a5;
-    t0 = FUN_0c14e916(a4);
+    t0 = ADXT_GetStat(a4);
     (((struct o72_uchar *)(a4))->v) = (*(int *)(((int)stk + 8)));
     t29 = t0;
     if ((t0 != 3) && (t0 != 4)) {

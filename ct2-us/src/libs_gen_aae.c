@@ -9,10 +9,10 @@ int ADXRNA_SetTransSw(int, int);
 int ADXSJD_Stop(int);
 int ADXSTM_Close(int);
 int ADXSTM_Stop(int);
-int ADXT_Stop(int a4);
+int ADXT_StopWithoutLsc(int a4);
 
 
-int ADXT_Stop(int a4)
+int ADXT_StopWithoutLsc(int a4)
 {
     int t12;
     int t15;

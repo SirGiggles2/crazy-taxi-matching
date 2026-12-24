@@ -207,7 +207,7 @@ int FUN_0c024f94(float f4, float f5, float f6, float f7, float f8, float f9);
 int nlLineCalcFogC(int a4, int a5, int a6, float f4);
 int FUN_0c07e4cc(int a4);
 int vmsfs_changebank(int a4, int a5);
-int FUN_0c14e6f0(int a4, int a5, int a6, int a7);
+int adxt_start_sj(int a4, int a5, int a6, int a7);
 int fmMngFormat(int a4, int a5, int a6);
 int ADXB_Create(int a4, int a5, int a6, int a7);
 int gdCiOpen(int a4, int a5, int a6);
@@ -460,7 +460,7 @@ int vmsfs_changebank(int a4, int a5)
     return (vmsfs_mount(a4));
 }
 
-int FUN_0c14e6f0(int a4, int a5, int a6, int a7)
+int adxt_start_sj(int a4, int a5, int a6, int a7)
 {
     register int t1;
     register int t6;

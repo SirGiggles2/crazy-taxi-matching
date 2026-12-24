@@ -106,10 +106,10 @@ int FUN_0c08f07e(int);
 int FUN_0c14b460(void);
 int FUN_0c14b478(void);
 int FUN_0c14e3c8(int, int, int);
-int FUN_0c14e916(int);
-int FUN_0c14eb9c(int);
-int FUN_0c14ebba(int);
-int FUN_0c14edc8(void);
+int ADXT_GetStat(int);
+int ADXT_GetSfreq(int);
+int ADXT_GetNumChan(int);
+int ADXT_ExecServer(void);
 int FUN_0c14f248(void);
 int FUN_0c14fbe8(void);
 int FUN_0c14fca6(int, int, int);
@@ -208,7 +208,7 @@ int FUN_0c08f0c6(int a4, int a5);
 int FUN_0c08f3f8(int a4);
 int _fmtout_putstr(int a4, int a5, int a6, int a7);
 int pdVmsLcdWrite(int a4, int a5, int a6);
-float FUN_0c14ed0c(int a4, int a5, int a6, int a7);
+float ADXT_GetIbufRemainTime(int a4, int a5, int a6, int a7);
 int FUN_0c14fde2(int a4, int a5, int a6);
 int kmiCreateDummyTranslucentObject(int a4, int a5);
 int kmSetVertex(int a4, int a5, int a6, int a7);
@@ -238,7 +238,7 @@ int FUN_0c07e36e(int a4);
 int kmiInitializeDMA(void);
 float kmiExCallBackFunc(int a4, int a5, float f4, float f5, float f6, float f7, float f8, float f9, float f10, float f11);
 int kmfSetCommonModifier(int a4, int a5);
-int FUN_0c14efc2(int a4);
+int ADXT_DiscardSmpl(int a4);
 int kmLoadTexture(int a4, int a5, int a6, int a7);
 int SJMEM_Create(int a4, int a5);
 int SJRBF_Create(int a4, int a5, int a6);
@@ -731,19 +731,19 @@ int pdVmsLcdWrite(int a4, int a5, int a6)
     return t1;
 }
 
-float FUN_0c14ed0c(int a4, int a5, int a6, int a7)
+float ADXT_GetIbufRemainTime(int a4, int a5, int a6, int a7)
 {
     int t0;
     register int t1;
     register float u0;
 
-    t1 = FUN_0c14e916(a4);
+    t1 = ADXT_GetStat(a4);
     u0 = 0.0f;
     if (((int)t1 >= (int)0x2) && (t0 = *(int *)((a4 + 0x14)), t0 != 0)) {
         t0 = *(int *)((a4 + 0x14));
         t1 = ((int (*)(int, int, int, int))((*(int *)(((*(int *)((t0 + 0x0))) + 0x24)))))(t0, 0x1, a6, a7);
-        t0 = FUN_0c14ebba(a4);
-        u0 = ((float)(((((int)((int)t1 / (int)((((t0 << 2) << 1) + t0) << 1))) << 2) << 2) << 1) / (float)(FUN_0c14eb9c(a4)));
+        t0 = ADXT_GetNumChan(a4);
+        u0 = ((float)(((((int)((int)t1 / (int)((((t0 << 2) << 1) + t0) << 1))) << 2) << 2) << 1) / (float)(ADXT_GetSfreq(a4)));
     }
     return u0;
 }
@@ -1455,7 +1455,7 @@ int kmfSetCommonModifier(int a4, int a5)
     return 0x7;
 }
 
-int FUN_0c14efc2(int a4)
+int ADXT_DiscardSmpl(int a4)
 {
     int stk[3];
 
@@ -1464,7 +1464,7 @@ int FUN_0c14efc2(int a4)
     }
     *(volatile int *)((a4 + 0xC));
     *(unsigned int *)(((int)stk + 8)) = (thunk_FUN_0c1643e4());
-    FUN_0c14edc8();
+    ADXT_ExecServer();
     thunk_mwRnaGetTime((*(int *)((a4 + 0xC))), ((int)stk + 0), ((int)stk + 4));     /* manual: the arguments the original passes (the generator had dropped them) */
     (((struct o9C_uint *)(a4))->v) = (int)(((float)(*(int *)(((int)stk + 0))) / (float)(*(int *)(((int)stk + 4)))) * (float)(*(int *)0xC2D1BEC));
     (((struct oA0_uint *)(a4))->v) = (*(int *)0xC173D68);

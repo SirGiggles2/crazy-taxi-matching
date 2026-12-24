@@ -193,7 +193,7 @@ void ADXT_Destroy(ADXT adxt)
         return;
     }
     if (adxt->used == TRUE) {
-        ADXT_Stop(adxt);
+        ADXT_StopWithoutLsc(adxt);
     }
     if (adxt->rna != NULL) {
         ADXRNA_Destroy(adxt->rna);
@@ -283,7 +283,7 @@ void ADXT_StartSj(ADXT adxt, SJ sj)
 {
     Sint32 i;
 
-    ADXT_Stop(adxt);
+    ADXT_StopWithoutLsc(adxt);
     ADXCRS_Lock();
     for (i = 0; i < adxt->maxnch; i++) {
         SJ_Reset(adxt->sjo[i]);
@@ -300,7 +300,7 @@ void ADXT_StartSj(ADXT adxt, SJ sj)
     ADXCRS_Unlock();
 }
 
-/* stop the stream as ADXT_Stop does, but leave its LSC as it is */
+/* stop the stream as ADXT_StopWithoutLsc does, but leave its LSC as it is */
 void ADXT_StopWithoutLsc(ADXT adxt)
 {
     ADXCRS_Lock();
@@ -323,7 +323,7 @@ void ADXT_StopWithoutLsc(ADXT adxt)
     ADXCRS_Unlock();
 }
 
-void ADXT_Stop(ADXT adxt)
+void ADXT_StopWithoutLsc(ADXT adxt)
 {
     if (adxt->pmode == ADXT_PMODE_SLFILE) {
         LSC_Stop(adxt->lsc);

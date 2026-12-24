@@ -27,7 +27,7 @@ int ADXSTM_Seek(int, int);
 int ADXSTM_Start(int);
 int ADXSTM_Stop(int);
 int ADXT_GetNumChan(int);
-int ADXT_Stop(void);
+int ADXT_StopWithoutLsc(void);
 int gdc_FadeManStreamSong(void);
 int pfOffsetColor(int, int, int, int);
 int pfOffsetOff(void);

@@ -64,9 +64,9 @@ int FUN_0c096138(int, int);
 int FUN_0c096228(int, int, int);
 int FUN_0c14b704(int, int, int);
 int FUN_0c14ce88(int);
-int FUN_0c14e916(int);
-int FUN_0c14e9a8(int, int, int);
-int FUN_0c14eb7e(int);
+int ADXT_GetStat(int);
+int ADXT_GetTime(int, int, int);
+int ADXT_GetNumSmpl(int);
 int FUN_0c14fd82(int, int);
 int FUN_0c14ff0c(int);
 int FUN_0c1500d2(int, int, int);
@@ -1051,13 +1051,13 @@ int FUN_0c01e772(int a4)
     register int t2;
 
     *(unsigned int *)(((int)stk + 4)) = a4;
-    t1 = FUN_0c14e916((*(int *)(((a4 << 2) + 0xC1ECD64))));
+    t1 = ADXT_GetStat((*(int *)(((a4 << 2) + 0xC1ECD64))));
     t11 = 0x58764;
     if ((int)t1 >= (int)0x2) {
         t2 = *(int *)(((int)stk + 4));
         *(unsigned int *)(((int)stk + 12)) = ((t2 << 2) + 0xC1ECD64);
-        FUN_0c14e9a8((*(int *)((((t2 << 2) + 0xC1ECD64) + 0x0))), ((int)stk + 0), (((int)stk + 0) + 0x8));
-        t11 = (int)((float)((FUN_0c14eb7e((*(int *)(((*(int *)(((int)stk + 12))) + 0x0))))) - (*(int *)(((int)stk + 0)))) * 0.00136054424f);
+        ADXT_GetTime((*(int *)((((t2 << 2) + 0xC1ECD64) + 0x0))), ((int)stk + 0), (((int)stk + 0) + 0x8));
+        t11 = (int)((float)((ADXT_GetNumSmpl((*(int *)(((*(int *)(((int)stk + 12))) + 0x0))))) - (*(int *)(((int)stk + 0)))) * 0.00136054424f);
     }
     return t11;
 }

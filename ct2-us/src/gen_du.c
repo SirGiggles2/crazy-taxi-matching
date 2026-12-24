@@ -162,8 +162,8 @@ int FUN_0c078800(int, int, int);
 int FUN_0c078820(int, int, int);
 int FUN_0c07ff00(void);
 int FUN_0c0800c8(int, int);
-int FUN_0c14e916(int);
-int FUN_0c14eb7e(int);
+int ADXT_GetStat(int);
+int ADXT_GetNumSmpl(int);
 int FUN_0c1500d2(int, int, int);
 int FUN_0c1503dc(int);
 int Voice_ShutUp(int);
@@ -1868,10 +1868,10 @@ int FUN_0c01e706(int a4)
     register int t1;
     register int t7;
 
-    t1 = FUN_0c14e916((*(int *)(((a4 << 2) + 0xC1ECD64))));
+    t1 = ADXT_GetStat((*(int *)(((a4 << 2) + 0xC1ECD64))));
     t7 = 0x58764;
     if ((int)t1 >= (int)0x2) {
-        t7 = (int)((float)(FUN_0c14eb7e((*(int *)(((a4 << 2) + 0xC1ECD64))))) * (*(float *)0xC01E828));
+        t7 = (int)((float)(ADXT_GetNumSmpl((*(int *)(((a4 << 2) + 0xC1ECD64))))) * (*(float *)0xC01E828));
     }
     return t7;
 }

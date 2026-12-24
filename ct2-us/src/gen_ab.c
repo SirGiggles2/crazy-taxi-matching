@@ -117,9 +117,9 @@ int FUN_0c14c464(int, int, int, int);
 int FUN_0c14dfa0(int, int);
 int FUN_0c14e02a(int);
 int FUN_0c14e0be(int);
-int FUN_0c14e916(int);
-int FUN_0c14e9a8(int, int, int);
-int FUN_0c14eb7e(int);
+int ADXT_GetStat(int);
+int ADXT_GetTime(int, int, int);
+int ADXT_GetNumSmpl(int);
 int FUN_0c1605fc(int, int);
 int FUN_0c164b24(void);
 int FUN_0c16ada2(int, ...);
@@ -1626,13 +1626,13 @@ int gdc_GetStreamSongRemainTime(int a4)
     register int t2;
 
     *(unsigned int *)(((int)stk + 4)) = a4;
-    t1 = FUN_0c14e916((*(int *)(((a4 << 2) + 0xC1ECD54))));
+    t1 = ADXT_GetStat((*(int *)(((a4 << 2) + 0xC1ECD54))));
     t12 = 0x58764;
     if ((int)t1 >= (int)0x2) {
         t2 = *(int *)(((int)stk + 4));
         *(unsigned int *)(((int)stk + 12)) = ((t2 << 2) + 0xC1ECD54);
-        FUN_0c14e9a8((*(int *)((((t2 << 2) + 0xC1ECD54) + 0x0))), ((int)stk + 0), (((int)stk + 0) + 0x8));
-        t12 = (int)((float)((FUN_0c14eb7e((*(int *)(((*(int *)(((int)stk + 12))) + 0x0))))) - (*(int *)(((int)stk + 0)))) * (*(float *)0xC01EE38));
+        ADXT_GetTime((*(int *)((((t2 << 2) + 0xC1ECD54) + 0x0))), ((int)stk + 0), (((int)stk + 0) + 0x8));
+        t12 = (int)((float)((ADXT_GetNumSmpl((*(int *)(((*(int *)(((int)stk + 12))) + 0x0))))) - (*(int *)(((int)stk + 0)))) * (*(float *)0xC01EE38));
     }
     return t12;
 }

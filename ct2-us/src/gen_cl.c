@@ -155,7 +155,7 @@ extern int FUN_0c078cb0();
 int FUN_0c07fdc8(void);
 int FUN_0c07ff00(void);
 int FUN_0c07ffac(int);
-int FUN_0c14ebba(int);
+int ADXT_GetNumChan(int);
 int FUN_0c14ffa4(int, int, int);
 int FUN_0c1606b0(int, int, int);
 int FUN_0c1616ce(int);
@@ -1650,7 +1650,7 @@ int adxt_stat_prep(int a4, int a5, int a6, int a7)
     t72 = FUN_0c161ad0((*(int *)((a4 + 0x4))));
     t92 = t72;
     if (t72 == 3) {
-        t73 = FUN_0c14ebba(a4);
+        t73 = ADXT_GetNumChan(a4);
         t74 = (((struct o48_int *)(a4))->v);
         t88 = 0x48;
         if ((int)t73 > 0) {
