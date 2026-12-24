@@ -100,8 +100,9 @@ STEPS='
       fi
       continue;; esac
     if [ ! -f "$o" ] || [ "src/$name.c" -nt "$o" ] || [ src -nt "$o" ]; then
-      SHC_LIB="$shcw" SHC_INC="$shcw" SHC_TMP="$SHCT" wibo "$shc" "src\\$sw.c" -code=asm -object="build\\obj\\c_$on.s" \
-        ${flags%%-include=*} $inc $shcopts > build/shc.log 2>&1 || { cat build/shc.log; exit 1; }
+      # the options go in a file: SHC 5.0 stops with "Command parameter buffer overflow" on a long command line
+      printf "%s\n" "src\\$sw.c" -code=asm "-object=build\\obj\\c_$on.s" ${flags%%-include=*} $inc $shcopts > "build/obj/c_$on.sub"
+      SHC_LIB="$shcw" SHC_INC="$shcw" SHC_TMP="$SHCT" wibo "$shc" -subcommand="build\\obj\\c_$on.sub" > build/shc.log 2>&1 || { cat build/shc.log; exit 1; }
       # code at <start>-<end>; with @data, the constant data (C section) as its own piece at <dstart>-<dend>; @ddata/@bdata the D and B sections
       if [ "$dstart" = - ]; then
         python3 "$R/tools/1-2-baseline/fill.py" "build/obj/c_$on.s" "build/obj/c_${on}_f.s" "$start" "$end" $fillopts || exit 1

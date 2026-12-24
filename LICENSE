@@ -7,7 +7,8 @@ in ct1-us/src/ct1_*.c and ct2-us/src/ct2_*.c, as far as we hold rights in them.
 
 NOT COVERED: everything else in ct1-us/ and ct2-us/. The build and compare tools and the generated C come from
 the work of consolesplayingconsoles, partly changed by us. The library sources in sdk_sa1/, sdk_sa2/ and sdk_jsr/ come from
-reshaped's decomps. The files in ct1-us/src/gibletto/ and ct2-us/src/gibletto/ come from gibletto's decomp
+reshaped's decomps, and so do src/jsr_cut/ and src/sa2_cut/. src/power_stone/ and src/power_stone2/ come from
+FrescoFlacko's decomps. The files in ct1-us/src/gibletto/ and ct2-us/src/gibletto/ come from gibletto's decomp
 and are under the GNU AGPL-3.0 (see the LICENSE in those folders), including our changes to them. All of it stays under its authors' rights. Parts of covered
 files that quote or adapt other people's work also keep their authors' rights (see CREDITS.md). Crazy Taxi
 belongs to Sega. Nothing here gives you any right to the game.
