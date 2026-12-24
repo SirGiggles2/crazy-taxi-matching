@@ -134,8 +134,6 @@ typedef struct _adx_talk {
      * in its units. svcnt is adxt_vsync_cnt at that time */
     Sint32 tvofst;
     Sint32 svcnt;
-    struct adxahx_player *ahx; /* the AHX decoder's handle, or null */
-    SJ ahxsjo[ADXT_MAX_NCH]; /* the joints ahx writes, over obuf */
 } ADX_TALK;
 
 /* ADX_TALK's pmodes: a file, ADX data in memory, a joint the caller gives,
