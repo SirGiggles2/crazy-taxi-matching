@@ -57,10 +57,21 @@ class TooBig(ValueError):
 
 
 def read_pull(api, number):
-    """Ranges of one PR. A huge PR goes on hold and never stops the queue. None when GitHub failed."""
+    """Ranges of one PR. A huge PR goes on hold and never stops the queue. None when any call to GitHub failed."""
     reads = size = 0
+    broken = False
 
     def read(path, *pages):
+        nonlocal broken
+        try:
+            return ask(path, *pages)
+        except Gone:                # an answer, not a failure
+            raise
+        except (OSError, subprocess.SubprocessError):
+            broken = True           # team.py goes on with less: do not trust that result
+            raise
+
+    def ask(path, *pages):
         nonlocal reads, size
         if pages:
             if size > PULL_FILES:
@@ -77,8 +88,10 @@ def read_pull(api, number):
     try:
         holds = team.pull_holds(number, read)
     except TooBig:
-        return [], everything()
+        holds = [(scope, "Too many files.") for scope in everything()]
     except (ValueError, OSError, subprocess.SubprocessError):
+        return None
+    if broken:
         return None
     return ([list(s) for s, problem in holds if not problem],
             [list(s) for s, problem in holds if problem])
@@ -136,7 +149,8 @@ def read_pulls(api, state, reviewed, now, may_read=True):
             if got:
                 pr = dict(head=head, read=now, ranges=got[0], unclear=got[1])
             elif old and old["read"] and old["head"] == head and not old.get("failed"):
-                pr = dict(old, read=now - REREAD + 3600)       # nothing was pushed: keep its ranges, try again in an hour
+                # Nothing was pushed: keep its ranges and try again in an hour. An unclear one is due by then anyway.
+                pr = dict(old, read=now if old["unclear"] else now - REREAD + 3600)
             else:
                 pr = dict(head=head, read=now, ranges=[], unclear=everything(), failed=True)
         elif old and old["read"]:
