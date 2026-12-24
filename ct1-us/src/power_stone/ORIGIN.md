@@ -15,6 +15,7 @@ Files with more changes, because Crazy Taxi has another version of the library:
 - `nl_model_visible_0c0791d0.c`: `nl_model_is_visible` is rewritten for this version (it also subtracts the screen shift). `nl_set_cull_range` (assembly, copied from our own listing: it writes routine addresses into two pointer tables), `nlInvLightVector` and `nlInvLightVectorUseViewMatrix` are new, written from our own listing.
 - `nl_text_printer_0c0754a0.c`: the unused number printing functions are gone, `nlPrintSetZ` and `nlPrintTileClipMode` are new, the depth is a variable, and `nlLocate` adds the screen position and handles a turned screen.
 - `nl_project_viewport_0c078760.c`: the window function doubles the height values for low screens, the clip rectangle is limited to the screen, and the matrix product is its own function, which `nlMakeFastModelProjectMatrix` jumps to. The names of the two screen centers are swapped in the whole file, because Crazy Taxi 1 mixes them up in `nlProjectScreen`.
+- `nl_objput_0c078ec0.c`: rewritten for this version. The model is read as `int *`, the drawing itself is in two other routines, and the build date, fade color and blend mode functions are here too.
 
 The `libc_*` units are built with `-pic=1`.
 
@@ -64,6 +65,7 @@ The `libc_*` units are built with `-pic=1`.
 | `0C077E40-0C07875C` | [`src/lib/naomi/nl_perspective.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_perspective.c) |
 | `0C078760-0C078DB8` | [`src/lib/sdk/nl_project_viewport.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_project_viewport.c) |
 | `0C078E20-0C078E58` | [`src/lib/sdk/nl_projected_basis.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_projected_basis.c) |
+| `0C078EC0-0C0791CC` | [`src/lib/naomi/nl_objput.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_objput.c) |
 | `0C0791D0-0C0795C0` | [`src/lib/sdk/nl_model_visible.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_model_visible.c) |
 | `0C080C34-0C080C48` | [`src/lib/libc/libc_strcpy.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/libc/libc_strcpy.c) |
 | `0C080CA0-0C080D78` | [`src/lib/sdk/nl_material_bits.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_material_bits.c) |

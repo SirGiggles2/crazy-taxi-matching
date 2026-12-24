@@ -1599,6 +1599,7 @@ F 0c078e20 56 nlLoadRechangeMatrix
 D 0c078e58 0 data_0c078e58
 F 0c078e60 52 nl_set_cnv_proj_pers
 D 0c078eb4 0 data_0c078eb4
+F 0c078ec0 4 nl_objput_version
 F 0c078ed0 134 nlObjPutInit
 F 0c078f60 38 nlObjPutWorldMatrixMode
 F 0c078f90 44 nlObjPut
@@ -1608,7 +1609,8 @@ F 0c079030 44 nlObjPutUseViewMatrixTrnsl
 F 0c079060 10 nlObjPutSetGlobalAmbience
 F 0c079070 40 nlObjPutSetSpecularEyeDirectionF
 F 0c0790a0 18 nlObjPutSetSpecularEyeDirectionV
-F 0c0790c0 66 nlObjPutSetLightDirectionV
+F 0c0790c0 16 nlObjPutSetLightDirectionV
+F 0c0790d0 50 nlObjPutSetLightDirectionF
 F 0c079160 30 nlObjPutSetFadeColor
 F 0c079180 14 nlObjPutSetFadeColorBase
 F 0c079190 14 nlObjPutSetFadeColorOffset

@@ -859,3 +859,6 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **Two pool words in swapped order can be two swapped names.** SHC gives a pool slot to each name at its first use, so a wrong name in the function that uses it first moves the slots of all functions that share the pool. A wrong name in a later function only swaps its loads.
 - **Registers saved in a function that never returns:** `for (;;) ;`, then a second loop with `if (0) break;` and a `return`. The two dead lines make SHC keep the saves of `r14` and `pr` at the start (CT2 0C070A90).
 - **A long option list stops SHC 5.0.** The build now puts the options in a file (`-subcommand`).
+- **A pool word that no function in your unit loads means the unit starts too late.** Search backwards for a `mov.l` that reads it. In CT1 the word at 0C079104 belongs to a tiny function at 0C078EC0 that returns the build date of the library file.
+- **Match the whole library file before you choose compiler options.** Eleven functions of `nlObjPut` fit with `-speed -noloop`, and that was wrong: the next four functions of the same file fit only with the default options, and then all 16 fit.
+- **A dead line can fix a register swap.** In `nlObjPutInit` (CT1 0C078ED0) 7 words were off until `if (0U) y = 0.0f;` was added. It makes no code, but SHC counts the use when it gives out registers.
