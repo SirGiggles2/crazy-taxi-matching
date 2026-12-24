@@ -1,8 +1,6 @@
-/* Partial, not a build unit yet: 0C05A9D8-0C05C308, options -macsave=1 -extra=a=400 -round=zero +r01. */
+/* @unit 0C05A9D8-0C05C308 @data 0C0CFD74-0C0CFD8C -macsave=1 -extra=a=400 -round=zero +r01 */
 /* Crazy Taxi 1 US 0C05A9D8-0C05C308: run one Crazy Box game: the game's own step, jump distance, Ready/Go, EXCELLENT and fault signs,
- * Crazy Jump, Crazy Bowling and its pins, and the end check. The part from Put_Pin_Count on was drafted from consolesplayingconsoles/crazy-taxi-decomp (European release).
- * Everything is written; only Put_JumpDistance is not exact yet. Put_ReadySetGo to Put_Go are linked from ct1_0c05accc.c and
- * Put_Pin_Count to Check_DCmini_End from ct1_0c05b9ec.c: drop those two files when this one links. */
+ * Crazy Jump, Crazy Bowling and its pins, and the end check. The part from Put_Pin_Count on was drafted from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
@@ -300,7 +298,6 @@ void Put_JumpDistance(void)
     int d[5] = { 0, 0, 0, 0, 0 };
     CAR *car = D_0c176e4c;
     int n;
-    int c;
 
     pfSetFont(0);
     pfColor(0xffffaa00, -1, 0xffffaa00, -1);
@@ -333,9 +330,8 @@ void Put_JumpDistance(void)
     if (D_0c29eec8 == 1) {
         pfSetFont(0);
         pfLocate(590.0f, 100.0f);
-        if (MiniGame_No == 0 && *D_0c2a6e64 >= 150.0f) c = 0xff00ffff;
-        else c = 0xffffff00;
-        pfColor(c, c, c, c);
+        if (MiniGame_No == 0 && *D_0c2a6e64 >= 150.0f) pfColor(0xff00ffff, 0xff00ffff, 0xff00ffff, 0xff00ffff);
+        else pfColor(0xffffff00, 0xffffff00, 0xffffff00, 0xffffff00);
         pfSize(1.0f, 1.0f);
         pfPuts("yd");
     } else {
@@ -347,20 +343,24 @@ void Put_JumpDistance(void)
     D_0c2a6da8.attr = 0x200a;
     D_0c2a6da8.x = 464.0f;
     if (JUMPING) {
-        D_0c2a6da8.tex = DIGIT(4) + 80;
+        int p = (int)d + 4 * 4;
+
+        D_0c2a6da8.tex = *(int *)p + 80;
         D_0c2a6da8.w = 1.0f;
         D_0c2a6da8.h = 1.0f;
-        if (DIGIT(4) != 0) D_0c07d018(&D_0c2a6da8);
+        if (*(int *)p != 0) D_0c07d018(&D_0c2a6da8);
     } else if (MiniGame_No == 0) {
         D_0c2a6da8.tex = 530;
         D_0c07d018(&D_0c2a6da8);
     }
     D_0c2a6da8.x = 488.0f;
     if (JUMPING) {
-        D_0c2a6da8.tex = DIGIT(3) + 80;
+        char *p = (char *)d + 3 * 4; /* (int)d here too makes SHC keep it in a register from the block above */
+
+        D_0c2a6da8.tex = *(int *)p + 80;
         D_0c2a6da8.w = 1.0f;
         D_0c2a6da8.h = 1.0f;
-        if (DIGIT(3) != 0 || DIGIT(4) != 0) D_0c07d018(&D_0c2a6da8);
+        if (*(int *)p != 0 || DIGIT(4) != 0) D_0c07d018(&D_0c2a6da8);
     } else {
         D_0c2a6da8.tex = 530;
         D_0c07d018(&D_0c2a6da8);
@@ -374,6 +374,8 @@ void Put_JumpDistance(void)
     }
     D_0c2a6da8.x = 512.0f;
     D_0c07d018(&D_0c2a6da8);
+    /* a stand-in: some use of this call and of 0.0f that SHC drops late makes it load both at the top, as Sega does */
+    if (0) nlObjPutSetFadeColor(0.0f, 1.0f, 1.0f);
     D_0c2a6da8.tex = 92;
     D_0c2a6da8.x = 532.0f;
     D_0c2a6da8.y += 16.0f;
