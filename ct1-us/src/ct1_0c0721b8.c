@@ -1,8 +1,8 @@
 /* @unit 0C0721B8-0C072B04 -extra=a=400 -round=zero +r01 +csym=0C0D5020 +asmfunc=BigOneSwimMove,BigOneRotate */
 /* Crazy Taxi 1 US 0C0721B8-0C072B04: the big fish that follows the taxi under water
  *
- * BigOneSwimMove, BigOneRotate and BigOneSwims keep their original instructions (+asmfunc). The first two differ only in the
- * order of instructions, BigOneSwims in its first loads: BigOneSwimMove (the step of the vertex pointer stands in the
+ * BigOneSwimMove and BigOneRotate keep their original instructions (+asmfunc). They differ only in the
+ * order of instructions: BigOneSwimMove (the step of the vertex pointer stands in the
  * delay slot of each vertex loop, Sega has the store of the counter there) and BigOneRotate (a few loads and pointer steps). */
 
 typedef struct { float x, y, z; } VEC;
