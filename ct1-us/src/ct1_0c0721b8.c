@@ -1,4 +1,4 @@
-/* @unit 0C0721B8-0C072B04 -extra=a=400 -round=zero +r01 +csym=0C0D5020 +asmfunc=BigOneSwimMove,BigOneRotate,BigOneSwims */
+/* @unit 0C0721B8-0C072B04 -extra=a=400 -round=zero +r01 +csym=0C0D5020 +asmfunc=BigOneSwimMove,BigOneRotate */
 /* Crazy Taxi 1 US 0C0721B8-0C072B04: the big fish that follows the taxi under water
  *
  * BigOneSwimMove, BigOneRotate and BigOneSwims keep their original instructions (+asmfunc). The first two differ only in the
