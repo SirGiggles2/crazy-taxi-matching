@@ -783,19 +783,25 @@ void carWheelCollision(CAR *car)
                 w->vy -= (w->load + (w->y - y0) * k1) / k1;
             else
                 w->vy -= (w->y - y0) * k1 / k1;
-            damp = D_0c177238;
-            if (w->vy >= 0.0f)
-                damp *= 0.8f;
-            w->vy *= damp;
+            {
+                float q = D_0c177238;
+
+                if (w->vy >= 0.0f)
+                    q *= 0.8f;
+                w->vy *= q;
+            }
         } else {
             if (w->hit != -1)
                 w->vy -= (w->load + (w->y - y0) * k2) / k2;
             else
                 w->vy -= (w->y - y0) * k2 / k2;
-            damp = D_0c17723c;
-            if (w->vy >= 0.0f)
-                damp *= 0.8f;
-            w->vy *= damp;
+            {
+                float q = D_0c17723c;
+
+                if (w->vy >= 0.0f)
+                    q *= 0.8f;
+                w->vy *= q;
+            }
         }
         if (w->hit != -1) {
             if (i < 2)
