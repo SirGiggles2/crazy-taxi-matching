@@ -1,6 +1,6 @@
 /* @unit 0C04FDCC-0C051254 @data 0C0CF630-0C0CF6A8 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=CarSel_ChangeCar */
 /* Crazy Taxi 1 US 0C04FDCC-0C051254: driver select screen: set up, run, read the buttons and the stick, draw.
- * CarSel_ChangeCar keeps its original instructions (+asmfunc): its C differs in 44 instructions. The meaning is right; two registers
+ * CarSel_ChangeCar keeps its original instructions (+asmfunc): the meaning of its C is right, but two registers
  * are swapped, and the address of D_0c2a51b8 loads at the function start where Sega loads it at the third if. */
 
 typedef struct { float x, y, z; } VEC;
@@ -335,11 +335,7 @@ void CarSel_GotoMotion(void)
             D_0c2a5148 = 2;
         } else D_0c2a51d8++;
     }
-}/* Crazy Taxi 1 US 0C0506E4-0C051254: driver select screen: draw the driver, light, fog, camera, set up and draw the pictures
- * The functions in front, 0C04FDCC-0C0506E4, belong to the same source file: ct1_0c04fdcc.c.
- * From selectInitSprites on: SirGiggles2's C, unchanged; first draft from consolesplayingconsoles/crazy-taxi-decomp (European release). */
-
-typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
+}typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
 
 extern SPR D_0c2a5018;              /* bar */
 extern SPR D_0c2a5050;              /* panel */
