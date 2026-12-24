@@ -33,9 +33,13 @@ def loads(image, at, stop):
     def word(a):
         return int.from_bytes(image[a - BASE:a - BASE + 2], 'little')
 
+    def reads(mova, a, op):
+        """Whether the jump at a takes its target from the table that the mova just before it names (op 0xD: mov.w @(r0,rm),rn; 0xE: mov.l)"""
+        return mova is not None and a - mova[0] <= 14 and any(word(p) & 0xF00F == op for p in range(mova[0] + 2, a, 2))
+
     out, seen, todo = [], set(), [at]
     while todo:
-        a, last = todo.pop(), None                      # last: the mova before a switch
+        a, last = todo.pop(), None                      # last: the last mova (its address, its target)
         while at <= a < stop and a not in seen:
             seen.add(a)
             w, go = word(a), a + 2
@@ -44,18 +48,24 @@ def loads(image, at, stop):
                 t = (a & -n if n == 4 else a) + 4 + (w & 0xFF) * n
                 out.append((t, t + n))
             elif w >> 8 == 0xC7:                        # mova @(disp,pc),r0: a float constant or a switch's table
-                last = t = (a & -4) + 4 + (w & 0xFF) * 4
+                t = (a & -4) + 4 + (w & 0xFF) * 4
+                last = a, t
                 out.append((t, t + 4))
             elif w >> 8 in (0x89, 0x8B, 0x8D, 0x8F):    # bt, bf, bt/s, bf/s
                 todo.append(a + 4 + ((w & 0xFF ^ 0x80) - 0x80) * 2)
+            elif w >> 12 == 0xB:                        # bsr: it may call code inside the function
+                todo.append(a + 4 + ((w & 0xFFF ^ 0x800) - 0x800) * 2)
             elif w >> 12 == 0xA:                        # bra
                 todo.append(a + 4 + ((w & 0xFFF ^ 0x800) - 0x800) * 2)
                 go = 0
             elif w in (0x000B, 0x002B) or w & 0xF0FF == 0x402B:             # rts, rte, jmp @rn
+                if w & 0xF0FF == 0x402B and reads(last, a, 0xE):        # a table of addresses
+                    todo += range(at, stop, 2)
                 go = 0
-            elif w & 0xF0FF == 0x0023:                  # braf: the table of 16 bit distances ends where its first case begins
-                cases, t = [], last
-                while t is not None and t < min(cases + [stop]):
+            elif w & 0xF0FF == 0x0023:                  # braf: the table of 16 bit distances ends where the first case behind it begins
+                cases, first = [], last[1] if reads(last, a, 0xD) else stop
+                t = first
+                while t < min([c for c in cases if c > first] + [stop]):
                     c = a + 4 + ((word(t) ^ 0x8000) - 0x8000)
                     if c & 1 or not at <= c < stop:
                         cases = []

@@ -92,6 +92,19 @@ class T(unittest.TestCase):
         words = {0: 0xC701, 2: 0x001D, 4: 0x0023, 8: 4, 10: 8, 12: 0x000B, 16: 0xD307, 18: 0x000B}
         self.assertEqual(self.kept_words(words, 8), {0x30, 0x32})
 
+    def test_case_before_its_table(self):
+        # bra 8; nop; case 1: mov.l @(0C010030),r3; rts; 8: the switch, table at 14: case 1, case 2: mov.l @(0C010034),r3; rts
+        words = {0: 0xA002, 4: 0xD30A, 6: 0x000B, 8: 0xC702, 10: 0x001D, 12: 0x0023, 20: 0xFFF4, 22: 0x0008, 24: 0xD306, 26: 0x000B}
+        self.assertEqual(self.kept_words(words, 28), {0x30, 0x32, 0x34, 0x36})
+
+    def test_call_into_the_function(self):
+        # bsr 8; nop; rts; nop; 8: mov.l @(0C010030),r3; rts
+        self.assertEqual(self.kept_words({0: 0xB002, 4: 0x000B, 8: 0xD309, 10: 0x000B}, 12), {0x30, 0x32})
+
+    def test_table_of_addresses(self):
+        # mova table,r0; mov.l @(r0,r1),r0; jmp @r0; a case reached only through the table loads 0C010030
+        self.assertEqual(self.kept_words({0: 0xC701, 2: 0x001E, 4: 0x402B, 16: 0xD307, 18: 0x000B}, 20), {0x30, 0x32})
+
     def test_constant_is_not_an_instruction(self):
         # mov.l @(0C010008),r3; rts; the constant 0000D309 reads as a load of 0C010030
         self.assertEqual(self.kept_words({0: 0xD301, 2: 0x000B, 8: 0xD309}, 12), set())

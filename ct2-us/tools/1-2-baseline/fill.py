@@ -738,12 +738,13 @@ def pc_target(a, w):
 
 def switch_targets(a, s, limit):
     """Where the switch that ends in the braf at a goes: the compiler reads a 16-bit distance from braf+4 out of the table its mova names
-    (mova table,r0; mov.w @(r0,rm),rn; braf rn). The table ends where its first case begins. None when it does not look like that."""
+    (mova table,r0; mov.w @(r0,rm),rn; braf rn). The table ends where the first case behind it begins. None when it does not look like that."""
     q = next((p for p in range(a - 2, max(s, a - 14), -2) if orig_words(p, 2)[0] >> 8 == 0xC7), None)
     if q is None or not any(orig_words(p, 2)[0] & 0xF00F == 0x000D for p in range(q + 2, a, 2)):
         return None
-    t, out = pc_target(q, orig_words(q, 2)[0])[0], []
-    while t < min(out + [limit]):
+    first, out = pc_target(q, orig_words(q, 2)[0])[0], []
+    t = first
+    while t < min([c for c in out if c > first] + [limit]):
         d = orig_words(t, 2)[0]
         to = a + 4 + (d - 0x10000 if d & 0x8000 else d)
         if to & 1 or not s <= to < limit:
