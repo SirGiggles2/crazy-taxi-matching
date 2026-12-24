@@ -1113,6 +1113,8 @@ def _asmfunc_pools(lines, raws, start, end):
         # where the original has it: a pool at the end of a function (only padding up to the next function) goes before that function;
         # one in the middle of a function right after the code that ends where its padding begins
         b1 = i1 + 1 if i1 < len(lines) and re.match(r'\s*\.ALIGN\b', lines[i1], re.I) else i1
+        if b1 > i1 and re.match(r'\s*\.ALIGN\s+(16|32)\b', lines[i1], re.I):
+            b1 = i1                                               # (-align16: the padding in front of the next function stays with that function)
         blk, rest = lines[a0:b1], lines[:a0] + lines[b1:]
         raddr = {(k if k < a0 else k - (b1 - a0)): v for k, v in addrs.items() if not a0 <= k < b1}
         nf = next((a_, n_) for a_, n_ in func_table() + [(1 << 32, '')] if a_ > r0)
