@@ -1,7 +1,10 @@
 /* Partial, not a build unit yet: 0C06D5F4-0C06F8B0, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Crazy Taxi 1 US 0C06D5F4-0C06F8B0: customers (tagPASSENGER): frame states 1 to 4, and how a customer in the car is shaken.
- * Sega's file goes on in ct1_0c06f8b0.c: the calls into it are bsr, so score the two as one file (this one in front,
- * with one set of declarations). */
+ * This cannot link alone. Sega's file starts at 0C06A6C8 or before and goes on in ct1_0c06f8b0.c (bsr into it). SHC keeps the address of
+ * an unknown function in a register and loads that of a function defined in the same file again at each call. So states 1, 2 and 4 are
+ * exact only with psgSetState and psgEnterState1 to 5 DEFINED in front: git show 841a68c:ct1-us/src/ct1_0c06d5f4.c has stand-ins for that.
+ * Still missing in C: 0C06A8F8-0C06BAD8 (psgEnterState1 to 3). Psg_Execute to psgFrame are a draft in ct1_0c06cb98.c.
+ * Open: psgFrameState3 (r10 and r11, two loads) and psgJolt (instructions right, registers and the first loads not). */
 
 typedef struct tagNLpoint3 { float x, y, z; } NLpoint3;
 typedef struct { int x, y, z; } ANGLE;
@@ -110,7 +113,7 @@ typedef struct { char pad00[44]; unsigned char port; char pad2d[3]; } PAD;
 extern CAR D_0c176e4c[];            /* Car_Data */
 extern PAD D_0c1ebf6c[];
 extern NLpoint3 D_0c2aa678, D_0c2aa684, D_0c2aa690;     /* TaxiDriver: axes of the car */
-extern NLpoint3 D_0c2aa720;         /* TaxiDriver: acceleration */
+extern NLpoint3 D_0c2aa720[];       /* TaxiDriver: acceleration */
 extern tagFCVIPBUFFER D_0c2ab17c[7];
 extern SWING D_0c2ab710[7];
 extern NLpoint3 D_0c0d43b4;         /* 0, 0, 1 */
@@ -654,14 +657,14 @@ void psgJolt(tagPASSENGER *p, float rate, tagFCVIPBUFFER *buf)
     NLpoint3 *d = &acc;
     float up, k2, k, damp, t;
     int turn;
-    NLpoint3 *g = &D_0c2aa720;
+    
 
-    d->x = nlInnerProduct(g, &D_0c2aa678);
-    d->y = nlInnerProduct(g, &D_0c2aa684);
-    d->z = nlInnerProduct(g, &D_0c2aa690);
+    d->x = nlInnerProduct(D_0c2aa720, &D_0c2aa678);
+    d->y = nlInnerProduct(D_0c2aa720, &D_0c2aa684);
+    d->z = nlInnerProduct(D_0c2aa720, &D_0c2aa690);
     d->x *= rate / 4.0f;
-    d->y *= rate / 2.0f;
-    d->z *= rate / 2.0f;
+    d->y = d->y * (rate / 2.0f);
+    d->z = d->z * (rate / 2.0f);
     if (d->x > 1.0f)
         d->x = 1.0f;
     else if (d->x < -1.0f)
@@ -682,7 +685,7 @@ void psgJolt(tagPASSENGER *p, float rate, tagFCVIPBUFFER *buf)
     damp = 0.8f;
     up = D_0c2ab17c[p->rideon].pos[0].y - buf->pos[0].y;
     if (up > -0.5f && up < 0.5f)
-        D_0c2ab710[p->rideon].up += d->y * 0.5f;
+        D_0c2ab710[p->rideon].up += 0.5f * d->y;
     if (up >= 0.0f) {
         k *= up;
         D_0c2ab710[p->rideon].up -= k / 65.0f;
@@ -808,7 +811,7 @@ void psgJolt(tagPASSENGER *p, float rate, tagFCVIPBUFFER *buf)
 
 float drvAccelDot(void)
 {
-    return nlInnerProduct(&D_0c2aa720, &D_0c2aa690);
+    return nlInnerProduct(D_0c2aa720, &D_0c2aa690);
 }
 
 void psgFrameState4(tagPASSENGER *p)
