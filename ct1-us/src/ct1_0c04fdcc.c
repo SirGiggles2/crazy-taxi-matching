@@ -1,8 +1,8 @@
 /* Partial, not a build unit yet: 0C04FDCC-0C0506E4, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Crazy Taxi 1 US 0C04FDCC-0C0506E4: driver select screen: set up, run, read the buttons and the stick
  * Same source file as ct1_0c0506e4.c behind it: score and link the two joined (nd_CarSelExec and CarSel_Select show 0 only then).
- * Only CarSel_ChangeCar still differs: 44 instructions. The meaning is right; two registers are swapped, and the address of
- * D_0c2a51b8 loads at the function start where Sega loads it at the third if. Data for the link: 0C0CF630-0C0CF648. */
+ * Only CarSel_ChangeCar still differs: 8 instructions. All registers are right; Sega saves r14 and r13 and loads the address of
+ * D_0c2a51b8 only at the third if, ours at the function start. Data for the link: 0C0CF630-0C0CF648. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { unsigned short x, y, z; } ANG;
@@ -37,7 +37,7 @@ extern LIGHT D_0c2a518c;
 extern int D_0c2a51a8;
 extern int D_0c2a51ac;              /* time left */
 extern int D_0c2a51b0;
-extern char D_0c2a51b4;             /* triggers used */
+extern char D_0c2a51b4[];            /* triggers used */
 extern int D_0c2a51b8;  /* stick now and before: 1 right, 2 left */
 extern int D_0c2a51bc;
 extern int D_0c2a51c0;
@@ -141,7 +141,7 @@ void nd_CarSelInit(void)
     D_0c2a51cc = 2;
     D_0c2a51c0 = 0;
     D_0c2a51c4 = 0;
-    D_0c2a51b4 = 0;
+    D_0c2a51b4[0] = 0;
     D_0c2a51b8 = 0;
     D_0c2a51c8 = 0;
     D_0c2a51d0 = 0;
@@ -281,8 +281,8 @@ void CarSel_IO(void)
 
 void CarSel_ChangeCar(void)
 {
-    if (D_0c1ec018 < 0.2f) D_0c2a51b4 |= 1;
-    if (D_0c1ec01c < 0.2f) D_0c2a51b4 |= 16;
+    if (D_0c1ec018 < 0.2f) D_0c2a51b4[0] |= 1;
+    if (D_0c1ec01c < 0.2f) D_0c2a51b4[0] |= 16;
     if (D_0c1ec014 > (float)D_0c2a51e4 - 0.1f) D_0c2a51b8 = 1;
     else if (D_0c1ec014 < (float)D_0c2a51e4 + 0.1f) D_0c2a51b8 = 2;
     if (D_0c2a51b8 == D_0c2a51bc) {

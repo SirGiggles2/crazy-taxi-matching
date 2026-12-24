@@ -47,21 +47,19 @@ void navi_GetRouteDataB(VEC *pos, int area)
     float d, best;
 
     D_0c1ebef8 = *pos;
-    l = D_0c2a4350;
-    if (area == -1) {
+    if (l = D_0c2a4350, area == -1) {
         best = 999999.9f;
         p = &l[319];
         for (i = 0; i <= 8; i++, p++) {
             d = getNearLineIndex(0, p->pts, *p->num, &seg, pos);
             if (best > d) {
-                best = d;
-                D_0c1ebf0c = d;
+                D_0c1ebf0c = best = d;
                 D_0c1ebf04 = i;
                 D_0c1ebf08 = seg;
             }
         }
     } else {
-        D_0c1ebf0c = getNearLineIndex(0, l[area + 319].pts, *l[area + 319].num, &D_0c1ebf08, pos);
+        D_0c1ebf0c = d = getNearLineIndex(0, l[area + 319].pts, *l[area + 319].num, &D_0c1ebf08, pos);
         D_0c1ebf04 = area;
     }
 }
