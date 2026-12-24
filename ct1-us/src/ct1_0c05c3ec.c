@@ -1,4 +1,4 @@
-/* @unit 0C05C3EC-0C05DA94 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=Put_Remain_Icon,CheckNumRideon,Exec_Check_Point,Put_Record_Window,Wobble_Record_Window,Put_Window_SpriteXandY,Put_Window_SpriteXtoY */
+/* @unit 0C05C3EC-0C05DA94 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=Put_Remain_Icon,CheckNumRideon,Exec_Check_Point,Put_Record_Window,Put_Window_SpriteXandY,Put_Window_SpriteXtoY */
 /* Crazy Taxi 1 US 0C05C3EC-0C05DA94: Crazy Box: the games with places or passengers left to reach, the couple at the pole,
  * the arrow to the next place, the row of icons, the check points, the lights of the mini games
  * First draft from consolesplayingconsoles/crazy-taxi-decomp, src/gen_agd.c, gen_xi.c, gen_pl.c, gen_afp.c, game_c.c,
@@ -33,6 +33,9 @@ extern int D_0c2a6df0;             /* the clock */
 extern int D_0c1306b8[], D_0c1306e4, D_0c1306e8, D_0c1306ec, D_0c1306f0, D_0c1306f4;
 extern int D_0c2a6f54, D_0c2a6f58, D_0c2a7048, D_0c2a704c, D_0c2a7050, D_0c2a7054, D_0c2a7058;
 extern int D_0c2a705c, D_0c2a7060; /* record window: x, place in the list */
+extern int D_0c2a6e3c;             /* the record window swings */
+extern unsigned short D_0c2a6e38;  /* angle, size and value of the swing */
+extern float D_0c2a6e40, D_0c2a6e44;
 extern float D_0c1775c4;           /* height of the camera */
 extern char D_0c0d035c[];
 extern int D_0c12fe88[];
@@ -59,6 +62,7 @@ void InitArrow(VEC *pos);
 void ExecArrow(float len, int a);
 float nlLength(VEC *a, VEC *b);
 int Current_to_Target_angleY(VEC from, VEC to);
+float nlFastSin(int a);
 void nlPushMatrix(int a);
 void nlPopMatrix(int n);
 void nlTranslateV(VEC *v);
@@ -421,6 +425,15 @@ void Put_Record_Window(void)
 
 void Wobble_Record_Window(void)
 {
+    float v;
+
+    if (D_0c2a6e3c == 1) {
+        D_0c2a6e38 += 0x4000;
+        D_0c2a6e40 *= 0.9f;
+        v = D_0c2a6e40;
+        if (v < 0.1f) D_0c2a6e44 = 0.0f;
+        else D_0c2a6e44 = v * -nlFastSin(D_0c2a6e38);
+    }
 }
 
 void Put_Window_SpriteXandY(void)
