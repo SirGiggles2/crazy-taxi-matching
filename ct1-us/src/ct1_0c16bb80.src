@@ -621,7 +621,7 @@ _syIntNestCount:
 
 ; R0, saved while syIntMasterISR_2's entry counts its level
 ?nested_saved_r0:
-        .RES.L      1
+        .DATAB.B    4,H'EE                  ; .RES.L 1 in the source: CT1's linker fills it with EE
 
 nestend:
         .END
