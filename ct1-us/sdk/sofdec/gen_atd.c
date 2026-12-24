@@ -11,7 +11,7 @@ int SJMEM_Init(void);
 int SJRBF_Init(void);
 int SJUNI_Init(void);
 int memset(int, int, int);
-int thunk_mwRnaErrEntryFunc(int, int);
+int mwRnaEntryErrFunc(int, int);
 int ADXT_Init(void);
 
 int ADXT_Init(void)
@@ -25,6 +25,6 @@ int ADXT_Init(void)
     ADXSTM_Init();
     ADXSJD_Init();
     ADXERR_Init();
-    thunk_mwRnaErrEntryFunc(0xC1519A4, 0x0);
+    mwRnaEntryErrFunc(0xC1519A4, 0x0);
     return memset(0xC177AE0, 0x0, 0x460);
 }

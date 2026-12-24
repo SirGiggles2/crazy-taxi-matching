@@ -3115,7 +3115,7 @@ F 0c168a30 48 mwRnaGetOutPan
 F 0c168a60 64 mwRnaGetFx
 F 0c168aa0 64 mwRnaGetPitch
 F 0c168ae0 32 mwRnaGetDrctLvl
-F 0c168b00 6 thunk_mwRnaErrEntryFunc
+F 0c168b00 6 mwRnaEntryErrFunc
 F 0c168b06 72 mwRnaSetFilter
 F 0c168b56 40 mwRnaGetFilter
 F 0c168b7e 308 mwRnaSetStmHdInfo
