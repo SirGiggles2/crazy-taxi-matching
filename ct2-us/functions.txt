@@ -1765,7 +1765,10 @@ D 0c072a98 0 data_0c072a98
 F 0c072aa0 92 FUN_0c0723a0
 D 0c072afc 0 data_0c072afc
 F 0c072b00 52 nlGetMatrix
+F 0c072b40 48 nlGetMatrix33
 F 0c072b70 52 nlGetMatrix33on44
+F 0c072bb0 52 nlGetMatrix34
+D 0c072be4 0 data_0c072be4
 F 0c072bf0 44 nlGetMatrix8
 D 0c072c1c 0 data_0c072c1c
 F 0c072c20 148 nlGetNormalCalcMatrix
@@ -1884,7 +1887,7 @@ F 0c075440 118 nlScreenPoint
 F 0c0754c0 18 FUN_0c074dc0
 F 0c0754e0 50 nlFastScreenPoint
 F 0c075520 10 FUN_0c074e20
-F 0c075580 102 US_0c075580
+F 0c075580 104 US_0c075580
 D 0c0755e8 0 data_0c0755e8
 F 0c0755f0 40 nlMakeFastModelProjectMatrixVM
 F 0c075620 6 FUN_0c074f20
@@ -1942,7 +1945,7 @@ F 0c0764f0 0 US_0c0764f0
 F 0c076500 0 US_0c076500
 D 0c076548 0 data_0c076548
 F 0c076550 294 nlObjPutCheapEnvMap
-F 0c076690 4 nl_objput_version
+F 0c076690 6 nl_objput_version
 F 0c0766a0 134 nlObjPutInit
 F 0c076730 38 nlObjPutWorldMatrixMode
 F 0c076760 44 nlObjPut

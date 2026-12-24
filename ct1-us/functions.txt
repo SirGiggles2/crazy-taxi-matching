@@ -1454,6 +1454,7 @@ F 0c076390 52 nlGetMatrix
 F 0c0763d0 48 nlGetMatrix33
 F 0c076400 52 nlGetMatrix33on44
 F 0c076440 52 nlGetMatrix34
+D 0c076474 0 data_0c076474
 F 0c076480 44 nlGetMatrix8
 D 0c0764ac 0 data_0c0764ac
 F 0c0764b0 148 nlGetNormalCalcMatrix
@@ -1590,7 +1591,7 @@ F 0c078c30 118 nlScreenPoint
 F 0c078cb0 18 nlChangeFastProjectMatrix
 F 0c078cd0 50 nlFastScreenPoint
 F 0c078d10 10 nlMakeFastModelProjectMatrix
-F 0c078d50 102 US_0c078d50
+F 0c078d50 104 US_0c078d50
 D 0c078db8 0 data_0c078db8
 F 0c078dc0 40 nlMakeFastModelProjectMatrixVM
 F 0c078df0 6 nlSetScaleFactor
@@ -1599,7 +1600,7 @@ F 0c078e20 56 nlLoadRechangeMatrix
 D 0c078e58 0 data_0c078e58
 F 0c078e60 52 nl_set_cnv_proj_pers
 D 0c078eb4 0 data_0c078eb4
-F 0c078ec0 4 nl_objput_version
+F 0c078ec0 6 nl_objput_version
 F 0c078ed0 134 nlObjPutInit
 F 0c078f60 38 nlObjPutWorldMatrixMode
 F 0c078f90 44 nlObjPut
