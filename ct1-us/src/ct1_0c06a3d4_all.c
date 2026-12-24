@@ -2361,6 +2361,8 @@ void psgFrameState3(tagPASSENGER *p)
 {
     float rate;
     int n;
+    float f;
+    int k;
 
     D_0c13daa0 = 0;
     D_0c13daa4 = 1;
@@ -2382,7 +2384,8 @@ void psgFrameState3(tagPASSENGER *p)
             rate = 0.3f;
             FcvStoreBuffer(p->f034, p->f038, &p->fcv);
             p->f038 += 1.0f;
-            if (p->f038 >= (float)(*p->f034 - 1)) {
+            k = *p->f034 - 1;
+ if (p->f038 >= (float)k) {
                 p->substate++;
                 psgEnterState3(p, p->substate);
                 Drv_StartAction(3, (int)p, 0);
@@ -2525,7 +2528,8 @@ void psgFrameState3(tagPASSENGER *p)
             psgUpdatePartTracks(p);
             FcvStoreBuffer(p->f034, p->f038, &p->fcv);
             p->f038 += 1.0f;
-            if (p->f038 >= (float)(*p->f034 - 2)) {
+            f = (float)(*p->f034 - 2);
+ if (p->f038 >= f) {
                 p->substate = 0;
                 psgEnterState3(p, p->substate);
             }
@@ -2537,9 +2541,11 @@ void psgFrameState3(tagPASSENGER *p)
             psgUpdatePartTracks(p);
             FcvStoreBuffer(p->f034, p->f038, &p->fcv);
             p->f038 += 1.0f;
-            if ((int)p->f038 == 58)
+            k = (int)p->f038;
+ if (k == 58)
                 Sound_Request(2473, 2);
-            if (p->f038 >= (float)(*p->f034 - 2)) {
+            f = (float)(*p->f034 - 2);
+ if (p->f038 >= f) {
                 p->substate = 0;
                 psgEnterState3(p, p->substate);
             }
