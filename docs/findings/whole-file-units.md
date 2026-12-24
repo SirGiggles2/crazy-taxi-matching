@@ -1,6 +1,6 @@
 # Exact functions that sat in unfinished files
 
-December 24, 2026. Seven drafts of CT1 game files had most functions exact and one to four that were not. None of it counted, because
+December 24, 2026. Ten CT1 game files were drafts that had most functions exact and one to four that were not. None of it counted, because
 the functions of a file share constant pools and call each other with `bsr`. Each file is now a build unit; the functions that do not
 match keep their original instructions with `+asmfunc`, and `ct2exact.py` does not count those.
 
@@ -13,6 +13,12 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | `ct1_0c04c7a4.c` course drawing | putCourseCity |
 | `ct1_0c05e1d0.c` rumble pack, controllers | ndPuru2Start, ndPeriCheck2, and ndCurrentPeriCheck for its pool |
 | `ct1_0c0721b8.c` the big fish | BigOneSwimMove, BigOneRotate |
+| `ct1_0c030cc4.c` course collision | GetCollision |
+| `ct1_0c04fdcc.c` driver select | CarSel_ChangeCar, and CarSel_GotoMotion for its pool |
+| `ct1_0c065008.c` character animation | FcvPlay, FcvPlayBuffer, SklIpPlay, and sklRotate for its pool |
+
+Course collision and driver select were two files of ours each and animation four, where Sega had one. Joined, functions that looked wrong became exact without a change:
+nd_CarSelExec and CarSel_Select (a `bsr` where we had a `jsr`), nd_CarSelInit, and GetAverageAngle's callers.
 
 ## How to do the next one
 
@@ -25,6 +31,12 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
    Give the kept function its end, the address of the next function: `+asmfunc=putCourseCity:0C04D01C`.
 5. "This unit has constant data": find the constants in the program and give their address, `+csym=0C0D5020`.
 6. Undefined `D_0c...` names go into `symbols.txt`, address first.
+
+7. A switch behind the pool of its `braf` jumps 16 bytes too short: name the function in `+brafpool=`.
+
+`fill.py` learned two things for this. It follows a switch table, so a kept function with a switch needs no hand-written end. And it
+keeps a pool in the middle of a C function when only kept functions load it (`fcvCalcAngle` holds four words of `FcvPlayBuffer`);
+`ct2exact.py` does not count those words.
 
 ## Library files that were assembly
 

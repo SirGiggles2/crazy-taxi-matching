@@ -736,6 +736,23 @@ def pc_target(a, w):
     return None
 
 
+def switch_targets(a, s, limit):
+    """Where the switch that ends in the braf at a goes: the compiler reads a 16-bit distance from braf+4 out of the table its mova names
+    (mova table,r0; mov.w @(r0,rm),rn; braf rn). The table ends where the first case behind it begins. None when it does not look like that."""
+    q = next((p for p in range(a - 2, max(s, a - 14), -2) if orig_words(p, 2)[0] >> 8 == 0xC7), None)
+    if q is None or not any(orig_words(p, 2)[0] & 0xF00F == 0x000D for p in range(q + 2, a, 2)):
+        return None
+    first, out = pc_target(q, orig_words(q, 2)[0])[0], []
+    t = first
+    while t < min([c for c in out if c > first] + [limit]):
+        d = orig_words(t, 2)[0]
+        to = a + 4 + (d - 0x10000 if d & 0x8000 else d)
+        if to & 1 or not s <= to < limit:
+            return None
+        out.append(to); t += 2
+    return out
+
+
 def decode_func(s, limit):
     """The original function at s: its code's end (the last instruction reached from s, following branches; a pool in the middle is
     jumped over) and its pc-relative loads [(address, target, size)]."""
@@ -760,7 +777,11 @@ def decode_func(s, limit):
             elif w in (0x000B, 0x002B) or (hi == 4 and w & 0xFF == 0x2B):      # rts, rte, jmp @rn: the delay slot ends it
                 todo.append(-(a + 2))
                 break
-            elif hi == 0 and w & 0xFF == 0x23:                    # braf: a switch's table follows; give its end by hand
+            elif hi == 0 and w & 0xFF == 0x23:                    # braf: a switch's table follows
+                cases = switch_targets(a, s, limit)
+                if cases:
+                    todo += cases + [-(a + 2)]
+                    break
                 sys.exit('[ERROR] fill.py: --asmfunc: the function at %08X has a switch (braf at %08X): give its code end as name:<hex end>' % (s, a))
             a += 2
         while todo and todo[-1] < 0:                              # delay slots
@@ -1088,6 +1109,16 @@ def _asmfunc_pools(lines, raws, start, end):
             lines[k] = '%s%s+%d%s\n' % (m.group(1), n, t - s, m.group(4).rstrip('\n'))
         refs = [r for r in refs if r not in inraw]
         a0 = i0 - 1 if i0 > 0 and re.match(r'\s*\.ALIGN\b', lines[i0 - 1], re.I) else i0
+        if not refs and not inraw and not bad:
+            # a pool in the middle of a C function that only asm functions load: its words stay, as the original's (ct2exact.py does not
+            # count them). Without them the rest of that function would move up.
+            r0 = r1 = next((t for t in sorted(want) if t not in done and 0 <= t - addrs[i0] <= 2), None)
+            while r1 in want and r1 not in done:
+                done.add(r1); r1 += want[r1]
+            if r0 is not None:
+                fixed.add(lab); deferred.clear()
+                lines[a0:i1] = ['%s:     ;@POOL %08X\n' % (lab, r0)] + ['          .DATA.W     H\'%04X\n' % w for w in orig_words(r0, r1 - r0)]
+                continue
         if not refs:                                              # nothing of the C loads from it any more
             del lines[a0:i1]
             gap16(lines, a0)
