@@ -1019,6 +1019,17 @@ def _dump(lines, addrs):
                 f.write('%-14s %s\n' % ('%08X' % a if a is not None else '', l.rstrip()))
 
 
+def gap16(lines, k):
+    """-align16: a pool that ended on a 16-byte boundary had no .ALIGN behind it. When that pool goes away, the function at line k needs
+    the padding again. Says whether it put one there."""
+    if not (0 < k < len(lines)) or not FN_MARK.match(lines[k]) or re.match(r'\s*\.ALIGN\b', lines[k - 1], re.I):
+        return False
+    if not any(re.match(r'\s*\.ALIGN\s+16\b', l, re.I) and FN_MARK.match(n) for l, n in zip(lines, lines[1:])):
+        return False
+    lines[k:k] = ['          .ALIGN      16\n']
+    return True
+
+
 def _asmfunc_pools(lines, raws, start, end):
     fixed = set()
     deferred = set()
@@ -1079,6 +1090,7 @@ def _asmfunc_pools(lines, raws, start, end):
         a0 = i0 - 1 if i0 > 0 and re.match(r'\s*\.ALIGN\b', lines[i0 - 1], re.I) else i0
         if not refs:                                              # nothing of the C loads from it any more
             del lines[a0:i1]
+            gap16(lines, a0)
             continue
         cmap = {}
         for k, m, t, (sz, opnd) in refs:
@@ -1113,13 +1125,9 @@ def _asmfunc_pools(lines, raws, start, end):
         # where the original has it: a pool at the end of a function (only padding up to the next function) goes before that function;
         # one in the middle of a function right after the code that ends where its padding begins
         b1 = i1 + 1 if i1 < len(lines) and re.match(r'\s*\.ALIGN\b', lines[i1], re.I) else i1
-        if b1 > i1 and re.match(r'\s*\.ALIGN\s+(16|32)\b', lines[i1], re.I):
-            b1 = i1                                               # (-align16: the padding in front of the next function stays with that function)
         blk, rest = lines[a0:b1], lines[:a0] + lines[b1:]
         raddr = {(k if k < a0 else k - (b1 - a0)): v for k, v in addrs.items() if not a0 <= k < b1}
-        if a0 < len(rest) and FN_MARK.match(rest[a0]) and not re.match(r'\s*\.ALIGN\b', rest[a0 - 1], re.I) and any(
-                re.match(r'\s*\.ALIGN\s+16\b', rest[k], re.I) and FN_MARK.match(rest[k + 1]) for k in range(len(rest) - 1)):
-            rest[a0:a0] = ['          .ALIGN      16\n']          # -align16: the pool that goes away filled the gap in front of this function
+        if gap16(rest, a0):
             raddr = {(k if k < a0 else k + 1): v for k, v in raddr.items()}
         nf = next((a_, n_) for a_, n_ in func_table() + [(1 << 32, '')] if a_ > r0)
         at = None
