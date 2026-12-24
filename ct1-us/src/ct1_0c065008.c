@@ -1,4 +1,4 @@
-/* @unit 0C065008-0C06A1FA @data 0C0D4370-0C0D4390 +r01 -round=zero -extra=a=400 -macsave=1 +asmfunc=FcvPlay:0C065BB0,FcvPlayBuffer:0C066A78,SklIpPlay:0C068764,sklRotate:!0C0689D4 */
+/* @unit 0C065008-0C06A1FA @data 0C0D4370-0C0D4390 +r01 -round=zero -extra=a=400 -macsave=1 +asmfunc=FcvPlay:!0C065BB0,FcvPlayBuffer:0C066A78,SklIpPlay:0C068764,sklRotate:0C068994 */
 /* Character animation: a 16-joint character drawn from Hermite curves (Fcv), from a motion with three angles for each joint (Skl), or
    from a motion with two axis vectors for each joint (VSkl). */
 typedef struct { float x, y, z; } VEC;
