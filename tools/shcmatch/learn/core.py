@@ -55,11 +55,8 @@ class Image:
         return tuple(ws[:n])
 
 
-def flow(ws):
-    """The instructions a function can reach, in address order, without its literal pools. None when it jumps through a table.
-
-    Image.code() stops at the first pool, so everything after a pool in the middle was invisible and our longer code always
-    looked wrong. Both sides go through this, so the two streams are cut the same way."""
+def reach(ws):
+    """Where the instructions stand that a function can reach, in order; None when it jumps through a table."""
     seen, todo, n = set(), [0], len(ws)
     while todo:
         j = todo.pop()
@@ -81,7 +78,16 @@ def flow(ws):
                 seen.add(j + 1)
                 break
             j += 1
-    return [ws[j] for j in sorted(seen) if j < n]
+    return [j for j in sorted(seen) if j < n]
+
+
+def flow(ws):
+    """The instructions a function can reach, in address order, without its literal pools. None when it jumps through a table.
+
+    Image.code() stops at the first pool, so everything after a pool in the middle was invisible and our longer code always
+    looked wrong. Both sides go through this, so the two streams are cut the same way."""
+    at = reach(ws)
+    return None if at is None else [ws[j] for j in at]
 
 
 def effects(ws):

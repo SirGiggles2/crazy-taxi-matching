@@ -4,7 +4,8 @@
 fcmp.py counts pool words in the middle of a function as differences, so its score can rise while the code gets better.
 This follows the branches on both sides, drops the pools, and compares instructions only (addresses masked, as fcmp.py does).
 Prints `CODE <function> <n>` (instructions not in common) and the places that differ; -q leaves the places out.
-0 means the instructions agree. It does NOT check constants, addresses or pool order: only the linked build proves a match.
+0 means the instructions agree. When they do, the order of the pool is compared too: `POOL ORDER` says that a load takes its value
+from another place in the pool than Sega's. Constants and addresses themselves are NOT checked: only the linked build proves a match.
 Code that nothing reaches is not followed. Unoptimised code keeps the exit of a last `return;` behind the real one, so the
 number of exits is compared as well and printed when it differs.
 A function with a jump table, or one whose size in functions.txt is wrong, is marked: do not trust its number.
@@ -77,6 +78,40 @@ def compare(mine, orig):
     return sum(o[2] - o[1] + o[4] - o[3] for o in ops), [(a[i:j], b[k:l], i) for _, i, j, k, l in ops], ok
 
 
+def slots(words, odd):
+    """For each pc-relative load, in code order, the rank of its pool place. odd: the function starts at 2 mod 4.
+
+    None for a jump table, and when a load would point at an instruction: then the function does not stand at this alignment."""
+    at, out = core.reach(words), []
+    if at is None:
+        return None
+    for j in at:
+        w = words[j]
+        if w >> 12 == 0x9:
+            out.append(j + 2 + (w & 0xFF))
+        elif w >> 12 == 0xD or w >> 8 == 0xC7:
+            out.append((j + odd & ~1) + 2 + 2 * (w & 0xFF) - odd)
+    if set(out) & set(at):
+        return None
+    ranks = {t: n for n, t in enumerate(sorted(set(out)))}
+    return [ranks[t] for t in out]
+
+
+def pool_order(mine, orig, odd):
+    """The first load whose pool place differs, as (number of the load, our place, Sega's place), all from 1; None when the order agrees.
+
+    The loads must be the same ones, so ask only when compare() says 0. Our function can stand at the other alignment, so both are tried."""
+    sega, first = slots(orig, odd), None
+    for o in (odd, 1 - odd):
+        ours = slots(mine, o)
+        if ours is None:
+            continue
+        if sega is None or len(ours) != len(sega) or ours == sega:
+            return None
+        first = first or next((n + 1, a + 1, b + 1) for n, (a, b) in enumerate(zip(ours, sega)) if a != b)
+    return first
+
+
 def exits(words):
     """How many `rts` + `nop` pairs, reached or not."""
     return sum(a == 0x000B and b == 0x0009 for a, b in zip(words, words[1:]))
@@ -102,11 +137,15 @@ def main():
     if len(args) < 2 or args[0] not in ('ct1', 'ct2'):
         sys.exit(__doc__)
     more = behind(args[0])
+    start = {l[3]: int(l[1], 16) for l in map(str.split, open(os.path.join(REPO, args[0] + '-us', 'functions.txt'))) if len(l) > 3 and l[0] == 'F'}
     for fn, w in listing(args[0], os.path.abspath(args[1]), args[2:]).items():
         n, places, ok = compare(*w) if w else (0, [], True)
         print('CODE %s %d%s' % (fn, n, '' if ok else '   (jump table: pools not left out)'))
         if w and ok and exits(w[0]) != exits(w[1] + more.get(fn, [])):
             print('  EXITS ours %d, Sega %d: a `return;` that nothing reaches, not in the score' % (exits(w[0]), exits(w[1] + more.get(fn, []))))
+        order = pool_order(*w, start.get(fn, 0) >> 1 & 1) if w and ok and n == 0 else None
+        if order:
+            print('  POOL ORDER differs: load %d takes place %d of the pool, Sega\'s takes %d. Not exact.' % order)
         if '-q' in sys.argv:
             continue
         name = lambda s: [shdis.decode(v, 0)[0].strip() for v in s]
