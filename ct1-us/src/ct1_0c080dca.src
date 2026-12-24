@@ -1,0 +1,46 @@
+; @unit 0C080DCA-0C080E04
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
+; Cache prefetch and a copy that moves register pairs.
+; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+          .SECTION  P,CODE,ALIGN=4
+          .EXPORT   _prefetch
+          .EXPORT   _memcpy8
+
+_prefetch:
+          RTS
+          PREF      @R4
+
+_memcpy8:
+          TST       R6,R6
+          MOV       R4,R0
+          OR        R5,R0
+          OR        R6,R0
+          BT        L_0C080DF0
+          TST       #7,R0
+          BF        L_0C080DF4
+          FSCHG
+          SHLR2     R6
+          SHLR      R6
+L_0C080DE2:
+          FMOV.S    @R5+,FR0
+          DT        R6
+          FMOV.S    FR0,@R4
+          BF/S      L_0C080DE2
+          ADD       #8,R4
+          RTS
+          FSCHG
+L_0C080DF0:
+          RTS
+          NOP
+L_0C080DF4:
+          SHLR2     R6
+L_0C080DF6:
+          MOV.L     @R5+,R0
+          DT        R6
+          MOV.L     R0,@R4
+          BF/S      L_0C080DF6
+          ADD       #4,R4
+          RTS
+          NOP
+
+          .END

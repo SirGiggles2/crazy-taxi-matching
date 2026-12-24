@@ -1,4 +1,4 @@
-/* Partial, not a build unit yet: 0C0721B8-0C072B04, options -extra=a=400 -round=zero +r01. */
+/* @unit 0C0721B8-0C072B04 -extra=a=400 -round=zero +r01 +asmfunc=BigOneFollowTaxi,BigOneSwimMove,BigOneRotate,BigOneSwims */
 /* Crazy Taxi 1 US 0C0721B8-0C072B04: the big fish that follows the taxi under water
  *
  * Eight of ten functions are exact. Open, order of instructions only: BigOneSwimMove (the step of the vertex pointer stands in the

@@ -1,0 +1,38 @@
+; @unit 0C076100-0C076130
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
+; nlSetPaletteData is assembly in gibletto's Marvel vs. Capcom 2 too
+; (https://github.com/gibletto/mvc2-naomi-dc, src/lib/libnaomi/nlcmnPalette.src).
+; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+          .SECTION  P,CODE,ALIGN=4
+          .EXPORT   _nlSetPaletteData
+D_0C2B50E0: .EQU      H'0C2B50E0
+
+_nlSetPaletteData:
+          MOV.B     @(1,GBR),R0
+          MOV.L     L_0C07612C,R2
+          CMP/EQ    #3,R0
+          SHLL2     R4
+          MOV       R2,R0
+          BT        L_0C07611C
+L_0C07610C:
+          MOV.W     @R5+,R1
+          DT        R6
+          MOV.W     R1,@(R0,R4)
+          BF/S      L_0C07610C
+          ADD       #4,R4
+          MOV       #1,R0
+          RTS
+          MOV.B     R0,@(0,GBR)
+L_0C07611C:
+          MOV.L     @R5+,R1
+          DT        R6
+          MOV.L     R1,@(R0,R4)
+          BF/S      L_0C07611C
+          ADD       #4,R4
+          MOV       #1,R0
+          RTS
+          MOV.B     R0,@(0,GBR)
+L_0C07612C:
+          .DATA.L   D_0C2B50E0
+
+          .END
