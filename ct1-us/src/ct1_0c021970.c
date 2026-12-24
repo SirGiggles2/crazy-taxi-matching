@@ -637,7 +637,7 @@ void carWheelCollision(CAR *car)
     VEC *box;
     COL *col;
     int i, flags;
-    float drop, down, max, sum, len, d, damp, near2;
+    float drop, down, max, sum, len, d, damp, k1, k2, y0;
 
     drop = 0.0f;
     down = 0.0f;
@@ -658,8 +658,13 @@ void carWheelCollision(CAR *car)
     nlRotateAZ(car->pos[1].a.z);
     box = car->box;
     w = car->wheel;
-    for (i = 0; i < 4; i++, w++, box++)
+    i = 0;
+    do {
         nlCalcPoint(box, &w->pt);
+        i++;
+        w++;
+        box++;
+    } while (i < 4);
     nlPopMatrix(1);
     nlPushMatrix(0);
     nlAddVector3op(&D_0c1ebec8, &car->pos[0].p, &car->vel);
@@ -670,7 +675,8 @@ void carWheelCollision(CAR *car)
     w = car->wheel;
     push = D_0c08a484;
     box = car->box;
-    for (i = 0; i < 4; i++, w++, box++) {
+    i = 0;
+    do {
         nlCalcPoint(box, &D_0c1ebed4);
         nlSubVector3op(&dir, &D_0c1ebed4, &w->pt);
         to = w->pt;
@@ -702,7 +708,10 @@ void carWheelCollision(CAR *car)
             nlSubVector3op(&push, &to, &w->pt);
             max = len;
         }
-    }
+        w++;
+        i++;
+        box++;
+    } while (i < 4);
     nlPopMatrix(1);
     nlPushMatrix(0);
     nlAddVector3op(&D_0c1ebec8, &car->pos[0].p, &push);
@@ -711,7 +720,8 @@ void carWheelCollision(CAR *car)
     nlRotateAX(car->pos[0].a.x);
     nlRotateAZ(car->pos[0].a.z);
     w = car->wheel;
-    for (i = 0; i < 4; i++, w++) {
+    i = 0;
+    do {
         w->y += w->vy;
         w->push = 0.0f;
         if (w->y > D_0c177240) {
@@ -746,10 +756,12 @@ void carWheelCollision(CAR *car)
             w->lift = 0.0f;
             w->hit = -1;
         }
-    }
+        i++;
+        w++;
+    } while (i < 4);
     nlPopMatrix(1);
     w = car->wheel;
-    for (i = 0; i < 4; i++, w++) {
+    for (i = 0; i < 4; w++, i++) {
         w->y += w->lift;
         if (w->y < D_0c177248) {
             if (i < 2)
@@ -763,20 +775,23 @@ void carWheelCollision(CAR *car)
             w->y = D_0c177248;
             w->vy = _builtin_fabsf(w->vy) * 0.1f;
         }
+        k1 = D_0c177230;
+        y0 = D_0c177244;
+        k2 = D_0c177234;
         if (i < 2) {
             if (w->hit != -1)
-                w->vy -= (w->load + (w->y - D_0c177244) * D_0c177230) / D_0c177230;
+                w->vy -= (w->load + (w->y - y0) * k1) / k1;
             else
-                w->vy -= (w->y - D_0c177244) * D_0c177230 / D_0c177230;
+                w->vy -= (w->y - y0) * k1 / k1;
             damp = D_0c177238;
             if (w->vy >= 0.0f)
                 damp *= 0.8f;
             w->vy *= damp;
         } else {
             if (w->hit != -1)
-                w->vy -= (w->load + (w->y - D_0c177244) * D_0c177234) / D_0c177234;
+                w->vy -= (w->load + (w->y - y0) * k2) / k2;
             else
-                w->vy -= (w->y - D_0c177244) * D_0c177234 / D_0c177234;
+                w->vy -= (w->y - y0) * k2 / k2;
             damp = D_0c17723c;
             if (w->vy >= 0.0f)
                 damp *= 0.8f;
