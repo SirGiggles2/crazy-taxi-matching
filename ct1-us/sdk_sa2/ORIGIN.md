@@ -134,7 +134,9 @@ no lock in `mwlRnaAddRdPos` and `mwlRnaAddWrPos`, `ovrflw` is cleared when the w
 two pans without a loop, `mwRnaIsOvrflw` and `mwRnaClearOvrflwFlg` do not exist, and the three changes of Crazy Taxi 2: `mwRnaDiscardData` does nothing,
 `mwRnaSetOutPan` does not test the channel, `mwlRnaStartTrans` does not read the timer.
 The version string is not copied. `mwlRnaAlloc` and five `mwRnaGet` functions have stub bodies (`+asmfunc`): they are locked, or twins of locked functions.
-`sdk/include/mw_sdsb.h` has no `stop_trns` entry in this game.
+`mwlRnaSetInitMember` starts `fxch` at -1 and `fxlev` at 0 and does not set `drctlvl`. The time-out message (E1209) is this game's text; the donor has none.
+It needs three more headers from `sdk/include`: `mw_sdbuf.h` and `sg_sd.h`, unchanged, and `mw_sdsb.h`, without the `stop_trns` entry that this game's sound
+port does not have.
 
 Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and
 an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are

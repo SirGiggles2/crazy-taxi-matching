@@ -1,6 +1,6 @@
-/* @unit 0C167798-0C168CB4 +r13 +sa2sdkflags +asmfunc=mwlRnaAlloc,mwRnaGetStat,mwRnaGetNumData,mwRnaGetBitPerSmpl,mwRnaGetSfreq,mwRnaGetOutVol +csym=0C174350 +dsym=0C1763BC +bsym=0C2F34FC +abs=_SJ_SplitChunk=0C169868,__divls=0C0806D4,__modls=0C080830,_memset=0C080C1C,_mwRnaErrCallFunc=0C16F5A6,_mwRnaErrEntryFunc=0C16F588,_mwRnaFinishCs=0C16F554,_mwRnaInitCs=0C16F550,_mwRnaLockCs=0C16F558,_mwRnaUnlockCs=0C16F570,_mwSndGetLibHn=0C17021C +inc=sdk_sa2/sdk/include +inc=sdk_sa2/sdk */
-/* reshaped's Sonic Adventure 2 sdk/middleware/mw_rna.c (see sdk_sa2/ORIGIN.md), changed to this game's older version, mwRna 1.26: no init count,
-   no lock in mwlRnaAddRdPos and mwlRnaAddWrPos, a time-out message, a shorter mwRnaSetNumChan and mwRnaSetOutPan, and mwRnaDiscardData does nothing. */
+/* @unit 0C167798-0C168CB4 +r13 +sa2sdkflags +asmfunc=mwlRnaAlloc,mwRnaGetStat,mwRnaGetNumData,mwRnaGetBitPerSmpl,mwRnaGetSfreq,mwRnaGetOutVol +csym=0C174350 +dsym=0C1763C4 +bsym=0C2F34FC +abs=_SJ_SplitChunk=0C169868,__divls=0C0806D4,__modls=0C080830,_memset=0C080C1C,_mwRnaErrCallFunc=0C16F5A6,_mwRnaErrEntryFunc=0C16F588,_mwRnaFinishCs=0C16F554,_mwRnaInitCs=0C16F550,_mwRnaLockCs=0C16F558,_mwRnaUnlockCs=0C16F570,_mwSndGetLibHn=0C17021C +inc=sdk_sa2/sdk/include +inc=sdk_sa2/sdk */
+/* reshaped's Sonic Adventure 2 sdk/middleware/mw_rna.c (see sdk_sa2/ORIGIN.md), changed to this game's older version, mwRna 1.26.
+   sdk_sa2/ORIGIN.md lists every change. The text of error E1209 is this game's. */
 /* mwlRnaAlloc and the five mwRnaGet functions named in +asmfunc have stub bodies here. The build keeps the original instructions for them. */
 /* the sound output's renderers (mw_rna.h). joints, chunks and their lines are
  * sj.h's. each channel's ring is its sound buffer's (mw_sdsb.h). while
@@ -47,9 +47,6 @@
 #define FX_CHANNEL_MAX 16
 #define BAD_HANDLE "E1205:Illigal parameter (MWRNA=NULL)"
 
-static const char *volatile mwg_rna_build =
-    "mwRna";
-static Sint32 mwg_rna_init_cnt = 0;
 static struct mw_sblib_vtbl *mwg_sndlib_vtbl = NULL;
 static void *mwg_sndlib_obj = NULL;
 /* no code reads these counts. mwg_rna_wait_cnt counts the polls of the last
@@ -64,8 +61,7 @@ static struct _adxrna_obj mwg_rna_obj[RENDERERS];
  * past the buffer's start */
 static Uint32 mwg_rna_zero[(SILENCE_BYTES + DMA_BYTES) / sizeof(Uint32)];
 static Uint32 mwg_rna_zero_adpcm[(SILENCE_BYTES + DMA_BYTES) / sizeof(Uint32)];
-/* the timer's counts around the last call that starts a copy of samples, for
- * its last channel */
+/* later versions keep the timer's counts here. this one stores 0 */
 static Uint32 mwg_rna_tcnt[2];
 
 /* the member exports these functions, though no header of the SDK declares
@@ -353,8 +349,8 @@ static Bool mwlRnaIsCopyEnd(ADXRNA rna)
 
 /* move rdpos to channel 0's play position, rounded down to a block. the
  * samples played go to nplay, which no code reads. a play past the data
- * leaves ndata 0. with transfer on, it also moves wrpos to rdpos and sets
- * ovrflw */
+ * leaves ndata 0 and sets ovrflw. with transfer on, it also moves wrpos to
+ * rdpos and clears ovrflw */
 static void mwlRnaAddRdPos(ADXRNA rna)
 {
     Sint32 previous;
@@ -436,8 +432,6 @@ static void mwlRnaWaitTransEnd(ADXRNA rna)
         }
         mwg_rna_wait_cnt++;
     }
-    /* @hack redundant: a test of poll against WAIT_POLLS whose branch is
-     * empty */
     if (poll == WAIT_POLLS) {
         mwRnaErrCallFunc("E1209:mwRnaPause Time out of wait for DMA finish");
     }
@@ -779,10 +773,7 @@ void mwRnaAdjustBuf(ADXRNA rna)
     mwRnaUnlockCs(&mask);
 }
 
-/* drop samples, rounded down to whole blocks, from the rings and then from
- * the joints. with play on, the call reports an error and drops none. it
- * returns the samples the port drops. where the drop passes ndata, it returns
- * the samples taken from the joints plus bufsize */
+/* does nothing in this version */
 Sint32 mwRnaDiscardData(ADXRNA rna, Sint32 samples)
 {
     return 0;

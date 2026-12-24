@@ -41,7 +41,7 @@ int nlInvLightVectorUseViewMatrix(void);
 int kmiWriteDispModeRegisters(void);
 int ADXRNA_SetPlaySw(void);
 int ADXRNA_GetNumData(void);
-int thunk_mwRnaErrEntryFunc(void);
+int mwRnaEntryErrFunc(void);
 
 typedef struct { int b[0x6E8 / 4]; } Bookkeep;
 

@@ -10,7 +10,7 @@ them somewhere else.
 
 The files are copied unchanged, with the same paths they have in SA2 (`sdk_sa2/<path>` = SA2's `<path>`). They are
 SA2's C for the Katana SDK libraries (Shinobi, Kamui, backup, Sofdec/ADX, middleware, network, C runtime) and the SA2
-headers they include. Nothing in them is changed; there are no patches.
+headers they include. Nothing in them is changed, except one line in `sdk/include/mw_sdsb.h` (see below).
 
 How they are used: each `src/sa2sdk/<lib>/<name>.c` is an `@unit` of ct2-us that `#include`s one source here and builds
 it with SA2's own route for it (SHC 5.1 R13, flags from SA2's `config/compilers.mk`; see the unit's header).
@@ -349,7 +349,8 @@ The Shinobi wrapper builds `sy_g2_fifo_wait_empty.c`.
 The middleware unit `src/sa2sdk/middleware/mw_rna.c` starts from `sdk/middleware/mw_rna.c` and is changed to this game's version, mwRna 1.33: `mwRnaDiscardData` does nothing, `mwRnaSetOutPan`
 does not test the channel, `mwlRnaStartTrans` does not read the timer.
 The version string is not copied. `mwlRnaAlloc` and five `mwRnaGet` functions have stub bodies (`+asmfunc`): they are locked, or twins of locked functions.
-`sdk/include/mw_sdsb.h` has no `stop_trns` entry in this game.
+It needs three more headers from `sdk/include`: `mw_sdbuf.h` and `sg_sd.h`, unchanged, and `mw_sdsb.h`, without the `stop_trns` entry that this game's sound
+port does not have.
 
 Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and
 an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are

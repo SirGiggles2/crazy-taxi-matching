@@ -64,8 +64,7 @@ static struct _adxrna_obj mwg_rna_obj[RENDERERS];
  * past the buffer's start */
 static Uint32 mwg_rna_zero[(SILENCE_BYTES + DMA_BYTES) / sizeof(Uint32)];
 static Uint32 mwg_rna_zero_adpcm[(SILENCE_BYTES + DMA_BYTES) / sizeof(Uint32)];
-/* the timer's counts around the last call that starts a copy of samples, for
- * its last channel */
+/* later versions keep the timer's counts here. this one stores 0 */
 static Uint32 mwg_rna_tcnt[2];
 
 /* the member exports these functions, though no header of the SDK declares
@@ -794,10 +793,7 @@ void mwRnaAdjustBuf(ADXRNA rna)
     mwRnaUnlockCs(&mask);
 }
 
-/* drop samples, rounded down to whole blocks, from the rings and then from
- * the joints. with play on, the call reports an error and drops none. it
- * returns the samples the port drops. where the drop passes ndata, it returns
- * the samples taken from the joints plus bufsize */
+/* does nothing in this version */
 Sint32 mwRnaDiscardData(ADXRNA rna, Sint32 samples)
 {
     return 0;

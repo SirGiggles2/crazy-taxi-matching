@@ -141,7 +141,7 @@ int pfSize(float, float);
 int rankingInsert(void);
 int syCfgExit(void);
 int syCfgInit(int);
-int thunk_mwRnaErrEntryFunc(void);
+int mwRnaEntryErrFunc(void);
 int vmsfs_c_dispatch(int);
 int vmsfs_c_exit(void);
 int vmsfs_exit(void);
