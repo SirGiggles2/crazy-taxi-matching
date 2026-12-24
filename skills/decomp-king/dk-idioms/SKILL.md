@@ -427,6 +427,18 @@ comment saying why it is there (`/* @hack pool: ... */`), and log it in the ledg
 - Candidates to try: the Open "mixed group units move the shared pool" case, and pools off by one in otherwise
   matching CT2 Kamui code.
 
+### Two solutions from the shared queue
+
+* **CT2 ExecEffect, 0C02E7A6.** SHC swapped fr12 and fr13 for the two float constants.
+  Changing literal spellings and option sets failed. Name the single speed result
+  separately for slip, wheel and water tests. The three locals in `ct2_0c02dfa8.c`
+  preserve one call and give the retail register order. All 4,640 bytes match.
+* **CT1 ADXF, 0C151074.** Using the JSR header's variadic error prototype made this
+  unit eight bytes too long. CT1 loads the message in R4. Defining
+  `ADXERR_LEGACY_CALL` before the header selected its existing register convention.
+  SHC R13 with `+jsrsizeflags` matched all 448 bytes, including both pools.
+  The larger Power Stone 2 disc file unit now covers that range.
+
 ## Open (do not burn tries; log `open` and move on)
 
 - **Two float constants swapped between fr12 and fr13** (CT2 Put_Pass_Time 0C051E22: 252/255 and 143/255; its twin in ExecEffect 0C02E7A6 is solved by second names

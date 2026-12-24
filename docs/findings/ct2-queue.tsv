@@ -97,7 +97,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 107	game	207	0C070E30	0C071A48	3096	31	1671	13	572	0.456	FUN_0c070730 FUN_0c070780 FUN_0c070810 FUN_0c070870 FUN_0c070890 nlArcTan2 FUN_0c0709f0 FUN_0c070a10 nlCosec FUN_0c070a60 FUN_0c070ab0 nlExp nlFloor nlFraction FUN_0c070c40 nlLdexpf nlLog FUN_0c070d90 FUN_0c070da0 FUN_0c070db0 FUN_0c070e60 FUN_0c070e80 FUN_0c070ea0 nlRoundOff nlRoundUp nlSin nlSinf nlSinfReduce nlTanf FUN_0c0711c0 nlTan	nlAbsSqrt nlCeil nlCos nlCosec nlCosf nlFloor nlFraction nlInvertSqrt nlLog10 nlLog2 nlRoundUp nlSinfReduce nlTanfReduce
 108	game	209	0C0720B0	0C0721D8	296	6	165	2	66	0.456	nlFogTableOff FUN_0c0719e0 FUN_0c071a20 FUN_0c071a60 thunk_kmSetFogTable_0c071a70 nlFogDensityF	nlFogTableColor njSetRenderWidth
 109	game	11	0C0166F4	0C016AEC	1016	2	464	0	0	0.457	FUN_0c0166c0 FUN_0c016a22	-
-110	game	70	0C02DFA8	0C02F1C8	4640	14	2281	5	332	0.459	FUN_0c02df9c Put2DObj Put2DObjUp FUN_0c02e0d6 ExecEffectSpray FUN_0c02e42a FUN_0c02e604 SetBubble FUN_0c02e7a6 PutCollisionEffect FUN_0c02ebf0 SetHelicopter FUN_0c02f096 FUN_0c02f0a2	Put2DObj Put2DObjUp PutCollisionEffect SetHelicopter InitHelicopter
 111	game	79	0C03085C	0C030A08	428	1	198	0	0	0.463	FUN_0c030850	-
 112	game	135	0C051FB8	0C052358	928	1	431	0	0	0.464	FUN_0c0518b8	-
 113	game	160	0C05D264	0C05D744	1248	6	580	0	0	0.465	FUN_0c05cb64 FUN_0c05ccce FUN_0c05cd80 FUN_0c05ce16 FUN_0c05ceb0 FUN_0c05cf54	-
