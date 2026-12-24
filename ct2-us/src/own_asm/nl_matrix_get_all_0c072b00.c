@@ -1,7 +1,7 @@
 /* @unit 0C072B00-0C072BE4 +r32 -align16 +abs=_nl_matrix_stacks=0C2BDBA0 */
 /* ASM: this file holds inline assembly, copied from our own listing of the game, with our own names. The original was most likely inline assembly too:
    it ends like most inline assembly functions (an aligned RTS with an empty slot). That is not proven. */
-/* store_4x4 has a size hint, the others have none: that puts the pool word into the gap of nlGetMatrix33. */
+/* store_4x4 has a size hint and store_3x3 has none: that puts the pool word into the gap of nlGetMatrix33. */
 typedef struct { int unknown[2]; float *top; } MatrixStack;
 extern MatrixStack nl_matrix_stacks;
 
