@@ -1022,7 +1022,7 @@ F 0c05d11c 22 Start_Record_Window
 F 0c05d132 12 End_Record_Window
 F 0c05d13e 912 Put_Record_Window
 F 0c05d4ce 78 Wobble_Record_Window
-F 0c05d520 642 Put_Window_SpriteXandY
+F 0c05d51c 646 Put_Window_SpriteXandY
 F 0c05d7a2 732 Put_Window_SpriteXtoY
 F 0c05da94 30 Init_Balloon
 F 0c05dab2 72 initBalloonSprite
