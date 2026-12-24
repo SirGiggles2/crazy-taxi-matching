@@ -1,4 +1,4 @@
-; @unit 0C0884EC-0C0885C6
+; @unit 0C0884EC-0C0885C8
 ; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
 ; These are longjmp and setjmp. They are assembly in reshaped's Jet Set Radio
 ; (https://github.com/reshaped/jet-set-radio, commit fed6789), sdk/runtime/longjmp.src and
@@ -122,5 +122,6 @@ _setjmp:
           MOV.L     @R4,R4
           RTS
           MOV       #0,R0
+          .DATAB.B  2,H'EE                       ; filler
 
           .END
