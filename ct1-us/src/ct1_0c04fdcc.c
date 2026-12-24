@@ -1,4 +1,4 @@
-/* @unit 0C04FDCC-0C0506E4 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=CarSel_SetBackColor,nd_CarSelInit,nd_CarSelExec,CarSel_ChangeCar,CarSel_Select */
+/* @unit 0C04FDCC-0C0506E4 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=CarSel_GotoMotion,CarSel_SetBackColor,nd_CarSelInit,nd_CarSelExec,CarSel_ChangeCar,CarSel_Select */
 /* Crazy Taxi 1 US 0C04FDCC-0C0506E4: driver select screen: set up, run, read the buttons and the stick
  * Same source file as ct1_0c0506e4.c behind it: score and link the two joined (nd_CarSelExec and CarSel_Select show 0 only then).
  * Only CarSel_ChangeCar still differs: 44 instructions. The meaning is right; two registers are swapped, and the address of
