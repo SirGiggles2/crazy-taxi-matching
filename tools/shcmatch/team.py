@@ -115,15 +115,19 @@ def pending_ranges(files, fetch):
 
 
 def live_files(head, read):
-    """What the PR changes against main as it is now, or None when GitHub cannot say.
+    """What the PR changes since it left main, without files that are the same in main now. None when GitHub cannot say.
 
     The file list of a PR is made at its last push. When the PR it was stacked on lands later, that list
     still names every file of the other PR."""
     try:
         files = read(f"compare/main...{head}").get("files")
-    except (ValueError, AttributeError, OSError, subprocess.SubprocessError):
+        if not isinstance(files, list) or len(files) >= 300:     # GitHub lists 300 at most
+            return None
+        tree = read("git/trees/main?recursive=1") if files else {}
+        same = {(t["path"], t["sha"]) for t in tree.get("tree", ())}     # a squash merge leaves equal files behind
+        return [f for f in files if not f.get("sha") or (f["filename"], f["sha"]) not in same]
+    except (ValueError, AttributeError, KeyError, TypeError, OSError, subprocess.SubprocessError):
         return None
-    return files if isinstance(files, list) and len(files) < 300 else None    # GitHub lists 300 at most
 
 
 def pull_holds(n, read=None):

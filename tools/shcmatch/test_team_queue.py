@@ -124,6 +124,8 @@ class FakeGitHub(GitHub):
             rows = [r for r in self.pulls.values() if r["state"] == "open" and r["number"] not in self.slip]
             page = int(query.rsplit("page=", 1)[1])
             return deepcopy(rows[(page - 1) * 100:page * 100])
+        if path == "git/trees/main":
+            return {"tree": []}
         if part[0] == "compare":
             head = path.split("...", 1)[1]
             row = next(r for r in self.pulls.values() if r["head"]["sha"] == head)
@@ -419,6 +421,33 @@ class Queue(unittest.TestCase):
         self.hub.pulls[n]["live"] = []                  # the same bytes are in main now
         self.assertEqual(len(self.run_queue(60)["holds"][str(n)]["ranges"]), 1)
         self.assertEqual(self.run_queue(360)["holds"][str(n)]["ranges"], [])
+
+    def test_failed_reread_keeps_the_ranges(self):
+        n = self.hub.pull(f"/* @unit {START:08X}-{START + 16:08X} */", actor=3)
+        mark = [f"{n}@{n:040x}"]
+        for reviewed in ([], mark):
+            held = self.run_queue(361, reviewed=reviewed)["holds"][str(n)]["ranges"]
+            self.assertEqual(len(held), 1)
+            self.hub.crash = lambda path, method: path.startswith(("pulls/", "compare/"))
+            pr = self.run_queue(361, reviewed=reviewed)["holds"][str(n)]
+            self.hub.crash = None
+            self.assertEqual((pr["ranges"], pr["unclear"]), (held, []))
+
+    def test_mark_does_not_clear_a_failed_first_read(self):
+        n = self.hub.pull(f"/* @unit {START:08X}-{START + 16:08X} */", actor=3)
+        self.hub.crash = lambda path, method: path.startswith(("pulls/", "compare/"))
+        pr = self.run_queue(reviewed=[f"{n}@{n:040x}"])["holds"][str(n)]
+        self.assertTrue(pr["unclear"])
+        self.hub.crash = None
+        pr = self.run_queue(61, reviewed=[f"{n}@{n:040x}"])["holds"][str(n)]
+        self.assertEqual((len(pr["ranges"]), pr["unclear"]), (1, []))
+
+    def test_big_stale_list_with_a_short_live_one(self):
+        own = [dict(filename="ct1-us/src/x.c", status="added", patch=f"+/* @unit {START:08X}-{START + 16:08X} */")]
+        n = self.hub.pull("", actor=3, files=own + [dict(filename=f"docs/{i}.md", status="added") for i in range(400)])
+        self.hub.pulls[n]["live"] = own
+        pr = self.run_queue()["holds"][str(n)]
+        self.assertEqual((len(pr["ranges"]), pr["unclear"]), (1, []))
 
     def test_pushes_cannot_burn_requests_or_starve_others(self):
         lease = self.lease()
