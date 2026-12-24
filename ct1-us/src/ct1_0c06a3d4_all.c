@@ -1842,7 +1842,7 @@ void psgEnterState6(tagPASSENGER *p, int arg)
 void Psg_Execute(PSGEVENT *task, float dist)
 {
     PSGEVENT *e = task;
-    tagPASSENGER *p = &task->psg;
+    tagPASSENGER *p = &e->psg;
     NLpoint3 scr;
     float a;
     int n;
@@ -1958,38 +1958,36 @@ void Psg_Execute(PSGEVENT *task, float dist)
                         if ((D_0c176e4c[0].hit & 0x7ffe) || (D_0c176e4c[0].hit & 0x80000000)) {
                             if (a < -6.0f) {
                                 p->substate = 13;
-                                psgEnterState3(p, 13);
+ psgEnterState3(p, p->substate);
                                 Chat_Crush(p, 2);
                             } else if (a < -4.0f) {
                                 p->substate = 13;
-                                psgEnterState3(p, p->substate);
+ psgEnterState3(p, p->substate);
                                 Chat_Crush(p, 1);
                             } else if (a < -2.0f)
                                 Chat_Crush(p, 0);
                         } else {
                             if (D_0c176e4c[0].hit & 0x1f0000) {
                                 p->substate = 14;
-                                psgEnterState3(p, 14);
+ psgEnterState3(p, p->substate);
                                 Chat_Crush(p, 0);
                             } else if (D_0c176e4c[0].hit & 0x20000) {
                                 p->substate = 14;
-                                psgEnterState3(p, p->substate);
+ psgEnterState3(p, p->substate);
                                 Chat_Crush(p, 1);
                             }
                         }
-                    } else if (p->substate != 12) {
+                    } else if (p->substate == 12) {
+ ; } else {
                         if (p->substate != 11 && D_0c2aa4a8 == 1) {
                             p->substate = 11;
                             psgEnterState3(p, 11);
                         } else if (p->substate == 11 && D_0c2aa4a8 != 1) {
                             p->substate = 12;
                             psgEnterState3(p, 12);
-                        } else if (p->substate != 15 && !p->b15) {
-                            if (p->substate != 11)
-                            if (p->substate != 12) {
-                                if (p->substate != 1)
-                                if (p->substate != 2)
-                                if (p->substate != 3) {
+                        } else if (p->substate == 15 || p->b15) { ; } else {
+                            if (p->substate == 11 || p->substate == 12) { ; } else {
+                                if (p->substate == 1 || p->substate == 2) { ; } else if (p->substate != 3) {
                                     if ((p->f130 % 420 == 419 || p->b7 || (CourseMode != 2 && D_0c1ebf54 == 1 && D_0c1ebf6c[0].f21)) && p->b17) {
                                         p->substate = 1;
                                         RideonCamFlag &= ~(1 << p->rideon);
@@ -2006,9 +2004,10 @@ void Psg_Execute(PSGEVENT *task, float dist)
                         }
                     }
                     p->f130++;
-                } else {
-                    if (D_0c1ec4ec > D_0c1ec4f4 - 1)
+                    break; }
+                if (D_0c1ec4ec > D_0c1ec4f4 - 1)
                         break;
+                {
                     if (p->substate >= 4 && p->substate <= 10)
                         break;
                     p->substate = 4;
@@ -2571,16 +2570,16 @@ void psgFrameState3(tagPASSENGER *p)
 void psgJolt(tagPASSENGER *p, float rate, tagFCVIPBUFFER *buf)
 {
     NLpoint3 acc;
-    NLpoint3 *d = &acc;
+    NLpoint3 *d;
     float up, k2, k, damp, t;
     int turn;
     
 
-    d->x = nlInnerProduct(D_0c2aa720, &D_0c2aa678);
+    d = &acc, d->x = nlInnerProduct(D_0c2aa720, &D_0c2aa678);
     d->y = nlInnerProduct(D_0c2aa720, &D_0c2aa684);
     d->z = nlInnerProduct(D_0c2aa720, &D_0c2aa690);
-    d->x *= rate / 4.0f;
-    d->y = d->y * (rate / 2.0f);
+    d->x = d->x * (rate / 4.0f);
+    d->y *= rate / 2.0f;
     d->z = d->z * (rate / 2.0f);
     if (d->x > 1.0f)
         d->x = 1.0f;
