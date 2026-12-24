@@ -633,7 +633,7 @@ void carAngularMotion(CAR *car)
 void carWheelCollision(CAR *car)
 {
     WHEEL *w;
-    VEC tilt, dir, dir2, to, push;
+    VEC to, dir, dir2, tilt, push, spare;
     VEC *box;
     COL *col;
     int i, flags;
@@ -724,8 +724,9 @@ void carWheelCollision(CAR *car)
     do {
         w->y += w->vy;
         w->push = 0.0f;
-        if (w->y > D_0c177240) {
-            w->y = D_0c177240;
+        d = D_0c177240;
+        if (w->y > d) {
+            w->y = d;
             w->vy *= -0.05f;
         } else if (w->y < D_0c177248) {
             if (i < 2)
