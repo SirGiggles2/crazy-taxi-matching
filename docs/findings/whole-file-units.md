@@ -11,7 +11,7 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | `ct1_0c048b80.c` Goi tool, course line | GoiTool, DispVector |
 | `ct1_0c04c7a4.c` course drawing | putCourseCity |
 | `ct1_0c05e1d0.c` rumble pack, controllers | ndPuru2Start, ndPeriCheck2, and ndCurrentPeriCheck for its pool |
-| `ct1_0c03a490.c` menus and windows, 0C03A490-0C03FA58 | the ones named in its first line: 12 of the locked test set, 13 whose C differs in a few registers, and windowCardMissing, windowNameExists and menuOptionHandler for their pools |
+| `ct1_0c03a490.c` menus and windows, 0C03A490-0C03FA58 | the ones named in its first line: 12 of the locked test set, 12 whose C still differs, and windowCardMissing, windowNameExists and menuOptionHandler for their pools |
 | `ct1_0c0721b8.c` the big fish | BigOneSwimMove, BigOneRotate |
 | `ct1_0c030cc4.c` course collision | GetCollision |
 | `ct1_0c04fdcc.c` driver select | CarSel_ChangeCar, and CarSel_GotoMotion for its pool |
@@ -60,7 +60,7 @@ have none, and say so. The flash service calls
 ## Clues from the menu handlers (0C03E270-0C03FA58)
 
 - `if (a && b && c && p->cur[p->page] < 4) { ... }` was 15 off; the last test as an `if` of its own inside the others is exact (menuRuleHandler).
-- Two flags of one word, `(trg & 2) || (trg & 4)`, become one `tst #6`. With `(trg = pad.trg) & 2` inside the condition they stay two tests, as in the game (windowNameExists).
+- Two flags of one word, `(trg & 2) || (trg & 4)`, become one `tst #6` when `trg` was put in a local first. Read from the pad in both tests, `(pad.trg & 2) || (pad.trg & 4)`, they stay two tests, as in the game (windowNameExists).
 - A `float` used in several calls is written out in each call, not kept in a local: `x + 504.0f` four times is exact, with a local it is 57 off (menuSaveLoadHandler).
 - `? 1 : 0` picks `mov #1` and a branch, `if`/`else` with one call in each half gives two calls. `(b == 6 || b == 8)` with a call in each half is menuOptionHandler.
 - Give a table its real size, `[2][32]` and `[10][5][32]`: only then does SHC multiply with `muls.w` and cut the offset with `exts.w`.
