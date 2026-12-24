@@ -9,6 +9,8 @@ that part; this file wins.
 
 - **Never guess.** Every address, size and type comes from the listing, the binary or a compile.
 - **No game data in git.** No bytes, tables or disassembly copied from the game, no `.incbin`, no inline asm in place of C.
+  Exception (owner, 2026-12-23): a part that Sega wrote in assembly stays assembly. Use it only for code SHC cannot make from C (`ftrv`, `fipr`, `fschg`, `frchg`, code that rewrites itself).
+  Write mnemonics, never raw words (only `FSRRA` and `FSCA`, which the old assembler does not know, may be `.DATA.W`), and put an `/* ASM: ... */` line at the top of the file.
 - **Only `MATCH` counts.** Never change a tool, hash or test to accept a mismatch.
 - A lower score with a lost return value, store or call is not progress.
 - Never add `sdk_sa2/` or `sdk_jsr/` code without its credit line; it is reshaped's work.

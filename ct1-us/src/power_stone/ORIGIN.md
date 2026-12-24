@@ -4,11 +4,14 @@ The C in this folder comes from [FrescoFlacko/power-stone](https://github.com/Fr
 That code has no open license. The owner of this repo has permission to copy it as long as credit is given; ask the author before you copy it elsewhere.
 
 What we changed: only the functions whose bytes are the same in Crazy Taxi are kept, the others are declared, and names we already had were put in.
-No inline assembly was copied.
+Files with an `ASM:` line at the top hold inline assembly from the original source, because Sega's own code was assembly there (matrix and FPU bank instructions).
+`FSRRA` and `FSCA` are written as `.DATA.W`, because the old assembler does not know them. The other files have no inline assembly.
+
 
 Files with more changes, because Crazy Taxi has another version of the library:
 
 - `nl_texture_manager_0c072b10.c`: the texture load asks a callback for other data first, and there is one new function that sets this callback.
+- `nl_model_visible_0c0791d0.c`: `nl_model_is_visible` is rewritten for this version (it also subtracts the screen shift). `nl_set_cull_range` (assembly: it writes addresses into two literal pools), `nlInvLightVector` and `nlInvLightVectorUseViewMatrix` are new, written from our own listing.
 - `nl_text_printer_0c0754a0.c`: the unused number printing functions are gone, `nlPrintSetZ` and `nlPrintTileClipMode` are new, the depth is a variable, and `nlLocate` adds the screen position and handles a turned screen.
 - `nl_project_viewport_0c078760.c`: only the first four functions.
 
@@ -20,14 +23,47 @@ The `libc_*` units are built with `-pic=1`.
 | `0C073200-0C07345C` | [`src/lib/sdk/nl_palette.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_palette.c) |
 | `0C0754A0-0C075ACC` | [`src/lib/naomi/nl_text_printer.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_text_printer.c) |
 | `0C075AD0-0C075BB4` | [`src/lib/sdk/nl_fog.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_fog.c) |
+| `0C076130-0C0761B8` | [`src/lib/sdk/nl_matrix_add.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_add.c) |
+| `0C0761C0-0C0761D8` | [`src/lib/sdk/nl_calc_point.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_calc_point.c) |
 | `0C0761E0-0C07621C` | [`src/lib/naomi/nl_calc_points.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_calc_points.c) |
+| `0C076220-0C076238` | [`src/lib/sdk/nl_calc_vector.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_calc_vector.c) |
 | `0C076240-0C076328` | [`src/lib/naomi/nl_matrix_copy.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_matrix_copy.c) |
+| `0C076480-0C0764AC` | [`src/lib/sdk/nl_matrix_store8.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_store8.c) |
 | `0C0764B0-0C076590` | [`src/lib/naomi/nl_matrix_get.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_matrix_get.c) |
+| `0C076590-0C0765A0` | [`src/lib/sdk/nl_get_translate.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_get_translate.c) |
 | `0C0765A0-0C076648` | [`src/lib/naomi/nl_matrix_init.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_matrix_init.c) |
+| `0C076650-0C076898` | [`src/lib/sdk/nl_matrix_invert.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_invert.c) |
+| `0C0768A0-0C076B5C` | [`src/lib/sdk/nl_look_at.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_look_at.c) |
+| `0C076B60-0C076B88` | [`src/lib/sdk/nl_matrix_load8.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_load8.c) |
+| `0C076B90-0C076EA4` | [`src/lib/sdk/nl_matrix_multiply.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_multiply.c) |
+| `0C076EB0-0C076EE4` | [`src/lib/sdk/nl_matrix_multiply8.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_multiply8.c) |
+| `0C076EF0-0C076F24` | [`src/lib/sdk/nl_matrix_multiply_rev8.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_multiply_rev8.c) |
+| `0C076F30-0C076F70` | [`src/lib/sdk/nl_matrix_multiply_rev.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_multiply_rev.c) |
+| `0C077320-0C0773F0` | [`src/lib/sdk/nl_matrix_invert_rigid.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_invert_rigid.c) |
 | `0C0773F0-0C077430` | [`src/lib/naomi/nl_rotate_axis.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_rotate_axis.c) |
+| `0C077430-0C07745C` | [`src/lib/sdk/nl_rotate_ax.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_rotate_ax.c) |
+| `0C077460-0C077488` | [`src/lib/sdk/nl_rotate_x_sc.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_rotate_x_sc.c) |
 | `0C077490-0C077574` | [`src/lib/naomi/nl_rotate_axe.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_rotate_axe.c) |
+| `0C077580-0C0775D4` | [`src/lib/sdk/nl_rotate_yz.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_rotate_yz.c) |
+| `0C0775E0-0C077608` | [`src/lib/sdk/nl_rotate_ay.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_rotate_ay.c) |
+| `0C077610-0C077668` | [`src/lib/sdk/nl_rotate_y_sc.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_rotate_y_sc.c) |
+| `0C077670-0C077694` | [`src/lib/sdk/nl_rotate_xz.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_rotate_xz.c) |
+| `0C0776A0-0C0776C8` | [`src/lib/sdk/nl_rotate_az.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_rotate_az.c) |
+| `0C0776D0-0C077728` | [`src/lib/sdk/nl_rotate_xy.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_rotate_xy.c) |
+| `0C077730-0C077754` | [`src/lib/sdk/nl_rotate_z_sc.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_rotate_z_sc.c) |
+| `0C0778D0-0C07792C` | [`src/lib/sdk/nl_scale.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_scale.c) |
+| `0C077930-0C077990` | [`src/lib/sdk/nl_matrix_subtract.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_subtract.c) |
+| `0C077990-0C0779BC` | [`src/lib/sdk/nl_matrix_transpose.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_transpose.c) |
+| `0C0779C0-0C0779D0` | [`src/lib/sdk/nl_translate.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_translate.c) |
+| `0C077A10-0C077A5C` | [`src/lib/sdk/nl_matrix_unit.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_unit.c) |
+| `0C077AD0-0C077AE8` | [`src/lib/sdk/nl_vec3_dot.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_vec3_dot.c) |
+| `0C077AF0-0C077B10` | [`src/lib/sdk/nl_vec3_distance.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_vec3_distance.c) |
+| `0C077BF0-0C077C20` | [`src/lib/sdk/nl_vec3_length.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_vec3_length.c) |
+| `0C077C60-0C077E3C` | [`src/lib/sdk/nl_vec3_normal.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_vec3_normal.c) |
 | `0C077E40-0C07875C` | [`src/lib/naomi/nl_perspective.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_perspective.c) |
 | `0C078760-0C078A88` | [`src/lib/sdk/nl_project_viewport.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_project_viewport.c) |
+| `0C078E20-0C078E58` | [`src/lib/sdk/nl_projected_basis.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_projected_basis.c) |
+| `0C0791D0-0C0795C0` | [`src/lib/sdk/nl_model_visible.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_model_visible.c) |
 | `0C080C34-0C080C48` | [`src/lib/libc/libc_strcpy.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/libc/libc_strcpy.c) |
 | `0C080CA0-0C080D78` | [`src/lib/sdk/nl_material_bits.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_material_bits.c) |
 | `0C0875A4-0C0875F4` | [`src/lib/libc/libc_acosf.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/libc/libc_acosf.c) |
