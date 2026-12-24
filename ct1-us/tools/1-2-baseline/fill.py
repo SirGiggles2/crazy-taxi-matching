@@ -736,6 +736,22 @@ def pc_target(a, w):
     return None
 
 
+def switch_targets(a, s, limit):
+    """Where the switch that ends in the braf at a goes: the compiler reads a 16-bit distance from braf+4 out of the table its mova names
+    (mova table,r0; mov.w @(r0,rm),rn; braf rn). The table ends where its first case begins. None when it does not look like that."""
+    q = next((p for p in range(a - 2, max(s, a - 14), -2) if orig_words(p, 2)[0] >> 8 == 0xC7), None)
+    if q is None or not any(orig_words(p, 2)[0] & 0xF00F == 0x000D for p in range(q + 2, a, 2)):
+        return None
+    t, out = pc_target(q, orig_words(q, 2)[0])[0], []
+    while t < min(out + [limit]):
+        d = orig_words(t, 2)[0]
+        to = a + 4 + (d - 0x10000 if d & 0x8000 else d)
+        if to & 1 or not s <= to < limit:
+            return None
+        out.append(to); t += 2
+    return out
+
+
 def decode_func(s, limit):
     """The original function at s: its code's end (the last instruction reached from s, following branches; a pool in the middle is
     jumped over) and its pc-relative loads [(address, target, size)]."""
@@ -760,7 +776,11 @@ def decode_func(s, limit):
             elif w in (0x000B, 0x002B) or (hi == 4 and w & 0xFF == 0x2B):      # rts, rte, jmp @rn: the delay slot ends it
                 todo.append(-(a + 2))
                 break
-            elif hi == 0 and w & 0xFF == 0x23:                    # braf: a switch's table follows; give its end by hand
+            elif hi == 0 and w & 0xFF == 0x23:                    # braf: a switch's table follows
+                cases = switch_targets(a, s, limit)
+                if cases:
+                    todo += cases + [-(a + 2)]
+                    break
                 sys.exit('[ERROR] fill.py: --asmfunc: the function at %08X has a switch (braf at %08X): give its code end as name:<hex end>' % (s, a))
             a += 2
         while todo and todo[-1] < 0:                              # delay slots
