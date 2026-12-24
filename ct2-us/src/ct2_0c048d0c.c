@@ -1,6 +1,7 @@
 /* @unit 0C048D0C-0C048FE0 +res00 -round=zero -macsave=1 +r01 +abs=_D_0c1ea858=0C1EA858,_D_0c2abb90=0C2ABB90,_D_0c2abf90=0C2ABF90,_D_0c2abfa8=0C2ABFA8 */
 /* Crazy Taxi 2 US 0C048D0C-0C048FE0: angles, homing, a word search and the menu keys
  * Based on ct1-us/src/ct1_0c04c328.c and ct1-us/src/ct1_0c04c5ec.c; changed: no curve function, the first loop of table.
+ * Replaces the partial draft of 0C048D0C-0C048E74 by SuperDuperSoft, who had 6 of its 7 functions.
  * First draft of the CT1 file from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
 /* names the other files of this repo use for these */
