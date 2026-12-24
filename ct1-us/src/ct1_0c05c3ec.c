@@ -419,8 +419,10 @@ void End_Record_Window(void)
     D_0c2a6e24 &= ~0x40;
 }
 
+/* the empty stand-in would leave the compiler one scratch register behind the game in the next function */
 void Put_Record_Window(void)
 {
+    if (0) nlPushMatrix(0);
 }
 
 void Wobble_Record_Window(void)
