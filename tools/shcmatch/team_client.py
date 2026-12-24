@@ -118,6 +118,11 @@ class Client:
         for key in ("worker", "run"):
             if not NAME.fullmatch(req[key]):
                 raise ValueError(f"Use letters, digits, dots, dashes or underscores for {key}.")
+        if req["op"] in ("report", "verify-finding", "handoff"):
+            import team_learning
+            team_learning.validate(req, int(time.time()))
+            if len(json.dumps(req)) > 4096:
+                raise ValueError("Shorten the finding")
         clean_summary(req.get("summary", ""))
         if req["op"] in ("next", "claim") and self.board()["paused"]:
             return dict(status="wait", reason="paused")
@@ -168,5 +173,13 @@ class Client:
             lease = board["leases"].get(result["lease"]["version"])
             if not lease or ("pr" not in lease and lease["expires"] <= time.time()):
                 raise Refused("That assignment already ended. Ask again.")
-            return dict(result, lease=lease)
+            reply = dict(result, lease=lease)
+            if board.get("findings"):
+                import team_learning
+                reply["findings"] = [
+                    row for row in team_learning.summaries(board)
+                    if row["game"] == lease["game"] and row["base"] == lease["base"]
+                    and lease["start"] <= int(row["start"], 16) < lease["end"]
+                ][-10:]
+            return reply
         return result
