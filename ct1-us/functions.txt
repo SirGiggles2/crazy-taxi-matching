@@ -1282,6 +1282,7 @@ F 0c072a4c 50 BigOneHomeAngle
 F 0c072a7e 10 LoadBigOne
 F 0c072a88 4 thunk_BigOneResetState
 F 0c072a8c 112 BigOneSwims
+D 0c072b04 0 data_0c072b04
 F 0c072b10 126 nlLoadTextureMem
 F 0c072b90 160 nlInitCommonTexture
 F 0c072c30 84 nlFreeCommonTextureAll
@@ -1889,6 +1890,7 @@ F 0c080d40 28 nlSetGP_CullingReverse
 D 0c080d78 0 data_0c080d78
 F 0c080dca 4 prefetch
 F 0c080dce 54 memcpy8
+D 0c080e04 0 data_0c080e04
 F 0c080e20 0 displaypolygondata_sidx
 F 0c080e22 0 displaypolygondata_sidx_trnsl
 F 0c081200 0 displayStrip_tex_sidx
