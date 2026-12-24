@@ -26,6 +26,7 @@ The `libc_*` units are built with `-pic=1`.
 | `0C06EF10-0C06F5E4` | [`src/lib/sdk/nl_texture_manager.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_texture_manager.c) |
 | `0C06F8C0-0C070CC0` | [`src/lib/naomi/nl_display.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_display.c) |
 | `0C071A80-0C0720AC` | [`src/lib/naomi/nl_text_printer.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_text_printer.c) |
+| `0C0720B0-0C0721D8` | [`src/lib/sdk/nl_fog.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_fog.c) |
 | `0C0728A0-0C072928` | [`src/lib/sdk/nl_matrix_add.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_add.c) |
 | `0C072930-0C072948` | [`src/lib/sdk/nl_calc_point.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_calc_point.c) |
 | `0C072950-0C07298C` | [`src/lib/naomi/nl_calc_points.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_calc_points.c) |

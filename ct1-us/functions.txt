@@ -1434,6 +1434,7 @@ F 0c075dc0 156 nlRenderTextureFree
 F 0c075e60 84 nlRenderTextureFreeAll
 F 0c075ec0 188 nlRenderTextureBegin
 F 0c075f80 158 nlRenderTextureEnd
+D 0c0760fc 0 data_0c0760fc
 F 0c076100 44 nlSetPaletteData
 F 0c076130 80 nlAddMatrix
 F 0c076180 24 nlCalcPoint4
