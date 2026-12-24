@@ -1561,6 +1561,7 @@ F 0c077b50 52 nlOuterProductLength
 D 0c077b84 0 data_0c077b84
 F 0c077b90 60 nlScaleUnitVector
 F 0c077bd0 28 nlScaleVector
+D 0c077bec 0 data_0c077bec
 F 0c077bf0 20 nlScalor
 F 0c077c10 16 nlScalor2
 F 0c077c20 32 nlSubVector
@@ -1626,9 +1627,10 @@ F 0c0793b0 170 nlObjPutCheckSideFarCulling
 F 0c079460 120 nlObjPutGetNumOfVtx
 F 0c0794e0 50 nlInvLightVector
 F 0c079520 122 nlInvLightVectorUseViewMatrix
-D 0c0795c0 0 data_0c0795c0
+F 0c0795c0 56 nl_load_matrix_wxyw
 F 0c079600 64 nlobjput_sub
 F 0c079670 64 nlobjput_sub_trnsl
+D 0c0796d8 0 data_0c0796d8
 F 0c0796e0 16 nlMakeModelProjectMatrix_objput
 F 0c0796f0 24 nlMakeModelViewProjectMatrix_objput
 F 0c079720 12 nl_texture_state_reset

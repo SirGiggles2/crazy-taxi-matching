@@ -871,3 +871,5 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **Two address loads in swapped order before a loop:** keep one address in a variable (`slots = &g_slots;`, then `(*slots)[i]`) and move that line (CT1 `nlObjPutFreeTextureOnce_Sub`).
 - **Do not mask pool loads when you compare a whole file.** Two swapped pool words look like 0 differences then. Compare the distance in `mov.l @(x,pc)` too, once the functions sit at their real place.
 - **The build adds `-size` when line 1 has no `-speed`.** A test without that option can be 0 where the build is not.
+- **A lone `rts; nop` right after a data table or after code that already returned** is the end that SHC adds to a function with an `inline_asm` body. So the original was inline assembly (`nlobjput_sub`, CT1 0C079600: `mova`, a table that the game fills in, then `rts; nop`). The compiler gives you that end for free: do not write it.
+- **C puts the last store in the `rts` slot and starts at FR4.** Code that starts at FR0 and leaves the slot empty is a hint for inline assembly (`nlAddVector`, CT1 0C077A60).

@@ -1856,6 +1856,7 @@ F 0c0742c0 52 nlOuterProductLength
 D 0c0742f4 0 data_0c0742f4
 F 0c074300 60 nlScaleUnitVector
 F 0c074340 28 FUN_0c073c40
+D 0c07435c 0 data_0c07435c
 F 0c074360 20 FUN_0c073c60
 F 0c074380 16 FUN_0c073c80
 F 0c074390 32 nlSubVector
@@ -1970,9 +1971,10 @@ F 0c0769a0 116 nl_set_cull_range
 F 0c076a20 44 nlObjPutSetVtxColorMode
 F 0c076cb0 50 nlInvLightVector
 F 0c076cf0 122 nlInvLightVectorUseViewMatrix
-D 0c076d90 0 data_0c076d90
+F 0c076d90 56 nl_load_matrix_wxyw
 F 0c076dd0 64 nlobjput_sub
 F 0c076e40 64 nlobjput_sub_trnsl
+D 0c076ea8 0 data_0c076ea8
 F 0c076eb0 16 FUN_0c0767b0
 F 0c076ec0 24 FUN_0c0767c0
 F 0c076ef0 56 FUN_0c0767f0
