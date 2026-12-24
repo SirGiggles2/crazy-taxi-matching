@@ -129,6 +129,15 @@ The middleware units `sj_mem.c` and `sj_uni.c` build the files of the same name 
 functions and of their twins are left out: the build keeps the original instructions there (`+asmfunc`), and `ct2exact.py` does not count them.
 This game has CRI's older version: `SJMEM_PutChunk` and `SJMEM_UngetChunk` have no test for an empty chunk.
 
+The middleware unit `src/sa2sdk/middleware/mw_rna.c` starts from `sdk/middleware/mw_rna.c` and is changed to this game's version, mwRna 1.26: no init count, `mwRnaFinish` always runs,
+no lock in `mwlRnaAddRdPos` and `mwlRnaAddWrPos`, `ovrflw` is cleared when the write position moves, `mwlRnaWaitTransEnd` reports a time-out, `mwRnaSetNumChan` sets
+two pans without a loop, `mwRnaIsOvrflw` and `mwRnaClearOvrflwFlg` do not exist, and the three changes of Crazy Taxi 2: `mwRnaDiscardData` does nothing,
+`mwRnaSetOutPan` does not test the channel, `mwlRnaStartTrans` does not read the timer.
+The version string is not copied. `mwlRnaAlloc` and five `mwRnaGet` functions have stub bodies (`+asmfunc`): they are locked, or twins of locked functions.
+`mwlRnaSetInitMember` starts `fxch` at -1 and `fxlev` at 0 and does not set `drctlvl`. The donor has no time-out message (E1209). Its text here is ours, as long as the game's, so the strings after it keep their places.
+It needs three more headers from `sdk/include`: `mw_sdbuf.h` and `sg_sd.h`, unchanged, and `mw_sdsb.h`, without the `stop_trns` entry that this game's sound
+port does not have.
+
 Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and
 an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are
 addresses (`.EQU`). Where our function table has another name for a routine, that name is a second label.

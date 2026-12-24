@@ -1946,7 +1946,7 @@ close	1.000	sdk	0c14ec1e	6	buSetRetryCount	0c160202	6	thunk_cvFsFinish
 close	1.000	sdk	0c150246	6	thunk_ADXT_EntryErrFunc	0c14d096	6	thunk_FUN_0c1616c4
 close	1.000	sdk	0c151224	6	ADXF_SetOcbiSw	0c03ef66	6	FUN_0c03f15e
 close	1.000	sdk	0c165eb2	6	ADXRNA_DiscardData	0c153a2c	6	thunk_kmiWriteRegister
-close	1.000	sdk	0c168b00	6	thunk_mwRnaErrEntryFunc	0c162a38	6	mwRnaEntryErrFunc
+close	1.000	sdk	0c168b00	6	mwRnaEntryErrFunc	0c162a38	6	mwRnaEntryErrFunc
 close	1.000	sdk	0c16f084	6	ADXB_GetFormat	0c16895c	6	ADXB_GetFormat
 close	1.000	sdk	0c16f196	6	ADXB_GetDecDtLen	0c16015e	6	FUN_0c16207e
 close	1.000	sdk	0c16f1b8	6	ADXB_GetDecNumSmpl	0c168a8c	6	FUN_0c16a9ac

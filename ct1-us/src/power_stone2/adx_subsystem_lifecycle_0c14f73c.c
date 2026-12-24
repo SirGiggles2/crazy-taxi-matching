@@ -11,7 +11,7 @@ void SJUNI_Init(void);
 extern void *memset(void *, int, unsigned int);
 extern const char adx_rna_error_message[];
 extern unsigned char adx_player_table[1120];
-extern void thunk_mwRnaErrEntryFunc(void (*)(int, int), int);
+extern void mwRnaEntryErrFunc(void (*)(int, int), int);
 int ADXRNA_Init(void);
 extern void ADXERR_CallErrFunc(const char *, ...);
 int ADXF_Finish(void);
@@ -39,7 +39,7 @@ void ADXT_Init(void)
     ADXSTM_Init();
     ADXSJD_Init();
     ADXERR_Init();
-    thunk_mwRnaErrEntryFunc(adxini_rnaerr_cbfn, 0);
+    mwRnaEntryErrFunc(adxini_rnaerr_cbfn, 0);
     memset(adx_player_table, 0, sizeof(adx_player_table));
 }
 

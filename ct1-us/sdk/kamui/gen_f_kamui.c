@@ -40,7 +40,7 @@ int nlInvLightVectorUseViewMatrix(void);
 int kmiWriteDispModeRegisters(void);
 int ADXRNA_SetPlaySw(void);
 int ADXRNA_GetNumData(void);
-int thunk_mwRnaErrEntryFunc(void);
+int mwRnaEntryErrFunc(void);
 
 
 int kmiWriteDispModeRegisters(void)
