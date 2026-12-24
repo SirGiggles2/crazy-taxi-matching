@@ -26,6 +26,7 @@ for g in $GAMES; do
 SDK_PATH="$W/hyb/shc-v5.1r03"
 SDK_R13_PATH="$W/sdk/shc-v5.1r13"
 SDK_R11_PATH="$W/sdk/shc-v5.1r11"
+SDK_R08_PATH="$W/sdk/shc-v5.1r08"
 SDK_R01_PATH="$W/hyb/shc-v5.1r01"
 SDK_R32_PATH="$W/sdk/shc-v5.0r32"
 DC_NATIVE=1
