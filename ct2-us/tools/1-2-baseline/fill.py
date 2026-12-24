@@ -1117,6 +1117,10 @@ def _asmfunc_pools(lines, raws, start, end):
             b1 = i1                                               # (-align16: the padding in front of the next function stays with that function)
         blk, rest = lines[a0:b1], lines[:a0] + lines[b1:]
         raddr = {(k if k < a0 else k - (b1 - a0)): v for k, v in addrs.items() if not a0 <= k < b1}
+        if a0 < len(rest) and FN_MARK.match(rest[a0]) and not re.match(r'\s*\.ALIGN\b', rest[a0 - 1], re.I) and any(
+                re.match(r'\s*\.ALIGN\s+16\b', rest[k], re.I) and FN_MARK.match(rest[k + 1]) for k in range(len(rest) - 1)):
+            rest[a0:a0] = ['          .ALIGN      16\n']          # -align16: the pool that goes away filled the gap in front of this function
+            raddr = {(k if k < a0 else k + 1): v for k, v in raddr.items()}
         nf = next((a_, n_) for a_, n_ in func_table() + [(1 << 32, '')] if a_ > r0)
         at = None
         if all(w in (0x0900, 0x0009, 0) for w in orig_words(r1, min(nf[0], end) - r1)):
