@@ -30,6 +30,8 @@ has them: every pc-relative load of the C points where the original's instructio
 operand), a word only an asm function loads is the original's word, a pool the compiler placed elsewhere moves to the original's place
 and one the original has as two is split. :end gives a function's code end by hand (needed for a switch: braf). FILL_DEBUG=<file>
 writes the laid-out code with the original's word beside each instruction when it stops.
+--tail=f (header +tail=f): the C goes on behind the unit's end. f and all functions after it are compiled, so that the compiler
+sees the calls into the rest of Sega's file at their real distance and as calls inside one file, but they are not put into the unit.
 """
 import os as _tp_os, sys as _tp_sys  # noqa: E401  every tools folder on the import path (tools/toolpath.py)
 _tp_sys.path.insert(0, _tp_os.path.normpath(_tp_os.path.join(_tp_os.path.dirname(_tp_os.path.abspath(__file__)), '..')))
@@ -850,6 +852,24 @@ def asmfunc_insert(lines, names):
     return out
 
 
+def cut_tail(lines, name):
+    """Drop function <name> and everything behind it in the code section. What the rest still uses of it becomes an import."""
+    i0 = next((i for i, l in enumerate(lines) for m in [FN_MARK.match(l)] if m and m.group(2) == name), None)
+    if i0 is None:
+        sys.exit('[ERROR] fill.py: --tail: no function %s in the C' % name)
+    while i0 > 0 and re.match(r'\s*\.ALIGN\b', lines[i0 - 1], re.I):
+        i0 -= 1
+    i1 = next((i for i in range(i0, len(lines)) if re.match(r'\s*\.(SECTION|END)\b', lines[i], re.I)), len(lines))
+    cut, rest = lines[i0:i1], lines[:i0] + lines[i1:]
+    gone = {m.group(1) for l in cut for m in [LABEL.match(l)] if m}
+    rest = [l for l in rest if not (re.match(r'\s*\.EXPORT\b', l, re.I) and l.split()[1] in gone)]
+    used = {t for l in rest for t in IDENT.findall(l.split(';', 1)[0])} & gone
+    funcs = {m.group(1) for l in cut for m in [FN_MARK.match(l)] if m}
+    if used - funcs:
+        sys.exit('[ERROR] fill.py: --tail: the unit uses %s, which lies behind %s' % (', '.join(sorted(used - funcs)), name))
+    return ['          .IMPORT     %s\n' % n for n in sorted(used)] + rest
+
+
 def pool_blocks(lines):
     """[(label, first line, last line + 1)] of the literal pools: a label followed by .DATA.W / .RES.W / .DATA.L entries (no jump table)."""
     res = []
@@ -1055,6 +1075,7 @@ def _asmfunc_pools(lines, raws, start, end):
     fixed = set()
     deferred = set()
     moved = {}
+    placed = {}                                                   # address of a word of the C's in a finished pool -> (label, offset, (size, operand))
     want = {}                                                     # asm targets outside the raw bytes: address -> size
     for n, s, e, loads, _ in raws:
         for a, t, z in loads:
@@ -1108,8 +1129,16 @@ def _asmfunc_pools(lines, raws, start, end):
             n, s, e, _, _ = next(r for r in raws if r[1] <= t < r[2])
             lines[k] = '%s%s+%d%s\n' % (m.group(1), n, t - s, m.group(4).rstrip('\n'))
         refs = [r for r in refs if r not in inraw]
+        # a word that a pool already in place holds (the compiler wrote it twice, the original once): load it from there
+        shared = [r for r in refs if r[2] in placed]
+        for k, m, t, x_ in shared:
+            lab_, off_, was = placed[t]
+            if was != x_:
+                sys.exit('[ERROR] fill.py: --asmfunc: the original has %s and %s at %08X' % (was, x_, t))
+            lines[k] = '%s%s%s%s\n' % (m.group(1), lab_, ('+%d' % off_) if off_ else '', m.group(4).rstrip('\n'))
+        refs = [r for r in refs if r not in shared]
         a0 = i0 - 1 if i0 > 0 and re.match(r'\s*\.ALIGN\b', lines[i0 - 1], re.I) else i0
-        if not refs and not inraw and not bad:
+        if not refs and not inraw and not shared and not bad:
             # a pool in the middle of a C function that only asm functions load: its words stay, as the original's (ct2exact.py does not
             # count them). Without them the rest of that function would move up.
             r0 = r1 = next((t for t in sorted(want) if t not in done and 0 <= t - addrs[i0] <= 2), None)
@@ -1179,6 +1208,15 @@ def _asmfunc_pools(lines, raws, start, end):
                     for k in range(len(rest)) if k in raddr and _is_code(rest[k])]
             tgt = next((k for k, e_ in ends if e_ >= ce), None)
             if tgt is None or dict(ends)[tgt] != ce:
+                # the addresses above still count this pool where the compiler has it: look again with the pool taken out
+                ra_ = {}
+                layout(rest, start, end, False, 'code', ra_, check=False)
+                e2 = [(k, ra_[k] + (int(re.search(r';@RAW \S+ (\d+)', rest[k]).group(1)) if ';@RAW' in rest[k] else 2))
+                      for k in range(len(rest)) if k in ra_ and _is_code(rest[k])]
+                t2 = next((k for k, e_ in e2 if e_ >= ce), None)
+                if t2 is not None and dict(e2)[t2] == ce:
+                    tgt, ends = t2, e2
+            if tgt is None or dict(ends)[tgt] != ce:
                 # a pool the original lays out right behind another already placed one (the compiler had them in one pool)
                 adj = None
                 for k_, l_ in enumerate(rest):
@@ -1215,6 +1253,7 @@ def _asmfunc_pools(lines, raws, start, end):
                 new.append('          .DATA.W     H\'%04X\n' % orig_words(a, 2)[0]); a += 2
         for k, m, t, _ in refs:
             lines[k] = '%s%s%s%s\n' % (m.group(1), lab, ('+%d' % (t - r0)) if t != r0 else '', m.group(4).rstrip('\n'))
+        placed.update((t, (lab, t - r0, x_)) for t, x_ in cmap.items())
         lines[a0:i1] = new
     return lines, sorted(t for t in want if t not in done)
 
@@ -1276,6 +1315,10 @@ def main():
     for x in list(a):
         if x.startswith('--asmfunc='):
             ASMFUNC.extend(v for v in x.split('=', 1)[1].split(',') if v); a.remove(x)
+    tail = None
+    for x in list(a):
+        if x.startswith('--tail='):
+            tail = x.split('=', 1)[1]; a.remove(x)
     if len(a) not in (4, 8):
         sys.exit(__doc__)
     lines = open(a[0], encoding='latin-1').readlines()
@@ -1296,6 +1339,8 @@ def main():
             _n.extend(_q.group(1) + ','.join(_a[_i:_i + 4]) + '\n' for _i in range(0, len(_a), 4))
         else: _n.append(_l)
     lines = _n
+    if tail:
+        lines = cut_tail(lines, tail)
     if BR_FAR:
         lines = brfar(lines, BR_FAR)
     if ASMFUNC:
