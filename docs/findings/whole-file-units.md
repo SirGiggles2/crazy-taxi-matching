@@ -54,3 +54,11 @@ copy, the memory card's word access, the palette copy, the matrix stack and `mem
 have none, and say so. The flash service calls
 (`0C16E5A0`) stay out, because `syBtFlGetInfo` is a locked function. A `.src` file that starts at an address that is not a multiple of 4 needs
 `ALIGN=2` (`0C080DCA`).
+
+## Clues from the game state files (0C02BBD4-0C02D330)
+
+- `+asmfunc`: when the C loads a word that lies in a kept function's bytes, `fill.py` now compares that word with the value the C means, and stops when they differ (`tools/shcmatch/test_keptword.py`).
+- `0C02BBD4-0C02C4F4`, `0C02C4F4-0C02C810`, `0C02C810-0C02D330` and `0C02D330-0C02D438` are separate source files: joined, the calls between them become `bsr`, the game loads the address.
+- `if (0) call();` in front of a function swaps the first scratch registers (r2, r3) through the whole function, as if a debug line was left out of the release.
+- A switch over a value that is also passed on: `switch (mode = CourseMode)` and then `mode` in the cases. `case 0:` before `default:` gives one more branch than the other way round.
+- An unused struct local still takes its stack space (`GS_GuestIn`).

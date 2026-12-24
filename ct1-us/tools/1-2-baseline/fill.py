@@ -1071,6 +1071,45 @@ def gap16(lines, k):
     return True
 
 
+_GLOBALS = {}
+
+
+def global_table():
+    """Every global's address by name, data too: symbols.txt (an overlay: symbols.local.txt), then functions.txt."""
+    t = {}
+    for f in ('symbols.txt', 'symbols.local.txt'):
+        if os.path.exists(f):
+            for l in open(f, errors='replace'):
+                q = l.split()
+                if len(q) == 2 and re.match(r'[0-9A-Fa-f]{8}$', q[0]):
+                    t[q[1]] = int(q[0], 16)
+    t.update({n: a for a, n in func_table()})
+    return t
+
+
+def kept_word(opnd, size, word, names):
+    """The C loads a word that lies in a kept (+asmfunc) function's own bytes: nothing but this looks at the value the C meant.
+    None when the original word is that value, else what is wrong."""
+    opnd = re.sub(r"^(H'[0-9A-Fa-f]+|\d+)\+(_.*)$", r'\2+\1', opnd)          # the compiler writes sym+off either way round
+    m = re.match(r"^(-?)(?:H'([0-9A-Fa-f]+)|(\d+))$", opnd)
+    if m:
+        v = int(m.group(2), 16) if m.group(2) else int(m.group(3))
+        v = -v if m.group(1) else v
+    else:
+        m = re.match(r"^_([A-Za-z_$][\w$]*)(?:([+-])(?:H'([0-9A-Fa-f]+)|(\d+)))?$", opnd)
+        if not m:
+            return 'the C has %s, which this check cannot read' % opnd
+        d = re.match(r'(?i)D_(0c[0-9a-f]{6})$', m.group(1))
+        v = int(d.group(1), 16) if d else names.get(m.group(1))
+        if v is None:
+            return 'the C has %s, a name with no known address (add it to symbols.txt)' % opnd
+        if m.group(2):
+            o = int(m.group(3), 16) if m.group(3) else int(m.group(4))
+            v += o if m.group(2) == '+' else -o
+    mask = (1 << 8 * size) - 1
+    return None if v & mask == word & mask else 'the C has %s, the original has %X' % (opnd, word)
+
+
 def _asmfunc_pools(lines, raws, start, end):
     fixed = set()
     deferred = set()
@@ -1082,6 +1121,7 @@ def _asmfunc_pools(lines, raws, start, end):
             if not any(s_ <= t < e_ for _, s_, e_, _, _ in raws):          # (in another asm function's bytes: there already)
                 want[t] = max(want.get(t, 0), z)
     done = set()
+    local = []                                                    # (label, address of the word, the word) of the C's own labels
     while True:
         addrs = {}
         layout(lines, start, end, False, 'code', addrs, check=False)
@@ -1125,7 +1165,19 @@ def _asmfunc_pools(lines, raws, start, end):
             k, m, x, w = bad[0]
             sys.exit('[ERROR] fill.py: --asmfunc: the C load at %08X (%s) is not the original\'s instruction (%04X): the C before it does not match' % (x, lines[k].strip(), w))
         inraw = [r for r in refs if any(s <= r[2] < e for _, s, e, _, _ in raws)]
-        for k, m, t, _ in inraw:
+        for k, m, t, (sz, opnd) in inraw:
+            if not _GLOBALS:
+                _GLOBALS.update(global_table())
+            w = orig_words(t, SIZES[sz])
+            own = re.match(r'(L\d+|_\w+)$', opnd)
+            if own and opnd[1:] not in _GLOBALS and not re.match(r'(?i)_D_0c[0-9a-f]{6}$', opnd) and not any(
+                    re.match(r'\s*\.IMPORT\s+%s\s*$' % re.escape(opnd), l.split(';')[0], re.I) for l in lines):
+                # a place in this file: looked at when every pool is in place
+                local.append((opnd, t, w[0] | w[1] << 16)); why = None
+            else:
+                why = kept_word(opnd, SIZES[sz], w[0] if len(w) == 1 else w[0] | w[1] << 16, _GLOBALS)
+            if why:
+                sys.exit('[ERROR] fill.py: --asmfunc: the word at %08X, in a kept function: %s' % (t, why))
             n, s, e, _, _ = next(r for r in raws if r[1] <= t < r[2])
             lines[k] = '%s%s+%d%s\n' % (m.group(1), n, t - s, m.group(4).rstrip('\n'))
         refs = [r for r in refs if r not in inraw]
@@ -1255,6 +1307,11 @@ def _asmfunc_pools(lines, raws, start, end):
             lines[k] = '%s%s%s%s\n' % (m.group(1), lab, ('+%d' % (t - r0)) if t != r0 else '', m.group(4).rstrip('\n'))
         placed.update((t, (lab, t - r0, x_)) for t, x_ in cmap.items())
         lines[a0:i1] = new
+    at_ = {m.group(1): addrs[k] for k, l in enumerate(lines) for m in [LABEL.match(l)] if m and k in addrs}
+    at_.update((m.group(1), int(m.group(2), 16)) for l in lines for m in [re.match(r"(\w+):\s*\.EQU\s+H'([0-9A-Fa-f]+)", l)] if m)
+    for lab, t, w in local:                                       # (a label of the C's data section is not in here: the linker places it)
+        if lab in at_ and at_[lab] != w:
+            sys.exit('[ERROR] fill.py: --asmfunc: the word at %08X, in a kept function: the C has %s (%08X), the original has %08X' % (t, lab, at_[lab], w))
     return lines, sorted(t for t in want if t not in done)
 
 
