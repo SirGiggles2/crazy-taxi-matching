@@ -29,7 +29,7 @@ borders and part of the names; the `nl_objasm_*` names are ours.
 * `nlAtan256` (CT1 0C089460, CT2 0C072760) uses a 132 byte arctangent table. The rules allow no tables from the game, so it is not here.
 * `nlobjbmp` (CT1 0C086100-0C086B70, CT2 0C0917D0-0C0921E0) fits too, but has a 16 byte lookup table in it three times. Same rule.
 * `vmsasm`: other workers have part of it.
-* `longjmp`, `strt1` and CT1's `setjmp` need more than a copy: a data section, or preprocessor names.
+* `strt1` needs more than a copy: a data section.
 
 ## Facts about the tools
 
