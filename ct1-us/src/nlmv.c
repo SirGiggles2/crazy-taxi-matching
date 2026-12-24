@@ -1,8 +1,8 @@
-/* @unit 0C07B5A0-0C07C690 +r28 -align16 -round=zero -size -extra=a=400 -macsave=1 +asmfunc=nlMvObjPutSub,nlMvPutModel,nlMvCalcEdgeA,nlMvCalcEdgeB,nlMvClipEdge,nlMvPutPolygon,nlMvPutFaceClip,nlMvPutStrip,nlMvSendTriangle,nlMvEndList +dsym=0C148888 +abs=_mv_edge_use=0C2B4B14,_mv_face_light=0C2B4B18,_mv_far=0C2B4B04,_mv_far_cut=0C2B4B10,_mv_first_param=0C2B4B4C,_mv_last_param=0C2B4B54,_mv_light=0C2B4B20,_mv_light_point=0C2B4B30,_mv_near=0C2B4B00,_mv_near_cut=0C2B4B0C,_mv_shift=0C2B4B40,_mv_side_cut=0C2B4B08,_mv_started=0C2B4B2C,_mv_write=0C2B4B3C,_nl_list=0C2B615C,_nl_near_clip=0C2B507C */
+/* @unit 0C07B5A0-0C07C4B0 +r28 -align16 -round=zero -size -extra=a=400 -macsave=1 +asmfunc=nlMvObjPutSub,nlMvPutModel,nlMvCalcEdgeA,nlMvCalcEdgeB,nlMvClipEdge,nlMvPutPolygon,nlMvPutFaceClip,nlMvPutStrip,nlMvSendTriangle +dsym=0C148888 +abs=_mv_edge_use=0C2B4B14,_mv_face_light=0C2B4B18,_mv_far=0C2B4B04,_mv_far_cut=0C2B4B10,_mv_first_param=0C2B4B4C,_mv_last_param=0C2B4B54,_mv_light=0C2B4B20,_mv_light_point=0C2B4B30,_mv_near=0C2B4B00,_mv_near_cut=0C2B4B0C,_mv_shift=0C2B4B40,_mv_side_cut=0C2B4B08,_mv_started=0C2B4B2C,_mv_write=0C2B4B3C,_nl_list=0C2B615C,_nl_near_clip=0C2B507C */
 /* nlmv: the NAOMI library's modifier volumes (shadows). Each model has faces with a normal, and strips: the edges between two faces.
    Every edge that one lit face owns alone becomes a side of the volume, and the lit faces and their shifted copies close it. 
-   The original instructions stay in place for the functions named in +asmfunc: their C does the same work, but its registers
-   differ. SHC 5.0 release 28 with -align16 built this library. */
+   The original instructions stay in place for the functions named in +asmfunc: their C does the same work, but some registers
+   differ. SHC 5.0 release 28 with -align16 built this library (docs/findings/nlmv-compiler.md). */
 
 typedef short Sint16;
 typedef unsigned short Uint16;
@@ -56,12 +56,6 @@ typedef struct {
 typedef struct {
     Uint32 word[2];
 } MVPARAM;
-
-typedef struct {
-    Uint32 attr;
-    Uint32 pad[18];
-    Sint32 size;
-} POLYGON;
 
 typedef void (*FACESENDER)(MVVERTEX *vertex, Sint16 *index, MVVERTEX *cut, Sint16 *edge);
 
@@ -122,8 +116,6 @@ static void nlMvSendTriangle(MVVERTEX *a, MVVERTEX *b, MVVERTEX *c);
 static void nlMvSendQuad(MVVERTEX *a, MVVERTEX *b, MVVERTEX *c, MVVERTEX *d);
 static void nlMvSendFan3(MVVERTEX *a, MVVERTEX *b, MVVERTEX *c, MVVERTEX *d, MVVERTEX *e);
 static void nlMvEndList(void);
-static void nlMvChgObjPutPolAttr(POLYGON *polygon, Uint32 mask, Uint32 value);
-static Sint32 nlMvChgIndexPolAttr(void *model, Uint32 mask, Uint32 value);
 
 Sint32 mv_max_vertices = 0;
 Sint32 mv_max_faces = 0;
@@ -709,113 +701,3 @@ typedef struct {
     Uint32 pad[5];
     POLYGON polygon[1];
 } OBJMODEL;
-
-void nlMvSetShadowObjPutPol(OBJMODEL *model)
-{
-    if (model->type >= 0 && model->polygon[0].attr) {
-        nlMvChgObjPutPolAttr(model->polygon, 0xC0, 0x80);
-    }
-}
-
-void nlMvNotShadowObjPutPol(OBJMODEL *model)
-{
-    if (model->type >= 0 && model->polygon[0].attr) {
-        nlMvChgObjPutPolAttr(model->polygon, 0xC0, 0);
-    }
-}
-
-static void nlMvChgObjPutPolAttr(POLYGON *polygon, Uint32 mask, Uint32 value)
-{
-    POLYGON *p;
-    Uint32 more;
-
-    do {
-        p = polygon;
-        polygon++;
-        if ((p->attr & mask) != mask) {
-            p->attr = (p->attr & ~mask) | value;
-        }
-        polygon = (POLYGON *)((char *)polygon + p->size);
-        more = polygon->attr;
-    } while (more);
-}
-
-typedef struct INDEXNODE {
-    Uint32 flags;
-    void *model;
-    Uint32 pad[9];
-    struct INDEXNODE *child;
-    struct INDEXNODE *sibling;
-} INDEXNODE;
-
-void nlMvSetShadowIndexPol(INDEXNODE *node)
-{
-    if (node->model) {
-        if (nlMvChgIndexPolAttr(node->model, 0xC0, 0x80)) {
-            while (1) {
-            }
-        }
-    }
-    if (node->child) {
-        nlMvSetShadowIndexPol(node->child);
-    }
-    if (node->sibling) {
-        nlMvSetShadowIndexPol(node->sibling);
-    }
-}
-
-void nlMvNotShadowIndexPol(INDEXNODE *node)
-{
-    if (node->model) {
-        nlMvChgIndexPolAttr(node->model, 0xC0, 0);
-    }
-    if (node->child) {
-        nlMvNotShadowIndexPol(node->child);
-    }
-    if (node->sibling) {
-        nlMvNotShadowIndexPol(node->sibling);
-    }
-}
-
-typedef struct {
-    Uint32 pad[3];
-    Sint16 *chunks;
-} INDEXMODEL;
-
-static Sint32 nlMvChgIndexPolAttr(void *model, Uint32 mask, Uint32 value)
-{
-    Sint16 *chunk;
-    Sint32 type;
-    Uint32 *p;
-    Uint32 size;
-
-    chunk = ((INDEXMODEL *)model)->chunks;
-    while (1) {
-        type = *chunk++;
-        if (type < 0) {
-            return 0;
-        }
-        switch ((unsigned char)type) {
-        case 8: case 9: case 10: case 11:
-            chunk++;
-        case 0:
-            break;
-        case 2: case 3: case 4: case 5: case 6: case 7:
-            size = (Uint16)*chunk++;
-            p = (Uint32 *)chunk;
-            chunk = (Sint16 *)((char *)chunk + size);
-            if ((*p & mask) != mask) {
-                *p = (*p & ~mask) | value;
-            }
-            break;
-        case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21:
-        case 24: case 25: case 26: case 27: case 28: case 29:
-            size = (Uint16)*chunk++;
-            chunk = (Sint16 *)((char *)chunk + size);
-            break;
-        default:
-            return -1;
-        }
-    }
-    return 0;
-}
