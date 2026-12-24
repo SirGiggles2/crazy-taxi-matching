@@ -47,6 +47,12 @@ class T(unittest.TestCase):
                   'sdk/b.c': '/* @unit 0C020000-0C020008 @data 0C030000-0C030004 */'})
         self.assertEqual(ct2exact.count(ct2exact.units(d)), (24, 4))
 
+    def test_counts_assembly_units(self):
+        d = tree({'a.c': '/* @unit 0C010000-0C010010 */', 'sdk/b.src': '; @unit 0C010010-0C010018', 'c.src': '; no unit'})
+        self.addCleanup(shutil.rmtree, d)
+        self.assertEqual(ct2exact.count(ct2exact.units(d)), (24, 0))
+        self.assertIn('assembly units: 8 bytes', run(d, 'ct1').stdout)
+
     def test_overlap_is_an_error(self):
         d = tree({'a.c': '/* @unit 0C010000-0C010010 */', 'b.c': '/* @unit 0C01000C-0C010020 */'})
         with self.assertRaises(ValueError):

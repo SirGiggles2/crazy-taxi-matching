@@ -126,3 +126,7 @@ One exception to the unchanged copies above is `sdk/ninja/internal_kamui_lib.c`,
 which contains only the two matching functions. The units at `0C1566A0` and
 `0C156C30` adapt `sdk/ninja/kmcalbac_kamui_lib.c` around the locked callback.
 The middleware units use subsets of `sdk/middleware/sj_mem.c` and `sj_uni.c`.
+
+Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and
+an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are
+addresses (`.EQU`). Where our function table has another name for a routine, that name is a second label.

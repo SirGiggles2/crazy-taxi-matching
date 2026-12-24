@@ -1,3 +1,4 @@
+/* ASM: the inline assembly here is in the source this comes from: sdk/shinobi/syCache.c by reshaped (https://github.com/reshaped/jet-set-radio, commit fed6789) */
 /* the SH-4's cache control: CCR, the operand cache's lines over a range or
  * whole, and its RAM pages. writing a line back stores it to memory if the
  * cache changed it, and keeps it cached. invalidating a line discards it

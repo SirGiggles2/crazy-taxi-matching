@@ -11,6 +11,9 @@
   [Jet Set Radio](https://github.com/reshaped/jet-set-radio). They solved most of Sega's library code, and wrote down many
   compiler facts we use. **Their library C is copied here**: `sdk_sa1/`, `sdk_sa2/` and `sdk_jsr/` in both game folders, unchanged unless the
   `ORIGIN.md` beside it says so. All credit for it is theirs. See each ORIGIN.md for adapted units.
+  Their assembly files are in `src/jsr_asm/` and `src/sa2_asm/`.
+- **[gibletto](https://github.com/gibletto/mvc2-naomi-dc)** and contributors decompiled Marvel vs. Capcom 2. Their work showed that parts
+  of Sega's graphics library are assembly, where each file starts and what the routines are called. No file of theirs is copied here.
 - **[decomp.me](https://decomp.me)** and **[decompals/wibo](https://github.com/decompals/wibo)**: the compiler archive and the
   program that runs it on Linux.
 - **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)**, for first drafts.

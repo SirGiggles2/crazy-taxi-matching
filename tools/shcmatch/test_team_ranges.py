@@ -63,11 +63,20 @@ class Checkout(unittest.TestCase):
         ranges.clear_cache()
         self.assertEqual("", ranges.blocked(self.root, "ct1", 0x0C010090, 0x0C010092))
 
+    def test_assembly_unit_is_taken(self):
+        path = "ct1-us/src/sdk/a.src"
+        self.write(path, "; @unit 0C010080-0C010090\n")
+        ranges.clear_cache()
+        self.assertIn("Already covered", ranges.blocked(self.root, "ct1", 0x0C010084, 0x0C010088))
+        self.assertFalse(ranges.reference(self.root, path))
+
     def test_reference_and_lost_locks(self):
         self.write("ct1-us/src/camera.c", "/* Reference C, not built */")
         self.assertTrue(ranges.reference(self.root, "ct1-us/src/camera.c"))
         self.assertFalse(ranges.reference(self.root, "ct1-us/src/partial.c"))
         self.assertFalse(ranges.reference(self.root, "ct1-us/src/absent.c"))
+        self.write("ct1-us/src/late.c", "/*\n partial, not in the build: @unit 0C010010-0C010020 */")
+        self.assertFalse(ranges.reference(self.root, "ct1-us/src/late.c"))
         # "missing" is a queue name, so only a name found nowhere is lost.
         self.assertEqual(ranges.lost_locks(self.root, "ct1"), [])
         self.write("tools/shcmatch/learn/benchmark.json",
@@ -115,6 +124,14 @@ class PullFiles(unittest.TestCase):
         self.assertEqual(ranges.pull_ranges([{"filename": self.path}], lambda _: text), self.expected[1:])
         with self.assertRaises(ValueError):
             ranges.pull_ranges([{"filename": self.path}], lambda _: "/* @unit 0C010010-0C010010 */")
+
+    def test_assembly_unit(self):
+        path = "ct1-us/src/sdk/a.src"
+        for text in ["; @unit 0C010010-0C010020\n; ASM: from our own listing\n", "; @unit 0C010010-0C010020\r\n"]:
+            self.assertEqual(ranges.pull_ranges([{"filename": path}], lambda _: text), self.expected[:1])
+        for text in ["", "; no unit\n; @unit 0C010010-0C010020\n", "; @unit 0C010020-0C010010\n", "; @unit\n"]:
+            with self.assertRaises(ValueError):
+                ranges.pull_ranges([{"filename": path}], lambda _: text)
 
     def test_multiline_partial(self):
         partial = "/* partial, not in the build.\nTo register: @unit 0c010010-0c010020 @data 0c010030-0c010040 */"

@@ -14,6 +14,10 @@ backslashes for the Windows linker), then nothing else. With --units, prints ins
     <name> <start> <end> <dstart|-> <dend|-> <options...>
 with @ddata=<a>-<b> / @bdata=<a>-<b> tokens first among the options when the unit has those pieces. A unit may sit in a folder of
 src/ (src/<dir>/<file>.c, as the source tree it comes from has it): its name is then <dir>/<file>, its objects c_<dir>_<file>.
+
+A part that was assembly in the original is src/<name>.src, whose first line is
+    ; @unit <start>-<end>
+It goes to asmsh as it is; its option list is +src.
 """
 import os as _tp_os, sys as _tp_sys  # noqa: E401  every tools folder on the import path (tools/toolpath.py)
 _tp_sys.path.insert(0, _tp_os.path.normpath(_tp_os.path.join(_tp_os.path.dirname(_tp_os.path.abspath(__file__)), '..')))
@@ -23,6 +27,8 @@ import glob, os, re, sys
 HEAD = re.compile(r'\s*/\*\s*@unit\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8})'
                   r'(?:\s+@data\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8}))?'
                   r'((?:\s+@[db]data\s+[0-9A-Fa-f]{8}-[0-9A-Fa-f]{8})*)\s*(.*?)\s*\*/')
+
+ASM_HEAD = re.compile(r'\s*;\s*@unit\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8})\s*$')
 
 
 def units():
@@ -34,6 +40,14 @@ def units():
             ex = [('@%s=%s' % (k, r)) for k, r in re.findall(r'@([db]data)\s+(\S+)', m.group(5))]
             out.append((os.path.relpath(c, 'src')[:-2].replace(os.sep, '/'), int(m.group(1), 16), int(m.group(2), 16), data,
                         ex + m.group(6).split()))
+    for c in sorted(glob.glob('src/**/*.src', recursive=True)):       # assembly units
+        m = ASM_HEAD.match(open(c, errors='replace').readline())
+        if m:
+            out.append((os.path.relpath(c, 'src')[:-4].replace(os.sep, '/'), int(m.group(1), 16), int(m.group(2), 16), None, ['+src']))
+    names = [u[0] for u in out]
+    twice = sorted({n for n in names if names.count(n) > 1})
+    if twice:
+        sys.exit('[ERROR] a .c and a .src unit share a name: %s' % ' '.join(twice))
     return out
 
 
