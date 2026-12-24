@@ -1907,7 +1907,7 @@ F 0c081c00 0 displayTriangle_tex_sidx
 F 0c081f40 0 displaypolygondata_sidx_satu
 F 0c081f42 0 displaypolygondata_sidx_trnsl_satu
 F 0c082320 890 displayStrip_tex_sidx_satu
-F 0c0826a0 612 displayStrip_nc_sidx_satu
+F 0c0826a0 614 displayStrip_nc_sidx_satu
 F 0c082920 186 nl_objasm_transform_vtx_satu
 F 0c0829e0 46 nl_objasm_send_vtx_satu
 F 0c082a20 28 nl_objasm_save_vtx_satu
@@ -1918,6 +1918,7 @@ F 0c082b60 344 displayTriangle_nc_sidx_satu
 F 0c082cc0 138 nl_objasm_transform_tri_satu
 F 0c082d60 852 displayTriangle_tex_sidx_satu
 F 0c0830c0 0 nlObjPut_vtxcolbridge_spd
+F 0c0830ca 202 nlObjPut_vtxcolbridge_spd_x
 F 0c0832c0 266 displayStrip_tex_spd
 F 0c0833e0 248 displayTriangle_tex_spd
 F 0c0834e0 880 displayStrip_nc_spd

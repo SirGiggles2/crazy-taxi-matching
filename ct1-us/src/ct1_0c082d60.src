@@ -2,12 +2,12 @@
 ; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
 ; Sega's model drawing code (libnlobj). gibletto's Marvel vs. Capcom 2
 ; (https://github.com/gibletto/mvc2-naomi-dc, src/lib/libnlobj) has the same code as assembly. The
-; text and the nl_objasm names are ours. The end of nlobjasmst and, from 0C0830C0, the start of
-; nlobjvtxspd.
+; text is ours. The end of nlobjasmst and, from 0C0830C0, the start of nlobjvtxspd.
 ; After FSCHG, FMOV.S moves a register pair.
           .SECTION  P,CODE,ALIGN=32
           .EXPORT   _displayTriangle_tex_sidx_satu
           .EXPORT   _nlObjPut_vtxcolbridge_spd
+          .EXPORT   _nlObjPut_vtxcolbridge_spd_x
           .EXPORT   _displayStrip_tex_spd
           .EXPORT   _displayTriangle_tex_spd
           .IMPORT   _displayStrip_nc_spd
@@ -491,6 +491,8 @@ _nlObjPut_vtxcolbridge_spd:
           FMOV.S    FR14,@-R15
           FMOV.S    FR13,@-R15
           FMOV.S    FR12,@-R15
+
+_nlObjPut_vtxcolbridge_spd_x:
           FMOV.S    FR11,@-R15
           FMOV.S    FR10,@-R15
           FMOV.S    FR9,@-R15
