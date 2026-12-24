@@ -1127,8 +1127,8 @@ def _asmfunc_pools(lines, raws, start, end):
                     at -= 1
         if at is None:
             ce = r0
-            while ce > start and (orig_words(ce - 2, 2)[0] == int(PADW, 16) or (RESFILL != '00' and orig_words(ce - 2, 2)[0] == int((RESFILL or 'EE') * 2, 16))):
-                ce -= 2                                           # (the padding before the pool: 0x0900, or the unit's fill, 0xEEEE or 0xFFFF)
+            while ce > start and (orig_words(ce - 2, 2)[0] == int(PADW, 16) or orig_words(ce - 2, 2)[0] == int((RESFILL or 'EE') * 2, 16)):
+                ce -= 2                                           # (the padding before the pool: 0x0900, or the unit's fill, 0xEEEE, 0xFFFF or 0)
             ends = [(k, raddr[k] + (int(re.search(r';@RAW \S+ (\d+)', rest[k]).group(1)) if ';@RAW' in rest[k] else 2))
                     for k in range(len(rest)) if k in raddr and _is_code(rest[k])]
             tgt = next((k for k, e_ in ends if e_ >= ce), None)
