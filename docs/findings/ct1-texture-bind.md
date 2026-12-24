@@ -1,4 +1,4 @@
-# CT1 texture bind (0C079720-0C079D7C) and visibility (0C079250-0C0794E0): nearly done
+# CT1 texture bind (0C079720-0C079D7C) and visibility (0C079250-0C0795C0)
 
 Both come from FrescoFlacko's [Power Stone](https://github.com/FrescoFlacko/power-stone/tree/cdc9f53), adapted to Crazy Taxi. **Credit: FrescoFlacko.** No open license: see `ct1-us/src/power_stone/ORIGIN.md`.
 Neither is in the build. Compile with SHC 5.0 R32 (5.1 gives the same) and `-align16 -macsave=1 -speed`.
@@ -416,10 +416,11 @@ void nl_model_offset_palettes(int *model, int offset)
 }
 ```
 
-## Visibility: all code is the same, the constant pool is not
+## Visibility and light vectors (0C079250-0C0795C0, 880 bytes): solved, but needs an owner decision
 
-In the game the pool of these functions is inside the last one, `nlObjPutGetNumOfVtx`, after its first `return 0`. So the original file goes on after it.
-Every other difference is the distance to that pool. Next step: put the following functions (`nlInvLightVector`, 0C0794E0, and on) in the same file.
+All 8 functions below are right. Alone, only the place of the constant pool is wrong. In the game a hand-written assembly function (0C0791D0, it rewrites the addresses at 0C079658 and 0C0796C8) is in the same file, right before them.
+SHC counts the declared size of an `inline_asm` function when it decides where to put a pool. With an empty `#pragma inline_asm(patch_code(size=32))` function in front, all 8 functions have 0 differences; with 64 or more the pool moves again.
+`AGENTS.md` does not allow asm in place of C, so this is not in the build.
 
 ```c
 /* @unit 0c0dce80-0c0dd0d0 @fill 00:0009 -align16 */
@@ -528,5 +529,42 @@ int nl_model_get_trailer_value(int *p)
         if (t == 0) break;
     }
     return p[1];
+}
+
+typedef struct { float x, y, z, w; } Vec4;
+typedef struct { Vec4 light; Vec4 view; } LightWork;
+extern Vec4 g_light_dir;
+extern Vec4 g_light_half;
+extern Vec4 g_light_view;
+extern LightWork g_light_work;
+extern void nlTransposeMatrix(void);
+extern void nlMatrixMode(int);
+extern void nlCalcVector(const Vec4 *, Vec4 *);
+extern void nlScaleUnitVector(const Vec4 *, Vec4 *, float);
+
+void nlInvLightVector(void)
+{
+    nlTransposeMatrix();
+    nlCalcVector(&g_light_dir, &g_light_work.view);
+    nlCalcVector(&g_light_half, &g_light_work.light);
+    nlScaleUnitVector(&g_light_work.light, &g_light_work.light, 436.5f);
+    nlTransposeMatrix();
+}
+
+void nlInvLightVectorUseViewMatrix(void)
+{
+    nlMatrixMode(2);
+    nlTransposeMatrix();
+    nlCalcVector(&g_light_view, &g_light_work.light);
+    nlTransposeMatrix();
+    nlMatrixMode(1);
+    nlTransposeMatrix();
+    nlCalcVector(&g_light_dir, &g_light_work.view);
+    g_light_work.light.x += g_light_dir.x;
+    g_light_work.light.y += g_light_dir.y;
+    g_light_work.light.z += g_light_dir.z;
+    nlCalcVector(&g_light_work.light, &g_light_work.light);
+    nlScaleUnitVector(&g_light_work.light, &g_light_work.light, 436.5f);
+    nlTransposeMatrix();
 }
 ```
