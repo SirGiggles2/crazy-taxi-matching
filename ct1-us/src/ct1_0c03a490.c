@@ -2,7 +2,7 @@
 /* Crazy Taxi 1 US 0C03A490-0C03FA58: menus and windows: sprites, text, help bar, options, player records and names, saving and loading
  * First draft from consolesplayingconsoles/crazy-taxi-decomp (European release).
  * Sega's file goes on to about 0C0401F0. The compiler sees the rest of it only as empty stand-ins behind menuFileRest (+tail).
- * The functions in +asmfunc keep their original instructions. Those with C here still differ in a few registers. */
+ * The functions in +asmfunc keep their original instructions. Those with C here still differ. */
 
 typedef struct { unsigned short no; unsigned char look, num; short x, y; } SPRITE;               /* 8 bytes; no 0 ends a list */
 typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
