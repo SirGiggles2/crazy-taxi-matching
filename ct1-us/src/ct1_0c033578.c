@@ -1,4 +1,4 @@
-/* @unit 0C033578-0C034694 -macsave=1 +r01 -round=zero -extra=a=400 +asmfunc=CheckColliWallBox */
+/* @unit 0C033578-0C034694 -macsave=1 +r01 -round=zero -extra=a=400 +asmfunc=CheckColliWallSegment,CheckColliWallBox */
 /* CheckColliWallEdge to the end are linked from ct1_0c033cec.c; they stay here because CheckColliWallBox calls them with bsr. */
 typedef struct { float x, y, z; } VEC;
 typedef struct { float x, z; } VEC2;
