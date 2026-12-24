@@ -1,6 +1,6 @@
 /* @unit 0C06A8F8-0C06AFFC @data 0C0D4990-0C0D4A28 -macsave=1 -extra=a=400 -round=zero +r01 */
 /* Customers (tagPASSENGER): the entries of states 1 (running away or not picked up) and 2 (getting on).
- * One source file with ct1_0c06a3d4.c in front and ct1_0c06affc.c and ct1_0c06bad8.c behind. */
+ * One source file with ct1_0c06a3d4.c in front and ct1_0c06a3d4_all.c and ct1_0c06bad8.c behind. */
 
 typedef struct tagNLpoint3 { float x, y, z; } NLpoint3;
 
