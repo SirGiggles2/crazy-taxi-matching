@@ -1209,6 +1209,9 @@ def _asmfunc_pools(lines, raws, start, end):
                 fixed.add(lab); deferred.clear()
                 lines[a0:i1] = ['%s:     ;@POOL %08X\n' % (lab, r0)] + ['          .DATA.W     H\'%04X\n' % w for w in orig_words(r0, r1 - r0)]
                 continue
+        if not refs and bad:                                      # the rest of its loads are not the original's: no label may be left behind
+            k, m, x, w = bad[0]
+            sys.exit('[ERROR] fill.py: --asmfunc: the C load at %08X (%s) is not the original\'s instruction (%04X): the C before it does not match' % (x, lines[k].strip(), w))
         if not refs:                                              # nothing of the C loads from it any more
             del lines[a0:i1]
             gap16(lines, a0)

@@ -16,6 +16,8 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | `ct1_0c030cc4.c` course collision | GetCollision |
 | `ct1_0c04fdcc.c` driver select | CarSel_ChangeCar, and CarSel_GotoMotion for its pool |
 | `ct1_0c065008.c` character animation | FcvPlay, FcvPlayBuffer, SklIpPlay, and sklRotate for its pool |
+| `ct1_0c05c3ec.c` Crazy Box mini games | Put_Remain_Icon, CheckNumRideon, Exec_Check_Point, Put_Record_Window, and the two Put_Window_Sprite functions |
+| `ct1_0c060490.c` what the driver says | Chat_TellDestination |
 
 Course collision and driver select were two files of ours each and animation four, where Sega had one. Joined, functions that looked wrong became exact without a change:
 nd_CarSelExec and CarSel_Select (a `bsr` where we had a `jsr`), nd_CarSelInit, and GetAverageAngle's callers.
@@ -73,3 +75,14 @@ have none, and say so. The flash service calls
 - `if (0) call();` in front of a function swaps the first scratch registers (r2, r3) through the whole function, as if a debug line was left out of the release.
 - A switch over a value that is also passed on: `switch (mode = CourseMode)` and then `mode` in the cases. `case 0:` before `default:` gives one more branch than the other way round.
 - An unused struct local still takes its stack space (`GS_GuestIn`).
+
+## Clues from the driver's talk and the mini games (0C060490-0C060CE8, 0C05C3EC-0C05DA94)
+
+- The order of the declarations picks the registers that live through calls: `VOICE *v = ...;` in front of `int dice = ...;` is exact, the other way round is not (Chat_Direction).
+- Write an index out where it is used. `driver[(TaxiDriver - 1) * 9 + (x >> 2) % 3 + 6]` is exact, a local for the index is not.
+- A flat table with `k->place * 5 + k->kind` and a table `[][5]` give different code.
+- `int *left = &D_...;` declared in the inner block made Count_Remain_Drop exact.
+- Float constants kept in locals (`one`, `zero`) are loaded once, as in Exec_DCmini_Game12.
+- The game's functions have small ones between them that `functions.txt` does not list: 0C05C43E, 0C05C594 and 0C05CC3C. A gap between two functions is worth a look. Put_Window_SpriteXandY began four bytes earlier than the list said.
+- `a *= 0.9f; v = a; if (v < 0.1f) ...` with `v * -f()` instead of `-(v * f())` is exact in Wobble_Record_Window.
+- The turn of the scratch registers runs on from one function into the next. After an empty stand-in the next function can start one register behind. `if (0) call();` in the stand-in moves it on.
