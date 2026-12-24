@@ -1,6 +1,6 @@
 /* @unit 0C040F80-0C0410A0 +res00 -macsave=1 -round=zero +r01 +abs=_D_0c0bf114=0C0BF114 */
 /* Crazy Taxi 2 US 0C040F80-0C0410A0: move a car along the circle its front wheels make
- * Same C as ct1-us/src/ct1_0c0428f0.c except for the few numbers that differ here.
+ * Based on ct1-us/src/ct1_0c0428f0.c; changed: kind is an int, the table has no size, getYXZrot runs only while steering.
  * First draft from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
 /* names the other files of this repo use for these */

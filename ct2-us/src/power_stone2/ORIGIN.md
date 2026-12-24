@@ -8,6 +8,6 @@ No inline assembly was copied.
 
 | Address | Original file |
 |---|---|
-| `0C168ED8-0C169950` | [`src/sdk/adx/middleware_mw_rna_sound_port.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/middleware_mw_rna_sound_port.c) |
+| `0C168ED8-0C169950` | [`src/sdk/adx/middleware_mw_rna_sound_port.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/middleware_mw_rna_sound_port.c), [`src/sdk/adx/nlsnd_stream_and_sound_controls.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/nlsnd_stream_and_sound_controls.c); changed: loops over the channels, version string read in `mwSbInit` |
 | `0C169950-0C169AD0` | [`src/sdk/adx/mwsnd_pcm_dma_transfer.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/mwsnd_pcm_dma_transfer.c) |
 | `0C169AD0-0C169B48` | [`src/sdk/adx/m8g_0c2dce0a.c`](https://github.com/FrescoFlacko/power-stone-2/blob/dea4d1c/src/sdk/adx/m8g_0c2dce0a.c) |

@@ -1,6 +1,6 @@
 /* @unit 0C0300E4-0C0301C0 +res00 -macsave=1 -round=zero +r01 +abs=_D_0c277170=0C277170,_D_0c277198=0C277198 */
 /* Crazy Taxi 2 US 0C0300E4-0C0301C0: flying pieces of street objects, and the broken sign board list
- * Same C as ct1-us/src/ct1_0c03793c.c except for the few numbers that differ here.
+ * Based on ct1-us/src/ct1_0c03793c.c; changed: one collision number and the loop in ResetSBoardFlag.
  * First draft from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
 /* names the other files of this repo use for these */

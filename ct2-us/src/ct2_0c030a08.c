@@ -1,6 +1,6 @@
 /* @unit 0C030A08-0C030AFC +res00 -macsave=1 -round=zero +r01 +abs=_D_0c27719c=0C27719C,_D_0c2772b8=0C2772B8,_D_0c2772bc=0C2772BC */
 /* Crazy Taxi 2 US 0C030A08-0C030AFC: bowling pins and beach things: which are down, and what a hit does
- * Same C as ct1-us/src/ct1_0c038260.c except for the few numbers that differ here.
+ * Based on ct1-us/src/ct1_0c038260.c; changed: the loop in ResetPinFlag; setObjHitPin has no sound calls and one check less.
  * First draft from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
 /* names the other files of this repo use for these */

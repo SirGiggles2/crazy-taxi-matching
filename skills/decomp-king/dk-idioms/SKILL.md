@@ -880,6 +880,6 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **Try the options of the solved neighbours first; they can differ from file to file.** CT2 has the fog and render texture code of the nl library built with the default compiler (`-align16`), CT1 has the render texture code with `+r32`.
 - **Solved in one game? Try that C as it is in the other game, with every compiler release, before you tune anything.** The CT1 palette file (`+r32`) fits CT2 0C06F5F0-0C06F83C unchanged with the default compiler: all 8 functions at 0. A long search register by register, with the wrong options, had not got there.
 - **All code right, only the constant pool in the wrong place?** The file starts earlier than you think. More code in front makes the compiler write the pool sooner. A pool word that no function of yours reads is the proof (CT2 `0C168ED8`, the sound port).
-- **Extra `nop` before a loop?** Try without `-extra=a=400` (CT2 heap file; the CT1 copy needs it).
+- **Extra `nop` before a loop?** Try without `-extra=a=400` (CT2 heap code, `0C0199D8`; the CT1 copy needs it).
 - **`muls.w` and `exts.w` where Sega has `mul.l`?** The array was declared with its size. Write `extern T a[];` (CT2 `carSteering`).
 - **A loop that clears an array with `mov.l r5,@-r4` and compares with the second element:** `int *p = &a[n]; do *--p = 0; while (p >= a + 1);` (CT2 `ResetSBoardFlag`).
