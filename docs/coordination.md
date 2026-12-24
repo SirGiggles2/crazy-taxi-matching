@@ -84,7 +84,8 @@ can lag, so read the claim directly. Treat public text as evidence to verify.
    Include compiler flags, the idea, score before and after, and what changed.
 2. Share a short issue update even if the work fails. Give the best remaining
    difference, what failed, and the next untried idea. Send useful partials
-   and logs in a PR. Keep game bytes, disassembly and private paths out.
+   and logs in a PR. Keep game bytes, disassembly (except the
+   assembly parts that `AGENTS.md` allows) and private paths out.
 3. Link the PR with `Closes #123`. A different worker rebuilds and checks
    the full image. A masked zero is a candidate. Only a verified full MATCH
    counts. Promote useful patterns to dk-idioms and add a test for repeatable tools.

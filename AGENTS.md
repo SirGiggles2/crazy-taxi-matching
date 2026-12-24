@@ -1,6 +1,6 @@
 # Instructions for any agent
 
-Goal: C that Hitachi SHC compiles to Sega's exact bytes. **Current priority: focus on Crazy Taxi 1 (`ct1-us`) first.** First run `bash start.sh <CT1 1ST_READ.BIN> <CT2 1ST_READ.BIN>` (one
+Goal: the original source code of both games, C where Sega wrote C and assembly where Sega wrote assembly, that Sega's own tools (Hitachi SHC and `asmsh`) build into the exact same bytes. **Current priority: focus on Crazy Taxi 1 (`ct1-us`) first.** First run `bash start.sh <CT1 1ST_READ.BIN> <CT2 1ST_READ.BIN>` (one
 game alone works too); each must print `MATCH`. Work in Linux or WSL from the repo root. `ct1-us/` and `ct2-us/` have the same layout and
 tools. `skills/` and `docs/findings/` are the project's working notes. Where they mention tools, paths or workers that are not here, skip
 that part; this file wins.
@@ -9,6 +9,9 @@ that part; this file wins.
 
 - **Never guess.** Every address, size and type comes from the listing, the binary or a compile.
 - **No game data in git.** No bytes, tables or disassembly copied from the game, no `.incbin`, no inline asm in place of C.
+  Exception (owner, 2026-12-23): a part that was assembly in the original stays assembly. Try C first, with the compiler's builtins too (`_builtin_ftrv`, `_builtin_fipr`, `_builtin_ld_ext`, `_builtin_fsrra`, `_builtin_fsca`).
+  Copied assembly is allowed with a reference: the `/* ASM: ... */` line at the top of the file names its source, another decomp or our own listing.
+  Write mnemonics, never raw words (only `FSRRA` and `FSCA`, which the old assembler does not know, may be `.DATA.W`).
 - **Only `MATCH` counts.** Never change a tool, hash or test to accept a mismatch.
 - A lower score with a lost return value, store or call is not progress.
 - Never add `sdk_sa2/` or `sdk_jsr/` code without its credit line; it is reshaped's work.
