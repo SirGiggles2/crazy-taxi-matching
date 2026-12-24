@@ -252,9 +252,11 @@ F 0c02efdc 818 gdc_CourseSetupAll
 F 0c02f34c 682 loadCity
 F 0c02f5f6 76 gdc_CarSoundLoad
 F 0c02f642 26 gdc_FileLoadExec
+F 0c02f65c 8 FUN_0c02f65c
 F 0c02f6b8 110 gdc_FileLoadStop
 F 0c02f726 34 gdc_FileLoadInit
 F 0c02f748 30 gdc_FileLoadSetup
+F 0c02f766 4 FUN_0c02f766
 F 0c02f7a0 228 gdc_SpriteSetInit
 F 0c02f8fc 220 gdc_SpriteSetMenu
 F 0c02fa40 204 gdc_SpriteSetGame
@@ -581,6 +583,7 @@ F 0c040090 30 padPortAConnected
 F 0c0400ae 54 CheckSetDrive
 F 0c0400e4 170 CheckDrive
 F 0c04018e 98 PutVMSMessage
+F 0c0401f0 18 D_0c0401f0
 F 0c040202 70 sysCfgRead
 F 0c040248 20 GetNowLanguage
 F 0c0402bc 28 SetAudio
@@ -982,7 +985,9 @@ F 0c05abe8 64 Start_Excellent
 F 0c05ac28 18 End_Excellent
 F 0c05ac3a 72 Start_Fault
 F 0c05ac82 6 thunk_callTryAgain
-F 0c05accc 530 Put_ReadySetGo
+F 0c05accc 116 Put_ReadySetGo
+F 0c05ad40 240 Put_Ready
+F 0c05ae30 174 Put_Go
 F 0c05af20 1228 Put_JumpDistance
 F 0c05b418 48 Exec_Excellent
 F 0c05b448 250 Exec_Fault
@@ -2011,6 +2016,7 @@ D 0c0d4370 0 data_0c0d4370
 D 0c0d4390 0 data_0c0d4390
 D 0c0d48f8 0 data_0c0d48f8
 D 0c0d4990 0 data_0c0d4990
+D 0c0d4a28 0 data_0c0d4a28
 D 0c0d4b20 0 data_0c0d4b20
 D 0c0d4dc4 0 data_0c0d4dc4
 D 0c0d4e34 0 data_0c0d4e34
