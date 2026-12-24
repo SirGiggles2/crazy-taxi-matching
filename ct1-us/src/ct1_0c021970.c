@@ -553,13 +553,12 @@ void carCalcInertia(CAR *car)
 void carAngularMotion(CAR *car)
 {
     WHEEL *w = car->wheel;
-    WHEEL *rl = &w[3];
+    WHEEL *p2 = w + 2, *p1 = w + 1, *p3 = w + 3;
+    float t2, u2;
     ANG *a = &car->pos[0].a;
     float f, t, u, slip;
 
-    t = (w[1].force.x + w[0].force.x) * (car->front + car->shift);
-    u = (rl->force.x + w[2].force.x) * (car->rear - car->shift);
-    t = t - u;
+    t = (p1->force.x + w[0].force.x) * (car->front + car->shift), u = (p3->force.x + w[2].force.x) * (car->rear - car->shift); t = t - u;
     f = t * car->iy;
     f = f / 6.28318f * 65535.0f;
     car->yaw += f;
@@ -614,13 +613,13 @@ void carAngularMotion(CAR *car)
             car->turn.x += 8;
     }
     if (car->type == 4) {
-        t = (w[1].force2.x + w[0].force2.x) * 0.78f;
-        u = (rl->force2.x + w[2].force2.x) * 0.78f;
+        t = (p1->force2.x + w[0].force2.x) * 0.78f;
+        u = (p3->force2.x + w[2].force2.x) * 0.78f;
     } else {
-        t = w[1].force2.x + w[0].force2.x;
-        u = rl->force2.x + w[2].force2.x;
+        t = p1->force2.x + w[0].force2.x;
+        u = p3->force2.x + w[2].force2.x;
     }
-    f = t + u;
+    t += u; f = t;
     if (f != 0.0f) {
         f = car->speed * car->speed * car->mass * 2.15f / f;
         if (f >= 0.0f && f < 75.0f)
