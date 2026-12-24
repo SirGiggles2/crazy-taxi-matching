@@ -1,0 +1,23 @@
+/* From gibletto's Marvel vs. Capcom 2 decomp, include/types.h (revision 4eb9c53e). Copyright its contributors,
+   GNU AGPL-3.0: see LICENSE and ORIGIN.md in this folder. Unchanged below this note. */
+/* Base types, as in the Dreamcast SDK (Shinobi). */
+#ifndef TYPES_H
+#define TYPES_H
+
+typedef signed char Sint8;
+typedef unsigned char Uint8;
+typedef signed short Sint16;
+typedef unsigned short Uint16;
+typedef signed long Sint32;
+typedef unsigned long Uint32;
+typedef float Float;
+
+#ifndef NULL
+#define NULL	( ( void * )0 )
+#endif
+
+/* one byte of a 16-bit field, read on its own */
+#define HI_BYTE( w )	( ( (Sint8 *)&( w ) )[1] )
+#define LO_BYTE( w )	( ( (Sint8 *)&( w ) )[0] )
+
+#endif

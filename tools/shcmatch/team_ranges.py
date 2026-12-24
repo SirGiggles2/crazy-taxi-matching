@@ -72,6 +72,16 @@ def _reserved(readme, game, queue):
                     yield lo, hi, f"Reserved in README at {a}."
 
 
+def _kept(first, table, starts, locked):
+    """The open functions of a unit: +asmfunc keeps the original's instructions for them. One locked in either game is not open."""
+    option = re.search(r"\s\+asmfunc=(\S+)", first.partition("*/")[0])
+    names = {part.split(":")[0] for part in option[1].split(",")} - locked if option else set()
+    for _, addr, _, name in sorted(table, key=lambda row: int(row[1], 16)):
+        if name in names:
+            i = bisect_right(starts, int(addr, 16))
+            yield int(addr, 16), starts[i] if i < len(starts) else 1 << 32
+
+
 @lru_cache(maxsize=4)
 def _index(root, game):
     """Cache one immutable snapshot per game for CLI checks across many workers."""
@@ -81,19 +91,27 @@ def _index(root, game):
         rows.append(dict(row, game=game, start=int(row["start"], 16), end=int(row["end"], 16)))
     if not (folder / "src").is_dir():
         raise ValueError(f"Missing source tree in {folder}.")
+    locks = root / "tools/shcmatch/learn/benchmark.json"
+    benchmark = json.loads(locks.read_text(encoding="utf8"))["functions"]
+    locked = set(benchmark[game])
+    table = [line.split()[:4] for line in (folder / "functions.txt").read_text(encoding="utf8").splitlines()
+             if line.startswith(("F ", "D "))]
+    starts = sorted({int(row[1], 16) for row in table})
     built = []
     for path in sorted([*(folder / "src").rglob("*.c"), *(folder / "src").rglob("*.src")]):
         with path.open(encoding="utf-8-sig", errors="replace") as f:
             first = f.readline()
         if re.match(r"^\s*(?:/\*|;)\s*@unit\b", first, re.I):
+            kept = list(_kept(first, table, starts, set().union(*benchmark.values())))
             for _, lo, hi in _ranges(game, path, first):
-                built.append((lo, hi, f"Already covered by {path.relative_to(root)}."))
-    locks = root / "tools/shcmatch/learn/benchmark.json"
-    locked = set(json.loads(locks.read_text(encoding="utf8"))["functions"][game])
+                for a, b in kept:
+                    if lo <= a < hi:
+                        if lo < a:
+                            built.append((lo, a, f"Already covered by {path.relative_to(root)}."))
+                        lo = min(b, hi)
+                if lo < hi:
+                    built.append((lo, hi, f"Already covered by {path.relative_to(root)}."))
     taken = list(built)
-    table = [line.split()[:4] for line in (folder / "functions.txt").read_text(encoding="utf8").splitlines()
-             if line.startswith(("F ", "D "))]
-    starts = sorted({int(row[1], 16) for row in table})
     for kind, addr, size, name in table:
         if kind == "F" and name in locked:
             lo = int(addr, 16)

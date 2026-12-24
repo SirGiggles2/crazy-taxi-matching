@@ -33,7 +33,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 38	game	270	0C080960	0C080A6C	268	2	33	0	0	0.123	FUN_0c080260 FUN_0c080270	-
 39	game	247	0C076EF0	0C076F84	148	2	22	0	0	0.149	FUN_0c0767f0 FUN_0c076830	-
 40	game	74	0C0300E4	0C0301C0	220	3	53	1	54	0.193	FUN_0c0300d8 FUN_0c03010e FUN_0c03017e	setObjPieceExec
-41	game	254	0C078B00	0C078F00	1024	10	238	8	184	0.197	nlInitInterrupt0 FUN_0c0784d0 FUN_0c0785a0 nlSetIntrFunction FUN_0c078650 nlIntrClearEvent nlSetIntrPriority nlSynchFunction thunk_FUN_0c155da0 FUN_0c0787d0	nlInitInterruptDC nlIntrDefaultFunction nlIntrGetEvent nlIntrClearEvent nlSetIntrPriority nlSynchFunction nlIntrSetHSynchLine nlSetIntrStack
 42	game	349	0C0946DC	0C09472C	80	1	28	1	58	0.203	cos	cos
 43	game	218	0C072D10	0C072DB8	168	2	63	2	132	0.210	nlInitMatrixStack nlInitMatrix	nlInitMatrixStack nlInitMatrix
 44	game	366	0C09664C	0C0966BC	112	1	48	1	94	0.233	_mult64	_mult64
@@ -220,7 +219,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 239	game	235	0C0755F0	0C075648	88	2	98	2	46	0.731	nlMakeFastModelProjectMatrixVM FUN_0c074f20	nlMakeFastModelProjectMatrixVM nlSetScaleFactor
 240	game	168	0C061A6C	0C061BAC	320	2	236	0	0	0.738	FUN_0c06136c FUN_0c0613d2	-
 241	game	18	0C01B214	0C01B234	32	1	24	0	0	0.750	FUN_0c01b1e8	-
-242	game	260	0C07E0D0	0C07EA4C	2428	19	1869	1	6	0.768	FUN_0c07d9d0 FUN_0c07d9e0 nlDispStripLoadTexture nlDispStripFreeTexture nlDispStripLoadPalette FUN_0c07dbe0 FUN_0c07dbf0 FUN_0c07dc10 FUN_0c07dc80 FUN_0c07dca0 FUN_0c07dcc0 FUN_0c07dcf0 FUN_0c07dd20 FUN_0c07dd50 nlstripSetVertexContext FUN_0c07de10 FUN_0c07dfb0 nldispstripTexSub FUN_0c07e210	nlDispStripCoordMode
 243	game	369	0C0969AC	0C0969F4	72	1	58	0	0	0.806	FUN_0c0962ac	-
 244	game	130	0C04D1FC	0C04D340	324	1	265	0	0	0.818	FUN_0c04d448	-
 245	game	89	0C03343C	0C033584	328	2	270	0	0	0.823	FUN_0c033430 FUN_0c03346e	-

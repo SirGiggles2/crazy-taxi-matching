@@ -8,6 +8,7 @@ Use --include-recipes only after replaying all standalone CT1 proofs.
 import argparse, glob, json, os, re
 from pathlib import Path
 
+BASE = 0x0C010000      # both games
 FILE_SIZE = 1452148   # US 1ST_READ.BIN, sha256 8057a8e3...
 HEAD = re.compile(r'\s*/\*\s*@unit\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8})'
                   r'(?:\s+@data\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8}))?')   # as ct2-us/tools/1-2-baseline/units.py
@@ -26,13 +27,46 @@ def header(path):
         return (ASM_HEAD if path.endswith('.src') else HEAD).match(f.readline())
 
 
+def kept(path, root, start, end):
+    """the parts of a C unit that are the original's instructions, not its C (+asmfunc=f1[:end],f2,...): each named function up to
+    the next row of functions.txt, and the pool words that it loads"""
+    with open(path, errors='replace') as f:
+        m = re.search(r'\s\+asmfunc=(\S+)', f.readline().split('*/')[0])
+    if not m:
+        return []
+    with open(os.path.join(root, 'functions.txt')) as f:
+        rows = [(int(r[1], 16), int(r[2]), r[3]) for r in map(str.split, f) if r and r[0] in ('F', 'D')]
+    game, out = Path(root) / '1ST_READ.BIN', []
+    image = game.read_bytes() if game.is_file() else b''      # without the game (the queue tools): the functions only
+    for name in (x.split(':')[0] for x in m.group(1).split(',')):
+        at, size = next(((a, z) for a, z, n in rows if n == name and start <= a < end), (None, 0))
+        if at is None:
+            raise ValueError('%s: +asmfunc function %s is not in its range' % (path, name))
+        out.append((at, min([end] + [a for a, *_ in rows if a > at])))
+        for a in range(at, at + size, 2):
+            w = int.from_bytes(image[a - BASE:a - BASE + 2], 'little')
+            if w >> 12 in (0x9, 0xD):      # mov.w / mov.l @(disp,pc),rn
+                n = 2 if w >> 12 == 0x9 else 4
+                t = (a & -n if n == 4 else a) + 4 + (w & 0xFF) * n
+                out.append((t, t + n))
+    return sorted((s, e) for s, e in out if start <= s < end)
+
+
 def units(root):
+    """(file, start, end, data) of every unit; one with +asmfunc functions gives a row for each stretch between them"""
     out = []
     for c in sources(root):
         m = header(c)
         if m:
             data = (int(m.group(3), 16), int(m.group(4), 16)) if m.group(3) else None
-            out.append((os.path.relpath(c, root), int(m.group(1), 16), int(m.group(2), 16), data))
+            name, at, end = os.path.relpath(c, root), int(m.group(1), 16), int(m.group(2), 16)
+            for s, e in kept(c, root, at, end):
+                if s > at:
+                    out.append((name, at, s, data))
+                    data = None
+                at = max(at, e)
+            if at < end or data:
+                out.append((name, at, end, data))
     return out
 
 
