@@ -4,8 +4,8 @@ The C in this folder comes from [FrescoFlacko/power-stone](https://github.com/Fr
 That code has no open license. The owner of this repo has permission to copy it as long as credit is given; ask the author before you copy it elsewhere.
 
 What we changed: only the functions whose bytes are the same in Crazy Taxi are kept, the others are declared, and names we already had were put in.
-Files with an `ASM:` line at the top hold inline assembly (matrix and FPU bank instructions) from the source linked below. We believe Sega's code was assembly there, because of how it uses the registers and banks.
-This is not proven, least of all for the small ones (`nl_vec3_*`, `nl_calc_*`, `nl_matrix_add`, `nl_look_at`); C that matches is welcome.
+Files with an `ASM:` line at the top hold inline assembly (matrix and FPU bank instructions) from the source linked below, except `nl_model_visible_0c0769a0.c` (see there). We believe Sega's code was assembly there, because of how it uses the registers and banks.
+The small ones also end the way the compiler ends inline assembly (`tools/shcmatch/asmhint.py`). It is not proven; C that matches is welcome.
 `FSRRA` and `FSCA` are written as `.DATA.W`, because the old assembler does not know them. The other files have no inline assembly.
 
 
@@ -48,7 +48,9 @@ The `libc_*` units are built with `-pic=1`.
 | `0C073D80-0C073DD8` | [`src/lib/sdk/nl_rotate_y_sc.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_rotate_y_sc.c) |
 | `0C073E10-0C073E38` | [`src/lib/sdk/nl_rotate_az.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_rotate_az.c) |
 | `0C074040-0C07409C` | [`src/lib/sdk/nl_scale.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_scale.c) |
+| `0C0740A0-0C0740B0` | [`src/lib/sdk/nl_matrix_subtract.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_subtract.c) |
 | `0C074100-0C07412C` | [`src/lib/sdk/nl_matrix_transpose.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_transpose.c) |
+| `0C074130-0C074140` | [`src/lib/sdk/nl_translate.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_translate.c) |
 | `0C074180-0C0741CC` | [`src/lib/sdk/nl_matrix_unit.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_matrix_unit.c) |
 | `0C074240-0C074258` | [`src/lib/sdk/nl_vec3_dot.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_vec3_dot.c) |
 | `0C074260-0C074280` | [`src/lib/sdk/nl_vec3_distance.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_vec3_distance.c) |

@@ -1550,11 +1550,14 @@ D 0c077a5c 0 data_0c077a5c
 F 0c077a60 32 nlAddVector
 F 0c077a80 32 nlAddVector3op
 F 0c077aa0 44 nlGetAverageVector
+D 0c077acc 0 data_0c077acc
 F 0c077ad0 24 nlInnerProduct
 D 0c077ae8 0 data_0c077ae8
 F 0c077af0 32 nlLength
 F 0c077b10 52 nlOuterProduct
+D 0c077b44 0 data_0c077b44
 F 0c077b50 52 nlOuterProductLength
+D 0c077b84 0 data_0c077b84
 F 0c077b90 60 nlScaleUnitVector
 F 0c077bd0 28 nlScaleVector
 F 0c077bf0 20 nlScalor

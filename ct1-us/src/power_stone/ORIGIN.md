@@ -4,8 +4,8 @@ The C in this folder comes from [FrescoFlacko/power-stone](https://github.com/Fr
 That code has no open license. The owner of this repo has permission to copy it as long as credit is given; ask the author before you copy it elsewhere.
 
 What we changed: only the functions whose bytes are the same in Crazy Taxi are kept, the others are declared, and names we already had were put in.
-Files with an `ASM:` line at the top hold inline assembly (matrix and FPU bank instructions) from the source linked below. We believe Sega's code was assembly there, because of how it uses the registers and banks.
-This is not proven, least of all for the small ones (`nl_vec3_*`, `nl_calc_*`, `nl_matrix_add`, `nl_look_at`); C that matches is welcome.
+Files with an `ASM:` line at the top hold inline assembly (matrix and FPU bank instructions) from the source linked below, except `nl_model_visible_0c0791d0.c` (see there). We believe Sega's code was assembly there, because of how it uses the registers and banks.
+The small ones also end the way the compiler ends inline assembly (`tools/shcmatch/asmhint.py`). It is not proven; C that matches is welcome.
 `FSRRA` and `FSCA` are written as `.DATA.W`, because the old assembler does not know them. The other files have no inline assembly.
 
 

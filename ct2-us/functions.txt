@@ -1830,6 +1830,7 @@ F 0c074040 48 nlScale
 F 0c074070 44 nlScaleV
 D 0c07409c 0 data_0c07409c
 F 0c0740a0 16 FUN_0c0739a0
+D 0c0740b0 0 data_0c0740b0
 F 0c074100 44 nlTransposeMatrix
 D 0c07412c 0 data_0c07412c
 F 0c074130 16 FUN_0c073a30
@@ -1842,10 +1843,14 @@ D 0c0741cc 0 data_0c0741cc
 F 0c0741d0 32 nlAddVector
 F 0c0741f0 32 nlAddVector3op
 F 0c074210 44 nlGetAverageVector
+D 0c07423c 0 data_0c07423c
 F 0c074240 24 FUN_0c073b40
 D 0c074258 0 data_0c074258
 F 0c074260 32 nlLength
 F 0c074280 52 nlOuterProduct
+D 0c0742b4 0 data_0c0742b4
+F 0c0742c0 52 nlOuterProductLength
+D 0c0742f4 0 data_0c0742f4
 F 0c074300 60 nlScaleUnitVector
 F 0c074340 28 FUN_0c073c40
 F 0c074360 20 FUN_0c073c60
