@@ -1,9 +1,9 @@
 ; @unit 0C083CA0-0C0840C0
 ; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
-; Sega's model drawing code, libnlobj. Marvel vs. Capcom 2
-; (https://github.com/gibletto/mvc2-naomi-dc) has the same library; its map gave the file borders
-; and the names.
-; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+; Sega's model drawing code (libnlobj). gibletto's Marvel vs. Capcom 2
+; (https://github.com/gibletto/mvc2-naomi-dc, src/lib/libnlobj) has the same code as assembly. The
+; text and the nl_objasm names are ours. The start of nlobjvtxspdofst.
+; After FSCHG, FMOV.S moves a register pair.
           .SECTION  P,CODE,ALIGN=32
           .EXPORT   _nlObjPut_vtxcolbridge_spd_ofst
           .EXPORT   _nlObjPut_vtxcolbridge_spd_ofst_x

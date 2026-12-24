@@ -1,13 +1,16 @@
 ; @unit 0C081C00-0C082A20
 ; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
-; Sega's model drawing code, libnlobj. Marvel vs. Capcom 2
-; (https://github.com/gibletto/mvc2-naomi-dc) has the same library; its map gave the file borders
-; and the names.
-; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+; Sega's model drawing code (libnlobj). gibletto's Marvel vs. Capcom 2
+; (https://github.com/gibletto/mvc2-naomi-dc, src/lib/libnlobj) has the same code as assembly. The
+; text and the nl_objasm names are ours. The end of nlobjasm and, from 0C081F40, the start of
+; nlobjasmst.
+; After FSCHG, FMOV.S moves a register pair.
           .SECTION  P,CODE,ALIGN=32
           .EXPORT   _displayTriangle_tex_sidx
           .EXPORT   _displaypolygondata_sidx_satu
           .EXPORT   _displaypolygondata_sidx_trnsl_satu
+          .EXPORT   _displayStrip_tex_sidx_satu
+          .EXPORT   _displayStrip_nc_sidx_satu
           .EXPORT   _nl_objasm_transform_vtx_satu
           .EXPORT   _nl_objasm_send_vtx_satu
           .IMPORT   _D_0c148448
@@ -915,7 +918,7 @@ L_0C082272:
           TST       #8,R0
           MOV.L     L_0C0822E4,R13
           BF        L_0C082288
-          BSR       L_0C082320
+          BSR       _displayStrip_tex_sidx_satu
           NOP
           BRA       L_0C0821F8
           MOV.L     @R4+,R0
@@ -950,7 +953,7 @@ L_0C0822B0:
           MOV.L     L_0C0822E4,R13
           BT/S      L_0C0822C8
           TST       #8,R0
-          BSR       L_0C0826A0
+          BSR       _displayStrip_nc_sidx_satu
           TST       #32,R0
           BRA       L_0C0821F8
           MOV.L     @R4+,R0
@@ -999,7 +1002,8 @@ L_0C082310:
           NOP
           NOP
           NOP
-L_0C082320:
+
+_displayStrip_tex_sidx_satu:
           TST       R8,R8
           MOV       R8,R0
           BF        L_0C082328
@@ -1488,7 +1492,8 @@ L_0C08267C:
           NOP
           NOP
           NOP
-L_0C0826A0:
+
+_displayStrip_nc_sidx_satu:
           MOV.L     R10,@-R15
           MOV.L     R11,@-R15
           STS.L     PR,@-R15
