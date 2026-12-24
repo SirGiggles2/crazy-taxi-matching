@@ -1,0 +1,1 @@
+{"t": "2026-12-24T02:39:55+00:00", "game": "ct2", "unit": "ct2_0c031670", "fn": "BupGetErrorString", "agent": "codex-bupstrings", "idea": "Both CT1 switches use explicit trailing nulls. All 44 messages matched 616 bytes of CT2 US data with their original alignment.", "result": "exact", "try": 1}
