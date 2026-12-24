@@ -53,7 +53,7 @@ def everything():
 
 
 class TooBig(ValueError):
-    """Only a maintainer can clear this PR."""
+    """Our own limits. Only a maintainer can clear this PR."""
 
 
 def read_pull(api, number):
@@ -65,9 +65,9 @@ def read_pull(api, number):
         nonlocal broken
         try:
             return ask(path, *pages)
-        except Gone:                # an answer, not a failure
+        except TooBig:
             raise
-        except (OSError, subprocess.SubprocessError):
+        except (ValueError, OSError, subprocess.SubprocessError):       # ValueError: a cut off answer, or a 404 for something listed
             broken = True           # team.py goes on with less: do not trust that result
             raise
 
@@ -80,7 +80,7 @@ def read_pull(api, number):
         if path.startswith("contents/"):
             reads += 1
             if reads > FILE_READS:
-                raise ValueError("Too many clipped files.")
+                raise TooBig("Too many clipped files.")
         data = api.call(path)
         size = max(size, data.get("changed_files", 0))
         return data

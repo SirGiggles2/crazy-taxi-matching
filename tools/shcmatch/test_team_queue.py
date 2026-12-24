@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline tests of the whole queue against a fake GitHub and a fake clock. No network."""
+import base64
 from copy import deepcopy
 from datetime import datetime, timezone
 import io
@@ -446,6 +447,25 @@ class Queue(unittest.TestCase):
                 pr = self.run_queue(361, reviewed=reviewed)["holds"][str(n)]
                 self.hub.crash = None
                 self.assertEqual((pr["ranges"], pr["unclear"]), (held, []), part)
+
+    def test_marked_pr_keeps_ranges_when_a_file_read_fails(self):
+        n = self.hub.pull("", actor=3, files=[
+            dict(filename="ct1-us/src/x.c", status="added", patch=f"+/* @unit {START:08X}-{START + 16:08X} */"),
+            dict(filename="ct1-us/src/y.c", status="added")])                # no patch: GitHub clipped it
+        text = f"/* @unit {START + 32:08X}-{START + 48:08X} */"
+        good, real = {"encoding": "base64", "content": base64.b64encode(text.encode()).decode()}, self.hub.call
+        for error in (failed(), Gone("x"), ValueError("cut off")):
+            self.hub.call = lambda path, *a, **k: good if path.startswith("contents/ct1") else real(path, *a, **k)
+            held = self.run_queue(361, reviewed=[f"{n}@{n:040x}"])["holds"][str(n)]["ranges"]
+            self.assertEqual(len(held), 2)
+
+            def call(path, *a, **k):
+                if path.startswith("contents/ct1"):
+                    raise error
+                return real(path, *a, **k)
+            self.hub.call = call
+            pr = self.run_queue(361, reviewed=[f"{n}@{n:040x}"])["holds"][str(n)]
+            self.assertEqual((pr["ranges"], pr["unclear"]), (held, []), repr(error))
 
     def test_mark_does_not_clear_a_failed_first_read(self):
         n = self.hub.pull(f"/* @unit {START:08X}-{START + 16:08X} */", actor=3)
