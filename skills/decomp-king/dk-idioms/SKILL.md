@@ -864,3 +864,10 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **A dead line can fix a register swap.** In `nlObjPutInit` (CT1 0C078ED0) 7 words were off until `if (0U) y = 0.0f;` was added. It makes no code, but SHC counts the use when it gives out registers.
 - **Inline assembly without a size hint is "very big" for SHC: it writes the waiting pool words before it.** A hint (`#pragma inline_asm(f(size=40))`) keeps the pool for later. In `nlGetMatrix` (CT1 0C076390) the first block needs a hint and the second (`store_3x3`) must not have one; then the pool word falls into the gap inside `nlGetMatrix33`, as in the game.
 - **A pointer that loads into r5 where the game reuses r4:** write to it once more in a dead line after its last use (`if (0U) stack = 0;`). Both differences in `nlGetMatrix` went away.
+- **Right code, wrong registers: count the uses.** SHC gives r14 to the variable with the most uses, then r13, down to r8; the rest go to the stack. A dead block counts too.
+  Write down the order the game has, put the constants (`-1`, `1`, a mask) in variables of their own, and add dead uses until the order is right:
+  `if (0U) { missing++; missing++; none++; none++; mask++; one++; textures++; }`. In `nlObjPutSetGarbagedTexture_Sub` (CT1 0C079A90) this took 84 wrong words to 12.
+- **Then the order of the lines before the loop** sets the order of the loads (12 to 5), **and the place of the dead block** sets which of r1, r2 and r3 is used next (5 to 0).
+- **Two address loads in swapped order before a loop:** keep one address in a variable (`slots = &g_slots;`, then `(*slots)[i]`) and move that line (CT1 `nlObjPutFreeTextureOnce_Sub`).
+- **Do not mask pool loads when you compare a whole file.** Two swapped pool words look like 0 differences then. Compare the distance in `mov.l @(x,pc)` too, once the functions sit at their real place.
+- **The build adds `-size` when line 1 has no `-speed`.** A test without that option can be 0 where the build is not.

@@ -1,22 +1,5 @@
-# CT1 texture bind (0C079720-0C079D7C)
-
-This comes from FrescoFlacko's [Power Stone](https://github.com/FrescoFlacko/power-stone/tree/cdc9f53), adapted to Crazy Taxi. **Credit: FrescoFlacko.** No open license: see `ct1-us/src/power_stone/ORIGIN.md`.
-It is not in the build. (The visibility file that was also here is solved: `ct1-us/src/power_stone/nl_model_visible_0c0791d0.c`.) Compile with SHC 5.0 R32 (5.1 gives the same) and `-align16 -macsave=1 -speed`.
-
-## Texture bind: 8 of 11 functions have the same bytes
-
-| Address | Function | Still different |
-|---|---|---|
-| 0C079730 | `nlObjPutLoadTextureOnce_Sub` | r10 and r11 are swapped (18 words) |
-| 0C079A90 | `nlObjPutSetGarbagedTexture_Sub` | registers; see below |
-| 0C079B80 | `nlObjPutFreeTextureOnce_Sub` | two address loads before the loop are swapped (2 words) |
-
-- Compared with Power Stone, the three big functions have one more argument: with 1, the texture number is first looked up in the table the caller gives (`remap`).
-- **No effect on the bytes:** order of declarations, order of the `extern` lines, compiler release, loop form (`do`, `for`, `while`).
-- `nlObjPutSetGarbagedTexture_Sub` got closest with the mask in its own variable and a dead branch `if (0U) { missing++; none++; mask++; }` in front of `saved = p->tsp & mask;` (`none` is -1). Then `saved` is on the stack as in the game, and only r8, r10, r11 and a few r1/r2/r3 are different.
-
-```c
-/* @unit 0c0dd310-0c0dd880 @fill 00 @shc 5.0r32 -align16 -macsave=1 -speed */
+/* @unit 0C079720-0C079D80 +r32 -speed -macsave=1 -align16 +abs=_g_nl_texture_base_index=0C2B0620,_g_nl_texture_load_enabled=0C148440,_g_nl_texture_refs=0C2AC120,_g_nl_texture_slots=0C2AFE58,_g_w620=0C2B5060,_k_nl_clip_mode_bits=0C14844C,_nl_material_palette_source=0C2B4A48 */
+/* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_model_bind.c, rewritten for the version used here. Credit: FrescoFlacko. See ORIGIN.md. */
 /* NAOMI nl material walk: bind, rebind and release the textures and palettes
    of a model's material records. */
 typedef unsigned int U32;
@@ -89,17 +72,17 @@ extern U32 k_nl_clip_mode_bits;            /* clip mode bits */
 extern int g_nl_texture_load_enabled;            /* direct palette banks */
 extern ViewState g_w620;
 
-extern int nl_texture_slot_alloc(void);
-extern int nl_texture_slot_load(TextureDesc *desc, int index, void *data);
-extern void nl_texture_slot_finish(int index);
-extern void nl_texture_slot_free(int index);
-extern void nl_mesh_set_texture(void *material, int index);
-extern void nl_mesh_bind_default_texture(void *material);
-extern int nl_palette_find_free_blocks(int kind, int size);
-extern void nl_palette_mark_blocks_used(int bank, int size);
-extern void nl_palette_store_entries(int entry, int source, int size);
-extern void nl_model_bind_step_noop_hook(void *material);
-extern void res_texture_slot_tick_release(int palette);
+extern int nlCommonTextureGetNextTextureIndex(void);
+extern int nlLoadTextureMem(TextureDesc *desc, int index, void *data);
+extern void nlCreateTextureParam(int index);
+extern void nlCommonTextureClearTextureIndex(int index);
+extern void nlSetTextureParameter(void *material, int index);
+extern void nlSetDummyTextureParameter(void *material);
+extern int nlSearchPalette(int kind, int size);
+extern void nlSetPaletteMap(int bank, int size);
+extern void nlSetPaletteData(int entry, int source, int size);
+extern void nlObjPutLoadTextureCallBack(void *material);
+extern void nlFreePalette(int palette);
 extern int kmFreeTexture(void *surface);
 
 void nl_texture_state_reset(void)
@@ -109,7 +92,7 @@ void nl_texture_state_reset(void)
 }
 
 /* q and cmd alias p, and the two dead branches keep them live: SHC colours the registers by those uses. */
-int nl_model_bind_step(int *object, TextureDesc *textures, char *cursor, char **next, int use_remap)
+int nlObjPutLoadTextureOnce_Sub(int *object, TextureDesc *textures, char *cursor, char **next, int use_remap)
 {
     MaterialRecord *p;
     MaterialRecord *q;
@@ -148,17 +131,23 @@ material_loop:
         }
         index = g_nl_texture_base_index + index;
         if (!g_nl_texture_refs[index].used) {
-            g_nl_texture_refs[index].surface = nl_texture_slot_alloc();
+            g_nl_texture_refs[index].surface = nlCommonTextureGetNextTextureIndex();
         }
         g_nl_texture_refs[index].used++;
         index = g_nl_texture_refs[index].surface;
         surface = &g_nl_texture_slots[index];
         if (!surface->loaded) {
             def = &textures[original_index];
-            result |= nl_texture_slot_load(def, index, def->data);
-            nl_texture_slot_finish(index);
+            result |= nlLoadTextureMem(def, index, def->data);
+            nlCreateTextureParam(index);
             surface->link = index;
             created = 1;
+        }
+        if (0U) {   /* dead code; SHC counts these uses when it gives out registers */
+            surface++;
+            surface++;
+            surface++;
+            original_index++;
         }
         surface->loaded++;
     }
@@ -169,9 +158,9 @@ material_loop:
     }
     cmd[0] = (p->command[0] & 0xfffcffff) | ((int)(k_nl_clip_mode_bits << 16) | 0x008c0000);
     if (index >= 0) {
-        nl_mesh_set_texture(p, index);
+        nlSetTextureParameter(p, index);
     } else {
-        nl_mesh_bind_default_texture(p);
+        nlSetDummyTextureParameter(p);
     }
     q = p;
     if (g_nl_texture_load_enabled == 0) {
@@ -191,11 +180,11 @@ material_loop:
                     texture->refs = 1;
                     texture->index = palette;
                     offset = source->size;
-                    handle = nl_palette_find_free_blocks(source->kind.half, offset);
+                    handle = nlSearchPalette(source->kind.half, offset);
                     if (handle >= 0) {
                         texture->value = handle;
-                        nl_palette_mark_blocks_used(handle, offset);
-                        nl_palette_store_entries(handle * 16, source->source, offset);
+                        nlSetPaletteMap(handle, offset);
+                        nlSetPaletteData(handle * 16, source->source, offset);
                     } else {
                         handle = 0;
                     }
@@ -207,15 +196,15 @@ material_loop:
         mode = (p->tsp >> 27) & 7;
         if (mode == 5 || mode == 6) {
             if (0U) {
-                nl_mesh_set_texture(p, index);
+                nlSetTextureParameter(p, index);
             }
             palette = q->palette;
             q->tsp = (p->tsp & 0xf81fffff) | (palette << 21);
         }
     }
-    nl_model_bind_step_noop_hook(q);
+    nlObjPutLoadTextureCallBack(q);
     if (0U) {
-        nl_mesh_bind_default_texture(q);
+        nlSetDummyTextureParameter(q);
     }
     walk += q->extra_bytes;
     first = *(int *)walk;
@@ -231,9 +220,9 @@ done:
     return result;
 }
 
-int nl_model_bind_step_plain(int *object, TextureDesc *textures, char *cursor, char **next)
+int nlObjPutLoadTextureOnce(int *object, TextureDesc *textures, char *cursor, char **next)
 {
-    return nl_model_bind_step(object, textures, cursor, next, 0);
+    return nlObjPutLoadTextureOnce_Sub(object, textures, cursor, next, 0);
 }
 
 int nl_model_bind_textures(int *object, TextureDesc *textures)
@@ -242,28 +231,28 @@ int nl_model_bind_textures(int *object, TextureDesc *textures)
     int result = 0;
 
     do {
-        result |= nl_model_bind_step(object, textures, cursor, &cursor, 0);
+        result |= nlObjPutLoadTextureOnce_Sub(object, textures, cursor, &cursor, 0);
     } while (cursor);
     return result;
 }
 
-int nl_model_bind_step_remap(int *object, TextureDesc *textures, char *cursor, char **next)
+int nlObjPutLoadTextureOnceGI(int *object, TextureDesc *textures, char *cursor, char **next)
 {
-    return nl_model_bind_step(object, textures, cursor, next, 1);
+    return nlObjPutLoadTextureOnce_Sub(object, textures, cursor, next, 1);
 }
 
-int nl_model_bind_textures_remap(int *object, TextureDesc *textures)
+int nlObjPutLoadTextureGI(int *object, TextureDesc *textures)
 {
     char *cursor = 0;
     int result = 0;
 
     do {
-        result |= nl_model_bind_step(object, textures, cursor, &cursor, 1);
+        result |= nlObjPutLoadTextureOnce_Sub(object, textures, cursor, &cursor, 1);
     } while (cursor);
     return result;
 }
 
-int nl_model_rebind_textures_sub(int *model, TextureDesc *textures, int use_remap)
+int nlObjPutSetGarbagedTexture_Sub(int *model, TextureDesc *textures, int use_remap)
 {
     MaterialRecord *cursor;
     MaterialRecord *p;
@@ -274,14 +263,22 @@ int nl_model_rebind_textures_sub(int *model, TextureDesc *textures, int use_rema
     int first;
     U32 saved;
     int none;
+    int one;
+    U32 mask;
 
     if (model[0] < 0 || model[6] == 0) {
         return 0;
     }
-    has_textures = textures != 0;
     cursor = (MaterialRecord *)(model + 6);
+    one = 1;
+    mask = 0x07e00000;
     none = -1;
+    has_textures = textures != 0;
     do {
+        if (0U) {   /* dead code; SHC counts these uses when it gives out registers */
+            missing++;
+            missing++;
+        }
         p = cursor;
         cursor++;
         index = p->texture;
@@ -293,17 +290,24 @@ int nl_model_rebind_textures_sub(int *model, TextureDesc *textures, int use_rema
             index += g_nl_texture_base_index;
             entry = g_nl_texture_refs + index;
             if (!entry->used) {
-                missing = 1;
-                index = -1;
+                missing = one;
+                index = none;
             } else {
                 index = entry->surface;
             }
         }
-        saved = p->tsp & 0x07e00000;
+        saved = p->tsp & mask;
+        if (0U) {   /* dead code; SHC counts these uses when it gives out registers */
+            none++;
+            none++;
+            mask++;
+            one++;
+            textures++;
+        }
         if (index >= 0) {
-            nl_mesh_set_texture(p, index);
+            nlSetTextureParameter(p, index);
         } else {
-            nl_mesh_bind_default_texture(p);
+            nlSetDummyTextureParameter(p);
         }
         p->tsp |= saved;
         cursor = (MaterialRecord *)((char *)cursor + p->extra_bytes);
@@ -315,29 +319,33 @@ int nl_model_rebind_textures_sub(int *model, TextureDesc *textures, int use_rema
     }
 }
 
-int nl_model_rebind_textures(int *model)
+int nlObjPutSetGarbagedTexture(int *model)
 {
-    return nl_model_rebind_textures_sub(model, 0, 0);
+    return nlObjPutSetGarbagedTexture_Sub(model, 0, 0);
 }
 
 int nl_model_rebind_textures_remap(int *model, TextureDesc *textures)
 {
-    return nl_model_rebind_textures_sub(model, textures, 1);
+    return nlObjPutSetGarbagedTexture_Sub(model, textures, 1);
 }
 
-int nl_model_release_textures_sub(int *model, TextureDesc *textures, int use_remap)
+int nlObjPutFreeTextureOnce_Sub(int *model, TextureDesc *textures, int use_remap)
 {
     MaterialRecord *cursor;
     MaterialRecord *p;
     int index, slot, error = 0, first;
     int has_textures;
+    int none;
+    TextureSurface **slots;
     int kind;
 
     if (model[0] < 0 || model[6] == 0) {
         return 0;
     }
-    has_textures = textures != 0;
     cursor = (MaterialRecord *)(model + 6);
+    none = -1;
+    slots = &g_nl_texture_slots;
+    has_textures = textures != 0;
     do {
         p = cursor;
         index = p->texture;
@@ -352,24 +360,30 @@ int nl_model_release_textures_sub(int *model, TextureDesc *textures, int use_rem
                 g_nl_texture_refs[index].used--;
                 if (g_nl_texture_refs[index].used == 0) {
                     slot = g_nl_texture_refs[index].surface;
-                    if (g_nl_texture_slots[slot].bound == 0) {
-                        int status = kmFreeTexture(&g_nl_texture_slots[slot]);
+                    if ((*slots)[slot].bound == 0) {
+                        int status = kmFreeTexture(&(*slots)[slot]);
                         if (status != 0) {
                             error = 1;
                         }
                     }
-                    g_nl_texture_slots[slot].loaded = 0;
-                    g_nl_texture_slots[slot].link = -1;
-                    nl_texture_slot_free(slot);
-                    g_nl_texture_refs[index].surface = -1;
+                    (*slots)[slot].loaded = 0;
+                    (*slots)[slot].link = none;
+                    nlCommonTextureClearTextureIndex(slot);
+                    g_nl_texture_refs[index].surface = none;
                 }
             }
+        }
+        if (0U) {   /* dead code; SHC counts these uses when it gives out registers */
+            none++;
+            none++;
+            slots++;
+            slots++;
         }
         if (g_nl_texture_load_enabled == 0) {
             kind = (p->tsp >> 27) & 7;
             if (nl_material_palette_source && (kind == 5 || kind == 6)) {
                 int res = p->palette;
-                res_texture_slot_tick_release(res);
+                nlFreePalette(res);
             }
         }
         cursor = (MaterialRecord *)((char *)cursor + p->extra_bytes);
@@ -378,22 +392,22 @@ int nl_model_release_textures_sub(int *model, TextureDesc *textures, int use_rem
     return error;
 }
 
-int nl_model_release_textures(int *model)
+int nlObjPutFreeTextureOnce(int *model)
 {
-    return nl_model_release_textures_sub(model, 0, 0);
+    return nlObjPutFreeTextureOnce_Sub(model, 0, 0);
 }
 
 int nl_model_release_textures_remap(int *model, TextureDesc *textures)
 {
-    return nl_model_release_textures_sub(model, textures, 1);
+    return nlObjPutFreeTextureOnce_Sub(model, textures, 1);
 }
 
-void nl_set_palette_source(PaletteSource *source)
+void nlObjPutSetPaletteHeaderAddress(PaletteSource *source)
 {
     nl_material_palette_source = source;
 }
 
-void nl_model_offset_palettes(int *model, int offset)
+void nlObjPutSetPaletteOffset(int *model, int offset)
 {
     MaterialRecord *cursor;
     MaterialRecord *p;
@@ -414,4 +428,3 @@ void nl_model_offset_palettes(int *model, int offset)
         } while (first);
     }
 }
-```

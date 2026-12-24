@@ -17,7 +17,6 @@ E7760C03 menuChangeValue
 0C06EAB0 texFreeMem
 0C06EEA0 nlSetDummyTextureParameter
 02F03800 nlSysMetricsCpuPowerGet
-0C0704C0 nlSetBackColorZ
 0C070A10 nlCos
 0C070F90 nlSin
 0C071920 nlPrintColor
@@ -36,7 +35,6 @@ D2220C07 nlsndStreamGetBitSize
 D1E40C17 nlsndStreamSetHdOctFns
 D22E0C07 nlsndStreamSetHdPan
 CEF80C07 nlsndStreamSetHdBitSize
-0C07D27E nlsndStreamSetHdFx
 D42A0C07 nlsndStreamChgPan
 D7280C07 nlsndG2DmaRequest
 0C097164 str_set_event

@@ -17,6 +17,7 @@ Files with more changes, because Crazy Taxi 2 has another version of the library
 - `nl_text_printer_0c071a80.c`: the unused number printing functions are gone, `dbg_text_set_z` and `dbg_text_set_tile_clip` are new, the depth is a variable, and `nlLocate` adds the screen position and handles a turned screen. The first word of a glyph packet is 0xF0000000.
 - `nl_project_viewport_0c074eb0.c`: the window function doubles the height values for low screens, the clip rectangle is limited to the screen and scaled for some TV modes, and the matrix product is its own function, which `nlMakeFastModelProjectMatrix` jumps to. In `nlMakeProjConvMat` and the window function the names of the two screen centers were swapped.
 - `nl_objput_0c076690.c`: rewritten for this version. The model is read as `int *`. New here: the build date, the separate setters for fade base and offset, and the blend mode. The two constants of the light table differ slightly from Crazy Taxi 1.
+- `nl_texture_bind_0c0756f0.c`: The load, set and free functions have one more argument: with 1 the texture number is first looked up in the table of the caller. The free function works in steps: it stops after each texture it freed and hands back where to go on. Dead lines (`if (0U)`) were added to get the registers right.
 
 The `libc_*` units are built with `-pic=1`.
 
@@ -60,6 +61,7 @@ The `libc_*` units are built with `-pic=1`.
 | `0C0745B0-0C074EA4` | [`src/lib/naomi/nl_perspective.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_perspective.c) |
 | `0C074EB0-0C0755E8` | [`src/lib/sdk/nl_project_viewport.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_project_viewport.c) |
 | `0C075650-0C075688` | [`src/lib/sdk/nl_projected_basis.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_projected_basis.c) |
+| `0C0756F0-0C075E00` | [`src/lib/sdk/nl_model_bind.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_model_bind.c) |
 | `0C076690-0C07699C` | [`src/lib/naomi/nl_objput.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_objput.c) |
 | `0C0769A0-0C076D90` | [`src/lib/sdk/nl_model_visible.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_model_visible.c) |
 | `0C0946DC-0C09472C` | [`src/lib/libc/libc_acosf.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/libc/libc_acosf.c) |
