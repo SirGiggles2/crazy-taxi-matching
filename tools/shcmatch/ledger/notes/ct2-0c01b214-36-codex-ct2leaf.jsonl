@@ -1,0 +1,2 @@
+{"t": "2026-12-24T00:04:44+00:00", "game": "ct2", "unit": "ct2_0c01b214", "fn": "FUN_0c01b1e8", "agent": "codex-ct2leaf", "idea": "Countdown with *p++ gave six differing bytes. An ascending loop with *p++ still chose R3 for the tail call.", "result": "worse", "try": 1}
+{"t": "2026-12-24T00:04:44+00:00", "game": "ct2", "unit": "ct2_0c01b214", "fn": "FUN_0c01b1e8", "agent": "codex-ct2leaf", "idea": "Use a fill local and ascending for loop with separate store and pointer increment. SHC emits DT and tail call via R2. MATCH and cmp.", "result": "exact", "try": 2}

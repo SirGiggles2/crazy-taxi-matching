@@ -478,6 +478,7 @@ F 0c031458 6 thunk_syCfgExit
 F 0c03146c 250 FUN_0c031460
 F 0c031566 20 FUN_0c03155a
 F 0c031614 64 BupSave
+D 0c031670 0 data_0c031670
 F 0c0316ec 6 FUN_0c0316e0
 F 0c0316f2 6 FUN_0c0316e6
 F 0c0316f8 6 FUN_0c0316ec
@@ -2638,6 +2639,9 @@ F 0c096b5c 74 _rsft
 D 0c096ba6 0 data_0c096ba6
 F 0c096ba8 30 _mvsto2b
 D 0c096bc6 0 data_0c096bc6
+D 0c0b371c 0 data_0c0b371c
+D 0c0b3984 0 data_0c0b3984
+D 0c0b3a90 0 data_0c0b3a90
 D 0c10f1d8 0 data_0c10f1d8
 D 0c10f1f8 0 data_0c10f1f8
 F 0c145ae0 48 _INIT

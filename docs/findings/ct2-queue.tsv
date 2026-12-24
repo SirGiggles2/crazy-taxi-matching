@@ -46,7 +46,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 51	game	227	0C073B60	0C073BA0	64	1	32	1	54	0.271	nlRotate	nlRotate
 52	game	124	0C048E74	0C048FD8	356	2	150	2	196	0.272	FUN_0c04906c FUN_0c0490e6	search Reflection
 53	game	101	0C0383D4	0C0384FC	296	2	85	0	0	0.287	FUN_0c03849a FUN_0c03854c	-
-54	game	32	0C01E3E0	0C01E4E8	264	4	108	3	108	0.290	DispCredit FUN_0c01e3cc FUN_0c01e42c FUN_0c01e43c	DispCredit Start_chk initPlayer
 55	game	122	0C048C04	0C048D0C	264	3	78	0	0	0.295	FUN_0c048dfc FUN_0c048e6e FUN_0c048e74	-
 56	game	153	0C059740	0C05979C	92	2	43	1	52	0.299	Voice_CancelToNext FUN_0c059074	Voice_CancelToNext
 57	game	137	0C0534D8	0C054420	3912	24	1628	12	1434	0.305	mpvvlc_InitMbai Init_Adv_Global_Parm FUN_0c052eca FUN_0c052fcc FUN_0c05304a FUN_0c05305e End_Adv_Title_LOGO FUN_0c053158 Put_Adv_Logo_Sprite FUN_0c05332a FUN_0c053360 FUN_0c053396 Put_Adv_FreePlay FUN_0c053456 FUN_0c053510 FUN_0c053668 FUN_0c05370e Model_Put_Sprite3D FUN_0c0538f4 FUN_0c053992 SEGA_LOGO_SetColor FUN_0c053c00 FUN_0c053c5c FUN_0c053c98	Init_Adv_Global_Parm End_Adv_Title_LOGO Put_Adv_InsertCoin Put_Adv_InsertMoreCoin Put_Press_Start Put_Adv_FreePlay Put_Adv_Credits Put_Adv_Rating Model_Put_Sprite Model_Put_Sprite2 Model_Put_Sprite3D SEGA_LOGO_SetColor
@@ -219,7 +218,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 238	game	174	0C062730	0C06291C	492	4	359	0	0	0.730	FUN_0c062030 FUN_0c0620ac FUN_0c06219e FUN_0c0621e0	-
 239	game	235	0C0755F0	0C075648	88	2	98	2	46	0.731	nlMakeFastModelProjectMatrixVM FUN_0c074f20	nlMakeFastModelProjectMatrixVM nlSetScaleFactor
 240	game	168	0C061A6C	0C061BAC	320	2	236	0	0	0.738	FUN_0c06136c FUN_0c0613d2	-
-241	game	18	0C01B214	0C01B234	32	1	24	0	0	0.750	FUN_0c01b1e8	-
 242	game	260	0C07E0D0	0C07EA4C	2428	19	1869	1	6	0.768	FUN_0c07d9d0 FUN_0c07d9e0 nlDispStripLoadTexture nlDispStripFreeTexture nlDispStripLoadPalette FUN_0c07dbe0 FUN_0c07dbf0 FUN_0c07dc10 FUN_0c07dc80 FUN_0c07dca0 FUN_0c07dcc0 FUN_0c07dcf0 FUN_0c07dd20 FUN_0c07dd50 nlstripSetVertexContext FUN_0c07de10 FUN_0c07dfb0 nldispstripTexSub FUN_0c07e210	nlDispStripCoordMode
 243	game	369	0C0969AC	0C0969F4	72	1	58	0	0	0.806	FUN_0c0962ac	-
 244	game	130	0C04D1FC	0C04D340	324	1	265	0	0	0.818	FUN_0c04d448	-

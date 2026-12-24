@@ -1,0 +1,1 @@
+{"t": "2026-12-24T02:39:55+00:00", "game": "ct2", "unit": "ct2_0c031614", "fn": "BupSave", "agent": "codex-bupsave", "idea": "Port CT1 BupSave and BupDelete. Use CT2 flags at 0C031664. R03 with macsave=1 and res00 matches all 92 bytes.", "result": "exact", "try": 1}
