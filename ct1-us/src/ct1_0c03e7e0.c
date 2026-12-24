@@ -1,8 +1,8 @@
 /* @unit 0C03E7E0-0C03EEB0 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=windowGotBike */
 /* Crazy Taxi 1 US 0C03E7E0-0C03EEB0: menu window for winning the bike, setting the mode, going back,
  * and the menus that show a player's records and the controller
- * port.py: six halfwords differ, all in windowGotBike: the divisor f and D_0c29f7bc.z take fr5 and fr4, Sega has fr4 and fr5.
- * All five functions share two literal pools, so no part of the range can be linked without the others. */
+ * windowGotBike keeps its original instructions (+asmfunc). Its C differs in six halfwords: the divisor f and D_0c29f7bc.z take
+ * fr5 and fr4, Sega has fr4 and fr5. */
 
 typedef struct { int depth, pos[4], state, f18; } CURSOR;
 typedef struct { char c[1928]; } PLAYER;

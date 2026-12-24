@@ -1,6 +1,7 @@
 /* @unit 0C048B80-0C049612 +r01 -round=zero -macsave=1 -extra=a=400 +asmfunc=GoiTool,DispVector */
 /* Crazy Taxi 1 US 0C048B80-0C049612: the Goi debug tool, first half of Sega's file, with the course line network and its nearest-point search.
-   Open: GoiTool (Sega's file also holds replay, 0C04AE88, so it is loaded again at each call) and one branch in DispVector.
+   GoiTool and DispVector keep their original instructions (+asmfunc). GoiTool: Sega's file also holds replay, 0C04AE88, so it is
+   loaded again at each call. DispVector: one branch differs.
    The second half is linked, ct1_0c049612.c. */
 
 typedef struct { float x, y, z; } VEC;

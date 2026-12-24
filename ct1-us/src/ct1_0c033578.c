@@ -1,5 +1,6 @@
 /* @unit 0C033578-0C034694 -macsave=1 +r01 -round=zero -extra=a=400 +asmfunc=CheckColliWallSegment:0C033CEC,CheckColliWallBox */
-/* CheckColliWallEdge to the end are linked from ct1_0c033cec.c; they stay here because CheckColliWallBox calls them with bsr. */
+/* The original instructions stay in place for the functions named in +asmfunc. CheckColliWallBox differs in 10 halfwords.
+   CheckColliWallSegment is exact, but the pool behind it also holds constants of CheckColliWallBox. */
 typedef struct { float x, y, z; } VEC;
 typedef struct { float x, z; } VEC2;
 typedef struct { float x, y, z; char p0c[16]; float spin; } ROT;
