@@ -8,7 +8,8 @@ Permission: the owner of this project says they have permission to use these fil
 puts only its tools, engine and make/link scripts under MIT and grants no license for the rest, so ask reshaped before you reuse
 them somewhere else.
 
-The files under `sdk_sa2/` are copied unchanged, with the same paths they have in SA2 (`sdk_sa2/<path>` = SA2's `<path>`).
+The files under `sdk_sa2/` are copied with the same paths they have in SA2 (`sdk_sa2/<path>` = SA2's `<path>`). They are unchanged, except
+`sdk/include/mw_sdsb.h`, `sdk/include/cri_adxt.h` and `sdk/ninja/internal_kamui_lib.c` (see below).
 This is only the part copied for Crazy Taxi 1.
 
 How they are used: each unit below `#include`s one source and builds it with SHC 5.1 R13 and the options on its first line.
@@ -122,7 +123,7 @@ The Kamui copy unit uses only the C function `kmiMemCopy4` from
 The two empty middleware functions come from `sdk/middleware/mw_rnacs.c`.
 
 The runtime and Shinobi wrappers also build `memmove.c` and `lcd.c`.
-One exception to the unchanged copies above is `sdk/ninja/internal_kamui_lib.c`,
+One of the changed copies named above is `sdk/ninja/internal_kamui_lib.c`,
 which contains only the two matching functions. The units at `0C1566A0` and
 `0C156C30` adapt `sdk/ninja/kmcalbac_kamui_lib.c` around the locked callback.
 The middleware units `sj_mem.c` and `sj_uni.c` build the files of the same name in `sdk/middleware`. The bodies of the locked
@@ -148,7 +149,8 @@ port does not have.
 - `ADXT_GetNumSctIbuf` gives no value when there is no input joint. `ADXT_InsertSilence` does not test for one.
 - `ADXT_ExecServer` stores 0 instead of reading the timer. The error call takes a format and values.
 - In `sdk/include/cri_adxt.h` the player record ends after `time_ofst` (`0x8C` bytes), and the lines for SA2's own later builds are left out.
-  `sdk/include/adx_inis.h` and `sdk/sofdec/adx_bendian.h` are added unchanged.
+  Its comments still describe SA2's version, so some speak of parts this game does not have (LSC, linked plays, AHX).
+  `sdk/include/adx_inis.h` is added unchanged.
 - `ADXT_IsEndcode` is locked and has a stub body. `ADXT_InsertSilence` differs in its registers. Both keep the original instructions (`+asmfunc`) and are not counted.
 
 Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and

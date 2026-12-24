@@ -1,5 +1,7 @@
 /* CRI's ADX streams (ADXT) and the expander that decodes their data, as far as
- * the sources use them */
+ * the sources use them.
+ * Crazy Taxi: the player record is shortened to this game's size. The comments are SA2's, so some
+ * speak of parts this game does not have (LSC, linked plays, AHX) */
 #ifndef CRI_ADXT_H
 #define CRI_ADXT_H
 #include <adx_stmc.h>

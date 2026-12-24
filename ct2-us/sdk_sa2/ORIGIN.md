@@ -358,6 +358,8 @@ the player record ends after `svcnt` (`0xA4` bytes, no `ahx` and `ahxsjo`), and 
 added unchanged. `ADXT_IsEndcode` (twin of a locked function) has a stub body and `ADXT_InsertSilence` differs in two instructions; both keep the original
 instructions (`+asmfunc`) and are not counted.
 
+`src/sa2sdk/sofdec/adx_tsvr_trap.c` (`0C1608AC-0C160A18`) is `adxt_trap_entry` and `adxt_eos_entry` from `sdk/sofdec/adx_tsvr.c`, with no change in the code.
+
 Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and
 an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are
 addresses (`.EQU`). Where our function table has another name for a routine, that name is a second label. `syIntCtrl.c`, which has inline assembly, has an `ASM:` line.

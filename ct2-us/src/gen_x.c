@@ -105,7 +105,7 @@ int FUN_0c07ff00(void);
 int FUN_0c08f07e(int);
 int FUN_0c14b460(void);
 int FUN_0c14b478(void);
-int FUN_0c14e3c8(int, int, int);
+int ADXT_Create(int, int, int);
 int ADXT_GetStat(int);
 int ADXT_GetSfreq(int);
 int ADXT_GetNumChan(int);
@@ -1676,11 +1676,11 @@ int gdc_StreamInit(void)
 {
     register int t4;
 
-    (((struct o0_uint *)0xC1ECD54)->v) = (FUN_0c14e3c8(0x1, 0xC1ECD68, 0x10884));
-    (((struct o4_uint *)0xC1ECD54)->v) = (FUN_0c14e3c8(0x1, 0xC1FD5EC, 0x10884));
-    (((struct o8_uint *)0xC1ECD54)->v) = (FUN_0c14e3c8(0x1, 0xC20DE70, 0x10884));
-    (((struct oC_uint *)0xC1ECD54)->v) = (FUN_0c14e3c8(0x1, 0xC21E6F4, 0x10884));
-    t4 = FUN_0c14e3c8(0x2, 0xC22EF78, 0x390C4);
+    (((struct o0_uint *)0xC1ECD54)->v) = (ADXT_Create(0x1, 0xC1ECD68, 0x10884));
+    (((struct o4_uint *)0xC1ECD54)->v) = (ADXT_Create(0x1, 0xC1FD5EC, 0x10884));
+    (((struct o8_uint *)0xC1ECD54)->v) = (ADXT_Create(0x1, 0xC20DE70, 0x10884));
+    (((struct oC_uint *)0xC1ECD54)->v) = (ADXT_Create(0x1, 0xC21E6F4, 0x10884));
+    t4 = ADXT_Create(0x2, 0xC22EF78, 0x390C4);
     (((struct o10_uint *)0xC1ECD54)->v) = t4;
     ADXT_SetReloadSct(t4, 0x19);
     ADXT_SetAutoRcvr(((((struct o10_int *)0xC1ECD54)->v)), 0x2);

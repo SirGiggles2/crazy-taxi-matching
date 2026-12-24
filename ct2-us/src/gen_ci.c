@@ -182,7 +182,7 @@ int pdVibStart(int a4, int a5, int a6);
 int ADXT_Pause(int a4, int a5);
 void FUN_0c0390d8(int a4, int a5, float f4, float f5, float f6, float f7);
 int FUN_0c07f6d8(int a4, int a5, int a6);
-int FUN_0c14f130(int a4, int a5, int a6, int a7);
+int ADXT_InsertSilence(int a4, int a5, int a6, int a7);
 int FUN_0c16137e(int a4, int a5, int a6, int a7, int a8, int a9, int a10, int a11, int a12, int a13);
 int FUN_0c04ba86(float f4);
 int FUN_0c07f7d2(int a4, int a5, int a6);
@@ -1331,7 +1331,7 @@ int FUN_0c07f6d8(int a4, int a5, int a6)
     return 0xFFFFFFFE;
 }
 
-int FUN_0c14f130(int a4, int a5, int a6, int a7)
+int ADXT_InsertSilence(int a4, int a5, int a6, int a7)
 {
     int stk[10];
     register int t0;
