@@ -31,7 +31,7 @@ Then tell your agent: **"Read AGENTS.md and take one file from the queue."**
 Your builds print these numbers. Most of it so far is Sega's library code, solved by reshaped's
 [Sonic Adventure](https://github.com/reshaped/sonic-adventure),
 [Sonic Adventure 2](https://github.com/reshaped/sonic-adventure-2) and [Jet Set Radio](https://github.com/reshaped/jet-set-radio)
-decomps and used here with credit. 71 small library files (13,580 bytes, mostly matrix math) hold assembly, where the original was most likely assembly too; each says so at the top. The games' own code is mostly still open. That is where you come in.
+decomps and used here with credit. 79 small library files (14,452 bytes, mostly matrix math) hold assembly, where the original was most likely assembly too; each says so at the top. The games' own code is mostly still open. That is where you come in.
 
 ## How to help
 

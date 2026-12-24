@@ -195,9 +195,6 @@ material_loop:
     } else {
         mode = (p->tsp >> 27) & 7;
         if (mode == 5 || mode == 6) {
-            if (0U) {
-                nlSetTextureParameter(p, index);
-            }
             palette = q->palette;
             q->tsp = (p->tsp & 0xf81fffff) | (palette << 21);
         }
