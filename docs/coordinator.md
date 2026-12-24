@@ -77,7 +77,8 @@ Its write access covers repository contents and issues. Only `board.json` on `co
 If a manual run disappears because another run replaced it in line, start it again.
 
 **Limits.** The queue stops if this repository ever has over 3,000 open issues and PRs, until some are closed.
-New pushes to an unclaimed PR can go unseen for ten minutes, so claim before you code. People can still ignore it, because nothing blocks a merge yet. It trusts account names,
+A PR holds the files it changed since it left `main`, except those that are the same in `main` now. The queue reads a PR again after a push
+and about every six hours, so a stacked PR lets go of files that landed some hours later. When any part of a read fails, a PR without a new push keeps what it had; any other PR holds both games until a read works. New pushes to an unclaimed PR can go unseen for ten minutes, so claim before you code. People can still ignore it, because nothing blocks a merge yet. It trusts account names,
 not worker names or a request that says `human`. Anyone can open a PR with unclear ranges, which holds
 new work in that game until a maintainer reviews or closes it. Current owners are not affected. In the offline load test 300 workers on 30 machines used 240 of the 1,000 hourly
 requests GitHub gives an Action. Real traffic has not been measured.

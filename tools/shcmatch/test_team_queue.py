@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Offline tests of the whole queue against a fake GitHub and a fake clock. No network."""
+import base64
 from copy import deepcopy
 from datetime import datetime, timezone
 import io
@@ -124,6 +125,12 @@ class FakeGitHub(GitHub):
             rows = [r for r in self.pulls.values() if r["state"] == "open" and r["number"] not in self.slip]
             page = int(query.rsplit("page=", 1)[1])
             return deepcopy(rows[(page - 1) * 100:page * 100])
+        if path == "git/trees/main":
+            return {"tree": []}
+        if part[0] == "compare":
+            head = path.split("...", 1)[1]
+            row = next(r for r in self.pulls.values() if r["head"]["sha"] == head)
+            return {"files": deepcopy(row.get("live", row["files"])[:300])}
         if part[0] == "pulls":
             row = self.pulls[int(part[1])]
             page = int(query.rsplit("page=", 1)[1]) if query else 1
@@ -341,7 +348,8 @@ class Queue(unittest.TestCase):
 
     def test_unclear_pr_holds_until_reviewed_at_that_head(self):
         n = self.hub.pull("void f(void) {}", actor=2)
-        self.hub.crash = lambda path, method: path.startswith("contents/ct1")
+        self.hub.call, real = (lambda path, *a, **k: {"encoding": "base64", "content": "aW50IHg7"}      # no unit header
+                               if path.startswith("contents/ct1") else real(path, *a, **k)), self.hub.call
         self.lease_wait(0)
         self.run_queue(reviewed=[f"{n}@{'f' * 40}", f"{n}@", str(n)])
         self.lease_wait(1)
@@ -408,6 +416,72 @@ class Queue(unittest.TestCase):
         with patch.object(team_dispatch.team_ranges, "reference", side_effect=OSError(36, "File name too long")):
             self.run_queue(61)
         self.assertTrue(all(pr["unclear"] for pr in self.hub.board()["holds"].values()))
+
+    def test_stacked_pr_lets_go_after_the_other_lands(self):
+        n = self.hub.pull(f"/* @unit {START:08X}-{START + 16:08X} */", actor=3)
+        self.assertEqual(len(self.run_queue()["holds"][str(n)]["ranges"]), 1)
+        self.hub.pulls[n]["live"] = []                  # the same bytes are in main now
+        self.assertEqual(len(self.run_queue(60)["holds"][str(n)]["ranges"]), 1)
+        self.assertEqual(self.run_queue(360)["holds"][str(n)]["ranges"], [])
+
+    def test_failed_reread_keeps_the_ranges(self):
+        n = self.hub.pull(f"/* @unit {START:08X}-{START + 16:08X} */", actor=3)
+        mark = [f"{n}@{n:040x}"]
+        for reviewed in ([], mark):
+            held = self.run_queue(361, reviewed=reviewed)["holds"][str(n)]["ranges"]
+            self.assertEqual(len(held), 1)
+            self.hub.crash = lambda path, method: path.startswith(("pulls/", "compare/"))
+            pr = self.run_queue(361, reviewed=reviewed)["holds"][str(n)]
+            self.hub.crash = None
+            self.assertEqual((pr["ranges"], pr["unclear"]), (held, []))
+
+    def test_one_failed_call_keeps_the_ranges(self):
+        own = [dict(filename="ct1-us/src/x.c", status="added", patch=f"+/* @unit {START:08X}-{START + 16:08X} */")]
+        n = self.hub.pull("", actor=3, files=own + [dict(filename=f"docs/{i}.md", status="added") for i in range(400)])
+        self.hub.pulls[n]["live"] = own
+        for reviewed in ([], [f"{n}@{n:040x}"]):
+            for part in ("compare/", "git/trees/main"):
+                held = self.run_queue(361, reviewed=reviewed)["holds"][str(n)]["ranges"]
+                self.assertEqual(len(held), 1)
+                self.hub.crash = lambda path, method: path.startswith(part)
+                pr = self.run_queue(361, reviewed=reviewed)["holds"][str(n)]
+                self.hub.crash = None
+                self.assertEqual((pr["ranges"], pr["unclear"]), (held, []), part)
+
+    def test_marked_pr_keeps_ranges_when_a_file_read_fails(self):
+        n = self.hub.pull("", actor=3, files=[
+            dict(filename="ct1-us/src/x.c", status="added", patch=f"+/* @unit {START:08X}-{START + 16:08X} */"),
+            dict(filename="ct1-us/src/y.c", status="added")])                # no patch: GitHub clipped it
+        text = f"/* @unit {START + 32:08X}-{START + 48:08X} */"
+        good, real = {"encoding": "base64", "content": base64.b64encode(text.encode()).decode()}, self.hub.call
+        for error in (failed(), Gone("x"), ValueError("cut off")):
+            self.hub.call = lambda path, *a, **k: good if path.startswith("contents/ct1") else real(path, *a, **k)
+            held = self.run_queue(361, reviewed=[f"{n}@{n:040x}"])["holds"][str(n)]["ranges"]
+            self.assertEqual(len(held), 2)
+
+            def call(path, *a, **k):
+                if path.startswith("contents/ct1"):
+                    raise error
+                return real(path, *a, **k)
+            self.hub.call = call
+            pr = self.run_queue(361, reviewed=[f"{n}@{n:040x}"])["holds"][str(n)]
+            self.assertEqual((pr["ranges"], pr["unclear"]), (held, []), repr(error))
+
+    def test_mark_does_not_clear_a_failed_first_read(self):
+        n = self.hub.pull(f"/* @unit {START:08X}-{START + 16:08X} */", actor=3)
+        self.hub.crash = lambda path, method: path.startswith(("pulls/", "compare/"))
+        pr = self.run_queue(reviewed=[f"{n}@{n:040x}"])["holds"][str(n)]
+        self.assertTrue(pr["unclear"])
+        self.hub.crash = None
+        pr = self.run_queue(61, reviewed=[f"{n}@{n:040x}"])["holds"][str(n)]
+        self.assertEqual((len(pr["ranges"]), pr["unclear"]), (1, []))
+
+    def test_big_stale_list_with_a_short_live_one(self):
+        own = [dict(filename="ct1-us/src/x.c", status="added", patch=f"+/* @unit {START:08X}-{START + 16:08X} */")]
+        n = self.hub.pull("", actor=3, files=own + [dict(filename=f"docs/{i}.md", status="added") for i in range(400)])
+        self.hub.pulls[n]["live"] = own
+        pr = self.run_queue()["holds"][str(n)]
+        self.assertEqual((len(pr["ranges"]), pr["unclear"]), (1, []))
 
     def test_pushes_cannot_burn_requests_or_starve_others(self):
         lease = self.lease()

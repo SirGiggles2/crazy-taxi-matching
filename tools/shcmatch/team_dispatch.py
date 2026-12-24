@@ -26,6 +26,7 @@ CONFIRM = 50        # vanished PRs or issues to ask about per run
 LOOKUPS = 5         # expiring issue claims to check for owner comments per run
 # Hourly requests left when we stop, serve only current owners, and stop reading PRs.
 STOP, SAVE, READ = 60, 250, 400
+REREAD = 6 * 3600   # main moves, so a PR that did not change can hold less than before
 
 
 def load(api):
@@ -51,34 +52,54 @@ def everything():
     return [list(team.whole(game)) for game in team_ranges.SIZES]
 
 
+class TooBig(ValueError):
+    """Our own limits. Only a maintainer can clear this PR."""
+
+
 def read_pull(api, number):
-    """Ranges of one PR. A huge or unreadable PR goes on hold and never stops the queue."""
-    reads = 0
+    """Ranges of one PR. A huge PR goes on hold and never stops the queue. None when any call to GitHub failed."""
+    reads = size = 0
+    broken = False
 
     def read(path, *pages):
-        nonlocal reads
+        nonlocal broken
+        try:
+            return ask(path, *pages)
+        except TooBig:
+            raise
+        except (ValueError, OSError, subprocess.SubprocessError):       # ValueError: a cut off answer, or a 404 for something listed
+            broken = True           # team.py goes on with less: do not trust that result
+            raise
+
+    def ask(path, *pages):
+        nonlocal reads, size
         if pages:
+            if size > PULL_FILES:
+                raise TooBig("Too many files.")
             return [list(api.pages(path.split("?")[0]))]
         if path.startswith("contents/"):
             reads += 1
             if reads > FILE_READS:
-                raise ValueError("Too many clipped files.")
+                raise TooBig("Too many clipped files.")
         data = api.call(path)
-        if data.get("changed_files", 0) > PULL_FILES:
-            raise ValueError("Too many files.")
+        size = max(size, data.get("changed_files", 0))
         return data
 
     try:
         holds = team.pull_holds(number, read)
+    except TooBig:
+        holds = [(scope, "Too many files.") for scope in everything()]
     except (ValueError, OSError, subprocess.SubprocessError):
-        return [], everything()
+        return None
+    if broken:
+        return None
     return ([list(s) for s, problem in holds if not problem],
             [list(s) for s, problem in holds if problem])
 
 
 def due(old, head, now):
     """New pushes wait ten minutes and unclear PRs an hour, so nobody can spend our requests."""
-    if not old:
+    if not old or now - old["read"] >= REREAD:
         return True
     return now - old["read"] >= (3600 if old["head"] == head else 600) and (
         old["head"] != head or bool(old["unclear"]))
@@ -124,8 +145,14 @@ def read_pulls(api, state, reviewed, now, may_read=True):
         n, head = str(number), row["head"]["sha"]
         old = state["holds"].get(n)
         if number in todo and api.left >= 150:   # always keep enough to save
-            ranges, unclear = read_pull(api, number)
-            pr = dict(head=head, read=now, ranges=ranges, unclear=unclear)
+            got = read_pull(api, number)
+            if got:
+                pr = dict(head=head, read=now, ranges=got[0], unclear=got[1])
+            elif old and old["read"] and old["head"] == head and not old.get("failed"):
+                # Nothing was pushed: keep its ranges and try again in an hour. An unclear one is due by then anyway.
+                pr = dict(old, read=now if old["unclear"] else now - REREAD + 3600)
+            else:
+                pr = dict(head=head, read=now, ranges=[], unclear=everything(), failed=True)
         elif old and old["read"]:
             # Keep the last known ranges until its turn.
             pr = {k: v for k, v in old.items() if k != "moved"}
@@ -134,7 +161,8 @@ def read_pulls(api, state, reviewed, now, may_read=True):
         else:
             pr = dict(head=head, read=0, ranges=[], unclear=everything())
         marks = [m.split("@", 1)[1] for m in reviewed if m.startswith(n + "@")]
-        if pr["read"] and any(len(m) >= 7 and pr["head"].startswith(m) for m in marks):
+        # A mark clears what a maintainer looked at, never a read that failed.
+        if pr["read"] and not pr.get("failed") and any(len(m) >= 7 and pr["head"].startswith(m) for m in marks):
             pr = dict(pr, unclear=[])
         closes = re.findall(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?):?\s+#(\d+)\b",
                             row.get("body") or "", re.I)

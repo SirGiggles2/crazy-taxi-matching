@@ -14,7 +14,8 @@ import team
 class GitHubStub:
     """Answers the calls a PR check makes. Any other call fails the test."""
 
-    def __init__(self, files, text=None, count=None, heads=("aa", "aa")):
+    def __init__(self, files, text=None, count=None, heads=("aa", "aa"), live=None):
+        self.live, self.tree = live, []
         self.files, self.text, self.heads = files, text, list(heads)
         self.count = len(files) if count is None else count
         self.read = []
@@ -25,6 +26,12 @@ class GitHubStub:
             if self.text is None:
                 raise ValueError("Not found")
             return {"encoding": "base64", "content": base64.b64encode(self.text.encode()).decode()}
+        if path.startswith("compare/main..."):
+            if self.live is None:
+                raise ValueError("Not found")
+            return {"files": self.live}
+        if path.startswith("git/trees/main"):
+            return {"tree": self.tree}
         if "/files" in path:
             return [self.files]
         if path.startswith("pulls/"):
@@ -99,6 +106,28 @@ class Claims(unittest.TestCase):
         with patch.object(team, "api", GitHubStub([file])):
             with self.assertRaisesRegex(ValueError, "pending PR #10"):
                 team.check_pulls(self.task, [{"number": 10, "pull_request": {}}])
+
+    def test_stacked_pr_holds_only_its_own_files(self):
+        old = {"filename": "ct1-us/src/a.c", "status": "added", "patch": "+/* @unit 0C030CC4-0C031BEC */"}
+        own = {"filename": "ct1-us/src/b.c", "status": "added", "patch": "+/* @unit 0C020000-0C020010 */"}
+        self.pull(GitHubStub([old, own], live=[own]))
+        with self.assertRaisesRegex(ValueError, "Overlaps pending PR #10"):
+            self.pull(GitHubStub([old, own], live=[own]), team.parse("claim CT1 0C020000-0C020010"))
+
+    def test_file_that_is_the_same_in_main_is_free(self):
+        own = {"filename": "ct1-us/src/a.c", "status": "added", "sha": "5", "patch": "+/* @unit 0C030CC4-0C031BEC */"}
+        stub = GitHubStub([own], live=[own])
+        stub.tree = [{"path": "ct1-us/src/a.c", "sha": "5"}]
+        self.pull(stub)
+        stub = GitHubStub([own], live=[own])
+        stub.tree = [{"path": "ct1-us/src/a.c", "sha": "6"}]
+        with self.assertRaisesRegex(ValueError, "Overlaps pending PR #10"):
+            self.pull(stub)
+
+    def test_long_live_list_uses_the_pr_list(self):
+        own = {"filename": "ct1-us/src/a.c", "status": "added", "patch": "+/* @unit 0C030CC4-0C031BEC */"}
+        with self.assertRaisesRegex(ValueError, "Overlaps pending PR #10"):
+            self.pull(GitHubStub([own], live=[{"filename": "x", "status": "added"}] * 300))
 
     def test_removed_unit_is_free(self):
         file = {"filename": "ct1-us/src/ct1_0c030cc4.c", "status": "removed"}
