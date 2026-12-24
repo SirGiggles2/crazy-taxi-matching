@@ -1,4 +1,4 @@
-/* @unit 0C07C4B0-0C07C690 +r28 -align16 -round=zero -size -extra=a=400 -macsave=1 */
+/* @unit 0C07C4B0-0C07C690 +r28 -align16 -round=zero -extra=a=400 -macsave=1 */
 /* The end of nlmv.c: turn the shadow attribute of a model's polygons on or off. A file of its own until the functions in front of it
    match, because their length decides where the compiler puts the constants. */
 typedef short Sint16;
@@ -11,6 +11,12 @@ typedef struct {
     Uint32 pad[18];
     Sint32 size;
 } POLYGON;
+
+typedef struct {
+    Sint32 type;
+    Uint32 pad[5];
+    POLYGON polygon[1];
+} OBJMODEL;
 
 static void nlMvChgObjPutPolAttr(POLYGON *polygon, Uint32 mask, Uint32 value);
 static Sint32 nlMvChgIndexPolAttr(void *model, Uint32 mask, Uint32 value);
