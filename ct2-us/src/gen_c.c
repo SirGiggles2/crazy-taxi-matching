@@ -44,7 +44,7 @@ int FUN_0c088092(int, int, float, float, float, float, float);
 int FUN_0c149e6e(int);
 int FUN_0c149ec6(int);
 int FUN_0c14b2ec(void);
-int FUN_0c14e8e4(int);
+int ADXT_Stop(int);
 int FUN_0c1606d4(int, int, int);
 extern void _builtin_prefetch(void *);
 int fmMngMcpy_tail_0c1708b2(int, int, int);
@@ -285,7 +285,7 @@ int kmSetForwardClipping(void);
 void ovFinish(void);
 int gdFsLoadDirFastG(int a4, int a5);
 void syMallocFinish(void);
-int FUN_0c14e916(int a4);
+int ADXT_GetStat(int a4);
 void kmiCheckRenderer(void);
 void kmiUnloadDevice(void);
 int kmiInitTimer(void);
@@ -1341,7 +1341,7 @@ void syMallocFinish(void)
     
 }
 
-int FUN_0c14e916(int a4)
+int ADXT_GetStat(int a4)
 {
     return (*(signed char *)((a4 + 0x1)));
 }

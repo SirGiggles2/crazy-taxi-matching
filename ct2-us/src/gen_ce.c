@@ -92,7 +92,7 @@ int FUN_0c07ada0(int);
 int FUN_0c07b650(int);
 int FUN_0c07fdc8(void);
 int FUN_0c07ff00(void);
-int FUN_0c14e8e4(int, int, int, int);
+int ADXT_Stop(int, int, int, int);
 int FUN_0c165878(int);
 int Result_Face_Put(void);
 int Voice_ShutUp(int);
@@ -457,7 +457,7 @@ void ADXT_Destroy(int a4, int a5, int a6, int a7)
         return;
     }
     if ((*(signed char *)((a4 + 0x0))) == 1) {
-        FUN_0c14e8e4(a4, a5, a6, a7);
+        ADXT_Stop(a4, a5, a6, a7);
     } else {
         t0 = a4;
     }

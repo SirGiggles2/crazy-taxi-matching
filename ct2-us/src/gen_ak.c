@@ -118,7 +118,7 @@ int FUN_0c14cdfc(void);
 int FUN_0c14dfa0(int, int);
 int FUN_0c14e02a(int);
 int FUN_0c14e1ec(int, int);
-int FUN_0c14e9a8(int, int, int);
+int ADXT_GetTime(int, int, int);
 int FUN_0c14ff0c(int);
 int FUN_0c150254(int);
 int FUN_0c1616ce(int);
@@ -241,7 +241,7 @@ int FUN_0c07f2b2(int a4);
 int vmsfs_c_settime(int a4, int a5);
 int buFbrWakeupFiber(int a4, int a5);
 int hwInit(void);
-int FUN_0c14e6be(void);
+int ADXT_DestroyAll(void);
 int FUN_0c161f64(void);
 int FUN_0c1620f0(void);
 int mpdrv_set_getlerr_ns(int a4, int a5, int a6, int a7, int a8);
@@ -385,7 +385,7 @@ int gdFsGetLE4(int a4);
 int FUN_0c14c464(void);
 int syRtcAicaSetDateLo(int a4);
 int pdVibIsReady(int a4);
-int FUN_0c14ec14(int a4, int a5, int a6);
+int ADXT_SetOutPan(int a4, int a5, int a6);
 
 int gameState13(float f4)
 {
@@ -839,7 +839,7 @@ int hwInit(void)
     return 0xFFE80020;
 }
 
-int FUN_0c14e6be(void)
+int ADXT_DestroyAll(void)
 {
     register int t0;
     register int t1;
@@ -1965,7 +1965,7 @@ int ADXT_GetTimeReal(int a4)
 {
     int stk[2];
 
-    FUN_0c14e9a8(a4, ((int)stk + 0), (((int)stk + 0) + 0x4));
+    ADXT_GetTime(a4, ((int)stk + 0), (((int)stk + 0) + 0x4));
     return (int)(((float)(*(int *)(((int)stk + 0))) / (float)(*(int *)(((int)stk + 4)))) * (*(float *)0xC14EC64));
 }
 
@@ -2729,7 +2729,7 @@ int pdVibIsReady(int a4)
     return 0x0;
 }
 
-int FUN_0c14ec14(int a4, int a5, int a6)
+int ADXT_SetOutPan(int a4, int a5, int a6)
 {
     *(unsigned short *)((((a5 << 1) + (a4 + 0x42)) + 0x0)) = a6;
     if ((int)a5 < (int)(*(signed char *)((a4 + 0x3)))) {

@@ -190,7 +190,7 @@ int buExitForce(void);
 int buUnmountDisk(void);
 int ADXT_Init(void);
 int adxt_start_stm(int a4);
-int thunk_ADXT_EntryErrFunc(void);
+int ADXT_EntryErrFunc(void);
 int thunk_kmiWriteRegister(void);
 int gdFsStrcmp(void);
 int vmsfs_c_synch(void);

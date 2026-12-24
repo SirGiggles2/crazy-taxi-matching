@@ -97,7 +97,7 @@ int FUN_0c06f860(int a4);
 int FUN_0c06f880(int a4);
 int FUN_0c073a60(int a4);
 int FUN_0c026bf4(float f4);
-int thunk_FUN_0c1616c4(int a4, int a5);
+int ADXT_EntryErrFunc(int a4, int a5);
 
 int FUN_0c15c8e6(int a4, int a5)
 {
@@ -522,7 +522,7 @@ int FUN_0c026bf4(float f4)
     return FUN_0c076130(f4);
 }
 
-int thunk_FUN_0c1616c4(int a4, int a5)
+int ADXT_EntryErrFunc(int a4, int a5)
 {
     return ADXERR_EntryErrFunc(a4, a5);
 }

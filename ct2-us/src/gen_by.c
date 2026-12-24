@@ -81,7 +81,7 @@ int FUN_0c076130(float);
 int FUN_0c07ff00(void);
 int FUN_0c08fe18(int);
 int FUN_0c090e4c(int, int, int, int);
-int FUN_0c14e936(int, int, int);
+int ADXT_GetTimeSfreq(int, int, int);
 int FUN_0c161fe2(int);
 int FUN_0c161ffa(int);
 int FUN_0c16201e(int);
@@ -144,7 +144,7 @@ int FUN_0c04b592(int a4, int a5, int a6);
 int vmsfs_connect(int a4);
 float nlLUDecomp(int a4, int a5, float f4, float f5);
 int FUN_0c07de10(int a4, int a5);
-int FUN_0c14e9a8(int a4, int a5, int a6);
+int ADXT_GetTime(int a4, int a5, int a6);
 int FUN_0c075450(int a4, int a5, int a6, int a7, int a8);
 int buFbrCreateFiber(int a4, int a5, int a6, int a7);
 int FUN_0c162560(int a4, int a5, int a6, int a7);
@@ -1460,7 +1460,7 @@ int FUN_0c07de10(int a4, int a5)
     return t1;
 }
 
-int FUN_0c14e9a8(int a4, int a5, int a6)
+int ADXT_GetTime(int a4, int a5, int a6)
 {
     int stk[3];
     int t3;
@@ -1473,7 +1473,7 @@ int FUN_0c14e9a8(int a4, int a5, int a6)
 
     *(unsigned int *)(((int)stk + 8)) = a6;
     if (((((struct o8_int *)0xC173D68)->v)) == 0) {
-        t75 = (FUN_0c14e936(a4, a5, (*(int *)(((int)stk + 8)))));
+        t75 = (ADXT_GetTimeSfreq(a4, a5, (*(int *)(((int)stk + 8)))));
     } else {
         (((struct o4_float *)0xC2D1BEC)->v) = 0.0f;
         t3 = *(signed char *)((a4 + 0x1));
@@ -1497,7 +1497,7 @@ int FUN_0c14e9a8(int a4, int a5, int a6)
             } else {
                 *(unsigned int *)((a5 + 0x0)) = ((((struct o9C_int *)(a4))->v));
             }
-            FUN_0c14e936(a4, ((int)stk + 0), (((int)stk + 0) + 0x4));
+            ADXT_GetTimeSfreq(a4, ((int)stk + 0), (((int)stk + 0) + 0x4));
             (((struct o4_float *)0xC2D1BEC)->v) = ((((float)(*(int *)(((int)stk + 0))) / (float)(*(int *)(((int)stk + 4)))) - ((float)(*(int *)((a5 + 0x0))) / (float)((((struct o0_int *)0xC2D1BEC)->v)))) * 1000.0f);
             if (!(((((struct o4_float *)0xC2D1BEC)->v)) > 60.0f) && (u46 = (((struct o4_float *)0xC2D1BEC)->v), !(-60.0f > u46))) {
             } else {

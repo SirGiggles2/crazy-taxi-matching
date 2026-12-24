@@ -1,5 +1,7 @@
 /* CRI's ADX streams (ADXT) and the expander that decodes their data, as far as
- * the sources use them */
+ * the sources use them.
+ * Crazy Taxi: the player record is shortened to this game's size. The comments are SA2's, so some
+ * speak of parts this game does not have (AHX) */
 #ifndef CRI_ADXT_H
 #define CRI_ADXT_H
 #include <adx_stmc.h>
@@ -134,8 +136,6 @@ typedef struct _adx_talk {
      * in its units. svcnt is adxt_vsync_cnt at that time */
     Sint32 tvofst;
     Sint32 svcnt;
-    struct adxahx_player *ahx; /* the AHX decoder's handle, or null */
-    SJ ahxsjo[ADXT_MAX_NCH]; /* the joints ahx writes, over obuf */
 } ADX_TALK;
 
 /* ADX_TALK's pmodes: a file, ADX data in memory, a joint the caller gives,

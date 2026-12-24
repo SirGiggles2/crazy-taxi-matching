@@ -70,7 +70,7 @@ int FUN_0c073a60(int);
 int FUN_0c076130(float);
 int FUN_0c076250(float, float, float);
 int FUN_0c076260(float, float, float);
-int FUN_0c14e916(int);
+int ADXT_GetStat(int);
 int KillColliObj(int, int, int, int);
 int nlCloseEvent(int);
 int nlExecuteEvent(void);
@@ -477,9 +477,9 @@ int FUN_0c01e64a(int a4, int a5)
     register int t4;
 
     if (a4 == 1) {
-        t4 = (FUN_0c14e916((*(int *)(((a5 << 2) + 0xC1ECD54)))));
+        t4 = (ADXT_GetStat((*(int *)(((a5 << 2) + 0xC1ECD54)))));
     } else {
-        t4 = (FUN_0c14e916((*(int *)(((a5 << 2) + 0xC1ECD64)))));
+        t4 = (ADXT_GetStat((*(int *)(((a5 << 2) + 0xC1ECD64)))));
     }
     return t4;
 }

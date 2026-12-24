@@ -8,7 +8,8 @@ Permission: the owner of this project says they have permission to use these fil
 puts only its tools, engine and make/link scripts under MIT and grants no license for the rest, so ask reshaped before you reuse
 them somewhere else.
 
-The files under `sdk_sa2/` are copied unchanged, with the same paths they have in SA2 (`sdk_sa2/<path>` = SA2's `<path>`).
+The files under `sdk_sa2/` are copied with the same paths they have in SA2 (`sdk_sa2/<path>` = SA2's `<path>`). They are unchanged, except
+`sdk/include/mw_sdsb.h`, `sdk/include/cri_adxt.h` and `sdk/ninja/internal_kamui_lib.c` (see below).
 This is only the part copied for Crazy Taxi 1.
 
 How they are used: each unit below `#include`s one source and builds it with SHC 5.1 R13 and the options on its first line.
@@ -122,7 +123,7 @@ The Kamui copy unit uses only the C function `kmiMemCopy4` from
 The two empty middleware functions come from `sdk/middleware/mw_rnacs.c`.
 
 The runtime and Shinobi wrappers also build `memmove.c` and `lcd.c`.
-One exception to the unchanged copies above is `sdk/ninja/internal_kamui_lib.c`,
+One of the changed copies named above is `sdk/ninja/internal_kamui_lib.c`,
 which contains only the two matching functions. The units at `0C1566A0` and
 `0C156C30` adapt `sdk/ninja/kmcalbac_kamui_lib.c` around the locked callback.
 The middleware units `sj_mem.c` and `sj_uni.c` build the files of the same name in `sdk/middleware`. The bodies of the locked
@@ -137,6 +138,20 @@ The version string is not copied. `mwlRnaAlloc` and five `mwRnaGet` functions ha
 `mwlRnaSetInitMember` starts `fxch` at -1 and `fxlev` at 0 and does not set `drctlvl`. The donor has no time-out message (E1209). Its text here is ours, as long as the game's, so the strings after it keep their places.
 It needs three more headers from `sdk/include`: `mw_sdbuf.h` and `sg_sd.h`, unchanged, and `mw_sdsb.h`, without the `stop_trns` entry that this game's sound
 port does not have.
+
+`src/sa2sdk/sofdec/adx_tlk.c` (`0C14FA44-0C15046C`) starts from `sdk/sofdec/adx_tlk.c` and is changed to this game's older version:
+
+- no AHX decoder, no LSC, no time modes, no linked plays. The functions for them are not there, and neither are `ADXT_DestroyAll`,
+  `ADXT_CloseAllHandles`, `ADXT_GetHdrLen`, `ADXT_GetFmtBps`, `ADXT_SetReloadTime`, `ADXT_GetIbufRemainTime`, `ADXT_SetDrctLvl`, `ADXT_GetDrctLvl` and
+  `ADXT_EntryFltFunc`.
+- `ADXT_Stop` is SA2's `ADXT_StopWithoutLsc`, and resets the input joint without a test. `ADXT_GetTime` is SA2's `ADXT_GetTimeSfreq`.
+- `ADXT_Create` keeps the input joint in `sji` too. `ADXT_Destroy` always stops first. `ADXT_Pause` only switches the play.
+- `ADXT_GetNumSctIbuf` gives no value when there is no input joint. `ADXT_InsertSilence` does not test for one.
+- `ADXT_ExecServer` stores 0 instead of reading the timer. The error call takes a format and values.
+- In `sdk/include/cri_adxt.h` the player record ends after `time_ofst` (`0x8C` bytes), and the lines for SA2's own later builds are left out.
+  Its comments still describe SA2's version, so some speak of parts this game does not have (LSC, linked plays, AHX).
+  `sdk/include/adx_inis.h` is added unchanged.
+- `ADXT_IsEndcode` is locked and has a stub body. `ADXT_InsertSilence` differs in its registers. Both keep the original instructions (`+asmfunc`) and are not counted.
 
 Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and
 an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are

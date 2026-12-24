@@ -163,7 +163,7 @@ int FUN_0c149c00(int);
 int FUN_0c149c18(int);
 int FUN_0c14cdfc(void);
 int FUN_0c14e15c(int, int, int);
-int FUN_0c14e8e4(int);
+int ADXT_Stop(int);
 int FUN_0c14ff74(void);
 int FUN_0c1500d2(int, int, int);
 int FUN_0c160dbc(void);
@@ -1607,7 +1607,7 @@ int FUN_0c14e1ec(int a4, int a5)
 {
     register int t3;
 
-    FUN_0c14e8e4(a4);
+    ADXT_Stop(a4);
     ADXCRS_Lock();
     t3 = FUN_0c162394(a5, (*(int *)((a4 + 0x10))));
     *(unsigned int *)((a4 + 0x8)) = t3;

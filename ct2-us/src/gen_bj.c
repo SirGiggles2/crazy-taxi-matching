@@ -147,7 +147,7 @@ int FUN_0c075a00(int, float, float, float);
 int FUN_0c076230(float, float, float);
 int FUN_0c078870(int);
 int FUN_0c07ff00(void);
-int FUN_0c14e8e4(int);
+int ADXT_Stop(int);
 int FUN_0c1616f4(int, int);
 int FUN_0c1617e0(int, int, int, int);
 int FUN_0c1618dc(int, int);
@@ -853,7 +853,7 @@ int adxt_stat_decinfo(int a4)
         if ((int)t2 > (int)(*(signed char *)((a4 + 0x3)))) {
             FUN_0c1617e0(t2, (*(signed char *)((a4 + 0x3))), (((int)stk + 0) + 0x8), 0x10);
             FUN_0c1616f4(0xC171620, (((int)stk + 0) + 0x8));
-            t100 = (FUN_0c14e8e4(a4));
+            t100 = (ADXT_Stop(a4));
         } else {
             t8 = FUN_0c161fe2(t0);
             t9 = FUN_0c162036(t0);

@@ -103,9 +103,9 @@ int FUN_0c07dfb0(int, int, int);
 int FUN_0c07ff00(void);
 int FUN_0c07ffbc(int, int, int);
 int FUN_0c14e15c(int, int, int);
-int FUN_0c14e8e4(int);
-int FUN_0c14e916(int);
-int FUN_0c14ee68(int, int);
+int ADXT_Stop(int);
+int ADXT_GetStat(int);
+int ADXT_Pause(int, int);
 int FUN_0c15ef5c(void);
 int FUN_0c15ef9c(void);
 int FUN_0c16197a(int);
@@ -525,7 +525,7 @@ int FUN_0c016cb2(int a4)
 
 int FUN_0c01ec32(int a4)
 {
-    return (FUN_0c14e916((*(int *)(((a4 << 2) + 0xC1ECD54)))));
+    return (ADXT_GetStat((*(int *)(((a4 << 2) + 0xC1ECD54)))));
 }
 
 int FUN_0c026c02(void)
@@ -2332,7 +2332,7 @@ void vmsfs_memcpyl(int a4, int a5, int a6)
 
 int FUN_0c01e6f8(int a4)
 {
-    return FUN_0c14ee68((*(int *)0xC1ECD64), a4);
+    return ADXT_Pause((*(int *)0xC1ECD64), a4);
 }
 
 

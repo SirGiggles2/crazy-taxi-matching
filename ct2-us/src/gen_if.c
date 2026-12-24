@@ -162,8 +162,8 @@ int FUN_0c14def2(void);
 int FUN_0c14dfa0(int, int);
 int FUN_0c14e02a(int);
 int FUN_0c14e15c(int, int, int);
-int FUN_0c14e8e4(int);
-int FUN_0c14edc8(void);
+int ADXT_Stop(int);
+int ADXT_ExecServer(void);
 int FUN_0c165de2(int, int);
 int SetAdvCamera(int, int);
 int SetMotionBlurStrength(float);
@@ -1310,7 +1310,7 @@ int FUN_0c01a7cc(void)
     if (((((struct o4_int *)0xC11CFF4)->v)) != 0) {
         Voice_Execute();
     }
-    FUN_0c14edc8();
+    ADXT_ExecServer();
     if ((*(int *)0xC1EC734) != 2) {
         *(unsigned int *)0xC1EC848 = ((*(int *)0xC1EC848) + 0x1);
     } else {
@@ -1661,10 +1661,10 @@ int FUN_0c14e0be(int a4, int a5, int a6, int a7)
     return FUN_0c165de2(((((struct o94_int *)(a4))->v)), a5);
 }
 
-/* manual: one argument: the original reads only r4 and jumps on to FUN_0c14e8e4, which reads only r4 */
+/* manual: one argument: the original reads only r4 and jumps on to ADXT_Stop, which reads only r4 */
 int FUN_0c01ec7a(int a4)
 {
-    return FUN_0c14e8e4((*(int *)(((a4 << 2) + 0xC1ECD54))));
+    return ADXT_Stop((*(int *)(((a4 << 2) + 0xC1ECD54))));
 }
 
 int FUN_0c066cba(int a4)

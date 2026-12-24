@@ -63,7 +63,7 @@ int ADXSJD_Start(int);
 int ADXSTM_Close(int);
 int ADXSTM_GetCurOfst(int, int);
 int ADXSTM_SetReqRdSize(int, int);
-int ADXT_Stop(int);
+int ADXT_StopWithoutLsc(int);
 int ETD_EntryRecvFunc(int, int);
 int FBfree(int, int);
 int FUN_0c01ec7a(int);
@@ -85,7 +85,7 @@ int FUN_0c08f0c6(int, int);
 int FUN_0c08f134(int, int);
 int FUN_0c08f824(int, int, int);
 int FUN_0c08f87c(int, int);
-int FUN_0c14e8e4(int);
+int ADXT_Stop(int);
 int FUN_0c14fd82(int, int);
 int FUN_0c14fec0(int);
 int FUN_0c14ff0c(int);
@@ -997,7 +997,7 @@ int FUN_0c14e02a(int a4, int a5, int a6, int a7)
     register int t3;
 
     t0 = (((struct o94_int *)(a4))->v);
-    ADXT_Stop(a4);
+    ADXT_StopWithoutLsc(a4);
     ADXCRS_Lock();
     t1 = 0x0;
     for (;;) {
@@ -1788,7 +1788,7 @@ int FUN_0c14e15c(int a4, int a5, int a6)
 
     *(unsigned int *)(((int)stk + 20)) = a5;
     *(unsigned int *)(((int)stk + 24)) = a6;
-    FUN_0c14e8e4(a4);
+    ADXT_Stop(a4);
     ADXCRS_Lock();
     *(int *)((int)stk + 4) = (((int)stk + 8) + 0x8);
     *(int *)((int)stk + 0) = (((int)stk + 4) + 0x8);

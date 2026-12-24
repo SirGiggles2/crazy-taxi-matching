@@ -301,7 +301,7 @@ int FUN_0c0328d8(int a4, int a5, int a6, int a7, int a8, int a9, int a10);
 int FUN_0c05f314(int a4, int a5, int a6);
 int FUN_0c060210(int a4);
 int nlSpriteSetVtxContext(int a4, int a5);
-int FUN_0c14edc8(void);
+int ADXT_ExecServer(void);
 int kmiInitializeHardware(void);
 int kmReLoadMipmap(int a4, int a5, int a6);
 int SJUNI_Create(int a4, int a5, int a6);
@@ -1711,7 +1711,7 @@ int nlSpriteSetVtxContext(int a4, int a5)
     return 0x1C;
 }
 
-int FUN_0c14edc8(void)
+int ADXT_ExecServer(void)
 {
     register int t0;
     register int t1;

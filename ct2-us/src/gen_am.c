@@ -99,8 +99,8 @@ int FUN_0c07e6ea(int, int);
 int FUN_0c07ff00(void);
 int FUN_0c07ffbc(int, int, int);
 int FUN_0c080324(int, float, float);
-int FUN_0c14e8e4(int);
-int FUN_0c14ec14(int, int, int);
+int ADXT_Stop(int);
+int ADXT_SetOutPan(int, int, int);
 int FUN_0c14ff0c(int);
 int FUN_0c160584(int, int);
 int FUN_0c1616f4(int, int);
@@ -360,11 +360,11 @@ int strcat(int a4, int a5);
 int _allzero(int a4, int a5);
 int _mvsto2b(int a4, int a5);
 int kmGetCurrentVertexOffset(int a4);
-int FUN_0c14ebba(int a4);
-int FUN_0c14eb7e(int a4);
-int FUN_0c14eb9c(int a4, int a5, int a6, int a7);
-int FUN_0c14ebd8(int a4);
-int FUN_0c14ebf6(int a4, int a5, int a6, int a7);
+int ADXT_GetNumChan(int a4);
+int ADXT_GetNumSmpl(int a4);
+int ADXT_GetSfreq(int a4, int a5, int a6, int a7);
+int ADXT_GetHdrLen(int a4);
+int ADXT_GetFmtBps(int a4, int a5, int a6, int a7);
 int kmiBGPlaneCountWords(int a4);
 int kmChangeContextDepthMode(int a4);
 int kmChangeContextCullingMode(int a4);
@@ -1336,10 +1336,10 @@ int ADXB_Destroy(int a4)
 
 int gdc_StopStreamVoiceAll(void)
 {
-    FUN_0c14e8e4(((((struct o0_int *)0xC1ECD54)->v)));
-    FUN_0c14e8e4(((((struct o4_int *)0xC1ECD54)->v)));
-    FUN_0c14e8e4(((((struct o8_int *)0xC1ECD54)->v)));
-    return (FUN_0c14e8e4(((((struct oC_int *)0xC1ECD54)->v))));
+    ADXT_Stop(((((struct o0_int *)0xC1ECD54)->v)));
+    ADXT_Stop(((((struct o4_int *)0xC1ECD54)->v)));
+    ADXT_Stop(((((struct o8_int *)0xC1ECD54)->v)));
+    return (ADXT_Stop(((((struct oC_int *)0xC1ECD54)->v))));
 }
 
 int FUN_0c027fdc(int a4, int a5, int a6, float f4)
@@ -2468,7 +2468,7 @@ int kmGetCurrentVertexOffset(int a4)
     return ((t3 >> 1) >> 1);
 }
 
-int FUN_0c14ebba(int a4)
+int ADXT_GetNumChan(int a4)
 {
     if ((int)(*(signed char *)((a4 + 0x1))) >= (int)0x2) {
         return FUN_0c161fee((*(int *)((a4 + 0x4))));
@@ -2476,7 +2476,7 @@ int FUN_0c14ebba(int a4)
     return 0x0;
 }
 
-int FUN_0c14eb7e(int a4)
+int ADXT_GetNumSmpl(int a4)
 {
     if ((int)(*(signed char *)((a4 + 0x1))) >= (int)0x2) {
         return FUN_0c16201e((*(int *)((a4 + 0x4))));
@@ -2484,7 +2484,7 @@ int FUN_0c14eb7e(int a4)
     return 0x0;
 }
 
-int FUN_0c14eb9c(int a4, int a5, int a6, int a7)
+int ADXT_GetSfreq(int a4, int a5, int a6, int a7)
 {
     if ((int)(*(signed char *)((a4 + 0x1))) >= (int)0x2) {
         return FUN_0c161fe2((*(int *)((a4 + 0x4))), a5, a6, a7);
@@ -2492,7 +2492,7 @@ int FUN_0c14eb9c(int a4, int a5, int a6, int a7)
     return 0x0;
 }
 
-int FUN_0c14ebd8(int a4)
+int ADXT_GetHdrLen(int a4)
 {
     if ((int)(*(signed char *)((a4 + 0x1))) >= (int)0x2) {
         return FUN_0c16207e((*(int *)((a4 + 0x4))));
@@ -2500,7 +2500,7 @@ int FUN_0c14ebd8(int a4)
     return 0x0;
 }
 
-int FUN_0c14ebf6(int a4, int a5, int a6, int a7)
+int ADXT_GetFmtBps(int a4, int a5, int a6, int a7)
 {
     if ((int)(*(signed char *)((a4 + 0x1))) >= (int)0x2) {
         return FUN_0c162084((*(int *)((a4 + 0x4))), a5, a6, a7);

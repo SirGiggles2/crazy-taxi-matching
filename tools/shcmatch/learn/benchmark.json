@@ -260,6 +260,10 @@
     "set": "open_test",
     "why": "twin of _modls"
    },
+   "ADXT_ExecErrChk": {
+    "set": "exam",
+    "why": "near-copy of US_0c161160"
+   },
    "adxt_RcvrReplay": {
     "set": "exam",
     "why": "twin of adxt_RcvrReplay"

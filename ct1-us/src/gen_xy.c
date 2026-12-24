@@ -57,7 +57,7 @@ int syHwInit(void);
 int syHwInit2(void);
 int syRtcInit(void);
 int sysCfgRead(void);
-int thunk_ADXT_EntryErrFunc(int, int);
+int ADXT_EntryErrFunc(int, int);
 int InitSys(void);
 
 /* manual: hand fix (2026-10-23 handover), tools must not regenerate it */
@@ -110,7 +110,7 @@ int InitSys(void)
     gdFsEntryErrFuncAll(0xC02A3EC, 0x0);
     ADXT_Init();
     ADXF_Init();
-    thunk_ADXT_EntryErrFunc(0xC02A476, 0x0);
+    ADXT_EntryErrFunc(0xC02A476, 0x0);
     *(unsigned int *)0xC1EE208 = 0x0;
     sysCfgRead();
     *(unsigned int *)0xC1EE234 = 0x0;

@@ -10,7 +10,7 @@ them somewhere else.
 
 The files are copied unchanged, with the same paths they have in SA2 (`sdk_sa2/<path>` = SA2's `<path>`). They are
 SA2's C for the Katana SDK libraries (Shinobi, Kamui, backup, Sofdec/ADX, middleware, network, C runtime) and the SA2
-headers they include. Nothing in them is changed, except one line in `sdk/include/mw_sdsb.h` (see below).
+headers they include. Nothing in them is changed, except in `sdk/include/mw_sdsb.h` and `sdk/include/cri_adxt.h` (see below).
 
 How they are used: each `src/sa2sdk/<lib>/<name>.c` is an `@unit` of ct2-us that `#include`s one source here and builds
 it with SA2's own route for it (SHC 5.1 R13, flags from SA2's `config/compilers.mk`; see the unit's header).
@@ -351,6 +351,14 @@ does not test the channel, `mwlRnaStartTrans` does not read the timer.
 The version string is not copied. `mwlRnaAlloc` and five `mwRnaGet` functions have stub bodies (`+asmfunc`): they are locked, or twins of locked functions.
 It needs three more headers from `sdk/include`: `mw_sdbuf.h` and `sg_sd.h`, unchanged, and `mw_sdsb.h`, without the `stop_trns` entry that this game's sound
 port does not have.
+
+`src/sa2sdk/sofdec/adx_tlk.c` (`0C14C4A8-0C14D328`) starts from `sdk/sofdec/adx_tlk.c` and is changed to this game's version: no AHX decoder and no
+work area for it, `adxt_start_sj` starts the decoder itself, and `ADXT_ExecServer` stores 0 instead of reading the timer. In `sdk/include/cri_adxt.h`
+the player record ends after `svcnt` (`0xA4` bytes, no `ahx` and `ahxsjo`), and the lines for SA2's own later builds are left out. `sdk/include/adx_inis.h` is
+added unchanged. `ADXT_IsEndcode` (twin of a locked function) has a stub body and `ADXT_InsertSilence` differs in two instructions; both keep the original
+instructions (`+asmfunc`) and are not counted.
+
+`src/sa2sdk/sofdec/adx_tsvr_trap.c` (`0C1608AC-0C160A18`) is `adxt_trap_entry` and `adxt_eos_entry` from `sdk/sofdec/adx_tsvr.c`, with no change in the code.
 
 Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and
 an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are

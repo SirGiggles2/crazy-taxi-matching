@@ -139,8 +139,8 @@ int FUN_0c07e4b4(void);
 int FUN_0c07ff00(void);
 int FUN_0c080780(int, int);
 int FUN_0c080782(int, int, float);
-int FUN_0c14e916(int);
-int FUN_0c14eb7e(int);
+int ADXT_GetStat(int);
+int ADXT_GetNumSmpl(int);
 int FUN_0c15f33e(void);
 int FUN_0c16ada2(int, ...);
 int FUN_0c16ba68(int);
@@ -1822,10 +1822,10 @@ int gdc_GetStreamSongTotalTime(int a4)
     register int t1;
     register int t7;
 
-    t1 = FUN_0c14e916((*(int *)(((a4 << 2) + 0xC1ECD54))));
+    t1 = ADXT_GetStat((*(int *)(((a4 << 2) + 0xC1ECD54))));
     t7 = 0x58764;
     if ((int)t1 >= (int)0x2) {
-        t7 = (int)((float)(FUN_0c14eb7e((*(int *)(((a4 << 2) + 0xC1ECD54))))) * (*(float *)0xC01EE38));
+        t7 = (int)((float)(ADXT_GetNumSmpl((*(int *)(((a4 << 2) + 0xC1ECD54))))) * (*(float *)0xC01EE38));
     }
     return t7;
 }

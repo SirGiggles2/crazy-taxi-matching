@@ -202,7 +202,7 @@ int FUN_0c06b6f8(int a4, int a5);
 void syIntInit(int a4, int a5);
 float FUN_0c020e6c(int a4, int a5, int a6, int a7, int a8);
 int FUN_0c059298(void);
-int FUN_0c14e3c8(int a4, int a5, int a6);
+int ADXT_Create(int a4, int a5, int a6);
 float FUN_0c0284f6(int a4, int a5, int a6, int a7, float f4);
 int FUN_0c036318(int a4, int a5, int a6);
 int adxt_nlp_trap_entry(int a4, int a5, int a6, int a7);
@@ -660,7 +660,7 @@ int FUN_0c059298(void)
     return t75;
 }
 
-int FUN_0c14e3c8(int a4, int a5, int a6)
+int ADXT_Create(int a4, int a5, int a6)
 {
     int stk[10];
 

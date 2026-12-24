@@ -852,8 +852,8 @@ UNIT_END = 1 << 32
 def asmfunc_widen(lines, names, ents):
     """An asm function whose literal pool lies behind a LATER function (the original has: asm function, small C-sized function, padding, the
     asm function's pool, next function): the pool's words are not the C's, so the compiler's layout puts the next function at the wrong
-    address ('the C before it does not match'). The function in front of such a pool word becomes an asm function too (its bytes run to
-    the next function, the pool and padding with them); both are the original's bytes, the C of the others lands where it did."""
+    address ('the C before it does not match'). The function in front of such a pool word would have to be the original's bytes too. This stops
+    the build and asks for its name in +asmfunc, because ct2exact.py leaves out only the functions named there."""
     addr = name_addr(ents)
     starts = [a for a, n in ents]
     have = {m.group(2) for l in lines for m in [FN_MARK.match(l)] if m}
@@ -905,7 +905,8 @@ def asmfunc_widen(lines, names, ents):
                 break
         if not add:
             break
-        names.append(add)
+        sys.exit('[ERROR] fill.py: +asmfunc: the literal pool lies behind %s, so its bytes would be the original\'s too. Name it in +asmfunc '
+                 '(it is then not counted), or leave it out of the unit.' % add.partition(':')[0])
     return names
 
 
@@ -1127,8 +1128,8 @@ def _asmfunc_pools(lines, raws, start, end):
                     at -= 1
         if at is None:
             ce = r0
-            while ce > start and (orig_words(ce - 2, 2)[0] == int(PADW, 16) or (RESFILL != '00' and orig_words(ce - 2, 2)[0] == int((RESFILL or 'EE') * 2, 16))):
-                ce -= 2                                           # (the padding before the pool: 0x0900, or the unit's fill, 0xEEEE or 0xFFFF)
+            while ce > start and (orig_words(ce - 2, 2)[0] == int(PADW, 16) or orig_words(ce - 2, 2)[0] == int((RESFILL or 'EE') * 2, 16)):
+                ce -= 2                                           # (the padding before the pool: 0x0900, or the unit's fill, 0xEEEE, 0xFFFF or 0)
             ends = [(k, raddr[k] + (int(re.search(r';@RAW \S+ (\d+)', rest[k]).group(1)) if ';@RAW' in rest[k] else 2))
                     for k in range(len(rest)) if k in raddr and _is_code(rest[k])]
             tgt = next((k for k, e_ in ends if e_ >= ce), None)
