@@ -1,4 +1,4 @@
-/* @unit 0C031BEC-0C033374 -macsave=1 +r01 -round=zero -extra=a=400 +asmfunc=ExecColliObj,colliObjPairHit,colliBoxBox,colliBoxSphere */
+/* @unit 0C031BEC-0C033374 -macsave=1 +r01 -round=zero -extra=a=400 +asmfunc=colliSphereSphere,ExecColliObj,colliObjPairHit,colliBoxBox,colliBoxSphere */
 /* colliBoxShapeInit to colliNodeAlloc are linked from ct1_0c031bec.c; they stay here because SetColliObj calls colliNodeAlloc with bsr. */
 /* Collision between objects: every kind of object has a list; the lists are tested against each other as boxes or spheres. */
 typedef struct { float x, y, z; } VEC;
