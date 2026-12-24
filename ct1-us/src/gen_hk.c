@@ -10,7 +10,7 @@ int getSwitch(void);
 int nlChangeDisplayMode(int, int);
 int nlInitPrint(void);
 int nlObjPutSetFadeColor(float, float, float);
-int nlObjPutSetReplaceTextureDirName(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlSetBackColor(int, int, int);
 int nlSetCommonTextureOffset(int);
 int nlSetPalExtMode(int);
@@ -321,7 +321,7 @@ int PAL_SettingLoop(int a4, int a5, int a6, float f4, float f5, float f6)
     L_C02B026:;
     nlInitPrint();
     nlSetCommonTextureOffset(0xBE);
-    nlObjPutSetReplaceTextureDirName(0xC146C48, 0x0);
+    nlSpriteLoadTexture(0xC146C48, 0x0);
     *(unsigned int *)((R11 + 0x0)) = ((*(int *)((R11 + 0x0))) + 0x1);
     goto L_C02B040;
     L_C02B040:;
@@ -359,7 +359,7 @@ int PAL_SettingLoop(int a4, int a5, int a6, float f4, float f5, float f6)
     *(unsigned int *)((R10 + 0x0)) = 0x708;
     nlInitPrint();
     nlSetCommonTextureOffset(0xBE);
-    nlObjPutSetReplaceTextureDirName(0xC146C48, 0x0);
+    nlSpriteLoadTexture(0xC146C48, 0x0);
     t123 = *(int *)0xC2A11C0;
     R0 = (t123);
     if ((t123 == 1)) goto L_C02ADB4;
@@ -381,7 +381,7 @@ int PAL_SettingLoop(int a4, int a5, int a6, float f4, float f5, float f6)
     R5 = (0x0);
     goto L_C02ADBE;
     L_C02ADBE:;
-    nlObjPutSetReplaceTextureDirName(R4, R5);
+    nlSpriteLoadTexture(R4, R5);
     *(unsigned int *)((R11 + 0x0)) = ((*(int *)((R11 + 0x0))) + 0x1);
     goto L_C02ADCA;
     L_C02AD72:;

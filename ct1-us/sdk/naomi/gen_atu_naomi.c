@@ -16,7 +16,7 @@ float nlCos(int);
 float nlCosf(float);
 int nlFreePalette(int);
 int nlMultiMatrix(int);
-int nlObjPutSetReplaceTextureDirName(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlPopMatrix(int);
 int nlPushMatrix(int);
 int nlRotateXSC_L(float, float);

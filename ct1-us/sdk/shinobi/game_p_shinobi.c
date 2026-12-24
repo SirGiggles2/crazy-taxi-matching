@@ -709,7 +709,7 @@ extern void breathResetOne(void *a, void *b);
 extern void gdc_CourseTexFree(void);
 extern void gdc_SpriteFreeMenu(void);
 extern int gdc_FileLoad(int dst, int name, int size);
-extern void nlObjPutSetReplaceTextureDirName(void *tbl, void *dir);
+extern void nlSpriteLoadTexture(void *tbl, void *dir);
 extern void Set_StandWaitDist(int mode);
 extern void kyakuInitStops(void);
 extern void kyakuResetDropCount(void);

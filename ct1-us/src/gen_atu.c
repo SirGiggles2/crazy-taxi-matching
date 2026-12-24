@@ -16,7 +16,7 @@ float nlCos(int);
 float nlCosf(float);
 int nlFreePalette(int);
 int nlMultiMatrix(int);
-int nlObjPutSetReplaceTextureDirName(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlPopMatrix(int);
 int nlPushMatrix(int);
 int nlRotateXSC_L(float, float);
@@ -114,7 +114,7 @@ int gdc_SpriteSetMode4(void)
         gdc_SpriteFreeMenu();
         nlSetCommonTextureOffset(0x1E0);
         gdc_FileLoad(0xCB40000, 0xC08D660, 0x0);
-        nlObjPutSetReplaceTextureDirName(0xC1469C8, 0x0);
+        nlSpriteLoadTexture(0xC1469C8, 0x0);
         nlSetCommonTextureOffset(0x0);
         *(unsigned int *)0xC26E184 = 0x4;
         *(unsigned int *)0xC0E5318 = 0x3;
