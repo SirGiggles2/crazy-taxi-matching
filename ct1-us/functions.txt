@@ -1282,6 +1282,7 @@ F 0c072a4c 50 BigOneHomeAngle
 F 0c072a7e 10 LoadBigOne
 F 0c072a88 4 thunk_BigOneResetState
 F 0c072a8c 112 BigOneSwims
+D 0c072b04 0 data_0c072b04
 F 0c072b10 126 nlLoadTextureMem
 F 0c072b90 160 nlInitCommonTexture
 F 0c072c30 84 nlFreeCommonTextureAll
@@ -1671,8 +1672,11 @@ F 0c07a240 18 nlObjPutMvSetMode
 F 0c07a260 10 nlObjPutMvGetMode
 F 0c07a270 14 nlObjPutMvSetClosingMode
 F 0c07a280 6 nlObjPutMvGetClosingMode
-F 0c07a290 192 nlObjPutMvClosedVolume
-F 0c07a2b0 160 nlObjPutMvOpenedVolume
+F 0c07a290 18 nlObjPutMvClosedVolume
+F 0c07a2b0 18 nlObjPutMvOpenedVolume
+F 0c07a2d0 18 nlObjPutMvClosedVolumeV
+F 0c07a2f0 16 nlObjPutMvOpenedVolumeV
+F 0c07a300 80 put_volume
 F 0c07a390 30 nlIntrHandlerEOR
 F 0c07a3b0 30 nlIntrHandlerEvent900
 F 0c07a3d0 30 nlIntrHandlerEvent920
@@ -1886,6 +1890,7 @@ F 0c080d40 28 nlSetGP_CullingReverse
 D 0c080d78 0 data_0c080d78
 F 0c080dca 4 prefetch
 F 0c080dce 54 memcpy8
+D 0c080e04 0 data_0c080e04
 F 0c080e20 0 displaypolygondata_sidx
 F 0c080e22 0 displaypolygondata_sidx_trnsl
 F 0c081200 0 displayStrip_tex_sidx
@@ -3219,12 +3224,11 @@ F 0c16b940 232 kmiInitVGA
 F 0c16ba80 4 kmiEnableVSyncInterrupt
 F 0c16ba84 4 kmiEnableHSyncInterrupt
 F 0c16ba88 228 syIntExpHandler
-D 0c16bb80 0 data_0c16bb80
-F 0c16bbb4 72 syIntBrkHandler
-F 0c16bc10 8 syIntBrkRteRte
-F 0c16bc18 30 syIntBrkHandler3
-F 0c16bc44 350 syIntExpMasterHandler
-F 0c16bdb0 402 syIntMasterHandler
+F 0c16bb80 40 syIntExpISRTop
+F 0c16bbb8 68 syIntISRTop
+F 0c16bc14 34 syIntISRRTE
+F 0c16bc44 350 syIntMasterISR
+F 0c16bdb0 402 syIntMasterISR_2
 F 0c16bf64 8 syMmuInit
 F 0c16bf6c 146 syMmuAddEntry
 F 0c16bffe 38 syMmuDeleteEntry

@@ -65,6 +65,16 @@ class T(unittest.TestCase):
                          [(0x0C010000, 0x0C010008), (0x0C01000C, 0x0C010018), (0x0C01001C, 0x0C010020)])
         self.assertEqual(ct2exact.count(ct2exact.units(d)), (24, 0))
 
+    def test_kept_mova_constant_does_not_count(self):
+        d = tree({'a.c': '/* @unit 0C010000-0C010020 +asmfunc=two -size */'})
+        self.addCleanup(shutil.rmtree, d)
+        open(os.path.join(d, 'functions.txt'), 'w').write('F 0c010000 8 one\nF 0c010008 4 two\nF 0c01000c 4 three\n')
+        image = bytearray(0x20)
+        image[8:10] = b'\x03\xC7'         # mova @(12,pc),r0 at 0C010008: the float at 0C010018
+        for f in ('1ST_READ.BIN', 'build/out.bin'):
+            open(os.path.join(d, f), 'wb').write(image)
+        self.assertEqual(ct2exact.count(ct2exact.units(d)), (24, 0))
+
     def test_overlap_is_an_error(self):
         d = tree({'a.c': '/* @unit 0C010000-0C010010 */', 'b.c': '/* @unit 0C01000C-0C010020 */'})
         with self.assertRaises(ValueError):

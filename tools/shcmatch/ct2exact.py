@@ -49,6 +49,9 @@ def kept(path, root, start, end):
                 n = 2 if w >> 12 == 0x9 else 4
                 t = (a & -n if n == 4 else a) + 4 + (w & 0xFF) * n
                 out.append((t, t + n))
+            elif w >> 8 == 0xC7:           # mova @(disp,pc),r0: the address of a float constant
+                t = (a & -4) + 4 + (w & 0xFF) * 4
+                out.append((t, t + 4))
     return sorted((s, e) for s, e in out if start <= s < end)
 
 

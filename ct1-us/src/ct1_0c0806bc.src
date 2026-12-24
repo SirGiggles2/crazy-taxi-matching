@@ -1,0 +1,23 @@
+; @unit 0C0806BC-0C0806D4
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
+; This is _bfxlu, the C runtime's unsigned bit field read. The bit field store of the
+; same runtime, _bfslu, is assembly in reshaped's Sonic Adventure 2 (sdk/runtime/__bfslu.src, commit b57ac30);
+; no source is known for this one.
+          .SECTION  P,CODE,ALIGN=4
+          .EXPORT   __bfxlu
+
+__bfxlu:
+          MOV.L     R1,@-R15
+          SWAP.B    R1,R0
+          MOV.L     R3,@-R15
+          EXTU.B    R0,R3
+          MOV.L     @R2,R0
+          EXTU.B    R1,R1
+          ADD       #-32,R1
+          SHLD      R3,R0
+          MOV.L     @R15+,R3
+          SHLD      R1,R0
+          RTS
+          MOV.L     @R15+,R1
+
+          .END

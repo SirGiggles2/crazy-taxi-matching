@@ -1,0 +1,242 @@
+; @unit 0C0809B0-0C080B5C
+; ASM: copied from our own listing of the game, with our own labels. These are the C runtime's struct
+; copies. Another version of them is assembly in the source of Jet Set Radio by reshaped
+; (https://github.com/reshaped/jet-set-radio, commit fed6789), sdk/runtime/r_q_fmvn.src and r_q_mvn.src.
+; Each copies R0 bytes from R2 to R1, whole words, and keeps R3. The tables hold distances from the
+; BRAF, so the code can move.
+          .SECTION  P,CODE,ALIGN=4
+          .EXPORT   __quick_evn_mvn
+          .EXPORT   __quick_mvn
+          .EXPORT   __quick_odd_mvn
+
+; R0 is a multiple of 8, 8 to 64: the last word first, two registers in turn
+__quick_evn_mvn:
+          MOV.L     R3,@-R15
+          MOV       R0,R3
+          MOVA      evn_table,R0
+          SHLR      R3
+          MOV.L     @(R0,R3),R0
+          SHLL      R3
+          ADD       R2,R3
+          ADD       #-4,R3
+          BRAF      R0
+          MOV.L     @R3,R0
+evn_base:
+          NOP
+evn_words_16:
+          MOV.L     @(56,R2),R3
+          MOV.L     R0,@(60,R1)
+          MOV.L     @(52,R2),R0
+          MOV.L     R3,@(56,R1)
+evn_words_14:
+          MOV.L     @(48,R2),R3
+          MOV.L     R0,@(52,R1)
+          MOV.L     @(44,R2),R0
+          MOV.L     R3,@(48,R1)
+evn_words_12:
+          MOV.L     @(40,R2),R3
+          MOV.L     R0,@(44,R1)
+          MOV.L     @(36,R2),R0
+          MOV.L     R3,@(40,R1)
+evn_words_10:
+          MOV.L     @(32,R2),R3
+          MOV.L     R0,@(36,R1)
+          MOV.L     @(28,R2),R0
+          MOV.L     R3,@(32,R1)
+evn_words_8:
+          MOV.L     @(24,R2),R3
+          MOV.L     R0,@(28,R1)
+          MOV.L     @(20,R2),R0
+          MOV.L     R3,@(24,R1)
+evn_words_6:
+          MOV.L     @(16,R2),R3
+          MOV.L     R0,@(20,R1)
+          MOV.L     @(12,R2),R0
+          MOV.L     R3,@(16,R1)
+evn_words_4:
+          MOV.L     @(8,R2),R3
+          MOV.L     R0,@(12,R1)
+          MOV.L     @(4,R2),R0
+          MOV.L     R3,@(8,R1)
+evn_words_2:
+          MOV.L     @R2,R3
+          MOV.L     R0,@(4,R1)
+          MOV.L     R3,@R1
+evn_done:
+          RTS
+          MOV.L     @R15+,R3
+evn_table:
+          .DATA.L   evn_done-evn_base
+          .DATA.L   evn_words_2-evn_base
+          .DATA.L   evn_words_4-evn_base
+          .DATA.L   evn_words_6-evn_base
+          .DATA.L   evn_words_8-evn_base
+          .DATA.L   evn_words_10-evn_base
+          .DATA.L   evn_words_12-evn_base
+          .DATA.L   evn_words_14-evn_base
+          .DATA.L   evn_words_16-evn_base
+
+; R0 is any multiple of 4. Above 64 bytes a loop does it, and also reads the word behind the source
+__quick_mvn:
+          MOV.L     R3,@-R15
+          MOV       #64,R3
+          CMP/HS    R0,R3
+          BF        any_loop_entry
+          MOV       R0,R3
+          MOVA      any_table,R0
+          MOV.L     @(R0,R3),R3
+          BRAF      R3
+          NOP
+any_base:
+          MOV.L     @(60,R2),R0
+          MOV.L     R0,@(60,R1)
+any_words_15:
+          MOV.L     @(56,R2),R0
+          MOV.L     R0,@(56,R1)
+any_words_14:
+          MOV.L     @(52,R2),R0
+          MOV.L     R0,@(52,R1)
+any_words_13:
+          MOV.L     @(48,R2),R0
+          MOV.L     R0,@(48,R1)
+any_words_12:
+          MOV.L     @(44,R2),R0
+          MOV.L     R0,@(44,R1)
+any_words_11:
+          MOV.L     @(40,R2),R0
+          MOV.L     R0,@(40,R1)
+any_words_10:
+          MOV.L     @(36,R2),R0
+          MOV.L     R0,@(36,R1)
+any_words_9:
+          MOV.L     @(32,R2),R0
+          MOV.L     R0,@(32,R1)
+any_words_8:
+          MOV.L     @(28,R2),R0
+          MOV.L     R0,@(28,R1)
+any_words_7:
+          MOV.L     @(24,R2),R0
+          MOV.L     R0,@(24,R1)
+any_words_6:
+          MOV.L     @(20,R2),R0
+          MOV.L     R0,@(20,R1)
+any_words_5:
+          MOV.L     @(16,R2),R0
+          MOV.L     R0,@(16,R1)
+any_words_4:
+          MOV.L     @(12,R2),R0
+          MOV.L     R0,@(12,R1)
+any_words_3:
+          MOV.L     @(8,R2),R0
+          MOV.L     R0,@(8,R1)
+any_words_2:
+          MOV.L     @(4,R2),R0
+          MOV.L     R0,@(4,R1)
+any_words_1:
+          MOV.L     @R2,R0
+          MOV.L     R0,@R1
+any_done:
+          RTS
+          MOV.L     @R15+,R3
+          NOP
+any_table:
+          .DATA.L   any_done-any_base
+          .DATA.L   any_words_1-any_base
+          .DATA.L   any_words_2-any_base
+          .DATA.L   any_words_3-any_base
+          .DATA.L   any_words_4-any_base
+          .DATA.L   any_words_5-any_base
+          .DATA.L   any_words_6-any_base
+          .DATA.L   any_words_7-any_base
+          .DATA.L   any_words_8-any_base
+          .DATA.L   any_words_9-any_base
+          .DATA.L   any_words_10-any_base
+          .DATA.L   any_words_11-any_base
+          .DATA.L   any_words_12-any_base
+          .DATA.L   any_words_13-any_base
+          .DATA.L   any_words_14-any_base
+          .DATA.L   any_words_15-any_base
+          .DATA.L   any_base-any_base
+any_loop_entry:
+          MOV.L     R2,@-R15
+          MOV       R2,R3
+          ADD       R0,R3
+any_loop:
+          MOV.L     @R2+,R0
+          CMP/HS    R2,R3
+          BF        any_loop_done
+          MOV.L     R0,@R1
+          MOV.L     @R2+,R0
+          CMP/HS    R2,R3
+          BF        any_loop_done
+          MOV.L     R0,@(4,R1)
+          BRA       any_loop
+          ADD       #8,R1
+any_loop_done:
+          MOV.L     @R15+,R2
+          RTS
+          MOV.L     @R15+,R3
+
+; R0 is an odd multiple of 4, 4 to 60
+__quick_odd_mvn:
+          MOV.L     R3,@-R15
+          MOV       R0,R3
+          MOVA      odd_table,R0
+          ADD       #-4,R3
+          SHLR      R3
+          MOV.L     @(R0,R3),R0
+          SHLL      R3
+          ADD       R2,R3
+          BRAF      R0
+          MOV.L     @R3,R3
+odd_base:
+          NOP
+odd_words_15:
+          MOV.L     @(52,R2),R0
+          MOV.L     R3,@(56,R1)
+          MOV.L     @(48,R2),R3
+          MOV.L     R0,@(52,R1)
+odd_words_13:
+          MOV.L     @(44,R2),R0
+          MOV.L     R3,@(48,R1)
+          MOV.L     @(40,R2),R3
+          MOV.L     R0,@(44,R1)
+odd_words_11:
+          MOV.L     @(36,R2),R0
+          MOV.L     R3,@(40,R1)
+          MOV.L     @(32,R2),R3
+          MOV.L     R0,@(36,R1)
+odd_words_9:
+          MOV.L     @(28,R2),R0
+          MOV.L     R3,@(32,R1)
+          MOV.L     @(24,R2),R3
+          MOV.L     R0,@(28,R1)
+odd_words_7:
+          MOV.L     @(20,R2),R0
+          MOV.L     R3,@(24,R1)
+          MOV.L     @(16,R2),R3
+          MOV.L     R0,@(20,R1)
+odd_words_5:
+          MOV.L     @(12,R2),R0
+          MOV.L     R3,@(16,R1)
+          MOV.L     @(8,R2),R3
+          MOV.L     R0,@(12,R1)
+odd_words_3:
+          MOV.L     @(4,R2),R0
+          MOV.L     R3,@(8,R1)
+          MOV.L     @R2,R3
+          MOV.L     R0,@(4,R1)
+odd_words_1:
+          MOV.L     R3,@R1
+          RTS
+          MOV.L     @R15+,R3
+odd_table:
+          .DATA.L   odd_words_1-odd_base
+          .DATA.L   odd_words_3-odd_base
+          .DATA.L   odd_words_5-odd_base
+          .DATA.L   odd_words_7-odd_base
+          .DATA.L   odd_words_9-odd_base
+          .DATA.L   odd_words_11-odd_base
+          .DATA.L   odd_words_13-odd_base
+          .DATA.L   odd_words_15-odd_base
+          .END

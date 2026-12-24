@@ -1,0 +1,28 @@
+; @unit 0C156600-0C15661E
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
+; Kamui's copy by register pairs. It is assembly in reshaped's Jet Set Radio
+; (https://github.com/reshaped/jet-set-radio, commit fed6789), sdk/ninja/kmasm_kamui_lib.src.
+; After FSCHG, FMOV.S moves a register pair.
+          .SECTION  P,CODE,ALIGN=4
+          .EXPORT   _kmiMemCopy8
+          .IMPORT   _kmiMemCopy4
+
+_kmiMemCopy8:
+          MOV       R4,R0
+          OR        R5,R0
+          OR        R6,R0
+          TST       #7,R0
+          BF        _kmiMemCopy4
+          FSCHG
+          SHLR2     R6
+          SHLR      R6
+L_0C156610:
+          FMOV.S    @R5+,FR0
+          DT        R6
+          FMOV.S    FR0,@R4
+          BF/S      L_0C156610
+          ADD       #8,R4
+          RTS
+          FSCHG
+
+          .END

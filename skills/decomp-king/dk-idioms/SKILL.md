@@ -887,3 +887,8 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **`extu.w` in the delay slot before a call that takes an angle**: the parameter is `int`, not `unsigned short` (CT2 `convergeRot`).
 - **`muls.w` and `exts.w` where Sega has `mul.l`?** The array was declared with its size. Write `extern T a[];` (CT2 `carSteering`).
 - **A loop that clears an array with `mov.l r5,@-r4` and compares with the second element:** `int *p = &a[n]; do *--p = 0; while (p >= a + 1);` (CT2 `ResetSBoardFlag`).
+- **Unoptimised files.** `bra` over nothing, arguments stored to the stack at entry and `rts`/`nop` exits mean `-optimize=0`. The rules
+  for that code (empty `else {}`, `if (a) {} else`, element address before value) are in `docs/findings/nlsprite-unoptimised.md`.
+- **CT1's `nl*` library** was not built with one compiler. The `nlMv` files need SHC 5.0 release 28 with `-align16`
+  (`docs/findings/nlmv-compiler.md`), `nlsprite.c` needs 5.1r03 or later, `nl_texture_manager` uses 5.1r01. Test each file.
+- **A file with one wrong function can still count.** Build the whole file and name the wrong one in `+asmfunc` (`docs/findings/whole-file-units.md`).

@@ -1,5 +1,6 @@
-/* Partial, not a build unit yet: 0C04C7A4-0C04DBA8, options +r01 -round=zero -extra=a=400. */
-/* Crazy Taxi 1 US 0C04C7A4-0C04DBA8: the course pieces to draw in a frame */
+/* @unit 0C04C7A4-0C04DBA8 +r01 -round=zero -extra=a=400 +asmfunc=putCourseCity:0C04D01C */
+/* Crazy Taxi 1 US 0C04C7A4-0C04DBA8: the course pieces to draw in a frame.
+   putCourseCity keeps its original instructions (+asmfunc): its C differs in six halfwords. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { float radius; VEC pos; float pad; } PIECE;     /* one course piece, 20 bytes */

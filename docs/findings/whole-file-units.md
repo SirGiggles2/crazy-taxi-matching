@@ -1,0 +1,35 @@
+# Exact functions that sat in unfinished files
+
+December 24, 2026. Seven drafts of CT1 game files had most functions exact and one to four that were not. None of it counted, because
+the functions of a file share constant pools and call each other with `bsr`. Each file is now a build unit; the functions that do not
+match keep their original instructions with `+asmfunc`, and `ct2exact.py` does not count those.
+
+| File | Kept original |
+|---|---|
+| `ct1_0c031ee4.c` collision between objects | ExecColliObj, colliObjPairHit, colliBoxBox, colliBoxSphere, and colliSphereSphere for its pool |
+| `ct1_0c033578.c` walls | CheckColliWallBox, and CheckColliWallSegment for its pool |
+| `ct1_0c03e7e0.c` menus | windowGotBike |
+| `ct1_0c048b80.c` Goi tool, course line | GoiTool, DispVector |
+| `ct1_0c04c7a4.c` course drawing | putCourseCity |
+| `ct1_0c05e1d0.c` rumble pack, controllers | ndPuru2Start, ndPeriCheck2, and ndCurrentPeriCheck for its pool |
+| `ct1_0c0721b8.c` the big fish | BigOneSwimMove, BigOneRotate |
+
+## How to do the next one
+
+1. Take the whole file of Sega's. Cutting it at a function that is already linked changes `bsr` into `jsr` and moves the pools.
+2. Score it with the flags of the build: `tools/1-2-baseline/shc_flags.txt` and then the options of the unit. Without `-size`, seven exact
+   functions looked wrong.
+3. Name the functions that do not match in `+asmfunc`. The build says "the literal pool lies behind X" when an exact function has to
+   join them, because its pool also holds constants of a kept function.
+4. "The C load at ... is not the original's instruction", far behind a kept function: `fill.py` left that function's own pool in place.
+   Give the kept function its end, the address of the next function: `+asmfunc=putCourseCity:0C04D01C`.
+5. "This unit has constant data": find the constants in the program and give their address, `+csym=0C0D5020`.
+6. Undefined `D_0c...` names go into `symbols.txt`, address first.
+
+## Library files that were assembly
+
+Nine small ranges of CT1 are `.src` files now: the runtime's struct copies and bit field read, `setjmp`, the interrupt entry, Kamui's
+copy, the memory card's word access, the palette copy, the matrix stack and `memcpy8`. Six name an outside source; the matrix stack, `memcpy8` and the bit field read
+have none, and say so. The flash service calls
+(`0C16E5A0`) stay out, because `syBtFlGetInfo` is a locked function. A `.src` file that starts at an address that is not a multiple of 4 needs
+`ALIGN=2` (`0C080DCA`).

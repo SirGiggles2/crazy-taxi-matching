@@ -1,7 +1,6 @@
-/* Partial, not a build unit yet: 0C05E0C0-0C05EB08, options -extra=a=400 -round=zero +r01. */
-/* The whole file. nd_Init_Puru2 and ndPuru2Check are linked from ct1_0c05e0c0.c; they stay here too because the
-   callers reach ndPuru2Check with a bsr. Open: ndPuru2Start (one register pair) and ndPeriCheck2 (the slot test:
-   codediff says 0, port.py does not). Once both match, make this the unit and drop ct1_0c05e0c0.c. */
+/* @unit 0C05E0C0-0C05EB08 -extra=a=400 -round=zero +r01 +asmfunc=ndCurrentPeriCheck,ndPuru2Start,ndPeriCheck2 */
+/* The original instructions stay in place for the functions named in +asmfunc. ndPuru2Start differs in one register pair, ndPeriCheck2
+   in four halfwords. ndCurrentPeriCheck is exact, but the pool behind it also holds constants of ndPeriCheck2. */
 /* The rumble pack (Puru Puru Pack) and the peripheral check. */
 
 typedef struct { int type; } PERINFO;
