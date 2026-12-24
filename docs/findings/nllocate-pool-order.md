@@ -1,5 +1,7 @@
 # CT2 US `nlLocate` pool order
 
+**Update 2026-12-23:** the whole group now matches in both games: `ct1-us/src/power_stone/nl_text_printer_0c0754a0.c` and `ct2-us/src/power_stone/nl_text_printer_0c071a80.c`. No pool marker is needed. The text below is history.
+
 The shared pool now matches retail byte for byte in a standalone SHC 5.1r03 build. The proof includes the two functions that load from it and the padding between them.
 
 | US range, end excluded | Contents | Byte differences |

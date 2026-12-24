@@ -9,7 +9,7 @@ No inline assembly was copied.
 Files with more changes, because Crazy Taxi has another version of the library:
 
 - `nl_texture_manager_0c072b10.c`: the texture load asks a callback for other data first, and there is one new function that sets this callback.
-- `nl_text_printer_0c0754a0.c`: the unused number printing functions are gone, `dbg_text_set_z` and `dbg_text_set_tile_clip` are new, the depth is a variable, and `dbg_set_cursor_cell` adds the screen position and handles a turned screen.
+- `nl_text_printer_0c0754a0.c`: the unused number printing functions are gone, `nlPrintSetZ` and `nlPrintTileClipMode` are new, the depth is a variable, and `nlLocate` adds the screen position and handles a turned screen.
 - `nl_project_viewport_0c078760.c`: only the first four functions.
 
 The `libc_*` units are built with `-pic=1`.

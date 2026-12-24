@@ -10,7 +10,7 @@ Files with more changes, because Crazy Taxi 2 has another version of the library
 
 - `nl_display_0c06f8c0.c`: three small functions were added at the start and four later in the file (`gfx_init_display_mode_1`, `FUN_0c06f840`, `gfx_get_metrics_time_5`, `gfx_get_metrics_time_3`), some functions were rewritten to do what this version does (display set-up, frame time weights, metrics, the fatal error stop), and several fields and addresses are different.
 - `nl_texture_manager_0c06ef10.c`: the texture load asks a callback for other data first, and there is one new function that sets this callback. Built with SHC 5.1 R03.
-- `nl_text_printer_0c071a80.c`: the unused number printing functions are gone, `dbg_text_set_z` and `dbg_text_set_tile_clip` are new, the depth is a variable, and `dbg_set_cursor_cell` adds the screen position and handles a turned screen. The first word of a glyph packet is 0xF0000000.
+- `nl_text_printer_0c071a80.c`: the unused number printing functions are gone, `dbg_text_set_z` and `dbg_text_set_tile_clip` are new, the depth is a variable, and `nlLocate` adds the screen position and handles a turned screen. The first word of a glyph packet is 0xF0000000.
 - `nl_project_viewport_0c074eb0.c`: only the first four functions; in `nlMakeProjConvMat` the names of the two screen centers were swapped.
 
 The `libc_*` units are built with `-pic=1`.
