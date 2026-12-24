@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""asmhint.py ct1|ct2 [all] : functions that were most likely inline assembly in the original source.
+"""asmhint.py ct1|ct2 [all] : functions that may have been inline assembly in the original source.
 
 SHC ends an inline assembly block with .ALIGN 4, and writes RTS with an empty NOP slot after it. So such a function has
-RTS at a multiple of 4, a NOP in the slot, and often one stray NOP right before RTS. In C, SHC usually fills the slot
-and never writes a NOP before RTS.
+RTS at a multiple of 4, a NOP in the slot, and often one stray NOP right before RTS. In C, SHC usually fills the slot,
+and a NOP before RTS is rare (the empty slot of a branch, or a row of padding NOPs; both are left out here).
   sure    a stray NOP before an aligned RTS + NOP, and the instruction before that NOP could have filled the slot
-  likely  no stray NOP, but the function also uses fschg, frchg, ftrv, fipr, pref, ocbwb, ldc or stc
+  likely  no stray NOP, but the function also uses fschg, frchg, ftrv, fipr, pref, ocbwb, ldc or stc.
+          Weak: about one in three of the solved ones is plain C
 Prints: kind, address, size, name, open or solved. Without "all" only the open ones."""
 import re, struct, sys, pathlib
 g = sys.argv[1]; ROOT = pathlib.Path(__file__).resolve().parents[2] / (g + '-us')

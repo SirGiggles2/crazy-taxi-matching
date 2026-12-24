@@ -1,6 +1,6 @@
 /* @unit 0C074280-0C0742B4 */
 /* ASM: this file holds inline assembly, copied from our own listing of the game, with our own names. The original was most likely inline assembly too:
-   it ends like every inline assembly function (an aligned RTS with an empty slot; see tools/shcmatch/asmhint.py). */
+   it ends like most inline assembly functions (an aligned RTS with an empty slot). That is not proven. */
 #pragma inline_asm(cross_product)
 static void cross_product(const float *a, const float *b, float *out)
 {
