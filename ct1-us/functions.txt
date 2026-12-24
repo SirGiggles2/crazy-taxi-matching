@@ -142,7 +142,9 @@ F 0c02a814 150 navi_GetRouteDataC
 F 0c02a8aa 232 navi_GetRouteDataB
 F 0c02a992 1486 navi_GetRouteYa
 F 0c02af70 636 navi_GetRouteTbl
-D 0c02b1ec 0 data_0c02b1ec
+F 0c02b1ec 4 FUN_0c02b1ec
+F 0c02b1f0 16 FUN_0c02b1f0
+F 0c02b200 12 FUN_0c02b200
 F 0c02b20c 60 HomingAngle1
 F 0c02b248 20 Fmod
 F 0c02b25c 68 TOANG
@@ -252,9 +254,11 @@ F 0c02efdc 818 gdc_CourseSetupAll
 F 0c02f34c 682 loadCity
 F 0c02f5f6 76 gdc_CarSoundLoad
 F 0c02f642 26 gdc_FileLoadExec
+F 0c02f65c 8 FUN_0c02f65c
 F 0c02f6b8 110 gdc_FileLoadStop
 F 0c02f726 34 gdc_FileLoadInit
 F 0c02f748 30 gdc_FileLoadSetup
+F 0c02f766 4 FUN_0c02f766
 F 0c02f7a0 228 gdc_SpriteSetInit
 F 0c02f8fc 220 gdc_SpriteSetMenu
 F 0c02fa40 204 gdc_SpriteSetGame
@@ -581,6 +585,7 @@ F 0c040090 30 padPortAConnected
 F 0c0400ae 54 CheckSetDrive
 F 0c0400e4 170 CheckDrive
 F 0c04018e 98 PutVMSMessage
+F 0c0401f0 18 D_0c0401f0
 F 0c040202 70 sysCfgRead
 F 0c040248 20 GetNowLanguage
 F 0c0402bc 28 SetAudio
@@ -1985,6 +1990,8 @@ D 0c096788 0 data_0c096788
 D 0c096794 0 data_0c096794
 D 0c09cd50 0 data_0c09cd50
 D 0c09d104 0 data_0c09d104
+D 0c0a0fb4 0 data_0c0a0fb4
+D 0c0a0fb6 0 data_0c0a0fb6
 D 0c0ce414 0 data_0c0ce414
 D 0c0ce568 0 data_0c0ce568
 D 0c0cf648 0 data_0c0cf648
@@ -2011,6 +2018,7 @@ D 0c0d4370 0 data_0c0d4370
 D 0c0d4390 0 data_0c0d4390
 D 0c0d48f8 0 data_0c0d48f8
 D 0c0d4990 0 data_0c0d4990
+D 0c0d4a28 0 data_0c0d4a28
 D 0c0d4b20 0 data_0c0d4b20
 D 0c0d4dc4 0 data_0c0d4dc4
 D 0c0d4e34 0 data_0c0d4e34
