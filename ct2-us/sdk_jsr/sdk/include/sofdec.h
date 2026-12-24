@@ -212,14 +212,14 @@ void ADXT_Destroy(ADXT adxt);
 void ADXT_StartAfs(ADXT adxt, Sint32 patid, Sint32 fid);
 void ADXT_StartFname(ADXT adxt, char *fname);
 /* play the stream on sj, a joint of the caller's. the player reads sj until
- * ADXT_StopWithoutLsc, another start or ADXT_Destroy, and never destroys it */
+ * ADXT_Stop, another start or ADXT_Destroy, and never destroys it */
 void ADXT_StartSj(ADXT adxt, SJ sj);
 /* ADXT_StartMem plays the ADX data in memory at adxdat. ADXT_StartMemIdx
  * plays file number no of the ACX archive at acx. a no outside the
  * archive's files only stops the player */
 void ADXT_StartMem(ADXT adxt, void *adxdat);
 void ADXT_StartMemIdx(ADXT adxt, void *acx, Sint32 no);
-void ADXT_StopWithoutLsc(ADXT adxt);
+void ADXT_Stop(ADXT adxt);
 /* ADXT_CheckHeader returns 1 if data starts with an ADX header, with the
  * header's length in *hdlen. ADXT_CheckEnd returns 1 if data starts with
  * the mark that ends a stream, with len in *endlen. each returns 0
