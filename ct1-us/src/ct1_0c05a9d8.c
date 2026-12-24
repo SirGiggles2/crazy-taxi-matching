@@ -1,4 +1,4 @@
-/* @unit 0C05A9D8-0C05C308 @data 0C0CFD74-0C0CFD8C -macsave=1 -extra=a=400 -round=zero +r01 */
+/* @unit 0C05A9D8-0C05C308 @data 0C0CFD74-0C0CFD88 -macsave=1 -extra=a=400 -round=zero +r01 */
 /* Crazy Taxi 1 US 0C05A9D8-0C05C308: run one Crazy Box game: the game's own step, jump distance, Ready/Go, EXCELLENT and fault signs,
  * Crazy Jump, Crazy Bowling and its pins, and the end check. The part from Put_Pin_Count on was drafted from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
@@ -74,6 +74,9 @@ void pfLocate(float x, float y);
 void pfColor(int a, int b, int c, int d);
 void pfSize(float w, float h);
 void pfPuts(char *s);
+/* US 0C0CFD88 is the yards label. Its last padding byte at 0C0CFD8B
+ * differs from SHC zero padding. Leave all four bytes outside @data. */
+extern char D_0c0cfd88[];
 void Start_Record_Window(void);
 void End_Record_Window(void);
 void Wobble_Record_Window(void);
@@ -333,7 +336,7 @@ void Put_JumpDistance(void)
         if (MiniGame_No == 0 && *D_0c2a6e64 >= 150.0f) pfColor(0xff00ffff, 0xff00ffff, 0xff00ffff, 0xff00ffff);
         else pfColor(0xffffff00, 0xffffff00, 0xffffff00, 0xffffff00);
         pfSize(1.0f, 1.0f);
-        pfPuts("yd");
+        pfPuts(D_0c0cfd88);
     } else {
         nd_SprPut(&D_0c2a6da8, 539, 601.0f, 108.0f);
     }
@@ -474,7 +477,7 @@ void Exec_Crazy_Jump(void)
         pfLocate(590.0f, 42.0f);
         pfColor(0xffffaa00, 0xffffaa00, 0xffffaa00, 0xffffaa00);
         pfSize(1.0f, 1.0f);
-        pfPuts("yd");
+        pfPuts(D_0c0cfd88);
     } else {
         nd_SprPut(&D_0c2a6da8, 532, 580.0f, 50.0f);
     }
