@@ -32,13 +32,16 @@ Lpool:
 
 
 class ComparisonTests(unittest.TestCase):
-    def score(self, last_instruction=0x0009, shared_pool=False):
+    def score(self, last_instruction=0x0009, shared_pool=False, wrapped_label=False, table=""):
         load = 0xD102 if shared_pool else 0xD101
         retail = struct.pack("<9H", 0xE001, *([0x0009] * 5), load, 0x000B, 0x0009)
         assembled = retail[:-2] + struct.pack("<H", last_instruction)
         # The probe starts at +4. Its pool is at +24, or +28 after the other function.
         pool = struct.pack("<I", 0x12345678)
         assembly = ASSEMBLY
+        if wrapped_label:
+            assembly = assembly.replace("_probe: ; function: probe", "_probe:\n          ; function: probe")
+        assembly += table
         link_map = "_probe H'0E100004\n"
         if shared_pool:
             assembly = assembly.replace("Lpool:", "_owner: ; function: owner\n          RTS\n          NOP\nLpool:")
@@ -62,6 +65,7 @@ class ComparisonTests(unittest.TestCase):
                 if tool == "shc.exe":
                     (out / "u.s").write_text(assembly, encoding="ascii")
                 elif tool == "asmsh.exe":
+                    self.assembled = (out / "u.s").read_text(encoding="ascii")
                     (out / "u.obj").touch()
                 elif tool == "lnk.exe":
                     (out / "u.map").write_text(link_map, encoding="ascii")
@@ -103,6 +107,18 @@ class ComparisonTests(unittest.TestCase):
         self.assertIn("SCORE probe 0", output.splitlines())
         self.assertIn("LOADS probe C value", output.splitlines())
         self.assertIn("PAIR probe value 12345678", output.splitlines())
+
+    def test_scores_a_function_whose_label_has_its_own_line(self):
+        output = self.score(wrapped_label=True)
+        self.assertIn("SCORE probe 0", output.splitlines())
+
+    def test_long_table_keeps_offsets(self):
+        # SHC goes on with "+" on the next line; a "+" inside a value is an offset.
+        values = ["H'%08X+_symbol" % n for n in range(16)]
+        self.score(table="          .DATA.L     " + ",".join(values[:14]) + ",\n+         " + ",".join(values[14:]) + "\n")
+        lines = [l.split()[1] for l in self.assembled.splitlines() if "_symbol" in l]
+        self.assertEqual(",".join(lines).split(","), values)
+        self.assertLessEqual(max(map(len, self.assembled.splitlines())), 255)
 
 
 if __name__ == "__main__":

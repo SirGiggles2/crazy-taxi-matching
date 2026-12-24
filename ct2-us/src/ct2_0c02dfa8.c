@@ -1,4 +1,4 @@
-/* Partial, not a build unit yet: 0C02DFA8-0C02F1C8, options -macsave=1 +res00. All instructions agree except in FUN_0c02e7a6 (fr12 and fr13 swapped). */
+/* @unit 0C02DFA8-0C02F1C8 -macsave=1 +res00 */
 /* Crazy Taxi 2 US 0C02DFA8-0C02F1C8: tyre smoke, spray and bubble effects, and the helicopter (names from Crazy Taxi 1 where the twin has one) */
 
 typedef struct { float x, y, z; } VEC;
@@ -359,16 +359,22 @@ void FUN_0c02e7a6(WHEEL *w, VEC *vel)
 {
     int slip, wet, air, i, fx;
     float spd, v;
+    float slipSpeed, wheelSpeed, waterSpeed;
     int a, b;
     int hit, hit2, on;
 
     spd = FUN_0c073c60(vel);
+    /* Separate names for the three speed checks keep SHC from swapping fr12 and fr13. */
+    slipSpeed = spd;
+    wheelSpeed = spd;
+    waterSpeed = spd;
+
     a = (unsigned short)((*D_0c1739b4).ang - (*D_0c1739b4).yaw);
     b = (*D_0c1739b4).f8c;
     if ((b >= 0 && b < 0x800) || (b > 0xf800 && b <= 0xffff)) {
-        if (a > 0x1800 && a < 0xe800 && spd > 2.0f) {
+        if (a > 0x1800 && a < 0xe800 && slipSpeed > 2.0f) {
             slip = 2;
-        } else if (a > 0x1000 && a < 0xf000 && spd > 1.0f) {
+        } else if (a > 0x1000 && a < 0xf000 && slipSpeed > 1.0f) {
             slip = 1;
         } else {
             slip = 0;
@@ -406,11 +412,11 @@ void FUN_0c02e7a6(WHEEL *w, VEC *vel)
                     fx = 1;
                 }
             }
-            if (v > 0.0f || (fx != 0 && spd > 1.0f)) {
+            if (v > 0.0f || (fx != 0 && wheelSpeed > 1.0f)) {
                 D_0c127010[i]++;
             }
             if (fx == 5) {
-                if (D_0c127010[i] > 0 && spd > 0.4f) {
+                if (D_0c127010[i] > 0 && waterSpeed > 0.4f) {
                     FUN_0c02e42a(&w->pos, vel, 5);
                     D_0c127010[i] = 0;
                 }
@@ -468,11 +474,11 @@ void FUN_0c02e7a6(WHEEL *w, VEC *vel)
         D_0c127040 = 0;
     } else if (wet != 0) {
         on = D_0c127040;
-        if (on != 0 && spd < 0.4f) {
+        if (on != 0 && waterSpeed < 0.4f) {
             FUN_0c058ca6(0x406a9, 0);
             FUN_0c058ca6(0x106a9, 0);
             D_0c127040 = 0;
-        } else if (on == 0 && spd > 0.4f) {
+        } else if (on == 0 && waterSpeed > 0.4f) {
             FUN_0c058ca6(0x306a9, 0);
             D_0c127040 = 1;
         }

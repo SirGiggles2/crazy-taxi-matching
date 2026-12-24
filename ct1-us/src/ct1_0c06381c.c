@@ -1,5 +1,5 @@
-/* @unit 0C06381C-0C064D8C @data 0C0D40D8-0C0D425C -macsave=1 -extra=a=400 -round=zero +r01 */
-/* Camera scripts: camPlayScript, KyaCamera, camSave, camRestore, camGetOn*, camGetOffSelect, camGetOffShot1-3. */
+/* @unit 0C06381C-0C065008 @data 0C0D40D8-0C0D428C -macsave=1 -extra=a=400 -round=zero +r01 */
+/* Camera scripts: camPlayScript, KyaCamera, camSave, camRestore, camGetOn*, camGetOffSelect, camGetOffShot1-4, camGetOffEnd. */
 
 typedef struct tagNLpoint3 {
     float x, y, z;
@@ -125,8 +125,9 @@ void camGetOffSelect(void);
 void camGetOffShot1(void);
 void camGetOffShot2(void);
 void camGetOffShot3(void);
-extern void camGetOffShot4(void);
-extern void camGetOffEnd(void);
+void camGetOffShot4(void);
+void camGetOffEnd(void);
+extern void Bezier(NLpoint3 *p, NLpoint3 *dst, float t);
 
 void camPlayScript(tagPASSENGER *psg, int mode)
 {
@@ -764,6 +765,62 @@ void camGetOffShot3(void)
         }
         break;
     }
+    if ((D_0c2aaa28 & 2) == 0) {
+        camRestore();
+    }
+}
+
+void camGetOffShot4(void)
+{
+    NLpoint3 eye, tgt, p, diff;
+
+    SetCameraMode(1);
+    nlPushMatrix(D_0c176e4c[0].mat);
+    if (D_0c2aaa10 > 7 && D_0c2aaa10 < 80) {
+        NLpoint3 dir[2] = {
+            {   0.0f,  50.0f,   5.0f },
+            {  50.0f,  50.0f,  -5.0f },
+        };
+        NLpoint3 from = {  17.0f,   2.0f,  32.0f };
+        NLpoint3 to = {  10.0f,   5.0f, -15.0f };
+        NLpoint3 bez[4];
+
+        if (!D_0c2aa9e4->b5) {
+            dir[0].x *= -1.0f;
+            dir[1].x *= -1.0f;
+            from.x *= -1.0f;
+            to.x *= -1.0f;
+        }
+        bez[0] = D_0c2aa9ec;
+        nlCalcPoint(&from, &bez[3]);
+        nlCalcVector(&dir[0], &p);
+        nlAddVector3op(&bez[1], &bez[0], &p);
+        nlCalcVector(&dir[1], &p);
+        nlAddVector3op(&bez[2], &bez[3], &p);
+        Bezier(bez, &p, (D_0c2aaa10 - 7) / 72.0f);
+        nlSubVector3op(&diff, &p, &D_0c1775c0);
+        nlGetAverageVector(&D_0c1775c0, &diff, 1.0f, 0.3f, &eye);
+        camSetEye(&eye, 1);
+        nlCalcPoint(&to, &p);
+        nlSubVector3op(&diff, &p, &D_0c1775cc);
+        nlGetAverageVector(&D_0c1775cc, &diff, 1.0f, 0.05f, &tgt);
+        camSetTarget(&tgt, 1);
+    } else if (D_0c2aaa10 > 110) {
+        nlSubVector3op(&p, &D_0c2aa9ec, &D_0c1775c0);
+        nlGetAverageVector(&D_0c1775c0, &p, 1.0f, 0.05f, &eye);
+        camSetEye(&eye, 1);
+        nlSubVector3op(&p, &D_0c2aa9f8, &D_0c1775cc);
+        nlGetAverageVector(&D_0c1775cc, &p, 1.0f, 0.05f, &tgt);
+        camSetTarget(&tgt, 1);
+    }
+    nlPopMatrix(1);
+    if ((D_0c2aaa28 & 2) == 0) {
+        camRestore();
+    }
+}
+
+void camGetOffEnd(void)
+{
     if ((D_0c2aaa28 & 2) == 0) {
         camRestore();
     }
