@@ -105,6 +105,9 @@ before that date came from the r03 model and can be wrong: ask again. `--func` t
 Webs are created block by block in order of first use, so `q = sq = x;` instead of `sq = x; q = sq;` moves sq behind the next loop (CT1 pfPutc; seen in one
 function only).
 
+**"Create local X at place 0 to 2" (`--order`): turn X into a temp the compiler makes itself.** ShallWeHaveSomeRelaxation: `int no = 0;` and `D[no].x` at each
+use instead of `CAR *car = D;` went 264 -> 44, because the address is then created before the locals. Stack slots with equal use counts come out in reverse colour order.
+
 SHC lists constants by value modulo 128 and addresses by their symbol number in the function, and ties go by that order. So one local more or less can swap the
 registers of two constants (CT1 goiToolCourseMap: 5.0 and 2.0 as float locals set before the loop, 5.0 first, 10 -> 0).
 
@@ -112,6 +115,28 @@ registers of two constants (CT1 goiToolCourseMap: 5.0 and 2.0 as float locals se
 reads `value=76 or &D_0c1ebf30`. `0.0f` is listed as `value=0`. Until 2026-12-23 allocsim.py could take such a `0.0f` for an integer and the extern next to it for the
 float; "no single change does it" from before that date is worth asking again when the function uses `0.0f`. psgEnterState4 (CT1 0C06BAD8) was given up at 62 with that
 answer. Asked again, `n` one lower was enough: `p->rideon == 0 || p->rideon == 1 ...` without the local `n`, 62 -> 12.
+
+**Three ways to move a tie without a new local** (CT1 passenger file, 2026-12-23; both functions had been given up after 12 tries):
+
+- The compiler's own temps are created before named locals. psgSeatMatrix: no `seat` pointer, `&D_0c0d4424[0] + car` written out in the last arm, put r12 and r13 right.
+- An address's life is counted per condition expression. psgPutMarker: `if ((cam == 0 || ...) && !(... && IsBoyFriend(...) == 0))` instead of an `if` with the
+  call inside it. The address of `cam` then crosses the call and moves from r4 to r13, 10 -> 0.
+- `f(&x.mat[0])` instead of `f(x.mat)` turns r0 to r3 round by one: psgSeatMatrix 30 -> 0. The first change alone had made its score worse (16 -> 30),
+  so keep a change that puts r8 to r14 right even when the total rises.
+
+**A callee in the same source file gets no register.** SHC keeps the address of an unknown function in a register when it is called more than once. A function that is defined in the
+same file is loaded again, or reached by `bsr`, at each call. So score with the neighbours *defined* (stand-in bodies will do), not only declared: the passenger states psgFrameState1,
+2 and 4 score 101, 65 and 244 alone and 0 with psgSetState and psgEnterState1 to 5 defined in front. Read the other way round, it tells which functions share a source file.
+
+**The statement border decides where a shared constant is loaded.** SHC loads a constant or address that is used more than once in front of the *statement* that needs it first. Join two
+statements with a comma and the load moves in front of both; the pool order does not change. So when the code is exact but for two loads that change places, or a constant loads a few
+instructions late, try the comma first:
+
+- drvJolt: `d1 = &v, d1->x = nlInnerProduct(&D[0], &axis);` in place of two statements. The only hit in about 2,500 wordings that compiled; it links 10 KB (0C061088-0C06381C).
+- ConvertSwitch: `if (t = to, (float)(t - d) > 0.0f)`: 0.9f loads before `t` is set, and 16 and 32 get the right registers. 16 -> 0.
+
+**A test that SHC folds late and that jumps back keeps a pointer alive without adding a use** (InitSys, `x = 1; if (x == 0) goto top;`). A dead read adds a use. The form used there is a stand-in,
+not Sega's known source.
 
 ### 4. Stack slots go by use count
 
@@ -138,3 +163,16 @@ the top and yours is loaded per block, look for a loop of this shape. `for` with
 - `(s + (int *)motion)[6]` and `(&row[0][j])[6]` add the constant offset last; `motion[3][s]` and `row[3][j]` fold it first.
 - `for (f(i), j = 0; ...)` puts the call before the `j = 0`.
 - An assignment inside its first use, `(row = pts)[0][j]`, keeps the address in a temp like Sega's.
+
+## The size limit: 256 basic blocks (SHC 5.1r01, 2026-12-23)
+
+- Above 256 blocks SHC drops shared subexpressions, constant propagation, loop hoisting and registers for plain locals, all at once; only `register` locals keep one.
+  Synthetic functions: 256 on, 258 off. CT1 trafficSectionControl has 99; 78 extra `if`s (255) leave it on, 79 (257) switch it off. The `if` test gives the same limit in four other releases.
+- Ask for your C: `webs.py t.c --raw` prints the basic block table; above the limit it prints none.
+- Cost in blocks: `if` 2, `if`/`else` 3, `for`, `while` and `do {} while (0)` 4, `switch` its cases + 1, a `{ }` with its own local or an inlined void call 1.
+  `&&`, `||` and `?:` cost nothing. `if (0)` costs 2 although no code is left. n early returns of the same value, or gotos to one label, cost n(n-1)/2 more: 21 of them are enough.
+- A second limit does the same: about 512 reads of locals (`e(a);` 492 times on, 493 off). Very long functions without locals switch off too, near 1,000 calls.
+- Reading Sega's code: `tools/shcmatch/blocks.py` counts what the branches show, but that alone does not decide. psgEnterState4 shows 259 and SHC counts 103. Plain locals and
+  parameters loaded from the stack at every use mean above; a loop constant kept in a register or slot means below. No matched CT1 function is above (largest: pcarDrive, 123).
+- So `1 << bit` worked out again in a small function is not the limit. In a loop that steps and resets `bit`, SHC shares it only when another real loop is inside;
+  that loop written as `if (a) n -= s; else if (f()) n -= s;` in place of `continue` stopped the sharing (trafficSectionControl). `a = b = 0`, a copy and an inline parameter are not propagated as constants.

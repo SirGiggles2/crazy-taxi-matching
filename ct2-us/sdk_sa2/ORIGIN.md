@@ -345,4 +345,6 @@ The Kamui copy unit uses only the C function `kmiMemCopy4` from
 The two empty middleware functions come from `sdk/middleware/mw_rnacs.c`.
 
 The Shinobi wrapper builds `sy_g2_fifo_wait_empty.c`.
-The unit at `0C14E4BC` adapts the end of `sdk/sofdec/adx_fs.c`.
+The units at `0C14D3F8` (`sdk/sofdec/adx_fs.c`) and `0C1601BC` (`sdk/sofdec/adx_stmc.c`) are in `src/sa2_cut/`, see the ORIGIN.md there.
+Two headers they need, `sdk/include/adx_fcch.h` and `sdk/include/zam.h`, come from the later commit
+[`b57ac30`](https://github.com/reshaped/sonic-adventure-2/tree/b57ac30).

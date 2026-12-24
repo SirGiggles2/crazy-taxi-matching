@@ -171,6 +171,24 @@ class Queue(unittest.TestCase):
     def human(self, area="CT1 0C020000-0C020010", actor=1, body=""):
         return self.hub.issue("claim " + area, body, actor)
 
+    def test_findings_round_trip(self):
+        from team_client import Client
+        first = self.free[0]
+        common = dict(game=first["game"], base=self.hub.main)
+        self.mail(ask(1, op="report", actor=99, start=f"{first['start']:08x}",
+                      function="Test", compiler="SHC", flags="-size", evidence="1"*64,
+                      symptom="Wrong register", idea="Shared exit", before=3, after=0, **common))
+        state = self.run_queue()
+        self.assertEqual(self.answer(1)["trust"], "reported")
+        self.assertEqual(state["findings"]["q1"]["actor"], 1)
+        self.mail(ask(2, op="verify-finding", finding="q1", evidence="2"*64,
+                      verdict="confirm", note="Reproduced locally", **common))
+        self.run_queue(1)
+        self.assertEqual(self.answer(2)["trust"], "verified")
+        self.lease(3)
+        reply = Client.accept(self.answer(3), self.hub.board())
+        self.assertEqual(reply["findings"][0]["status"], "verified")
+
     # One owner
 
     def test_same_range_has_one_winner(self):
@@ -675,6 +693,43 @@ class Queue(unittest.TestCase):
         client = self.client()
         with self.assertRaisesRegex(ValueError, "do not own"):
             self.talk(client, ask(0), lambda: None)
+
+    def test_client_takes_back_an_abandoned_request(self):
+        self.run_queue()
+        client = self.client()
+
+        def crash(polls):
+            def step():
+                polls.append(1)
+                if len(polls) == 2:
+                    raise KeyboardInterrupt
+            return step
+
+        def abandon(request):
+            with patch("time.sleep", side_effect=lambda s: (setattr(self.hub, "now", self.hub.now + s), self.run_queue())), \
+                 patch("time.monotonic", side_effect=lambda: self.hub.now), redirect_stderr(io.StringIO()):
+                client.abandon(request)
+        # Never sent: the file goes away. Sent: it may still be granted, so wait and release it.
+        team_client.write(client.home / "request-x.json", dict(data=dict(ask(1), actor=1), created=self.hub.now))
+        abandon(ask(1))
+        self.assertFalse(list(client.home.glob("request-*.json")))
+        with self.assertRaises(KeyboardInterrupt):
+            self.talk(client, ask(0), crash([]))
+        self.assertFalse(self.hub.board()["leases"])
+        abandon(ask(0))
+        self.assertFalse(self.hub.board()["leases"])
+        self.assertEqual([h["worker"] for h in self.hub.board()["history"]], ["w0"])
+        # gh timed out after GitHub took the request.
+        real = client.publish
+
+        def late(items):
+            real(items)
+            raise OSError("timed out")
+        with patch.object(client, "publish", late), self.assertRaises(OSError):
+            self.talk(client, ask(2), lambda: None)
+        abandon(ask(2))
+        self.assertFalse(self.hub.board()["leases"])
+        self.assertEqual([h["worker"] for h in self.hub.board()["history"]], ["w0", "w2"])
 
     def test_client_mailbox_recovery(self):
         self.run_queue()

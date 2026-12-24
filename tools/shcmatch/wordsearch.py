@@ -12,7 +12,7 @@ The template is a normal C file with alternatives marked in it; the first one is
 Line 1 gives the compiler options: `/* @unit <start>-<end> <options> */`, or `/* Partial, not a build unit yet: <start>-<end>, options <options>`.
 
 Score = (instructions that differ without literal pools, as codediff.py; then halfwords that differ with branches left out), (0, 0) is best.
-(0, 0) is not a match: link it. Swapped registers: ask tools/shcdbg/webs.py first. Stop when two one-minute runs bring nothing.
+(0, 0) is not a match: link it. (0, n) means right instructions with pool words in another order or at another distance. Swapped registers: ask tools/shcdbg/webs.py first. Stop when two one-minute runs bring nothing.
 """
 import argparse, concurrent.futures, itertools, os, random, re, shutil, signal, subprocess, sys, tempfile, threading, time
 
@@ -69,6 +69,11 @@ def run(command, seconds=30, **where):
     except subprocess.TimeoutExpired:
         os.killpg(p.pid, signal.SIGKILL); p.communicate()
         return None
+    except BaseException:                                          # stopped by `timeout` or Ctrl-C: the child is in its own session
+        try: os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError: pass
+        p.communicate()
+        raise
 
 
 def main():

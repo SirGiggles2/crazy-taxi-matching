@@ -46,7 +46,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 51	game	227	0C073B60	0C073BA0	64	1	32	1	54	0.271	nlRotate	nlRotate
 52	game	124	0C048E74	0C048FD8	356	2	150	2	196	0.272	FUN_0c04906c FUN_0c0490e6	search Reflection
 53	game	101	0C0383D4	0C0384FC	296	2	85	0	0	0.287	FUN_0c03849a FUN_0c03854c	-
-54	game	32	0C01E3E0	0C01E4E8	264	4	108	3	108	0.290	DispCredit FUN_0c01e3cc FUN_0c01e42c FUN_0c01e43c	DispCredit Start_chk initPlayer
 55	game	122	0C048C04	0C048D0C	264	3	78	0	0	0.295	FUN_0c048dfc FUN_0c048e6e FUN_0c048e74	-
 56	game	153	0C059740	0C05979C	92	2	43	1	52	0.299	Voice_CancelToNext FUN_0c059074	Voice_CancelToNext
 57	game	137	0C0534D8	0C054420	3912	24	1628	12	1434	0.305	mpvvlc_InitMbai Init_Adv_Global_Parm FUN_0c052eca FUN_0c052fcc FUN_0c05304a FUN_0c05305e End_Adv_Title_LOGO FUN_0c053158 Put_Adv_Logo_Sprite FUN_0c05332a FUN_0c053360 FUN_0c053396 Put_Adv_FreePlay FUN_0c053456 FUN_0c053510 FUN_0c053668 FUN_0c05370e Model_Put_Sprite3D FUN_0c0538f4 FUN_0c053992 SEGA_LOGO_SetColor FUN_0c053c00 FUN_0c053c5c FUN_0c053c98	Init_Adv_Global_Parm End_Adv_Title_LOGO Put_Adv_InsertCoin Put_Adv_InsertMoreCoin Put_Press_Start Put_Adv_FreePlay Put_Adv_Credits Put_Adv_Rating Model_Put_Sprite Model_Put_Sprite2 Model_Put_Sprite3D SEGA_LOGO_SetColor
@@ -98,7 +97,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 107	game	207	0C070E30	0C071A48	3096	31	1671	13	572	0.456	FUN_0c070730 FUN_0c070780 FUN_0c070810 FUN_0c070870 FUN_0c070890 nlArcTan2 FUN_0c0709f0 FUN_0c070a10 nlCosec FUN_0c070a60 FUN_0c070ab0 nlExp nlFloor nlFraction FUN_0c070c40 nlLdexpf nlLog FUN_0c070d90 FUN_0c070da0 FUN_0c070db0 FUN_0c070e60 FUN_0c070e80 FUN_0c070ea0 nlRoundOff nlRoundUp nlSin nlSinf nlSinfReduce nlTanf FUN_0c0711c0 nlTan	nlAbsSqrt nlCeil nlCos nlCosec nlCosf nlFloor nlFraction nlInvertSqrt nlLog10 nlLog2 nlRoundUp nlSinfReduce nlTanfReduce
 108	game	209	0C0720B0	0C0721D8	296	6	165	2	66	0.456	nlFogTableOff FUN_0c0719e0 FUN_0c071a20 FUN_0c071a60 thunk_kmSetFogTable_0c071a70 nlFogDensityF	nlFogTableColor njSetRenderWidth
 109	game	11	0C0166F4	0C016AEC	1016	2	464	0	0	0.457	FUN_0c0166c0 FUN_0c016a22	-
-110	game	70	0C02DFA8	0C02F1C8	4640	14	2281	5	332	0.459	FUN_0c02df9c Put2DObj Put2DObjUp FUN_0c02e0d6 ExecEffectSpray FUN_0c02e42a FUN_0c02e604 SetBubble FUN_0c02e7a6 PutCollisionEffect FUN_0c02ebf0 SetHelicopter FUN_0c02f096 FUN_0c02f0a2	Put2DObj Put2DObjUp PutCollisionEffect SetHelicopter InitHelicopter
 111	game	79	0C03085C	0C030A08	428	1	198	0	0	0.463	FUN_0c030850	-
 112	game	135	0C051FB8	0C052358	928	1	431	0	0	0.464	FUN_0c0518b8	-
 113	game	160	0C05D264	0C05D744	1248	6	580	0	0	0.465	FUN_0c05cb64 FUN_0c05ccce FUN_0c05cd80 FUN_0c05ce16 FUN_0c05ceb0 FUN_0c05cf54	-
@@ -219,7 +217,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 238	game	174	0C062730	0C06291C	492	4	359	0	0	0.730	FUN_0c062030 FUN_0c0620ac FUN_0c06219e FUN_0c0621e0	-
 239	game	235	0C0755F0	0C075648	88	2	98	2	46	0.731	nlMakeFastModelProjectMatrixVM FUN_0c074f20	nlMakeFastModelProjectMatrixVM nlSetScaleFactor
 240	game	168	0C061A6C	0C061BAC	320	2	236	0	0	0.738	FUN_0c06136c FUN_0c0613d2	-
-241	game	18	0C01B214	0C01B234	32	1	24	0	0	0.750	FUN_0c01b1e8	-
 242	game	260	0C07E0D0	0C07EA4C	2428	19	1869	1	6	0.768	FUN_0c07d9d0 FUN_0c07d9e0 nlDispStripLoadTexture nlDispStripFreeTexture nlDispStripLoadPalette FUN_0c07dbe0 FUN_0c07dbf0 FUN_0c07dc10 FUN_0c07dc80 FUN_0c07dca0 FUN_0c07dcc0 FUN_0c07dcf0 FUN_0c07dd20 FUN_0c07dd50 nlstripSetVertexContext FUN_0c07de10 FUN_0c07dfb0 nldispstripTexSub FUN_0c07e210	nlDispStripCoordMode
 243	game	369	0C0969AC	0C0969F4	72	1	58	0	0	0.806	FUN_0c0962ac	-
 244	game	130	0C04D1FC	0C04D340	324	1	265	0	0	0.818	FUN_0c04d448	-
@@ -250,7 +247,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 273	held	277	0C084FF0	0C0852EA	762	1	0	0	0	inf	FUN_0c0848f0	-
 274	held	222	0C073300	0C073614	788	4	526	2	280	inf	nlLUDecomp nlMirrorDouble nlMatrixMode nlMultiMatrix	nlMirrorDouble nlMultiMatrix
 275	held	281	0C0862F0	0C08660A	794	1	0	0	0	inf	FUN_0c085bf0	-
-276	held	68	0C02DC20	0C02DF6C	844	9	358	9	744	inf	GetAng4Mat MultiRot4Vec GetRotVec GetRotVec4Ang CalcShadow4Normal CalcShadow2Matrix CalcHomingVector CalcHomingAngle FUN_0c02deca	GetAng4Mat MultiRot4Vec GetRotVec GetRotVec4Ang CalcShadow4Normal CalcShadow2Matrix CalcHomingVector CalcHomingAngle InitHomingVector
 277	held	276	0C084C90	0C084FE6	854	1	0	0	0	inf	FUN_0c084590	-
 278	held	271	0C080A70	0C080DD0	864	7	306	0	0	inf	FUN_0c080370 FUN_0c0803f0 FUN_0c080440 US_0c080b90 FUN_0c0804f0 FUN_0c080580 FUN_0c080600	-
 279	held	280	0C085F80	0C0862E6	870	1	0	0	0	inf	FUN_0c085880	-

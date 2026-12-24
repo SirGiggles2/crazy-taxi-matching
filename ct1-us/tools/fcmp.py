@@ -70,6 +70,11 @@ if any('FSRRA' in l or 'FSCA' in l for l in _ls):           # know: their instru
            re.sub(r'^(\s*)FSCA\s+FPUL\s*,\s*DR(\d+)\s*(;.*)?$', lambda m: '%s.DATA.W     H\'%04X\n' % (m.group(1), 0xF0FD | int(m.group(2)) << 8), l)
            if 'FSCA' in l else l for l in _ls]
     open(W + '/u.s', 'w', encoding='latin-1').writelines(_ls)
+_t = open(W + '/u.s', encoding='latin-1').read()               # a long table: SHC writes a line of up to 276 columns and goes on with "+",
+_s = re.sub(r'(?m)^([ \t]*\.DATA\.L[ \t]+)((?:,[ \t\r]*\n\+[ \t]*|\S)*)',      # asmsh takes 255: eight values a line (the build has fill.py for this)
+            lambda m: '\n'.join(m[1] + ','.join(v[i:i + 8]) for v in [re.sub(r'\n\+|\s', '', m[2]).split(',')] for i in range(0, len(v), 8)), _t)
+if any(len(l) > 255 for l in _t.splitlines()):
+    open(W + '/u.s', 'w', encoding='latin-1').write(_s)
 text = open(W + '/u.s', errors='replace').read()
 ra = subprocess.run(['wibo', tool('asmsh.exe'), WB + '\\u.s', '-object=' + WB + '\\u.obj', '-cpu=sh4', '-endian=little'], env=env, capture_output=True, text=True, errors='replace')
 if not os.path.exists(W + '/u.obj'):
@@ -87,7 +92,8 @@ syms = {m_[0]: int(m_[1], 16) for m_ in re.findall(r'(_\w+)\s*\n?\s*H\'([0-9A-Fa
 funcs, cur = [], None
 # A literal used by one function can be emitted after a different function in the unit.
 pool_symbols = {}
-for line in text.splitlines():
+# The compiler puts '; function:' on the next line when the label is 32 characters or more.
+for line in re.sub(r'(?m)^(_\w+:)[ \t\r]*\n[ \t]+(; function: )', r'\1 \2', text).splitlines():
     mm = re.match(r'^(_\w+):\s*; function: (\w+)', line)
     if mm:
         sym = mm.group(1)

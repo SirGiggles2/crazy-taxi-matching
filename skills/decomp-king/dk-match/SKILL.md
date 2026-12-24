@@ -36,7 +36,12 @@ Several workers may share one Windows scratch folder: keep all your files in a s
 - **Ledger**: `python3 tools/shcmatch/team.py learn "<name>" --live`. Do not repeat a logged try.
 - **Baseline**: `FCMP_DIR=build/fc python3 $FC src/$U.c --score` for every function of the unit. Keep it.
 
-**After a pull or merge that changes `functions.txt`, split `asm/` again** (in the game folder: `python3 tools/1-2-baseline/split_asm.py 1ST_READ.BIN "$(cat BASE)" functions.txt .`). With the old split a correct
+**A function missing from `functions.txt` makes codediff.py wrong.** The row in front of it then covers both, and exact code looks different (Exec_Fog hid ExecFogChange). When a size
+is larger than the code up to its `rts` and pool, fix the rows first.
+`python3 tools/shcmatch/holes.py ct1 START-END` lists code without a row (149 stretches in CT1, 197 in CT2 on 2026-12-23). Run it on your range before any register work: an unlisted
+function in front hands other scratch registers to the next one. With its 8 bytes in the file, gdc_FileLoadStop went 20 -> 0 at the first plain wording; two sweeps before that found nothing.
+
+**After a pull or merge that changes `functions.txt`, split `asm/` again** (`python3 tools/1-2-baseline/split_asm.py 1ST_READ.BIN "$(cat BASE)" functions.txt .` in the game folder). With the old split a correct
 main fails to link with undefined names such as `__bfslu`.
 ## 3. The try loop
 
@@ -127,6 +132,8 @@ after a change of tool. **The count never restarts.**)
 **Instructions right, only registers or order wrong?** Before hand tries, let two scripts look (no tokens, about a minute each):
 
 - `python3 -W ignore tools/shcmatch/floatpos.py ct1|ct2 <file.c>`: every place for the float parameters of the functions it calls.
+- `python3 -W ignore tools/shcmatch/climb.py ct1|ct2 <file.c> <function> -o best.c`: makes small rewrites by itself, no template. Use it from a score of
+  about 60 down, `--strict` when only load order or registers are left. Read what it changed and write it again cleanly from the listing.
 - `python3 -W ignore tools/shcmatch/nudge.py <file.c> <function> -o t.c`, then `wordsearch.py` on `t.c`: second names for locals, `register` groups,
   `i = i + 1`. Checked on 2026-12-23: it solves FUN_0c02e7a6 and Check2DAreaDX from their old near misses in under 5 seconds, takes SetSpark only from 177
   to 86, and brought nothing on 8 other near misses. If the shape of the code is wrong it cannot help.
@@ -139,6 +146,9 @@ after a change of tool. **The count never restarts.**)
 - **For CT1 the simulator now runs the right compiler.** `allocsim.py <file.c> --func <name>`: `+r01` on line 1 selects SHC 5.1r01.
 - Scores of later functions depend on the size of the earlier ones (pool distance): fix a function of the wrong size first. colliObjPairHit went from 146
   to 46 when ExecColliObj in front of it got its right size.
+- A function with a `switch` can be exact and still score above 0: codediff.py counts the jump table and its pool (SklPlay shows 62). `port.py` decides.
+- **Exact in every function and still not linkable? Look for `bsr` and shared pools across the unit's edge.** The part in front may be linked by someone else: join
+  both into one file (0C0714B8 + 0C071750, 2,132 bytes that no unit of their own could hold).
 - `nudge.py ... --register` offers only `register`; with up to nine locals `wordsearch.py -s 60` then tries every combination. Done on 2026-12-23 for the open
   near misses outside CT1 0C030CC4 and CT2 0C02BE74: none got better (10 of 16 functions had places to try), so do not repeat it on the same wording.
 - Read the winning wording before you believe it: `wordsearch.py` also accepts C that reads a variable before it is set, and that can score low.
