@@ -1,8 +1,10 @@
-/* @unit 0C05C3EC-0C05CDB0 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=Put_Remain_Icon,CheckNumRideon */
-/* Crazy Taxi 1 US 0C05C3EC-0C05CDB0: Crazy Box: the games with places or passengers left to reach, the couple at the pole,
- * the arrow to the next place, the row of icons
- * First draft from consolesplayingconsoles/crazy-taxi-decomp, src/gen_agd.c, gen_xi.c, gen_ags.c, gen_afk.c, gen_kn.c and game_p.c (European release).
- * Put_Remain_Icon keeps its original instructions: the 535 of its C is loaded anew for each icon where the game keeps it in a register. */
+/* @unit 0C05C3EC-0C05D4CE -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=Put_Remain_Icon,CheckNumRideon,Exec_Check_Point,Put_Record_Window */
+/* Crazy Taxi 1 US 0C05C3EC-0C05D4CE: Crazy Box: the games with places or passengers left to reach, the couple at the pole,
+ * the arrow to the next place, the row of icons, the check points, the lights of the mini games
+ * First draft from consolesplayingconsoles/crazy-taxi-decomp, src/gen_agd.c, gen_xi.c, gen_pl.c, gen_afp.c, game_c.c,
+ * game_d.c, gen_ags.c, gen_afk.c, gen_kn.c and game_p.c (European release).
+ * The functions in +asmfunc keep their original instructions. Put_Remain_Icon loads the 535 anew for each icon where the game keeps it
+ * in a register, Exec_Check_Point keeps 60 in a register where the game does not; the other two have no C here. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
@@ -27,6 +29,12 @@ extern int D_0c2a6e68, D_0c2a6f1c;
 extern int D_0c2a5244, D_0c2a6dec;
 extern int D_0c2a7040;             /* frame of the kiss */
 extern unsigned short D_0c2a6e24, D_0c2a6f5c, D_0c2a7044;
+extern int D_0c2a6df0;             /* the clock */
+extern int D_0c1306b8[], D_0c1306e4, D_0c1306e8, D_0c1306ec, D_0c1306f0, D_0c1306f4;
+extern int D_0c2a6f54, D_0c2a6f58, D_0c2a7048, D_0c2a704c, D_0c2a7050, D_0c2a7054, D_0c2a7058;
+extern int D_0c2a705c, D_0c2a7060; /* record window: x, place in the list */
+extern float D_0c1775c4;           /* height of the camera */
+extern char D_0c0d035c[];
 extern int D_0c12fe88[];
 extern VEC D_0c12fd38[7], D_0c12fd8c[8], D_0c12fdec, D_0c130678, D_0c130684, D_0c130690;
 extern CAR D_0c176e4c[];
@@ -36,6 +44,14 @@ void Start_CrazyBox_Voice(int no);
 void Start_JumpDistance(void *a);
 void Start_Excellent(void);
 void Start_Fault(int no);
+int CheckKyakuArea(VEC *pos, int no);
+void pfSetFont(int no);
+void pfSize(float x, float y);
+void pfColor(unsigned int a, unsigned int b, unsigned int c, unsigned int d);
+void pfTextCenterPut(int x, int y, char *s);
+void pfCrazyBoxRecordTimePut(int x, int y, int time);
+void LightEffect(int on, float y);
+void ResetSpark(void);
 void Const_Proposal(void);
 void Put_Max_Combo(void);
 void Sound_Request(int no, int a);
@@ -302,5 +318,103 @@ int GetNumRideon(void)
 }
 
 void CheckNumRideon(void)
+{
+}
+
+void Exec_Check_Point(void)
+{
+    if (D_0c1ec4b4 == 0 && D_0c2a6e14 == 0) {
+        Start_Fault(0);
+        D_0c2a6e14 = 1;
+        D_0c176e4c[0].go = 0;
+    } else if (CheckKyakuArea(&D_0c176e4c[0].pos, D_0c2a6df4)) {
+        if (D_0c2a6df4 == 7) D_0c2a6f58 = 1;
+        else D_0c2a6f58 = 0;
+        if (D_0c2a6df4 < 7 || (D_0c2a6df4 == 7 && _builtin_fabsf(D_0c176e4c[0].speed) < 0.15f
+            && _builtin_fabsf((float)D_0c176e4c[0].turn) < 16.0f && D_0c2a6f54 == 0)) {
+            D_0c2a7054 = D_0c2a6df0;
+            D_0c2a7048 = D_0c2a6df0 / 3600;
+            D_0c2a704c = D_0c2a6df0 % 3600 / 60;
+            D_0c2a7050 = D_0c2a6df0 % 60;
+            if (D_0c2a6df4 == 7) {
+                Start_Excellent();
+                D_0c2a6f54 = 1;
+                Start_CrazyBox_Voice(61);
+            } else {
+                D_0c1306e8 = 0;
+                Start_CrazyBox_Voice(53);
+            }
+        }
+        if (D_0c2a6df4 < 7) D_0c2a6df4++;
+        D_0c1306e4 = 0;
+    }
+    if (D_0c1306e8 <= 59) D_0c1306e8++;
+    if (D_0c1306e8 == 59) {
+        if (D_0c2a7058 == 0) {
+            Start_CrazyBox_Voice(D_0c1306ec + 54);
+            D_0c1306ec = (D_0c1306ec + 1) % 2;
+        } else if (D_0c2a7058 == 1) {
+            Start_CrazyBox_Voice(D_0c1306f0 + 58);
+            D_0c1306f0 = (D_0c1306f0 + 1) % 2;
+        } else {
+            Start_CrazyBox_Voice(D_0c1306f4 + 56);
+            D_0c1306f4 = (D_0c1306f4 + 1) % 2;
+        }
+    }
+    if (D_0c1306e4 < 240) {
+        if (D_0c1306e4 == 0) {
+            if (D_0c1306b8[D_0c2a6df4] > D_0c2a6df0) D_0c2a7058 = 0;
+            else if (D_0c1306b8[D_0c2a6df4] + 300 < D_0c2a6df0) D_0c2a7058 = 1;
+            else D_0c2a7058 = 2;
+        }
+        D_0c1306e4++;
+        if (D_0c2a6df4 >= 1 && D_0c2a6df4 <= 7 && D_0c2a6f58 == 0 && D_0c1306e4 % 60 < 50) {
+            pfSetFont(2);
+            pfSize(1.0f, 1.0f);
+            if (D_0c2a7058 == 0) pfColor(0xff00ff00, 0xffccffcc, 0xff00ff00, 0xffccffcc);
+            else if (D_0c2a7058 == 1) pfColor(0xffff0000, 0xffffcccc, 0xffff0000, 0xffffcccc);
+            else pfColor(0xffffff00, 0xffffffff, 0xffffff00, 0xffffffff);
+            pfTextCenterPut(320, 350, D_0c0d035c);
+            pfCrazyBoxRecordTimePut(320, 400, D_0c2a7054);
+        }
+    }
+}
+
+void execMiniLight(void)
+{
+    int on = 0;
+    float y = D_0c1775c4;
+
+    switch (MiniGame_No) {
+    case 1:
+        if (y < -9.8f) on = 1;
+        else on = 0;
+        break;
+    case 5:
+    case 6:
+    case 7:
+    case 11:
+    case 17:
+        if (y < 0.0f) on = 1;
+        else on = 0;
+        break;
+    }
+    LightEffect(on, y);
+    if (on) ResetSpark();
+}
+
+void Start_Record_Window(void)
+{
+    D_0c2a6e24 |= 0x40;
+    D_0c2a705c = 640;
+    D_0c2a7060 = 100;
+}
+
+void End_Record_Window(void)
+{
+    D_0c2a6e24 &= ~0x40;
+}
+
+void Put_Record_Window(void)
 {
 }
