@@ -114,15 +114,29 @@ def pending_ranges(files, fetch):
             yield guess(path if re.match(r"ct[12]-us/", path, re.I) else old), str(e)
 
 
+def live_files(head, read):
+    """What the PR changes against main as it is now, or None when GitHub cannot say.
+
+    The file list of a PR is made at its last push. When the PR it was stacked on lands later, that list
+    still names every file of the other PR."""
+    try:
+        files = read(f"compare/main...{head}").get("files")
+    except (ValueError, AttributeError, OSError, subprocess.SubprocessError):
+        return None
+    return files if isinstance(files, list) and len(files) < 300 else None    # GitHub lists 300 at most
+
+
 def pull_holds(n, read=None):
     """Every range an open PR touches, read at one fixed revision."""
     read = read or api
     pr = read(f"pulls/{n}")
     head = pr["head"]["sha"]
-    pages = read(f"pulls/{n}/files?per_page=100", "--paginate", "--slurp")
-    files = [f for page in pages for f in page]
+    files, count = live_files(head, read), None
+    if files is None:
+        pages = read(f"pulls/{n}/files?per_page=100", "--paginate", "--slurp")
+        files, count = [f for page in pages for f in page], pr["changed_files"]
     holds = list(pending_ranges(files, fetcher(head, read)))
-    if len(files) != pr["changed_files"] or read(f"pulls/{n}")["head"]["sha"] != head:
+    if count not in (None, len(files)) or read(f"pulls/{n}")["head"]["sha"] != head:
         # Keep the ranges we did read. A review may only waive the unknown part.
         why = "GitHub did not list every file, or the PR changed. Try again."
         holds.extend((whole(game), why) for game in team_ranges.SIZES)

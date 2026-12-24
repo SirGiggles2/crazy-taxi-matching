@@ -26,6 +26,7 @@ CONFIRM = 50        # vanished PRs or issues to ask about per run
 LOOKUPS = 5         # expiring issue claims to check for owner comments per run
 # Hourly requests left when we stop, serve only current owners, and stop reading PRs.
 STOP, SAVE, READ = 60, 250, 400
+REREAD = 6 * 3600   # main moves, so a PR that did not change can hold less than before
 
 
 def load(api):
@@ -78,7 +79,7 @@ def read_pull(api, number):
 
 def due(old, head, now):
     """New pushes wait ten minutes and unclear PRs an hour, so nobody can spend our requests."""
-    if not old:
+    if not old or now - old["read"] >= REREAD:
         return True
     return now - old["read"] >= (3600 if old["head"] == head else 600) and (
         old["head"] != head or bool(old["unclear"]))

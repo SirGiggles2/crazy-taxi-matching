@@ -124,6 +124,10 @@ class FakeGitHub(GitHub):
             rows = [r for r in self.pulls.values() if r["state"] == "open" and r["number"] not in self.slip]
             page = int(query.rsplit("page=", 1)[1])
             return deepcopy(rows[(page - 1) * 100:page * 100])
+        if part[0] == "compare":
+            head = path.split("...", 1)[1]
+            row = next(r for r in self.pulls.values() if r["head"]["sha"] == head)
+            return {"files": deepcopy(row.get("live", row["files"])[:300])}
         if part[0] == "pulls":
             row = self.pulls[int(part[1])]
             page = int(query.rsplit("page=", 1)[1]) if query else 1
@@ -408,6 +412,13 @@ class Queue(unittest.TestCase):
         with patch.object(team_dispatch.team_ranges, "reference", side_effect=OSError(36, "File name too long")):
             self.run_queue(61)
         self.assertTrue(all(pr["unclear"] for pr in self.hub.board()["holds"].values()))
+
+    def test_stacked_pr_lets_go_after_the_other_lands(self):
+        n = self.hub.pull(f"/* @unit {START:08X}-{START + 16:08X} */", actor=3)
+        self.assertEqual(len(self.run_queue()["holds"][str(n)]["ranges"]), 1)
+        self.hub.pulls[n]["live"] = []                  # the same bytes are in main now
+        self.assertEqual(len(self.run_queue(60)["holds"][str(n)]["ranges"]), 1)
+        self.assertEqual(self.run_queue(360)["holds"][str(n)]["ranges"], [])
 
     def test_pushes_cannot_burn_requests_or_starve_others(self):
         lease = self.lease()
