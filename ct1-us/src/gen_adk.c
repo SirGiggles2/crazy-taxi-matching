@@ -3,7 +3,7 @@
 
 int gdc_CourseTexFree(void);
 int gdc_FileLoad(int, int, int);
-int nlObjPutSetReplaceTextureDirName(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlSetCommonTextureOffset(int);
 int nlSpriteFreeTexture(int, int);
 int gdc_SpriteSetMenu(void);
@@ -43,11 +43,11 @@ int gdc_SpriteSetMenu(void)
             }
             nlSetCommonTextureOffset(0x208);
             gdc_FileLoad(0xCB40000, 0xC08D5F4, 0x0);
-            nlObjPutSetReplaceTextureDirName(0xC144D58, 0xC08B700);
+            nlSpriteLoadTexture(0xC144D58, 0xC08B700);
             if ((*(int *)0xC2A11C0) == 0) {
                 nlSetCommonTextureOffset(0x244);
                 gdc_FileLoad(0xCB40000, 0xC08D600, 0x0);
-                nlObjPutSetReplaceTextureDirName(0xC1450C8, 0xC08B700);
+                nlSpriteLoadTexture(0xC1450C8, 0xC08B700);
             } else {
                 t27 = *(int *)0xC2A11C0;
                 if (t27 != 1) {
@@ -61,7 +61,7 @@ int gdc_SpriteSetMenu(void)
                             } else {
                                 nlSetCommonTextureOffset(0x2A8);
                                 gdc_FileLoad(0xCB40000, 0xC08D60C, 0x0);
-                                nlObjPutSetReplaceTextureDirName(0xC145DF8, 0xC08B890);
+                                nlSpriteLoadTexture(0xC145DF8, 0xC08B890);
                                 nlSetCommonTextureOffset(0x384);
                                 gdc_FileLoad(0xCB40000, 0xC08D630, 0x0);
                                 t60 = 0xC146778;
@@ -70,7 +70,7 @@ int gdc_SpriteSetMenu(void)
                         } else {
                             nlSetCommonTextureOffset(0x2A8);
                             gdc_FileLoad(0xCB40000, 0xC08D60C, 0x0);
-                            nlObjPutSetReplaceTextureDirName(0xC145DF8, 0xC08B890);
+                            nlSpriteLoadTexture(0xC145DF8, 0xC08B890);
                             nlSetCommonTextureOffset(0x320);
                             gdc_FileLoad(0xCB40000, 0xC08D624, 0x0);
                             t60 = 0xC1462B8;
@@ -79,7 +79,7 @@ int gdc_SpriteSetMenu(void)
                     } else {
                         nlSetCommonTextureOffset(0x2A8);
                         gdc_FileLoad(0xCB40000, 0xC08D60C, 0x0);
-                        nlObjPutSetReplaceTextureDirName(0xC145DF8, 0xC08B890);
+                        nlSpriteLoadTexture(0xC145DF8, 0xC08B890);
                         nlSetCommonTextureOffset(0x352);
                         gdc_FileLoad(0xCB40000, 0xC08D618, 0x0);
                         t60 = 0xC146518;
@@ -91,7 +91,7 @@ int gdc_SpriteSetMenu(void)
                     t60 = 0xC1456D8;
                     t61 = 0xC08B890;
                 }
-                nlObjPutSetReplaceTextureDirName(t60, t61);
+                nlSpriteLoadTexture(t60, t61);
             }
             t82 = nlSetCommonTextureOffset(0x0);
             *(unsigned int *)0xC26E184 = 0x2;

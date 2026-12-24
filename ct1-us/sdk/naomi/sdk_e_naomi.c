@@ -113,7 +113,7 @@ void nlObjPutSetFadeColorOffset(float r, float g, float b)
     g_0c14a958[2] = b;
 }
 
-int nlObjPutSetReplaceTextureDirName(char *p, void *name)
+int nlSpriteLoadTexture(char *p, void *name)
 {
     int i, acc;
     char *e;

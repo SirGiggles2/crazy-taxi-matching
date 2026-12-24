@@ -4,7 +4,7 @@
 int gdc_CourseTexFree(void);
 int gdc_FileLoad(int, int, int);
 int gdc_SpriteFreeMenu(void);
-int nlObjPutSetReplaceTextureDirName(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlSetCommonTextureOffset(int);
 int nlSpriteFreeTexture(int, int);
 int gdc_SpriteSetAdv(void);
@@ -43,7 +43,7 @@ int gdc_SpriteSetAdv(void)
         }
         nlSetCommonTextureOffset(0xE1);
         gdc_FileLoad(0xCB40000, 0xC08D66C, 0x0);
-        nlObjPutSetReplaceTextureDirName(0xC146B68, 0x0);
+        nlSpriteLoadTexture(0xC146B68, 0x0);
         t30 = nlSetCommonTextureOffset(0x0);
         *(unsigned int *)0xC26E184 = 0x1;
         *(unsigned int *)0xC0E5318 = 0x3;

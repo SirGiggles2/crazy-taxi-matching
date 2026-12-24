@@ -46,7 +46,7 @@ int kmiGetVertexBasePointer(int, int, int, int, int, int, int);
 int kmiSetTAEnvironment(void);
 int kmiTAallocEx(int, int, int);
 int nlObjPutSetFadeColor(float, float, float);
-int nlObjPutSetReplaceTextureDirName(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlObjPutUseViewMatrix(int);
 int nlPopMatrix(int);
 int nlPushUnitMatrix(void);

@@ -2617,7 +2617,7 @@ void CheckXWord(char *s)
 extern void gdc_CourseTexFree(void);
 extern void gdc_SpriteFreeMenu(void);
 extern int gdc_FileLoad(int dst, int name, int size);
-extern void nlObjPutSetReplaceTextureDirName(void *tbl, void *dir);
+extern void nlSpriteLoadTexture(void *tbl, void *dir);
 extern void Set_StandWaitDist(int mode);
 extern void kyakuInitStops(void);
 extern void kyakuResetDropCount(void);
@@ -2638,15 +2638,15 @@ void gdc_SpriteSetGame(void)
     gdc_SpriteFreeMenu();
     nlSetCommonTextureOffset(240);
     gdc_FileLoad(0x0CB40000, 0x0C08D63C, 0);
-    nlObjPutSetReplaceTextureDirName((void *)0x0C143EE8, (void *)0x0C08BFC0);
+    nlSpriteLoadTexture((void *)0x0C143EE8, (void *)0x0C08BFC0);
     if (*(int *)0x0C2A11C0 == 0) {
         nlSetCommonTextureOffset(460);
         gdc_FileLoad(0x0CB40000, 0x0C08D648, 0);
-        nlObjPutSetReplaceTextureDirName((void *)0x0C144C88, (void *)0x0C08BB88);
+        nlSpriteLoadTexture((void *)0x0C144C88, (void *)0x0C08BB88);
     } else {
         nlSetCommonTextureOffset(470);
         gdc_FileLoad(0x0CB40000, 0x0C08D654, 0);
-        nlObjPutSetReplaceTextureDirName((void *)0x0C144D08, (void *)0x0C08BB88);
+        nlSpriteLoadTexture((void *)0x0C144D08, (void *)0x0C08BB88);
     }
     nlSetCommonTextureOffset(0);
     *(int *)0x0C26E184 = 3;

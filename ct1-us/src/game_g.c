@@ -10,7 +10,7 @@ int ADXF_Close(int h);
 int ADXF_OpenAfs(int a, int id);
 int ADXF_ReadNw32(int h, int a, int b);
 void gdc_FileLoad(int where, int name, int size);
-void nlObjPutSetReplaceTextureDirName(int a, int b);
+void nlSpriteLoadTexture(int a, int b);
 int gdc_CourseTexFreeOnce(int id);
 
 #define TEX_LIST        (*(int **)0x0C0EA3D8)           /* 16-byte entries ending at one whose word 2 is -1 */
@@ -80,7 +80,7 @@ void gdc_SpriteSetMBox(void)
     if (*(int *)0x0C26E184 != 5) {
         nlSetCommonTextureOffset(480);
         gdc_FileLoad(0x0CB40000, 0x0C08D660, 0);
-        nlObjPutSetReplaceTextureDirName(0x0C1469C8, 0);
+        nlSpriteLoadTexture(0x0C1469C8, 0);
         nlSetCommonTextureOffset(0);
         *(int *)0x0C26E184 = 5;
         *(int *)0x0C0E5318 = 3;

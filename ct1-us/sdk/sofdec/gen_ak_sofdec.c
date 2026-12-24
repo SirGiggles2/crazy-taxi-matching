@@ -110,7 +110,7 @@ float nlInnerProduct(int, int);
 float nlLength(int, int);
 int nlObjPutLoadTexture(int, int);
 int nlObjPutSetFadeColor(float, float, float);
-int nlObjPutSetReplaceTextureDirName(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlObjPutUseViewMatrix(int);
 int nlPopMatrix(int);
 int nlPushMatrix(int);
