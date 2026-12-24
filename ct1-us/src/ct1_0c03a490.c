@@ -1,5 +1,5 @@
-/* @unit 0C03A490-0C03E148 -macsave=1 -extra=a=400 -round=zero +r01 +brafpool=SetWindow +tail=menuFileRest +asmfunc=menuPutSprites,PutStringFixPfont,menuCursor,menuPutHelpBar,PutVM_Message,putLevelCTFontAssist,putMenuValue,putRecordUnit,putRecordFrame,PutRecords,PutWindow,menuItemName,menuItemDifficulty,menuItemVolume,menuItemAudio,menuItemVibration,menuItemController,menuItemRecords,windowRetry,windowGoMenu,windowSaveData,windowCardMissing */
-/* Crazy Taxi 1 US 0C03A490-0C03E148: menus and windows: sprites, text, help bar, options, player records, saving and loading
+/* @unit 0C03A490-0C03FA58 -macsave=1 -extra=a=400 -round=zero +r01 +brafpool=SetWindow +tail=menuFileRest +asmfunc=menuPutSprites,PutStringFixPfont,menuCursor,menuPutHelpBar,PutVM_Message,putLevelCTFontAssist,putMenuValue,putRecordUnit,putRecordFrame,PutRecords,PutWindow,menuItemName,menuItemDifficulty,menuItemVolume,menuItemAudio,menuItemVibration,menuItemController,menuItemRecords,windowRetry,windowGoMenu,windowSaveData,windowCardMissing,windowNameEntry,windowNameConfirm,windowNameSet,menuCrazyBoxHandler */
+/* Crazy Taxi 1 US 0C03A490-0C03FA58: menus and windows: sprites, text, help bar, options, player records and names, saving and loading
  * First draft from consolesplayingconsoles/crazy-taxi-decomp (European release).
  * Sega's file goes on to about 0C0401F0. The compiler sees the rest of it only as empty stand-ins behind menuFileRest (+tail).
  * The functions in +asmfunc keep their original instructions. Those with C here still differ in a few registers. */
@@ -72,7 +72,7 @@ void nlsndSeqRequest(int no);
 void menuGoBack(void);
 void menuPutSprites(SPRITE *s, SPR *a, int x, int y);
 void putString(int color, float x, float y, float size, char *text);
-void PutStringFixPfont(int color, float x, float y, float size, float w, void *text);
+void PutStringFixPfont(int color, float x, float y, void *text, float size, float w);
 int GetNowLanguage();
 int Put_Window_SpriteXtoY(int x, int y, int w, int h, float z, float sx, float sy, float scale, int n);
 void putMenuValue(int color, LABEL *l, int num, int cur);
@@ -96,7 +96,7 @@ void putLevelCTFontAssist(int color, LABEL *l, int num, int cur, int off);
 int windowOpenStep(int n);
 int windowEnterStep(int n);
 int D_0c0401f0(void);
-void menuCursor(int a, int num, int off);
+int menuCursor(int a, int num, int off);
 void Voice_Request(int *voice, int ch, int vol, int pan);
 void memmove(void *to, void *from, int size);
 void callNameDelete(void);
@@ -107,6 +107,51 @@ void callNameDelete(void);
 #define BUTTONS(b) ((((b) & 8) != 0) | ((((b) & 16) != 0) << 3) | ((((b) & 32) != 0) << 4) | ((((b) & 64) != 0) << 5) \
     | ((((b) & 128) != 0) << 6) | ((((b) & 0x400) != 0) << 7) | ((((b) & 0x200) != 0) << 8) | ((((b) & 0x20000) != 0) << 9) \
     | ((((b) & 0x10000) != 0) << 10) | ((((b) & 2) != 0) << 2) | ((((b) & 4) != 0) << 1))
+
+/* The second half: names, records, playing options, saving. */
+typedef struct { int hold, push; } BUTTON;
+typedef struct { float x, y, z; } VEC;
+typedef struct { float x, y; } POS;
+typedef struct { unsigned short x, y, z; } ANGLE;
+extern BUTTON D_0c1ebfa0[];
+extern int D_0c1ebf38, D_0c29eec4, D_0c29eed0, CourseMode, MiniGame_No, D_0c0a0e28[];
+extern int D_0c29f7b0;                  /* frames left */
+extern POS D_0c29f7b4;                  /* text */
+extern VEC D_0c29f7bc;                  /* bike */
+extern ANGLE D_0c29f7c8;
+extern float D_0c29f7d0, D_0c29f7d4;    /* text size, height of the front parts */
+extern void *D_0c0ee594[4];
+extern VEC D_0c0a0f14[4];
+extern LABEL D_0c09d784[], D_0c09da70[], D_0c09e4c0[], D_0c09e518[], D_0c09e6a4[6], D_0c09e7ac[], D_0c09ebcc[], D_0c09ecd4[];
+extern char D_0c09ef08[][32], D_0c09f288[2][32], D_0c09f2c8[10][5][32];
+extern SPRITE D_0c09fb38[], D_0c09fb58[], D_0c09fb70[], D_0c09fb88[], D_0c09fc58[], D_0c09fcb0[], D_0c09fce0[], D_0c0a0bd8[], D_0c0a0be8[];
+extern SPRITE *D_0c0ee420[], *D_0c0ee480[][2], *D_0c0ee500[][2], *D_0c0ee580[];
+extern char D_0c0a0ea8[], D_0c0a0ef4[], D_0c0a0efc[], D_0c0a0f0c[], D_0c0a0f44[], D_0c0a0f5c[], D_0c0a0f70[], D_0c0a0f80[], D_0c0a0f94[], D_0c0a0fa0[], D_0c0a0fa8[];
+void Init_Window_Sprite(int n);
+int memcmp(void *a, void *b, int n);
+void saveBufferInit(PLAYER *p);
+void EditEntryName(int mode);
+void CheckXWord(char *s);
+int CheckRanking(int *score);
+int buIsReady(int drive);
+int padPortAConnected(void);
+float nlFastSin(int ang);
+void nlPushUnitMatrix(void);
+void nlSetTranslate(VEC *v);
+void nlTranslate(float x, float y, float z);
+void nlRotateAX(int ang);
+void nlRotateAY(int ang);
+void nlRotateAZ(int ang);
+void nlPushMatrix(int m);
+void nlPopMatrix(int n);
+void nlObjPut(void *obj);
+void req_load(void);
+void End_Adv_Title_LOGO(void);
+void callGoBackAdvertise(void);
+void callBoxAdvice(void);
+void callLoadData(int n);
+int GetMenuMode(int n);
+void syCfgSetSoundMode(int mode);
 
 /* Stand-ins. A function that is written as W4 W1 ... is not decompiled: the build puts the original's instructions there (+asmfunc).
  * W1 is one instruction, so that the compiler sees each function at its real distance and picks bsr or jsr as Sega's did. */
@@ -206,7 +251,7 @@ void putString(int color, float x, float y, float size, char *text)
     pfSetFilterMode(0);
 }
 
-void PutStringFixPfont(int color, float x, float y, float size, float w, void *text)
+void PutStringFixPfont(int color, float x, float y, void *text, float size, float w)
 {
     W64 W16 W16 W16 W4 W4 W1 W1 
 }
@@ -375,7 +420,7 @@ void menuReadPad(int on)
     }
 }
 
-void menuCursor(int a, int num, int off)
+int menuCursor(int a, int num, int off)
 {
     W64 W64 W16 W4 W1 W1 
 }
@@ -551,7 +596,7 @@ void menuPutFrame(void)
     D_0c29f794 = z;
 }
 
-void menuPutHelpBar(int no, float x, float y)
+void menuPutHelpBar(float x, float y, int no)
 {
     menuPutSprites(D_0c0ee430[no][D_0c29ef44][GetNowLanguage()], &D_0c29f75c, (int)x, (int)y);
 }
@@ -577,7 +622,7 @@ void PutVM_Message(int color, float x, float y, int no, void *p)
         if (D_0c0a0650[no][GetNowLanguage()].len) {
             { float d; if (D_0c29eec8 == 0) d = 6.0f; else d = 8.0f; y -= d; }
             color &= 0x73;
-            PutStringFixPfont(color, x + D_0c0a0650[no][GetNowLanguage()].len, y, 14.0f, 1.0f, p);
+            PutStringFixPfont(color, x + D_0c0a0650[no][GetNowLanguage()].len, y, p, 14.0f, 1.0f);
         }
         D_0c29f794 = z;
     }
@@ -676,7 +721,7 @@ void putMenuValue(int color, LABEL *l, int num, int cur)
     W256 W16 W4 W4 W4 
 }
 
-void putRecordUnit(void)
+void putRecordUnit(int color, float x, float y, int a, int b, int c, int d)
 {
     W256 W64 W64 W16 W4 
 }
@@ -750,7 +795,7 @@ void menuItemName(int on)
     if (*p >= s->num) {
         if (!on || D_0c2881fe || (D_0c1ec050 & 16) || D_0c29ef1c == 1) menuPutSprites(D_0c09fd00, &D_0c29f75c, x, 136);
     } else {
-        PutStringFixPfont(23, x, 128.0f, 18.0f, 1.0f, &s->player[*p]);
+        PutStringFixPfont(23, x, 128.0f, &s->player[*p], 18.0f, 1.0f);
     }
 }
 
@@ -1265,36 +1310,592 @@ void windowNameSelect(void)
     windowEnterStep(20);
 }
 
+int windowNameDelete(void)
+{
+
+    windowOpenStep(10);
+    menuCursor(1, 2, 0);
+    putLevelCTFontAssist(36, D_0c09d72c[0], 2, (&D_0c29eee0[1])->cur[(&D_0c29eee0[1])->page], 0);
+    PutVM_Message(32, 195.0f, 208.0f, 24, D_0c29ef50);
+    return windowEnterStep(20);
+}
+
+int windowNameErase(void)
+{
+    int i;
+    SAVE *s;
+
+    windowOpenStep(60);
+    PutVM_Message(32, 240.0f, 240.0f, 25, D_0c29ef50);
+    if (D_0c29eee0[1].flag & 4) {
+        D_0c29eee0[1].flag |= 8;
+        s = &D_0c2881f0;
+        i = D_0c29eecc;
+        while (++i < s->num) s->player[i - 1] = s->player[i];
+        saveBufferInit(&s->player[i - 1]);
+        s->num--;
+    }
+    NextWindow(0);
+    return windowEnterStep(0);
+}
+
+int windowNameEntry(void)
+{
+    WINDOW *w = &D_0c29eee0[1];
+    int i, j, n;
+    char *p, *q;
+
+    windowOpenStep(20);
+    menuCursor(1, 1, 0);
+    if (w->flag & 4) {
+        EditEntryName(1);
+        if (D_0c29eed4.trg & 4) {
+            if (D_0c29eee0[0].cur[0] <= 1)
+                NextWindow(10);
+        }
+        if (D_0c29eed4.trg & 2) {
+            CheckXWord(D_0c29ef50);
+            for (i = 0; i < 4; i++) {
+                n = 0;
+                p = (char *)&D_0c2881f0.player[i];
+                for (j = 0; j < 3; j++)
+                    if (*p++ == D_0c29ef50[j])
+                        n++;
+                if (n >= 3) {
+                    NextWindow(14);
+                    break;
+                }
+            }
+        }
+    }
+    return windowEnterStep(20);
+}
+
+int windowNameConfirm(void)
+{
+    WINDOW *w = &D_0c29eee0[0], *p = &D_0c29eee0[1];
+    char s[32], *t, *q;
+    int i;
+
+    if (windowOpenStep(10) == 1)
+        memmove(D_0c29ef54, &D_0c288200[D_0c29eecc], 4);
+    menuCursor(1, 2, 0);
+    if (memcmp(D_0c29ef54, D_0c0a0ea8, 4) == 0 && w->cur[0] > 1) {
+        putLevelCTFontAssist(8228, D_0c09d72c[0], 2, p->cur[p->page], 0);
+        PutVM_Message(32, 197.0f, 208.0f, 20, D_0c29ef50);
+    } else if (w->cur[0] <= 1) {
+        putLevelCTFontAssist(8228, D_0c09d72c[0], 2, p->cur[p->page], 0);
+        PutVM_Message(32, 197.0f, 208.0f, 33, D_0c29ef50);
+    } else {
+        putLevelCTFontAssist(8228, D_0c09d72c[0], 2, p->cur[p->page], 0);
+        t = s;
+        q = D_0c29ef54;
+        for (i = 0; i < 3; i++)
+            *t++ = *q++;
+        for (i = 4; i; i--)
+            *t++ = ' ';
+        q = D_0c29ef50;
+        for (i = 0; i < 3; i++)
+            *t++ = *q++;
+        *t = 0;
+        PutVM_Message(32, 154.0f, 208.0f, 27, s);
+    }
+    return windowEnterStep(20);
+}
+
+void windowNameSet(void)
+{
+    WINDOW *w = &D_0c29eee0[0], *p = &D_0c29eee0[1];
+    char s[32], *t, *q;
+    int i;
+
+    windowOpenStep(60);
+    if (p->flag & 4) {
+        if (memcmp(D_0c29ef54, D_0c0a0ea8, 4) == 0)
+            D_0c2881fe++;
+        memmove(&D_0c288200[D_0c29eecc], D_0c29ef50, 4);
+        p->flag |= 8;
+    }
+    NextWindow(0);
+    if (memcmp(D_0c29ef54, D_0c0a0ea8, 4) == 0 && w->cur[0] > 1) {
+        PutVM_Message(32, 237.0f, 240.0f, 22, D_0c29ef50);
+    } else if (w->cur[0] <= 1) {
+        PutVM_Message(32, 238.0f, 240.0f, 34, D_0c29ef50);
+    } else {
+        t = s;
+        for (i = 0; i < 3; i++)
+            *t++ = D_0c29ef54[i];
+        for (i = 0; i < 4; i++)
+            *t++ = ' ';
+        for (i = 0; i < 3; i++)
+            *t++ = D_0c29ef50[i];
+        *t = 0;
+        PutVM_Message(32, 191.0f, 240.0f, 28, s);
+    }
+    if (windowEnterStep(0) == 1 && w->cur[0] <= 1 && (p->flag & 2)) {
+        CheckRanking(&D_0c29eed0);
+        callSaveData(1);
+    }
+}
+
+int windowNameExists(void)
+{
+    WINDOW *w;
+    int trg;
+
+    windowOpenStep(20);
+    w = &D_0c29eee0[1];
+    if (w->flag & 4) {
+        
+        if (((trg = D_0c29eed4.trg) & 2) || (trg & 4))
+            w->flag |= 8;
+    }
+    NextWindow(13);
+    PutVM_Message(32, 149.0f, 240.0f, 21, 0);
+    return windowEnterStep(20);
+}
+
+int windowBoxAdvice(void)
+{
+    WINDOW *p = &D_0c29eee0[1];
+
+    if (windowOpenStep(1) == 1) Init_Window_Sprite(3);
+    if ((p->flag & 4) && (D_0c29eed4.trg & 5)) p->flag |= 8;
+    NextWindow(0);
+    if (PutWindow(3, 8.0f, 264.0f) == 1) {
+        putString(35, 428.0f, 272.0f, 1.0f, D_0c0a0ef4);
+        putString(32, 520.0f, 272.0f, 1.0f, D_0c0a0efc);
+        putString(35, 32.0f, 272.0f, 1.0f, D_0c0a0f0c);
+        menuPutSprites(D_0c0ee500[(&D_0c29eee0[0])->cur[(&D_0c29eee0[0])->page] - 2][GetNowLanguage()], &D_0c29f75c, 64, 304);
+    }
+    return windowEnterStep(20);
+}
+
+int windowGotBike(void)
+{
+    WINDOW *p = &D_0c29eee0[1];
+    int i, k;
+    float f;
+
+    if (D_0c1ebfa0[0].push & 0x400) p->flag = 2;
+    if (windowOpenStep(0) == 1) {
+        D_0c29f7b4.x = 2560.0f;
+        D_0c29f7b4.y = -32.0f;
+        D_0c29f7bc.x = 150.0f;
+        D_0c29f7bc.y = 0.0f;
+        D_0c29f7bc.z = 500.0f;
+        D_0c29f7c8.x = 0;
+        D_0c29f7c8.y = 0x4000;
+        D_0c29f7c8.z = 0x800;
+        D_0c29f7d0 = 10.0f;
+        D_0c29f7d4 = -1.0f;
+        D_0c29f7b0 = 180;
+        D_0c0ee328[0] = 698;
+        Voice_Request(D_0c0ee328, 0, 127, 0);
+    }
+    if (p->flag & 4) {
+        k = D_0c29f7b0;
+        if ((k -= 30.0f) > 0) {
+            D_0c29f7b4.x -= 40.0f;
+            D_0c29f7c8.y = (int)(nlFastSin(0x10000 - (k << 7)) * 65536.0f);
+            f = k;
+            if (D_0c29f7bc.x > 0.0f) D_0c29f7bc.x -= D_0c29f7bc.x / f;
+            if (D_0c29f7bc.z > 0.0f) D_0c29f7bc.z -= D_0c29f7bc.z / f;
+            if (k == 30) nlsndSeqRequest(0x40ba9);
+        } else {
+            D_0c29f7d0 = 1.0f;
+            if (D_0c29f7b0 == 0) D_0c29f7b4.x = 0.0f;
+            else D_0c29f7b4.x -= D_0c29f7b4.x / (float)D_0c29f7b0;
+            D_0c29f7b4.y = 32.0f;
+            D_0c29f7bc.x = 0.0f;
+            D_0c29f7bc.z = 0.0f;
+            D_0c29f7c8.y = 0;
+            if (D_0c29f7d4 < 0.0f) D_0c29f7d4 += 0.1f;
+            if (D_0c29f7c8.x > 0) D_0c29f7c8.x -= 256;
+            if (D_0c29f7c8.z > 0) D_0c29f7c8.z -= 256;
+            if (D_0c29f7b0 == 10) nlsndSeqRequest(0xa04a9);
+        }
+        if (D_0c29f7b0 > 0) {
+            if (D_0c29f7b0 == 1) {
+                p->flag |= 8;
+                nlsndSeqRequest(0x308a9);
+            }
+            D_0c29f7b0--;
+        }
+    }
+    if ((float)D_0c29f7b0 > 30.0f) putString(38, D_0c29f7b4.x + 320.0f, D_0c29f7b4.y + 240.0f, D_0c29f7d0, D_0c0a0f44);
+    else putString(38, D_0c29f7b4.x + 320.0f, D_0c29f7b4.y + 240.0f, D_0c29f7d0, D_0c0a0f5c);
+    nlPushUnitMatrix();
+    nlSetTranslate(&D_0c29f7bc);
+    nlTranslate(0.0f, -8.0f, -60.0f);
+    nlRotateAY(D_0c29f7c8.y + 0xf000);
+    nlRotateAY(D_0c29f7c8.y);
+    for (i = 0; i < 4; i++) {
+        nlPushMatrix(0);
+        nlTranslate(D_0c0a0f14[i].x, D_0c0a0f14[i].y, D_0c0a0f14[i].z);
+        if (i < 2 && (float)D_0c29f7b0 > 30.0f) nlRotateAX((unsigned short)(D_0c1ec050 << 10));
+        if (i >= 1) {
+            nlRotateAX(D_0c29f7c8.x);
+            nlRotateAZ(D_0c29f7c8.z);
+        }
+        if (i >= 2) nlTranslate(0.0f, D_0c29f7d4 + -3.5f, 0.0f);
+        nlObjPut(D_0c0ee594[i]);
+        nlPopMatrix(1);
+    }
+    nlPopMatrix(1);
+    NextWindow(0);
+    return windowEnterStep(60);
+}
+
+void menuSetMode(void)
+{
+    WINDOW *p = &D_0c29eee0[0];
+
+    D_0c1ebf54 = 1;
+    switch (p->cur[0]) {
+    default:
+    case 0:
+        D_0c1ebf58 = 4;
+        D_0c1ebf30 = 0;
+        MiniGame_No = 0;
+        break;
+    case 1:
+        D_0c1ebf58 = 4;
+        D_0c1ebf30 = 1;
+        MiniGame_No = 0;
+        break;
+    case 2:
+        D_0c1ebf58 = 0;
+        D_0c1ebf30 = 2;
+        MiniGame_No = p->cur[1] - 2;
+        break;
+    }
+    D_0c29eed0 = 0;
+    D_0c1ebf38 = 0;
+    if (D_0c1ebf30 == 2 && MiniGame_No == 15) CourseMode = 0;
+    else CourseMode = D_0c1ebf30;
+    req_load();
+    SetScreen(0);
+    End_Adv_Title_LOGO();
+}
+
+void menuGoBack(void)
+{
+    WINDOW *p = &D_0c29eee0[0];
+
+    if (p->page <= 1) {
+        callGoBackAdvertise();
+    } else {
+        p->page = p->page - 2;
+        if (p->page == 0) {
+            if (GetMenuMode(0) == 3 || GetMenuMode(0) == 5) {
+                if (p->cur[p->page] == 3) syCfgSetSoundMode(D_0c29eec4);
+                callSaveData(1);
+            }
+        }
+    }
+}
+
+void menuRecordViewHandler(void)
+{
+    register WINDOW *p = &D_0c29eee0[0];
+    int color;
+
+    if (menuOpenStep() == 1) D_0c29ef4c = 0;
+    if (menuCursor(0, 4, 0) == 1) D_0c29ef4c = 0;
+    menuPutFrame();
+    color = 0x20013;
+    if (p->cur[1] == 0) {
+        putString(color, D_0c29f798 + 32, 36.0f, 1.52f, D_0c0a0f70);
+    } else {
+        PutStringFixPfont(color, D_0c29f798 + 32, 36.0f, &D_0c288200[p->cur[1] - 1], 30.0f, 1.52f);
+        putString(color, D_0c29f798 + 132, 36.0f, 1.52f, D_0c0a0ec4);
+    }
+    if (p->cur[p->page] == 3) menuPutHelpBar(-D_0c29f798, 416.0f, 0);
+    else menuPutHelpBar(-D_0c29f798, 416.0f, 4);
+    putLevelCTFontAssist(1047, D_0c09e7ac, 4, p->cur[p->page], 0);
+    menuEnterStep();
+}
+
+void menuControllerHandler(void)
+{
+    WINDOW *p = &D_0c29eee0[0];
+    int off = 0;
+
+    menuOpenStep();
+    if (!padPortAConnected()) off = 1;
+    menuCursor(0, 2, off);
+    menuPutFrame();
+    putString(0x20013, D_0c29f798 + 32, 36.0f, 1.52f, D_0c0a0f80);
+    if (p->cur[p->page] == 0) menuPutHelpBar(-D_0c29f798, 416.0f, 2);
+    else menuPutHelpBar(-D_0c29f798, 416.0f, 0);
+    putLevelCTFontAssist(535, D_0c09e4c0, 2, p->cur[p->page], off);
+    menuEnterStep();
+}
+
+int menuRuleHandler(void)
+{
+    WINDOW *w = &D_0c29eee0[0];
+
+    menuOpenStep();
+    menuCursor(0, 5, 0);
+    menuPutFrame();
+    if (w->cur[0] == 0)
+        menuPutSprites(D_0c09fb58, &D_0c29f75c, D_0c29f798 + 8, 24);
+    else
+        menuPutSprites(D_0c09fb70, &D_0c29f75c, D_0c29f798 + 8, 24);
+    menuPutHelpBar(-D_0c29f798, 416.0f, 0);
+    putLevelCTFontAssist(2071, D_0c09d784, 5, (&D_0c29eee0[0])->cur[(&D_0c29eee0[0])->page], 0);
+    if ((w->flag & 4) && (D_0c29eed4.trg & 2) && D_0c29ef1c == 0) {
+        if (w->cur[w->page] < 4) {
+            D_0c0ee328[0] = D_0c0a0e28[w->cur[w->page]];
+            Voice_Request(D_0c0ee328, 0, 127, 0);
+        }
+    }
+    return menuEnterStep();
+}
+
+int menuCrazyBoxHandler(void)
+{
+    WINDOW *w = &D_0c29eee0[0];
+    int i, off, lang;
+    float x;
+    char *s;
+
+    if (D_0c29eec8 == 1)
+        lang = 1;
+    else
+        lang = 0;
+    if (menuOpenStep() == 1)
+        D_0c29ef38 = 0;
+    off = CheckBoxFlag(D_0c29eecc) << 2;
+    if (!D_0c2881fe) {
+        off = 0x3fffe;
+    }
+    menuCursorBox(0, 19, off);
+    menuPutFrame();
+    menuPutSprites(D_0c09fb88, &D_0c29f75c, D_0c29f798 + 8, 24);
+    x = -D_0c29f798;
+    if (w->cur[w->page] == 0 || w->cur[w->page] == 1) {
+        menuPutHelpBar(x, 416.0f, 2);
+    } else {
+        i = w->cur[w->page] == 18 ? 0 : 1;
+        menuPutHelpBar(x, 416.0f, i);
+    }
+    putLevelCTFontAssist(4119, D_0c09da70, 19, w->cur[w->page], off);
+    if (w->cur[w->page] == 1) {
+        Init_Window_Sprite(2);
+        if (PutWindow(1, D_0c29f79c + 312, 112.0f) == 1) {
+            putString(16419, D_0c29f79c + 328, 120.0f, 1.0f, D_0c09ef08[w->cur[w->page]]);
+            putString(16416, D_0c29f79c + 328, 140.0f, 1.0f, D_0c09d910[D_0c29ef48 & 3].text);
+            menuPutSprites(D_0c0ee420[D_0c29ef48 & 3], &D_0c29f75c, D_0c29f79c + 572, 200);
+            for (i = 0; i < 5; i++) {
+                putString(16416, D_0c29f79c + 344, i * 18 + 158, 1.0f, D_0c09f2c8[lang * 5][i]);
+                if (i == 3 && (D_0c29ef48 & 3) == 2 && !(D_0c2881f0.c00 & 32))
+                    putString(16416, D_0c29f79c + 444, i * 18 + 158, 1.0f, D_0c09f288[lang]);
+                else
+                    putString(16416, D_0c29f79c + 444, i * 18 + 158, 1.0f, D_0c09f2c8[lang * 5 + (D_0c29ef48 & 3) + 1][i]);
+            }
+        }
+    } else if (w->cur[w->page] >= 2 && w->cur[w->page] <= 17) {
+        if (PutWindow(1, D_0c29f79c + 312, 112.0f) == 1) {
+            putString(35, D_0c29f79c + 400, 232.0f, 1.0f, D_0c0a0f94);
+            putString(32, D_0c29f79c + 510, 232.0f, 1.0f, D_0c0a0efc);
+            putString(16419, D_0c29f79c + 328, 120.0f, 1.0f, D_0c09ef08[w->cur[w->page]]);
+            putString(35, D_0c29f79c + 328, 146.0f, 1.0f, D_0c0a0fa0);
+            menuPutSprites(D_0c0ee480[w->cur[w->page] - 2][GetNowLanguage()], &D_0c29f75c, D_0c29f79c + 344, 178);
+        }
+        if ((w->flag & 4) && D_0c29ef1c == 0) {
+            if (D_0c29eed4.trg & 1)
+                callBoxAdvice();
+            if (D_0c29eed4.trg & 2) {
+                D_0c0ee328[0] = D_0c0a0e28[w->cur[w->page] + 2];
+                Voice_Request(D_0c0ee328, 0, 127, 0);
+            }
+        }
+    } else {
+        Init_Window_Sprite(1);
+        Init_Window_Sprite(2);
+    }
+    return menuEnterStep();
+}
+
+int menuOptionHandler(void)
+{
+    WINDOW *w = &D_0c29eee0[0];
+    int off = 0;
+
+    menuOpenStep();
+    if (!D_0c0401f0())
+        off = 128;
+    menuCursor(0, 9, off);
+    menuPutFrame();
+    menuPutSprites(D_0c09fc58, &D_0c29f75c, D_0c29f798 + 8, 24);
+    if (w->cur[w->page] == 6 || w->cur[w->page] == 8)
+        menuPutHelpBar(-D_0c29f798, 416.0f, 0);
+    else
+        menuPutHelpBar(-D_0c29f798, 416.0f, 2);
+    putLevelCTFontAssist(2071, D_0c09e518, 9, w->cur[w->page], off);
+    return menuEnterStep();
+}
+
+void menuRecordsHandler(void)
+{
+    int i, n, off = 0;
+    float x;
+
+    menuOpenStep();
+    for (i = D_0c2881f0.num + 1; i < 5; i++)
+        off |= 1 << i;
+    menuCursor(0, 6, off);
+    menuPutFrame();
+    menuPutSprites(D_0c09fcb0, &D_0c29f75c, D_0c29f798 + 8, 24);
+    menuPutHelpBar(-D_0c29f798, 416.0f, 0);
+    putLevelCTFontAssist(279, D_0c09e6a4, 6, (&D_0c29eee0[0])->cur[(&D_0c29eee0[0])->page], off);
+    for (i = 1; i < 5; i++) {
+        n = D_0c29f79c;
+        if (i & 1) x = n - 64;
+        else x = -64 - n;
+        PutStringFixPfont(23, D_0c09e6a4[i].x + x, D_0c09e6a4[i].y, &D_0c2881f0.player[i - 1], 20.0f, 1.0f);
+    }
+    menuEnterStep();
+}
+
+int menuSaveLoadHandler(void)
+{
+    WINDOW *w = &D_0c29eee0[0];
+    int i, n, off = 0, x, y, mask;
+    float x1, x2, y1;
+
+    menuOpenStep();
+    if (!buIsReady(D_0c29eec0))
+        off = 3;
+    n = D_0c2881f0.num;
+    if (n >= 4)
+        off |= 4;
+    else if (n <= 0)
+        off |= 24;
+    menuCursor(0, 6, off);
+    menuPutFrame();
+    menuPutSprites(D_0c09fce0, &D_0c29f75c, D_0c29f798 + 8, 24);
+    menuPutHelpBar(-D_0c29f798, 416.0f, 0);
+    putLevelCTFontAssist(279, D_0c09ebcc, 6, w->cur[w->page], off);
+    if (w->cur[w->page] <= 1)
+        mask = 0;
+    else {
+        n = 0xffffffff << D_0c2881f0.num;
+        if (w->cur[w->page] == 2)
+            mask = ~n;
+        else if (w->cur[w->page] <= 4)
+            mask = n;
+        else
+            mask = 15;
+    }
+    for (i = 0; i < 4; i++) {
+        float fx, fy;
+
+        if (i & 1)
+            fx = D_0c29f79c;
+        else
+            fx = -D_0c29f79c;
+        fy = i * 80 + 136;
+        D_0c29f794 += 0.02f;
+        menuPutSprites(D_0c0ee580[i], &D_0c29f75c, fx + 504.0f, fy);
+        if (!(mask & (1 << i)))
+            menuPutSprites(D_0c0a0bd8, &D_0c29f75c, fx + 364.0f, fy);
+        else {
+            D_0c29f75c.alpha = 0.8f;
+            menuPutSprites(D_0c0a0be8, &D_0c29f75c, fx + 364.0f, fy);
+            D_0c29f75c.alpha = 1.0f;
+        }
+        D_0c29f794 -= 0.02f;
+        putRecordUnit(23, fx + 364.0f, fy + -8.0f, i + 1, 1, 0, 16);
+        if (i < D_0c2881f0.num)
+            PutStringFixPfont(23, fx + 504.0f, fy + -8.0f, &D_0c2881f0.player[i], 20.0f, 1.0f);
+        else
+            putString(23, fx + 504.0f, fy + -8.0f, 1.0f, D_0c0a0fa8);
+    }
+    if ((w->flag & 4) && (D_0c29eed4.trg & 2) && D_0c29ef1c == 0) {
+        switch (w->cur[w->page]) {
+        case 0:
+            SetScreen(3);
+            callSaveData(0);
+            break;
+        case 1:
+            SetScreen(3);
+            callLoadData(0);
+            break;
+        case 2:
+        case 3:
+        case 4:
+            D_0c29ef30 = D_0c1ebf54;
+            D_0c29ef34 = D_0c1ebf58;
+            SetWindow(11);
+            nlsndSeqRequest(0x605a9);
+            break;
+        }
+    }
+    return menuEnterStep();
+}
+
+void menuTopHandler(void)
+{
+
+    menuOpenStep();
+    menuCursor(0, 7, 0);
+    menuPutFrame();
+    menuPutSprites(D_0c09fb38, &D_0c29f75c, D_0c29f798 + 8, 24);
+    menuPutHelpBar(-D_0c29f798, 416.0f, 0);
+    putLevelCTFontAssist(279, D_0c09ecd4, 7, (&D_0c29eee0[0])->cur[(&D_0c29eee0[0])->page], 0);
+    menuEnterStep();
+}
+
 /* Not in this unit (+tail): the rest of the file, as far as the functions above call it. */
 void menuFileRest(void)
 {
-    W1024 W1024 W1024 W256 W256 W4 W4 
+    W256 W64 W64
 }
 void callNameEntry(void)
 {
-    W16 W1 W1 
+    W16 W4 W4 W1 W1
 }
 void callNameDelete(void)
 {
-    W16 W1 W1 
+    W16 W4 W4
+}
+void callBoxAdvice(void)
+{
+    W16 W16 W4 W4
+}
+void callLoadData(int n)
+{
+    W16 W16
 }
 void callSaveData(int n)
 {
-    W16 W1 W1 
+    W64 W16 W4 W4 W4 W1 W1
 }
 void callWarnning(int n)
 {
-    W16 W1 W1 
+    W16 W4 W1 W1 W1
+}
+void callGoBackAdvertise(void)
+{
+    W16 W16 W4 W4 W4 W1 W1
 }
 int CheckBoxFlag(int n)
 {
-    W16 W1 W1 return 0; 
+    W64 W16 W16 W4 W4 W4 return 0;
+}
+int padPortAConnected(void)
+{
+    W64 W64 W16 W16 W4 W4 W4 W1 return 0;
 }
 int D_0c0401f0(void)
 {
-    W16 W1 W1 return 0; 
+    W16 W16 W4 W4 W1 return 0;
 }
 int GetNowLanguage()
 {
-    W16 W1 W1 return 0; 
+    W4 W1 W1 W1 return 0;
 }
