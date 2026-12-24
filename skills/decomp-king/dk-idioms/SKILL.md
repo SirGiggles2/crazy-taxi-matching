@@ -881,5 +881,9 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **Solved in one game? Try that C as it is in the other game, with every compiler release, before you tune anything.** The CT1 palette file (`+r32`) fits CT2 0C06F5F0-0C06F83C unchanged with the default compiler: all 8 functions at 0. A long search register by register, with the wrong options, had not got there.
 - **All code right, only the constant pool in the wrong place?** The file starts earlier than you think. More code in front makes the compiler write the pool sooner. A pool word that no function of yours reads is the proof (CT2 `0C168ED8`, the sound port).
 - **Extra `nop` before a loop?** Try without `-extra=a=400` (CT2 heap code, `0C0199D8`; the CT1 copy needs it).
+- **Code right, constant pool a few words off, in a later function**: look for one wrong constant first. In CT2 `carBalanceRoll` `0.0001f * 0.0001f` folds to a value one bit away from `0.00000001f`; the right constant also put the pool of `putCarModel` two functions later in place.
+- **Two locals sit in swapped stack slots**: write `if (a && t[a])` as `if (a) if (t[a])`. That gave Sega's slots in CT2 `putCarModel` (`0C041B64`).
+- **An address is stored on the stack and never read**: declare a pointer that is set and not used, `int *skip = table;` (CT2 `0C048E00`).
+- **`extu.w` in the delay slot before a call that takes an angle**: the parameter is `int`, not `unsigned short` (CT2 `convergeRot`).
 - **`muls.w` and `exts.w` where Sega has `mul.l`?** The array was declared with its size. Write `extern T a[];` (CT2 `carSteering`).
 - **A loop that clears an array with `mov.l r5,@-r4` and compares with the second element:** `int *p = &a[n]; do *--p = 0; while (p >= a + 1);` (CT2 `ResetSBoardFlag`).
