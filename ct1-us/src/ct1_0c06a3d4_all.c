@@ -1,7 +1,9 @@
 /* Partial, not a build unit yet: 0C06A3D4-0C07125C, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Crazy Taxi 1 US 0C06A3D4-0C07125C: customers (tagPASSENGER), all of Sega's source file: set up, the entries of the states, the event of a
  * customer (Psg_Execute), the frame states, how he is shaken in the car, his place, motions and models, the time left on the screen, and
- * the customer after the ride (EndPsg). */
+ * the customer after the ride (EndPsg). ct1_0c06a3d4.c, _0c06a8f8.c, _0c06bad8.c, _0c06d4ac.c and _0c06f8b0.c are the linked copies of parts of it.
+ * 48 of 52 functions are exact here. Open (codediff): Psg_Execute 28, psgFrameState3 110 (only r10/r11 and two loads; the rest is its jump
+ * table), psgJolt 81 (ties and the first loads), psgEnterState3 545 (inflated by its jump tables). */
 
 typedef struct tagNLpoint3 { float x, y, z; } NLpoint3;
 typedef struct { int x, y, z; } ANGLE;
@@ -2361,8 +2363,6 @@ void psgFrameState3(tagPASSENGER *p)
 {
     float rate;
     int n;
-    float f;
-    int k;
 
     D_0c13daa0 = 0;
     D_0c13daa4 = 1;
@@ -2384,8 +2384,7 @@ void psgFrameState3(tagPASSENGER *p)
             rate = 0.3f;
             FcvStoreBuffer(p->f034, p->f038, &p->fcv);
             p->f038 += 1.0f;
-            k = *p->f034 - 1;
- if (p->f038 >= (float)k) {
+            if (p->f038 >= (float)(*p->f034 - 1)) {
                 p->substate++;
                 psgEnterState3(p, p->substate);
                 Drv_StartAction(3, (int)p, 0);
@@ -2528,8 +2527,7 @@ void psgFrameState3(tagPASSENGER *p)
             psgUpdatePartTracks(p);
             FcvStoreBuffer(p->f034, p->f038, &p->fcv);
             p->f038 += 1.0f;
-            f = (float)(*p->f034 - 2);
- if (p->f038 >= f) {
+            if (p->f038 >= (float)(*p->f034 - 2)) {
                 p->substate = 0;
                 psgEnterState3(p, p->substate);
             }
@@ -2541,11 +2539,9 @@ void psgFrameState3(tagPASSENGER *p)
             psgUpdatePartTracks(p);
             FcvStoreBuffer(p->f034, p->f038, &p->fcv);
             p->f038 += 1.0f;
-            k = (int)p->f038;
- if (k == 58)
+            if ((int)p->f038 == 58)
                 Sound_Request(2473, 2);
-            f = (float)(*p->f034 - 2);
- if (p->f038 >= f) {
+            if (p->f038 >= (float)(*p->f034 - 2)) {
                 p->substate = 0;
                 psgEnterState3(p, p->substate);
             }
