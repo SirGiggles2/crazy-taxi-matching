@@ -13,7 +13,6 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | `ct1_0c04c7a4.c` course drawing | putCourseCity |
 | `ct1_0c05e1d0.c` rumble pack, controllers | ndPuru2Start, ndPeriCheck2, and ndCurrentPeriCheck for its pool |
 | `ct1_0c0721b8.c` the big fish | BigOneSwimMove, BigOneRotate |
-
 | `ct1_0c030cc4.c` course collision | GetCollision |
 | `ct1_0c04fdcc.c` driver select | CarSel_ChangeCar, and CarSel_GotoMotion for its pool |
 | `ct1_0c065008.c` character animation | FcvPlay, FcvPlayBuffer, SklIpPlay, and sklRotate for its pool |
