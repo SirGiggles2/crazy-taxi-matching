@@ -1742,6 +1742,7 @@ F 0c0724b0 84 FUN_0c071db0
 F 0c072510 190 nlRenderTextureBegin
 F 0c0725d0 158 nlRenderTextureEnd
 F 0c072670 6 FUN_0c071f70
+F 0c072760 0 nlAtan256
 F 0c072840 6 FUN_0c072140
 F 0c072848 8 FUN_0c072148
 F 0c072850 10 FUN_0c072150
@@ -2247,6 +2248,7 @@ F 0c08008c 128 ntInfSplitTelNumber
 F 0c08010c 112 ld_load_and_run
 F 0c08017c 56 ntLDBrowser
 F 0c0801b4 54 _bfslu
+D 0c0801ea 0 data_0c0801ea
 F 0c0801ec 170 _divls
 F 0c0802a0 158 _divlu
 F 0c080348 190 _modls
@@ -2608,6 +2610,8 @@ F 0c0956c8 36 _app_sins
 D 0c0956ec 0 data_0c0956ec
 F 0c0957f0 278 _its
 F 0c095924 0 US_0c095924
+F 0c095ccc 0 setjmp
+D 0c095d32 0 data_0c095d32
 F 0c095d34 30 _allzero
 D 0c095d52 0 data_0c095d52
 F 0c095d54 222 _calcnpw
@@ -3073,6 +3077,7 @@ D 0c153b48 0 data_0c153b48
 F 0c153b7e 16 kmiMemCopy4
 F 0c153b8e 6 kmiPurgeCache
 F 0c153b94 98 kmiExCallBackFunc
+D 0c153bf6 0 data_0c153bf6
 F 0c153c00 88 kmiInitCallback
 F 0c153c58 266 reset_callback
 F 0c153d62 124 kmiRegisterCallback
@@ -3742,6 +3747,7 @@ F 0c165fa0 320 kmiInitVGA
 F 0c1660e0 4 kmiEnableVSyncInterrupt
 F 0c1660e4 4 kmiEnableHSyncInterrupt
 D 0c1660e8 0 data_0c1660e8
+F 0c1661e0 0 syIntExpISRTop
 F 0c166224 56 FUN_0c168144
 F 0c166278 30 FUN_0c168198
 F 0c1662a4 346 FUN_0c1681c4

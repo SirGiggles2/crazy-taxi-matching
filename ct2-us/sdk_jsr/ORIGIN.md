@@ -25,3 +25,7 @@ is required. All other SDK files are unchanged.
 
 Added 2026-12-22: src/jsr/shinobi/pdmain.c, 0C149628-0C149CEC, builds the unchanged
 shinobi/pdmain.c with include/kaede.h.
+
+Added 2026-12-23: Sega's assembly files, in `src/jsr_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/shinobi`, with an `; @unit` and
+an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are
+addresses (`.EQU`). Where our function table has another name for a routine, that name is a second label. The three files with inline assembly have an `ASM:` line.

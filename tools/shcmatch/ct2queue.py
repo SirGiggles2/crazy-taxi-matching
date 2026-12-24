@@ -23,7 +23,8 @@ mov Rm,r0 (docs/findings/ct2-hidden-options.md).
 import glob, os, re, sys
 
 W = os.environ.get('SHCWORK', os.path.expanduser('~/shcmatch-work'))
-HEAD = re.compile(r'\s*/\*\s*@unit\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8})')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ct2exact import units
 LANES = ('bank', 'sdk', 'game', 'held')
 
 
@@ -64,10 +65,7 @@ def main(ct2, hyp, ct1=False):
         if len(p) == 3 and p[2].lstrip('-').isdigit():
             score[p[1]] = int(p[2])
     done = []
-    for c in glob.glob(os.path.join(ct2, 'src', '**', '*.c'), recursive=True):
-        m = HEAD.match(open(c, errors='replace').readline())
-        if m:
-            done.append((int(m.group(1), 16), int(m.group(2), 16)))
+    done += [(s, e) for _, s, e, _ in units(ct2)]
     sdk_r, sdk_f = [], lib if ct1 else set()      # CT1's sdk.txt holds European addresses: use the match table's scope
     for l in [] if ct1 else open(os.path.join(ct2, 'sdk.txt')):
         p = l.split()

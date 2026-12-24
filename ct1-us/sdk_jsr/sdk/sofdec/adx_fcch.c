@@ -1,3 +1,4 @@
+/* ASM: the inline assembly here is in the source this comes from: sdk/sofdec/adx_fcch.c by reshaped (https://github.com/reshaped/jet-set-radio, commit fed6789) */
 /* the ADX file system's calls on the SH-4's operand cache. a line dropped is
  * invalidated, and none of its bytes is written back. a line purged is
  * written back first if the cache changed it */

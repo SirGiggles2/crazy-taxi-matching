@@ -1,0 +1,32 @@
+; @unit 0C072840-0C07285C
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels. It
+; is nlmatha of Sega's graphics library (libnaomi). The same code in Marvel vs. Capcom 2 is assembly
+; too: https://github.com/gibletto/mvc2-naomi-dc, src/lib/libnaomi/nlmatha.src. We used that file
+; only to find the range and the routine names.
+; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+          .SECTION  P,CODE,ALIGN=16
+          .EXPORT   _FUN_0c072140
+          .EXPORT   _FUN_0c072148
+          .EXPORT   _FUN_0c072150
+
+_FUN_0c072140:
+          LDS       R4,FPUL
+          RTS
+          .DATA.W   H'F0FD                       ; FSCA FPUL,DR0
+          NOP
+
+_FUN_0c072148:
+          LDS       R4,FPUL
+          .DATA.W   H'F0FD                       ; FSCA FPUL,DR0
+          RTS
+          FMOV      FR1,FR0
+
+_FUN_0c072150:
+          LDS       R4,FPUL
+          .DATA.W   H'F0FD                       ; FSCA FPUL,DR0
+          FMOV.S    FR0,@R5
+          RTS
+          FMOV.S    FR1,@R6
+          .DATAB.B  2,H'00                       ; filler
+
+          .END

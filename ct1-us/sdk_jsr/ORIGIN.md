@@ -20,3 +20,8 @@ Put wibo on PATH, use the standard hybrid SDK for SDK_PATH and point SDK_R13_PAT
 The split and build use only the game copy you provide. SDK wrappers always compile again so edits to nested includes are picked up.
 
 The [upstream license notice](https://github.com/reshaped/jet-set-radio/tree/fed6789237bde7be45fdf471760ac552bcdef5f0#license) lists files covered by the included MIT license. Its scope here is sdk/gcc and the listed zam.h, ninja_zam.h and dc/render.h headers when present. The remaining SDK files are outside that MIT grant.
+
+Added 2026-12-23: Sega's assembly files, in `src/jsr_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/shinobi`, with an `; @unit` and
+an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are
+addresses (`.EQU`). Where our function table has another name for a routine, that name is a second label. `syIntChkIsr.src` does not export `_syIntBrkRteRte`, because our
+table has that name at another address. The three files with inline assembly have an `ASM:` line.

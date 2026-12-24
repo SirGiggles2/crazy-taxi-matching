@@ -1,3 +1,4 @@
+/* ASM: the inline assembly here is in the source this comes from: sdk/shinobi/syCache_jgr.c by reshaped (https://github.com/reshaped/jet-set-radio, commit fed6789) */
 /* syCache 2.01: syCache.c with these three walks for index mode. each ORs an
  * entry's tag with the low 13 bits of its offset to find its line. in index
  * mode the offset's bit 13 marks only the half, which address bit 25 picks */

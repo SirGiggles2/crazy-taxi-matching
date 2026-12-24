@@ -38,10 +38,12 @@ INC="-include=src"; for d in src modules events sdk/include sdk; do [ -d "$R/$d"
 # replace the asm files in their range(s);
 # symbols.txt gives the linker the addresses of globals they use that no file defines.
 {
-  printf '%s\n' elf "start P($BASE)" "output build\\out.elf"
+  # align_section: keep the files in input order when their sections differ in alignment (assembly units bring their own)
+  printf '%s\n' elf align_section "start P($BASE)" "output build\\out.elf"
   python3 "$R/tools/1-2-baseline/units.py" objects.txt | while read -r o; do printf 'input %s\n' "$o"; done
-  if [ -n "$(grep -rl --include="*.c" "@unit" src 2>/dev/null)" ]; then
-    grep -hoE '[A-Za-z_][A-Za-z0-9_]*' $(grep -rl --include='*.c' '@unit' src 2>/dev/null) /dev/null | sort -u > build/c_idents.txt || true
+  if [ -n "$(grep -rlE --include="*.c" --include="*.src" "@unit" src 2>/dev/null)" ]; then
+    { grep -hoE '[A-Za-z_][A-Za-z0-9_]*' $(grep -rl --include='*.c' '@unit' src 2>/dev/null) /dev/null
+      grep -hoE '_[A-Za-z0-9_]+' $(grep -rl --include='*.src' '@unit' src 2>/dev/null) /dev/null | sed 's/^_//'; } | sort -u > build/c_idents.txt || true
     if [ -n "$OV" ]; then python3 "$R/tools/overlay/link_defs.py" "$OV" build/c_idents.txt
     elif [ -f symbols.txt ]; then awk 'NR==FNR{u[$1]=1; next} !/^#/ && NF==2 && ($2 in u) {printf "define _%s(%s)\n", $2, $1}' build/c_idents.txt symbols.txt; fi
   fi
@@ -90,6 +92,13 @@ STEPS='
       *) shcopts="$shcopts $x";; esac; done
     [ -z "$pieces" ] || fillopts="$fillopts --name=$on"
     inc="$INC"; for d in $incu; do inc="-include=${d//\//\\},${inc#-include=}"; done
+    case " $opts " in *" +src "*)                 # a part that was assembly in the original: src/<name>.src, straight to asmsh
+      if [ ! -f "$o" ] || [ "src/$name.src" -nt "$o" ]; then
+        wibo "$(tool asmsh)" "src\\$sw.src" -object="build\\obj\\c_$on.obj" -cpu=sh4 -endian=little -sjis > build/asm.log 2>&1 \
+          || { cat build/asm.log; exit 1; }
+        echo "  assembled unit $name"
+      fi
+      continue;; esac
     if [ ! -f "$o" ] || [ "src/$name.c" -nt "$o" ] || [ src -nt "$o" ]; then
       SHC_LIB="$shcw" SHC_INC="$shcw" SHC_TMP="$SHCT" wibo "$shc" "src\\$sw.c" -code=asm -object="build\\obj\\c_$on.s" \
         ${flags%%-include=*} $inc $shcopts > build/shc.log 2>&1 || { cat build/shc.log; exit 1; }

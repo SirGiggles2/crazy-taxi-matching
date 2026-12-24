@@ -1,3 +1,4 @@
+/* ASM: the inline assembly here is in the source this comes from: sdk/shinobi/syIntCtrl.c by reshaped (https://github.com/reshaped/sonic-adventure-2, commit b57ac30) */
 /* the CPU's exception and interrupt entry: syIntInit copies it from
  * syIntIsr.src to VBR. syIntEnableInt sets the interrupt mask and clears
  * SR.BL */

@@ -12,12 +12,24 @@ FILE_SIZE = 1452148   # US 1ST_READ.BIN, sha256 8057a8e3...
 HEAD = re.compile(r'\s*/\*\s*@unit\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8})'
                   r'(?:\s+@data\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8}))?')   # as ct2-us/tools/1-2-baseline/units.py
 
+ASM_HEAD = re.compile(r'\s*;\s*@unit\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8})()()\s*$')   # src/<name>.src: assembly in the original
+
+
+def sources(root):
+    """every C and assembly file under src/"""
+    return sorted(c for x in ('c', 'src') for c in glob.glob(os.path.join(root, 'src', '**', '*.' + x), recursive=True))
+
+
+def header(path):
+    """the match of a unit's first line, or None: start, end, data start, data end"""
+    with open(path, errors='replace') as f:
+        return (ASM_HEAD if path.endswith('.src') else HEAD).match(f.readline())
+
 
 def units(root):
     out = []
-    for c in sorted(glob.glob(os.path.join(root, 'src', '**', '*.c'), recursive=True)):
-        with open(c, errors='replace') as f:
-            m = HEAD.match(f.readline())
+    for c in sources(root):
+        m = header(c)
         if m:
             data = (int(m.group(3), 16), int(m.group(4), 16)) if m.group(3) else None
             out.append((os.path.relpath(c, root), int(m.group(1), 16), int(m.group(2), 16), data))
@@ -54,7 +66,7 @@ if __name__ == '__main__':
     built, retail = Path(root) / 'build' / 'out.bin', Path(root) / '1ST_READ.BIN'
     if not (built.is_file() and retail.is_file() and built.read_bytes() == retail.read_bytes()):
         parser.exit(1, '[ERROR] no count: build/out.bin is missing or differs from 1ST_READ.BIN. Bytes count only after MATCH.\n')
-    newer = [str(f) for f in (Path(root) / 'src').rglob('*.c') if f.stat().st_mtime > built.stat().st_mtime]
+    newer = [f for f in sources(root) if os.stat(f).st_mtime > built.stat().st_mtime]
     if newer:
         parser.exit(1, '[ERROR] no count: %s changed after the last finished build. Build again first.\n' % newer[0])
     size = FILE_SIZE if args.game == 'ct2' else 1468208
@@ -65,3 +77,4 @@ if __name__ == '__main__':
         ranges.extend(proofs)
     c, d = count(ranges)
     print('exact code %d data %d of %d (%.4f%%)' % (c, d, size, 100.0 * (c + d) / size))
+    print('assembly units: %d bytes of that' % sum(e - s for n, s, e, _ in ranges if n.endswith('.src')))

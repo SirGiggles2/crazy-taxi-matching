@@ -1,3 +1,4 @@
+/* ASM: the inline assembly here is in the source this comes from: sdk/shinobi/syIntCtrl.c by reshaped (https://github.com/reshaped/jet-set-radio, commit fed6789) */
 /* the setup of the CPU's exception and interrupt entry. syIntInit copies
  * syIntIsr.src's stubs to VBR, and syIntEnableInt sets the interrupt mask */
 #include <machine.h>

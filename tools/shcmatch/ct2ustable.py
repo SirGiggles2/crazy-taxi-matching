@@ -27,14 +27,15 @@ import bisect, csv, glob, os, re, struct, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CT2 = os.path.join(ROOT, 'ct2-us')
-HEAD = re.compile(r'\s*/\*\s*@unit\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8})(?:\s+@data\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8}))?')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ct2exact import header, sources
 
 
 def unit_spans():
     spans, ends = [], set()
-    for c in glob.glob(os.path.join(CT2, 'src', '**', '*.c'), recursive=True):
+    for c in sources(CT2):
         line = open(c, errors='replace').readline()
-        m = HEAD.match(line)
+        m = header(c)
         if not m:
             continue
         spans.append((int(m.group(1), 16), int(m.group(2), 16)))

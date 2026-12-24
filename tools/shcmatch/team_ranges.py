@@ -14,6 +14,9 @@ TAG = re.compile(r"@(unit|data|ddata|bdata)\b\s*=?", re.I)
 HEADER = re.compile(r"^\s*/\*\s*(@unit|partial)\b", re.I)
 
 
+ASM_HEADER = re.compile(r"^\s*;\s*(@unit\b.*)$", re.I)  # an assembly unit: ct*-us/src/<name>.src
+
+
 class NoHeader(ValueError):
     """The file never says which US range it covers."""
 
@@ -21,6 +24,9 @@ class NoHeader(ValueError):
 def _ranges(game, path, text):
     """Read a unit or a partial's leading comment. Never guess from a filename."""
     head = text.lstrip("\ufeff \r\n\t")
+    if str(path).lower().endswith(".src"):
+        asm = ASM_HEADER.match(head.split("\n", 1)[0].rstrip("\r"))
+        head = f"/* {asm[1]} */" if asm else ""
     marker = HEADER.match(head)
     if not marker:
         raise NoHeader(f"Unknown source range in {path}.")
@@ -76,10 +82,10 @@ def _index(root, game):
     if not (folder / "src").is_dir():
         raise ValueError(f"Missing source tree in {folder}.")
     built = []
-    for path in sorted((folder / "src").rglob("*.c")):
+    for path in sorted([*(folder / "src").rglob("*.c"), *(folder / "src").rglob("*.src")]):
         with path.open(encoding="utf-8-sig", errors="replace") as f:
             first = f.readline()
-        if re.match(r"^\s*/\*\s*@unit\b", first, re.I):
+        if re.match(r"^\s*(?:/\*|;)\s*@unit\b", first, re.I):
             for _, lo, hi in _ranges(game, path, first):
                 built.append((lo, hi, f"Already covered by {path.relative_to(root)}."))
     locks = root / "tools/shcmatch/learn/benchmark.json"
@@ -132,8 +138,12 @@ def blocked(root: Path, game, start, end):
 def reference(root: Path, path):
     """True for C already on main without a header. It is reading material, not a claim."""
     file = root / path
-    return file.is_file() and not HEADER.match(
-        file.read_text(encoding="utf-8-sig", errors="replace").lstrip())
+    if not file.is_file():
+        return False
+    text = file.read_text(encoding="utf-8-sig", errors="replace").lstrip()
+    if file.suffix.lower() == ".src":
+        return not ASM_HEADER.match(text.split("\n", 1)[0])
+    return not HEADER.match(text)
 
 
 def lost_locks(root: Path, game):
@@ -210,9 +220,9 @@ def pull_ranges(files, fetch):
             raise ValueError("Missing PR filename.")
         if file.get("status") == "removed":
             continue
-        match = re.fullmatch(r"(ct[12])-us/src/.+\.c", path, re.I)
+        match = re.fullmatch(r"(ct[12])-us/src/.+\.(?:c|src)", path, re.I)
         if not match:
-            if re.fullmatch(r"ct[12]-us/src/.+\.c", file.get("previous_filename", ""), re.I):
+            if re.fullmatch(r"ct[12]-us/src/.+\.(?:c|src)", file.get("previous_filename", ""), re.I):
                 raise ValueError(f"Source moved outside matching tree: {path}.")
             continue
         game = match[1].lower()
