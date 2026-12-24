@@ -27,6 +27,50 @@ def header(path):
         return (ASM_HEAD if path.endswith('.src') else HEAD).match(f.readline())
 
 
+def loads(image, at, stop):
+    """(start, end) of every constant that the code at..stop loads. It follows the branches and the switches from the first instruction;
+    after a switch that it cannot read, every word counts as an instruction, which can only name too many"""
+    def word(a):
+        return int.from_bytes(image[a - BASE:a - BASE + 2], 'little')
+
+    out, seen, todo = [], set(), [at]
+    while todo:
+        a, last = todo.pop(), None                      # last: the mova before a switch
+        while at <= a < stop and a not in seen:
+            seen.add(a)
+            w, go = word(a), a + 2
+            if w >> 12 in (0x9, 0xD):                   # mov.w / mov.l @(disp,pc),rn
+                n = 2 if w >> 12 == 0x9 else 4
+                t = (a & -n if n == 4 else a) + 4 + (w & 0xFF) * n
+                out.append((t, t + n))
+            elif w >> 8 == 0xC7:                        # mova @(disp,pc),r0: a float constant or a switch's table
+                last = t = (a & -4) + 4 + (w & 0xFF) * 4
+                out.append((t, t + 4))
+            elif w >> 8 in (0x89, 0x8B, 0x8D, 0x8F):    # bt, bf, bt/s, bf/s
+                todo.append(a + 4 + ((w & 0xFF ^ 0x80) - 0x80) * 2)
+            elif w >> 12 == 0xA:                        # bra
+                todo.append(a + 4 + ((w & 0xFFF ^ 0x800) - 0x800) * 2)
+                go = 0
+            elif w in (0x000B, 0x002B) or w & 0xF0FF == 0x402B:             # rts, rte, jmp @rn
+                go = 0
+            elif w & 0xF0FF == 0x0023:                  # braf: the table of 16 bit distances ends where its first case begins
+                cases, t = [], last
+                while t is not None and t < min(cases + [stop]):
+                    c = a + 4 + ((word(t) ^ 0x8000) - 0x8000)
+                    if c & 1 or not at <= c < stop:
+                        cases = []
+                        break
+                    cases.append(c)
+                    out.append((t, t + 2))
+                    t += 2
+                todo += cases or range(at, stop, 2)
+                go = 0
+            if not go:
+                break                                   # the delay slot cannot hold a load: the console stops on one
+            a = go
+    return out
+
+
 def kept(path, root, start, end):
     """the parts of a C unit that are the original's instructions, not its C (+asmfunc=f1[:end],f2,...): each named function up to
     the next row of functions.txt, and the pool words that it loads"""
@@ -44,15 +88,7 @@ def kept(path, root, start, end):
             raise ValueError('%s: +asmfunc function %s is not in its range' % (path, name))
         stop = min([end] + [a for a, *_ in rows if a > at])      # not at + size: a size can end at a switch, before its cases
         out.append((at, stop))
-        for a in range(at, stop, 2):
-            w = int.from_bytes(image[a - BASE:a - BASE + 2], 'little')
-            if w >> 12 in (0x9, 0xD):      # mov.w / mov.l @(disp,pc),rn
-                n = 2 if w >> 12 == 0x9 else 4
-                t = (a & -n if n == 4 else a) + 4 + (w & 0xFF) * n
-                out.append((t, t + n))
-            elif w >> 8 == 0xC7:           # mova @(disp,pc),r0: the address of a float constant
-                t = (a & -4) + 4 + (w & 0xFF) * 4
-                out.append((t, t + 4))
+        out += loads(image, at, stop)
     return sorted((s, e) for s, e in out if start <= s < end)
 
 
