@@ -1088,6 +1088,16 @@ def _asmfunc_pools(lines, raws, start, end):
             lines[k] = '%s%s+%d%s\n' % (m.group(1), n, t - s, m.group(4).rstrip('\n'))
         refs = [r for r in refs if r not in inraw]
         a0 = i0 - 1 if i0 > 0 and re.match(r'\s*\.ALIGN\b', lines[i0 - 1], re.I) else i0
+        if not refs and not inraw and not bad:
+            # a pool in the middle of a C function that only asm functions load: its words stay, as the original's (ct2exact.py does not
+            # count them). Without them the rest of that function would move up.
+            r0 = r1 = next((t for t in sorted(want) if t not in done and 0 <= t - addrs[i0] <= 2), None)
+            while r1 in want and r1 not in done:
+                done.add(r1); r1 += want[r1]
+            if r0 is not None:
+                fixed.add(lab); deferred.clear()
+                lines[a0:i1] = ['%s:     ;@POOL %08X\n' % (lab, r0)] + ['          .DATA.W     H\'%04X\n' % w for w in orig_words(r0, r1 - r0)]
+                continue
         if not refs:                                              # nothing of the C loads from it any more
             del lines[a0:i1]
             gap16(lines, a0)
