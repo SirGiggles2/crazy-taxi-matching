@@ -1,4 +1,4 @@
-/* @unit 0C05E0C0-0C05EB08 -extra=a=400 -round=zero +r01 +asmfunc=ndPuru2Start,nd_Exec_Puru2,ndPeriCheck2 */
+/* @unit 0C05E0C0-0C05EB08 -extra=a=400 -round=zero +r01 +asmfunc=ndPuru2Stop,ndPuru2Start,nd_Exec_Puru2,ndPeriCheck2 */
 /* The whole file. nd_Init_Puru2 and ndPuru2Check are linked from ct1_0c05e0c0.c; they stay here too because the
    callers reach ndPuru2Check with a bsr. Open: ndPuru2Start (one register pair) and ndPeriCheck2 (the slot test:
    codediff says 0, port.py does not). Once both match, make this the unit and drop ct1_0c05e0c0.c. */
