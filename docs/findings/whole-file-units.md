@@ -12,6 +12,7 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | `ct1_0c048b80.c` Goi tool, course line | GoiTool, DispVector |
 | `ct1_0c04c7a4.c` course drawing | putCourseCity |
 | `ct1_0c05e1d0.c` rumble pack, controllers | ndPuru2Start, ndPeriCheck2, and ndCurrentPeriCheck for its pool |
+| `ct1_0c03a490.c` menus and windows, 0C03A490-0C03E148 | the ones named in its first line: 12 of the locked test set, 9 whose C differs in a few registers, and windowCardMissing for its pool |
 | `ct1_0c0721b8.c` the big fish | BigOneSwimMove, BigOneRotate |
 | `ct1_0c030cc4.c` course collision | GetCollision |
 | `ct1_0c04fdcc.c` driver select | CarSel_ChangeCar, and CarSel_GotoMotion for its pool |
@@ -33,6 +34,14 @@ nd_CarSelExec and CarSel_Select (a `bsr` where we had a `jsr`), nd_CarSelInit, a
 6. Undefined `D_0c...` names go into `symbols.txt`, address first.
 
 7. A switch behind the pool of its `braf` jumps 16 bytes too short: name the function in `+brafpool=`.
+
+8. A unit that ends before Sega's file does: write empty stand-ins for the rest behind a function `f` and add `+tail=f`. The compiler
+   then sees calls into the rest of the file as calls inside one file: it picks `bsr` or `jsr` by the real distance, and it never keeps
+   such a function's address in a register over several calls. An address of an imported function it does keep. So a game that
+   reloads the same function address for each call shows that the function is in the same source file (`GetNowLanguage`, 0C040248).
+   Give a stand-in its size with `_builtin_sleep();`, one instruction each.
+9. When only the scratch registers of a condition are turned round, write `!a && b` as `if (a) ; else if (b)`, or `a || b` as two `if`s
+   (`putDriverName`, `menuOpenStep`). A call without the argument the prototype names also shows: no `mov #0,r4`.
 
 `fill.py` learned two things for this. It follows a switch table, so a kept function with a switch needs no hand-written end. And it
 keeps a pool in the middle of a C function when only kept functions load it (`fcvCalcAngle` holds four words of `FcvPlayBuffer`);
