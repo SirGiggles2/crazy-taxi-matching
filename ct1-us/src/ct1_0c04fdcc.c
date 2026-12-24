@@ -1,4 +1,4 @@
-/* @unit 0C04FDCC-0C051254 @data 0C0CF630-0C0CF6A8 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=CarSel_ChangeCar */
+/* @unit 0C04FDCC-0C051254 @data 0C0CF630-0C0CF6A8 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=CarSel_GotoMotion,CarSel_ChangeCar */
 /* Crazy Taxi 1 US 0C04FDCC-0C051254: driver select screen: set up, run, read the buttons and the stick, draw.
  * CarSel_ChangeCar keeps its original instructions (+asmfunc): the meaning of its C is right, but two registers
  * are swapped, and the address of D_0c2a51b8 loads at the function start where Sega loads it at the third if. */
