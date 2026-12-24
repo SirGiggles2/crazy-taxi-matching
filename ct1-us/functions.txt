@@ -1945,6 +1945,8 @@ D 0c0cf70c 0 data_0c0cf70c
 D 0c0cf714 0 data_0c0cf714
 D 0c0cf798 0 data_0c0cf798
 D 0c0cf82e 0 data_0c0cf82e
+D 0c0cfd74 0 data_0c0cfd74
+D 0c0cfd8c 0 data_0c0cfd8c
 D 0c0d1950 0 data_0c0d1950
 D 0c0d1974 0 data_0c0d1974
 D 0c0d21e0 0 data_0c0d21e0
