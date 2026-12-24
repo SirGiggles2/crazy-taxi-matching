@@ -1627,6 +1627,7 @@ F 0c06f640 110 nlFreePalette
 F 0c06f6c0 52 nlReloadPalette
 F 0c06f710 190 nlSearchPalette
 F 0c06f7d0 108 FUN_0c06f0d0
+D 0c06f83c 0 data_0c06f83c
 F 0c06f840 36 paletteUpload
 F 0c06f870 22 FUN_0c06f170
 F 0c06f890 6 FUN_0c06f190

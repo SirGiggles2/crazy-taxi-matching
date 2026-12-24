@@ -18,12 +18,14 @@ Files with more changes, because Crazy Taxi 2 has another version of the library
 - `nl_project_viewport_0c074eb0.c`: the window function doubles the height values for low screens, the clip rectangle is limited to the screen and scaled for some TV modes, and the matrix product is its own function, which `nlMakeFastModelProjectMatrix` jumps to. In `nlMakeProjConvMat` and the window function the names of the two screen centers were swapped.
 - `nl_objput_0c076690.c`: rewritten for this version. The model is read as `int *`. New here: the build date, the separate setters for fade base and offset, and the blend mode. The two constants of the light table differ slightly from Crazy Taxi 1.
 - `nl_texture_bind_0c0756f0.c`: The load, set and free functions have one more argument: with 1 the texture number is first looked up in the table of the caller. The free function works in steps: it stops after each texture it freed and hands back where to go on. Dead lines (`if (0U)`) were added to get the registers right.
+- `nl_fog_0c0720b0.c`: all five functions of the file, with our names. `FUN_0c071a20` was added here.
 
 The `libc_*` units are built with `-pic=1`.
 
 | Address | Original file |
 |---|---|
 | `0C06EF10-0C06F5E4` | [`src/lib/sdk/nl_texture_manager.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_texture_manager.c) |
+| `0C06F5F0-0C06F83C` | [`src/lib/sdk/nl_palette.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_palette.c) |
 | `0C06F8C0-0C070CC0` | [`src/lib/naomi/nl_display.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_display.c) |
 | `0C071A80-0C0720AC` | [`src/lib/naomi/nl_text_printer.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_text_printer.c) |
 | `0C0720B0-0C0721D8` | [`src/lib/sdk/nl_fog.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_fog.c) |

@@ -1,5 +1,5 @@
 /* @unit 0C0720B0-0C0721D8 -align16 -macsave=1 */
-/* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_fog.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
+/* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_fog.c, all five functions, with our names; FUN_0c071a20 was added here. Credit: FrescoFlacko. See ORIGIN.md. */
 /* NAOMI nl fog settings, passed on to Kamui */
 typedef unsigned char u8;
 typedef unsigned int u32;

@@ -52,7 +52,7 @@ int nlRenderTextureSet_Stride(U32 no, int texture, int width, int height)
     return nlRenderTextureSet_Sub(no, texture, width, height, 0);
 }
 
-/* makes the surface; the sizes are rounded up to a power of 2 */
+/* makes the surface; the sizes are rounded up to a power of 2, from 32 up to 1024 wide and 512 high */
 int nlRenderTextureSet_Sub(U32 no, int texture, int width, int height, int twiddled)
 {
     int org = texture;
