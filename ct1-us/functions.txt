@@ -1772,7 +1772,7 @@ F 0c07cf16 72 nlSpriteFreeTexture
 F 0c07cf66 72 nlSpriteFreeTextureGI
 F 0c07cfb6 52 nlSpriteSetImaginaryScreenSize
 F 0c07cffc 28 nlSpriteGetImaginaryScreenSize
-F 0c07d018 1514 nlSpritePut
+F 0c07d018 1512 nlSpritePut
 F 0c07d600 428 nlSetPalette
 F 0c07d7c4 252 nlSprPutPosSet
 F 0c07d8c0 248 nlSpriteF2ARGB

@@ -1,7 +1,7 @@
-/* @unit 0C07C690-0C07DB1C +r13 -optimize=0 -pic=1 -macsave=1 +csym=0C0D5690 +abs=_nl_blend=0C148448,_nl_const_color=0C148678,_nl_global_index_base=0C2B0620,_nl_list=0C2B615C,_nl_palette=0C2B4A48,_nl_palette_direct=0C148440,_nl_palette_map=0C2B5078,_nl_palette_max=0C2B5064,_nl_param_or=0C2B4DF8,_nl_screen_h=0C148630,_nl_screen_w=0C14862C,_nl_spr_version=0C0D98C2,_nl_texture_index=0C2AC120,_nl_texture_surface=0C2AFE58,_nl_tsp_or=0C2B4DFC,_spr_context=0C2B4B70,_spr_context_index=0C2B4B60,_spr_context_max=0C2B4B68,_spr_context_use=0C2B4B6C,_spr_error=0C2B4B5C,_spr_max=0C2B4B64,_spr_screen=0C2B4B74 */
+/* @unit 0C07C690-0C07DB1C -optimize=0 -pic=1 -macsave=1 +csym=0C0D5690 +abs=_nl_blend=0C148448,_nl_const_color=0C148678,_nl_global_index_base=0C2B0620,_nl_list=0C2B615C,_nl_palette=0C2B4A48,_nl_palette_direct=0C148440,_nl_palette_map=0C2B5078,_nl_palette_max=0C2B5064,_nl_param_or=0C2B4DF8,_nl_screen_h=0C148630,_nl_screen_w=0C14862C,_nl_spr_version=0C0D98C2,_nl_texture_index=0C2AC120,_nl_texture_surface=0C2AFE58,_nl_tsp_or=0C2B4DFC,_spr_context=0C2B4B70,_spr_context_index=0C2B4B60,_spr_context_max=0C2B4B68,_spr_context_use=0C2B4B6C,_spr_error=0C2B4B5C,_spr_max=0C2B4B64,_spr_screen=0C2B4B74 */
 /* The sprites of the NAOMI library: 2D pictures from a texture list. Built without the optimiser.
    A picture is found by its global index. Each loaded index gets a context: a ready polygon header.
-   Names we made up: the variables, the types, nlSpritePut, and the ...Once and ...OnceGI functions (GI: by global index). */
+   Names we made up: the variables, the types, nlSpritePut, nlSpriteLoadTexture (after its GI twin), and the ...Once and ...OnceGI functions (GI: by global index). */
 
 typedef signed char Sint8;
 typedef unsigned char Uint8;
@@ -15,10 +15,10 @@ typedef union {
     Uint32 u;
 } WORD;
 
-/* one line of a sprite texture list; num is -1 at the end */
+/* one line of a sprite texture list; type is -1 at the end */
 typedef struct {
-    Uint32 unknown_0;
-    Sint32 num;
+    Sint16 width, height;
+    Sint32 type;
     void *data;
     Sint32 global_index;
 } TEXLIST;
@@ -31,7 +31,7 @@ typedef struct {
 
 typedef struct {
     Uint8 unknown_00[40];
-    Sint32 garbaged;
+    Sint32 error;                                   /* what kmCreateTextureSurface returned */
     Sint32 count;
     Uint8 unknown_30[8];
     Sint32 index;
@@ -74,7 +74,7 @@ typedef struct {
 
 extern char nl_spr_version[];                       /* "Jun 11 1999 20:22:57" */
 
-extern Sint32 spr_error;                            /* -1 none, 2 a texture is still in use, 3 no free context */
+extern Sint32 spr_error;                            /* -1 none, 2 freeing a texture failed, 3 no free context */
 extern Sint16 *spr_context_index;                   /* the context of each global index, -1 for none */
 extern Sint32 spr_max;
 extern Sint32 spr_context_max;
@@ -90,7 +90,7 @@ extern PALETTE *nl_palette;
 extern Sint16 nl_palette_max;
 extern PALMAP *nl_palette_map;
 extern float nl_screen_w, nl_screen_h;
-extern float nl_const_color[4];
+extern float nl_const_color[3];
 extern Uint32 *nl_list;
 extern Uint32 nl_param_or, nl_tsp_or;
 
@@ -257,7 +257,7 @@ Sint32 nlSpriteLoadTexture(TEXLIST *list, Sint32 *palettes)
     result = 0;
     i = 0;
     entry = list;
-    while (entry->num != -1) {
+    while (entry->type != -1) {
         result |= nlSpriteLoadTextureOnce_Sub(list, palettes, i, 0);
         entry++;
         i++;
@@ -274,7 +274,7 @@ Sint32 nlSpriteLoadTextureGI(TEXLIST *list, Sint32 *palettes)
     result = 0;
     i = 0;
     entry = list;
-    while (entry->num != -1) {
+    while (entry->type != -1) {
         result |= nlSpriteLoadTextureOnce_Sub(list, palettes, i, 1);
         entry++;
         i++;
@@ -317,7 +317,7 @@ Sint32 nlSpriteSetGarbagedTexture(TEXLIST *list)
     result = 0;
     i = 0;
     entry = list;
-    while (entry->num != -1) {
+    while (entry->type != -1) {
         result |= nlSpriteSetGarbagedTextureOnce_Sub(list, i, 0);
         entry++;
         i++;
@@ -334,7 +334,7 @@ Sint32 nlSpriteSetGarbagedTextureGI(TEXLIST *list)
     result = 0;
     i = 0;
     entry = list;
-    while (entry->num != -1) {
+    while (entry->type != -1) {
         result |= nlSpriteSetGarbagedTextureOnce_Sub(list, i, 1);
         entry++;
         i++;
@@ -375,7 +375,7 @@ Sint32 nlSpriteFreeTextureOnce_Sub(TEXLIST *list, Sint32 *palettes, Sint32 index
             Sint32 error;
 
             texture = nl_texture_index[index].texture;
-            if (nl_texture_surface[texture].garbaged == 0) {
+            if (nl_texture_surface[texture].error == 0) {
                 error = kmFreeTexture(&nl_texture_surface[texture]);
                 if (error != 0) {
                     spr_error = 2;
@@ -425,7 +425,7 @@ Sint32 nlSpriteFreeTexture(TEXLIST *list, Sint32 *palettes)
     result = 0;
     i = 0;
     entry = list;
-    while (entry->num != -1) {
+    while (entry->type != -1) {
         result |= nlSpriteFreeTextureOnce_Sub(list, palettes, i, 0);
         entry++;
         i++;
@@ -442,7 +442,7 @@ Sint32 nlSpriteFreeTextureGI(TEXLIST *list, Sint32 *palettes)
     result = 0;
     i = 0;
     entry = list;
-    while (entry->num != -1) {
+    while (entry->type != -1) {
         result |= nlSpriteFreeTextureOnce_Sub(list, palettes, i, 1);
         entry++;
         i++;
