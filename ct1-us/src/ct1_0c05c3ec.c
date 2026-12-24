@@ -1,10 +1,10 @@
-/* @unit 0C05C3EC-0C05D4CE -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=Put_Remain_Icon,CheckNumRideon,Exec_Check_Point,Put_Record_Window */
-/* Crazy Taxi 1 US 0C05C3EC-0C05D4CE: Crazy Box: the games with places or passengers left to reach, the couple at the pole,
+/* @unit 0C05C3EC-0C05DA94 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=Put_Remain_Icon,CheckNumRideon,Exec_Check_Point,Put_Record_Window,Wobble_Record_Window,Put_Window_SpriteXandY,Put_Window_SpriteXtoY */
+/* Crazy Taxi 1 US 0C05C3EC-0C05DA94: Crazy Box: the games with places or passengers left to reach, the couple at the pole,
  * the arrow to the next place, the row of icons, the check points, the lights of the mini games
  * First draft from consolesplayingconsoles/crazy-taxi-decomp, src/gen_agd.c, gen_xi.c, gen_pl.c, gen_afp.c, game_c.c,
  * game_d.c, gen_ags.c, gen_afk.c, gen_kn.c and game_p.c (European release).
  * The functions in +asmfunc keep their original instructions. Put_Remain_Icon loads the 535 anew for each icon where the game keeps it
- * in a register, Exec_Check_Point keeps 60 in a register where the game does not; the other two have no C here. */
+ * in a register, Exec_Check_Point keeps 60 in a register where the game does not; the others have no C here. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
@@ -416,5 +416,17 @@ void End_Record_Window(void)
 }
 
 void Put_Record_Window(void)
+{
+}
+
+void Wobble_Record_Window(void)
+{
+}
+
+void Put_Window_SpriteXandY(void)
+{
+}
+
+void Put_Window_SpriteXtoY(void)
 {
 }
