@@ -1,4 +1,4 @@
-/* @unit 0C04C7A4-0C04DBA8 +r01 -round=zero -extra=a=400 +asmfunc=putCourseCity */
+/* @unit 0C04C7A4-0C04DBA8 +r01 -round=zero -extra=a=400 +asmfunc=putCourseCity:0C04D01C */
 /* Crazy Taxi 1 US 0C04C7A4-0C04DBA8: the course pieces to draw in a frame */
 
 typedef struct { float x, y, z; } VEC;
