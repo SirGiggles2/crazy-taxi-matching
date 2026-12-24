@@ -14,7 +14,7 @@ Files with more changes, because Crazy Taxi 2 has another version of the library
 - `nl_texture_manager_0c06ef10.c`: the texture load asks a callback for other data first, and there is one new function that sets this callback. Built with SHC 5.1 R03.
 - `nl_model_visible_0c0769a0.c`: `nl_model_is_visible` is rewritten for this version (it also subtracts the screen shift). `nl_set_cull_range` (assembly: it writes addresses into two literal pools), `nlInvLightVector` and `nlInvLightVectorUseViewMatrix` are new, written from our own listing.
 - `nl_text_printer_0c071a80.c`: the unused number printing functions are gone, `dbg_text_set_z` and `dbg_text_set_tile_clip` are new, the depth is a variable, and `nlLocate` adds the screen position and handles a turned screen. The first word of a glyph packet is 0xF0000000.
-- `nl_project_viewport_0c074eb0.c`: only the first four functions; in `nlMakeProjConvMat` the names of the two screen centers were swapped.
+- `nl_project_viewport_0c074eb0.c`: the window function doubles the height values for low screens, the clip rectangle is limited to the screen and scaled for some TV modes, and the matrix product is its own function, which `nlMakeFastModelProjectMatrix` jumps to. In `nlMakeProjConvMat` and the window function the names of the two screen centers were swapped.
 
 The `libc_*` units are built with `-pic=1`.
 
@@ -54,7 +54,7 @@ The `libc_*` units are built with `-pic=1`.
 | `0C074360-0C074390` | [`src/lib/sdk/nl_vec3_length.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_vec3_length.c) |
 | `0C0743D0-0C0745AC` | [`src/lib/sdk/nl_vec3_normal.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_vec3_normal.c) |
 | `0C0745B0-0C074EA4` | [`src/lib/naomi/nl_perspective.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/naomi/nl_perspective.c) |
-| `0C074EB0-0C0751D4` | [`src/lib/sdk/nl_project_viewport.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_project_viewport.c) |
+| `0C074EB0-0C0755E8` | [`src/lib/sdk/nl_project_viewport.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_project_viewport.c) |
 | `0C075650-0C075688` | [`src/lib/sdk/nl_projected_basis.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_projected_basis.c) |
 | `0C0769A0-0C076D90` | [`src/lib/sdk/nl_model_visible.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/sdk/nl_model_visible.c) |
 | `0C0946DC-0C09472C` | [`src/lib/libc/libc_acosf.c`](https://github.com/FrescoFlacko/power-stone/blob/cdc9f53/src/lib/libc/libc_acosf.c) |

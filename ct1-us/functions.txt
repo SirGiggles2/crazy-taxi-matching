@@ -1588,6 +1588,7 @@ F 0c078cb0 18 nlChangeFastProjectMatrix
 F 0c078cd0 50 nlFastScreenPoint
 F 0c078d10 10 nlMakeFastModelProjectMatrix
 F 0c078d50 102 US_0c078d50
+D 0c078db8 0 data_0c078db8
 F 0c078dc0 40 nlMakeFastModelProjectMatrixVM
 F 0c078df0 6 nlSetScaleFactor
 D 0c078e18 0 data_0c078e18

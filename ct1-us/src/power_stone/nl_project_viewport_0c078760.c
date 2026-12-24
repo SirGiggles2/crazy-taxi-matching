@@ -1,5 +1,6 @@
-/* @unit 0C078760-0C078A88 +r32 -align16 +abs=_g_6ac4=0C14862C,_g_6ac8=0C148630,_g_cc80=0C2B05E8,_g_cf68=0C2B0930,_g_nl_proj_abs_shift_x=0C148624,_g_nl_proj_abs_shift_y=0C148628,_g_nl_proj_half_scale_y=0C2B0934,_g_nl_proj_max_scale=0C148620,_g_nl_proj_scale_x=0C148618,_g_nl_proj_scale_y=0C14861C,_g_nl_screen_center_x=0C148638,_g_nl_screen_center_y=0C148634,_g_nl_view_proj_screen_matrix=0C2B0870,_g_nl_view_screen_matrix=0C2B0830 */
+/* @unit 0C078760-0C078DB8 +r32 -align16 +abs=_g_6ac4=0C14862C,_g_6ac8=0C148630,_g_cc80=0C2B05E8,_g_cf68=0C2B0930,_g_nl_proj_abs_shift_x=0C148624,_g_nl_proj_abs_shift_y=0C148628,_g_nl_proj_half_scale_y=0C2B0934,_g_nl_proj_max_scale=0C148620,_g_nl_proj_scale_x=0C148618,_g_nl_proj_scale_y=0C14861C,_g_nl_screen_center_x=0C148638,_g_nl_screen_center_y=0C148634,_g_nl_screen_h=0C2B062E,_g_nl_screen_w=0C2B062C,_g_nl_view_proj_screen_matrix=0C2B0870,_g_nl_view_screen_matrix=0C2B0830 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_project_viewport.c, adapted to the version used here. Credit: FrescoFlacko. See ORIGIN.md. */
+/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
 typedef struct { float x, y; } Vec2;
 typedef struct { float x, y, z; } Vec3;
 typedef struct { float x, y, z, w; } Vec4;
@@ -41,6 +42,17 @@ extern RenderViewState D_0c2b5060;
 extern RenderSharedScratch g_cc80;
 extern Matrix g_nl_view_proj_screen_matrix;
 extern Matrix g_nl_view_screen_matrix;
+
+typedef struct {
+    short pad[3];
+    short height;
+    short pad2;
+    short double_width;
+} NlScreenInfo;
+
+extern NlScreenInfo D_0c2b0628;
+extern short g_nl_screen_w;
+extern short g_nl_screen_h;
 
 extern float nlTan(int);
 extern float nlCos(int);
@@ -152,15 +164,203 @@ void nlMakeProjConvMat(float *m)
     m[15] = 1.0f;
 }
 
-extern float g_nl_viewport_w;
-extern float g_nl_viewport_h;
-extern float g_nl_viewport_x;
-extern float g_nl_viewport_y;
+extern float D_0c2b0938;
+extern float D_0c2b093c;
+extern float D_0c2b0940;
+extern float D_0c2b0944;
 extern short g_nl_viewport_swap_flag;
-extern int g_nl_display_format;
-extern Matrix g_nl_proj_screen_matrix;
+extern int D_0c2ac254;
+extern Matrix D_0c2b08b0;
 extern void kmSetPixelClipping(int left, int top, int right, int bottom);
 extern void nlLoadMatrix(Matrix m);
 
 /* Set the view window, rebuild the screen scale and clip to it. The clip
    rectangle's right and bottom edges are exclusive in display mode 4. */
+void US_0c078b3a(float x, float y, float width, float height);
+
+void nlSetWindowSize(float x, float y, float width, float height)
+{
+    float cy = y;
+    float ch = height;
+
+    if (D_0c2b0628.double_width && D_0c2b0628.height * 2 <= 480) {
+        cy *= 2.0f;
+        ch *= 2.0f;
+    }
+    D_0c2b0940 = x;
+    D_0c2b0944 = y;
+    D_0c2b0938 = width;
+    D_0c2b093c = height;
+    g_nl_screen_center_x = cy;
+    g_6ac8.v = ch;
+    if (D_0c2b0628.double_width) {
+        g_nl_screen_center_y = x * 2.0f;
+        g_6ac4.v = width * 2.0f;
+    } else {
+        g_nl_screen_center_y = x;
+        g_6ac4.v = width;
+    }
+    g_cf68 = g_6ac4.v * g_nl_proj_scale_x;
+    g_nl_proj_half_scale_y = g_6ac8.v * g_nl_proj_scale_y;
+    if (g_cf68 > g_nl_proj_half_scale_y) {
+        g_nl_proj_max_scale = g_cf68;
+    } else {
+        g_nl_proj_max_scale = g_nl_proj_half_scale_y;
+    }
+    nlMakeProjConvMat(&D_0c2b08b0[0][0]);
+    US_0c078b3a(x, y, width, height);
+}
+
+void US_0c078b3a(float x, float y, float width, float height)
+{
+    int x0 = (int)x;
+    int y0 = (int)y;
+    int x1 = (int)(x + width);
+    int y1 = (int)(y + height);
+
+    if (x0 < 0)
+        x0 = 0;
+    else if (x0 >= g_nl_screen_w)
+        x0 = g_nl_screen_w;
+    if (x1 < 0)
+        x1 = 0;
+    else if (x1 >= g_nl_screen_w)
+        x1 = g_nl_screen_w;
+    if (y0 < 0)
+        y0 = 0;
+    else if (y0 >= g_nl_screen_h)
+        y0 = g_nl_screen_h;
+    if (y1 < 0)
+        y1 = 0;
+    else if (y1 >= g_nl_screen_h)
+        y1 = g_nl_screen_h;
+    if (D_0c2ac254 == 4) {
+        kmSetPixelClipping(x0, y0, x1, y1);
+    } else {
+        kmSetPixelClipping(x0, y0, x1 - 1, y1 - 1);
+    }
+}
+
+void nlScreenPoint(float x, float y, float z, float *sx, float *sy, float *depth)
+{
+    Vec3 v;
+    Vec4 out;
+    float inv;
+
+    nlPushMatrix(D_0c2b08b0);
+    nlMultiMatrix((const Matrix44 *)g_nl_view_proj_screen_matrix);
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    nlCalcPoint4(&v, &out);
+    inv = 1.0f / out.w;
+    *sx = out.x * inv;
+    *sy = out.y * inv;
+    *depth = inv;
+    nlPopMatrix(1);
+}
+
+void nlChangeFastProjectMatrix(void)
+{
+    nlLoadMatrix(D_0c2b08b0);
+    nlMultiMatrix((const Matrix44 *)g_nl_view_proj_screen_matrix);
+}
+
+void nlFastScreenPoint(Vec3 *in, float *screen)
+{
+    Vec4 out;
+    float inv;
+
+    nlCalcPoint4(in, &out);
+    inv = 1.0f / out.w;
+    screen[0] = out.x * inv;
+    screen[1] = out.y * inv;
+    screen[2] = inv;
+}
+
+/* A matrix stack: depth, capacity, base and the current matrix. */
+typedef struct {
+    unsigned int reserved[2];
+    Matrix *matrix;
+} MatrixSetup;
+extern MatrixSetup D_0c2b06a0[];
+
+/* All three pieces share the incoming bank and the live R5 cursor. */
+#pragma inline_asm(matrix_load_paired_columns)
+static void matrix_load_paired_columns(const Matrix *matrix, Matrix work)
+{
+    FMOV.S FR15,@-R15
+    FMOV.S FR14,@-R15
+    FMOV.S FR13,@-R15
+    FMOV.S FR12,@-R15
+    FSCHG
+    FMOV @R4+,DR0
+    FMOV @R4+,DR2
+    FMOV @R4+,DR4
+    FMOV @R4+,DR6
+    FMOV @R4+,DR8
+    FMOV @R4+,DR10
+    FMOV @R4+,DR12
+    FMOV @R4+,DR14
+    FSCHG
+    FRCHG
+    MOV R5,R4
+}
+
+#pragma inline_asm(matrix_load_work_columns)
+static void matrix_load_work_columns(void)
+{
+    PREF @R4
+    FTRV XMTRX,FV0
+    ADD #32,R4
+    FTRV XMTRX,FV4
+    FTRV XMTRX,FV8
+    FTRV XMTRX,FV12
+    PREF @R4
+    FRCHG
+    FMOV.S @R5+,FR0
+    FMOV.S @R5+,FR1
+    FMOV.S @R5+,FR2
+    FMOV.S @R5+,FR3
+    FMOV.S @R5+,FR4
+    FMOV.S @R5+,FR5
+    FMOV.S @R5+,FR6
+    FMOV.S @R5+,FR7
+}
+
+#pragma inline_asm(matrix_finish_work_product)
+static void matrix_finish_work_product(void)
+{
+    FMOV.S @R5+,FR8
+    FMOV.S @R5+,FR9
+    FMOV.S @R5+,FR10
+    FMOV.S @R5+,FR11
+    FMOV.S @R5+,FR12
+    FMOV.S @R5+,FR13
+    FMOV.S @R5+,FR14
+    FMOV.S @R5+,FR15
+    FRCHG
+    FTRV XMTRX,FV0
+    FTRV XMTRX,FV4
+    FTRV XMTRX,FV8
+    FTRV XMTRX,FV12
+    FRCHG
+    FMOV.S @R15+,FR12
+    FMOV.S @R15+,FR13
+    FMOV.S @R15+,FR14
+    FMOV.S @R15+,FR15
+}
+
+void nl_matrix_product(const Matrix *matrix, Matrix work);
+
+void nlMakeFastModelProjectMatrix(void)
+{
+    nl_matrix_product(D_0c2b06a0[0].matrix, D_0c2b08b0);
+}
+
+void nl_matrix_product(const Matrix *matrix, Matrix work)
+{
+    matrix_load_paired_columns(matrix, work);
+    matrix_load_work_columns();
+    matrix_finish_work_product();
+}
