@@ -79,10 +79,9 @@ have none, and say so. The flash service calls
 ## Clues from the driver's talk and the mini games (0C060490-0C060CE8, 0C05C3EC-0C05DA94)
 
 - The order of the declarations picks the registers that live through calls: `VOICE *v = ...;` in front of `int dice = ...;` is exact, the other way round is not (Chat_Direction).
-- Write an index out where it is used. `driver[(TaxiDriver - 1) * 9 + (x >> 2) % 3 + 6]` is exact, a local for the index is not.
+- Write an index out where it is used. `driver[(TaxiDriver - 1) * 9 + 6 + (x >> 2) % 3]` is exact. With the `+ 6` at the end, or with a local for the index, it is not.
 - A flat table with `k->place * 5 + k->kind` and a table `[][5]` give different code.
-- `int *left = &D_...;` declared in the inner block made Count_Remain_Drop exact.
 - Float constants kept in locals (`one`, `zero`) are loaded once, as in Exec_DCmini_Game12.
 - The game's functions have small ones between them that `functions.txt` does not list: 0C05C43E, 0C05C594 and 0C05CC3C. A gap between two functions is worth a look. Put_Window_SpriteXandY began four bytes earlier than the list said.
-- `a *= 0.9f; v = a; if (v < 0.1f) ...` with `v * -f()` instead of `-(v * f())` is exact in Wobble_Record_Window.
+- `a *= 0.9f; v = a; if (v < 0.1f) ...` is exact in Wobble_Record_Window; `v = a *= 0.9f` in one statement is not.
 - The turn of the scratch registers runs on from one function into the next. After an empty stand-in the next function can start one register behind. `if (0) call();` in the stand-in moves it on.

@@ -4,7 +4,7 @@
  * First draft from consolesplayingconsoles/crazy-taxi-decomp, src/gen_agd.c, gen_xi.c, gen_pl.c, gen_afp.c, game_c.c,
  * game_d.c, gen_ags.c, gen_afk.c, gen_kn.c and game_p.c (European release).
  * The functions in +asmfunc keep their original instructions. Put_Remain_Icon loads the 535 anew for each icon where the game keeps it
- * in a register, Exec_Check_Point keeps 60 in a register where the game does not; the others have no C here. */
+ * in a register, Exec_Check_Point differs in many places, one of them a 60 it keeps in a register where the game does not; the others have no C here. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
