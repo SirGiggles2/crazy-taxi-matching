@@ -247,7 +247,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 273	held	277	0C084FF0	0C0852EA	762	1	0	0	0	inf	FUN_0c0848f0	-
 274	held	222	0C073300	0C073614	788	4	526	2	280	inf	nlLUDecomp nlMirrorDouble nlMatrixMode nlMultiMatrix	nlMirrorDouble nlMultiMatrix
 275	held	281	0C0862F0	0C08660A	794	1	0	0	0	inf	FUN_0c085bf0	-
-276	held	68	0C02DC20	0C02DF6C	844	9	358	9	744	inf	GetAng4Mat MultiRot4Vec GetRotVec GetRotVec4Ang CalcShadow4Normal CalcShadow2Matrix CalcHomingVector CalcHomingAngle FUN_0c02deca	GetAng4Mat MultiRot4Vec GetRotVec GetRotVec4Ang CalcShadow4Normal CalcShadow2Matrix CalcHomingVector CalcHomingAngle InitHomingVector
 277	held	276	0C084C90	0C084FE6	854	1	0	0	0	inf	FUN_0c084590	-
 278	held	271	0C080A70	0C080DD0	864	7	306	0	0	inf	FUN_0c080370 FUN_0c0803f0 FUN_0c080440 US_0c080b90 FUN_0c0804f0 FUN_0c080580 FUN_0c080600	-
 279	held	280	0C085F80	0C0862E6	870	1	0	0	0	inf	FUN_0c085880	-
