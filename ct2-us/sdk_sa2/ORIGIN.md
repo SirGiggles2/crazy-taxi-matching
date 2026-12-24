@@ -345,8 +345,11 @@ The Kamui copy unit uses only the C function `kmiMemCopy4` from
 The two empty middleware functions come from `sdk/middleware/mw_rnacs.c`.
 
 The Shinobi wrapper builds `sy_g2_fifo_wait_empty.c`.
-The unit at `0C14E4BC` adapts the end of `sdk/sofdec/adx_fs.c`.
 
 Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and
 an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are
 addresses (`.EQU`). Where our function table has another name for a routine, that name is a second label. `syIntCtrl.c`, which has inline assembly, has an `ASM:` line.
+
+The units at `0C14D3F8` (`sdk/sofdec/adx_fs.c`) and `0C1601BC` (`sdk/sofdec/adx_stmc.c`) are in `src/sa2_cut/`, see the ORIGIN.md there.
+Two headers they need, `sdk/include/adx_fcch.h` and `sdk/include/zam.h`, come from the later commit
+[`b57ac30`](https://github.com/reshaped/sonic-adventure-2/tree/b57ac30).
