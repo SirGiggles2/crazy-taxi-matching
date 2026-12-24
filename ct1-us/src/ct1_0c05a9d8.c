@@ -1,6 +1,7 @@
-/* @unit 0C05A9D8-0C05C308 @data 0C0CFD74-0C0CFD8C -macsave=1 -extra=a=400 -round=zero +r01 */
+/* @unit 0C05A9D8-0C05C308 -macsave=1 -extra=a=400 -round=zero +r01 +csym=0C0CFD74 */
 /* Crazy Taxi 1 US 0C05A9D8-0C05C308: run one Crazy Box game: the game's own step, jump distance, Ready/Go, EXCELLENT and fault signs,
- * Crazy Jump, Crazy Bowling and its pins, and the end check. The part from Put_Pin_Count on was drafted from consolesplayingconsoles/crazy-taxi-decomp (European release). */
+ * Crazy Jump, Crazy Bowling and its pins, and the end check. The part from Put_Pin_Count on was drafted from consolesplayingconsoles/crazy-taxi-decomp (European release).
+ * +csym: the constant data (zero array and "yd", 23 bytes at 0C0CFD74) is exact, but an EE fill byte follows it and fill.py writes 00 there. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
