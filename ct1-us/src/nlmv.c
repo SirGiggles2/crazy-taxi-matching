@@ -1,4 +1,4 @@
-/* @unit 0C07B5A0-0C07C690 +r28 -align16 -round=zero -size -extra=a=400 -macsave=1 +asmfunc=nlMvObjPutSub,nlMvPutModel,nlMvCalcEdgeA,nlMvCalcEdgeB,nlMvClipEdge,nlMvPutPolygon,nlMvPutFaceClip,nlMvPutStrip,nlMvSendTriangle,nlMvEndList +dsym=0C148888 +abs=_mv_edge_use=0C2B4B14,_mv_face_light=0C2B4B18,_mv_far=0C2B4B04,_mv_far_cut=0C2B4B10,_mv_first_param=0C2B4B4C,_mv_last_param=0C2B4B54,_mv_light=0C2B4B20,_mv_light_point=0C2B4B30,_mv_near=0C2B4B00,_mv_near_cut=0C2B4B0C,_mv_shift=0C2B4B40,_mv_side_cut=0C2B4B08,_mv_started=0C2B4B2C,_mv_write=0C2B4B3C,_nl_list=0C2B615C,_nl_near_clip=0C2B507C */
+/* @unit 0C07B5A0-0C07C690 +r28 -align16 -round=zero -size -extra=a=400 -macsave=1 +asmfunc=nlMvObjPutSub,nlMvPutModel,nlMvCalcEdgeA,nlMvCalcEdgeB,nlMvClipEdge,nlMvPutPolygon,nlMvPutFaceClip,nlMvPutStrip,nlMvSendTriangle +dsym=0C148888 +abs=_mv_edge_use=0C2B4B14,_mv_face_light=0C2B4B18,_mv_far=0C2B4B04,_mv_far_cut=0C2B4B10,_mv_first_param=0C2B4B4C,_mv_last_param=0C2B4B54,_mv_light=0C2B4B20,_mv_light_point=0C2B4B30,_mv_near=0C2B4B00,_mv_near_cut=0C2B4B0C,_mv_shift=0C2B4B40,_mv_side_cut=0C2B4B08,_mv_started=0C2B4B2C,_mv_write=0C2B4B3C,_nl_list=0C2B615C,_nl_near_clip=0C2B507C */
 /* nlmv: the NAOMI library's modifier volumes (shadows). Each model has faces with a normal, and strips: the edges between two faces.
    Every edge that one lit face owns alone becomes a side of the volume, and the lit faces and their shifted copies close it. 
    The original instructions stay in place for the functions named in +asmfunc: their C does the same work, but its registers
@@ -539,20 +539,18 @@ void nlMvDummy(MVVERTEX *vertex, Sint16 *index, MVVERTEX *cut, Sint16 *edge)
 }
 
 /* the side between an edge and its shifted copy, cut at the near plane */
-static void nlMvPutStrip(MVEDGE *edge, Sint32 count)
+static void nlMvPutStrip(MVEDGE *edge, register Sint32 count)
 {
-    signed char *use = mv_edge_use;
+    register signed char *use = mv_edge_use;
     MVVERTEX *near_cut = mv_near_cut;
     MVVERTEX *far_cut = mv_far_cut;
     MVVERTEX *point[5];
-    Sint16 *corner;
+    register Sint16 *corner;
     Sint32 a;
     Sint32 b;
-    Sint32 n;
-    Sint32 last;
-    Sint32 near_b;
-    Sint32 far_b;
-    Sint32 far_a;
+    register Sint32 n;
+    register Sint32 last;
+    Sint32 w;
 
     while (count-- > 0) {
         if (*use == 1) {
@@ -564,28 +562,28 @@ static void nlMvPutStrip(MVEDGE *edge, Sint32 count)
             if (last >= 0) {
                 point[n++] = &mv_near[a];
             }
-            near_b = mv_near[b].w.i;
-            if ((last ^ near_b) < 0) {
+            w = mv_near[b].w.i;
+            if ((last ^ w) < 0) {
                 point[n++] = near_cut;
-                last = near_b;
+                last = w;
             }
-            if (near_b >= 0) {
+            if (w >= 0) {
                 point[n++] = &mv_near[b];
             }
-            far_b = mv_far[b].w.i;
-            if ((last ^ far_b) < 0) {
+            w = mv_far[b].w.i;
+            if ((last ^ w) < 0) {
                 point[n++] = &mv_side_cut[b];
-                last = far_b;
+                last = w;
             }
-            if (far_b >= 0) {
+            if (w >= 0) {
                 point[n++] = &mv_far[b];
             }
-            far_a = mv_far[a].w.i;
-            if ((last ^ far_a) < 0) {
+            w = mv_far[a].w.i;
+            if ((last ^ w) < 0) {
                 point[n++] = far_cut;
-                last = far_a;
+                last = w;
             }
-            if (far_a >= 0) {
+            if (w >= 0) {
                 point[n++] = &mv_far[a];
             }
             if ((last ^ mv_near[a].w.i) < 0) {
