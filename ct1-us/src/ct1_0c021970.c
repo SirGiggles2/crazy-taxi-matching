@@ -613,8 +613,10 @@ void carAngularMotion(CAR *car)
             car->turn.x += 8;
     }
     if (car->type == 4) {
-        t = (p1->force2.x + w[0].force2.x) * 0.78f;
-        u = (p3->force2.x + w[2].force2.x) * 0.78f;
+        float part = 0.78f;
+
+        t = (p1->force2.x + w[0].force2.x) * part;
+        u = (p3->force2.x + w[2].force2.x) * part;
     } else {
         t = p1->force2.x + w[0].force2.x;
         u = p3->force2.x + w[2].force2.x;
