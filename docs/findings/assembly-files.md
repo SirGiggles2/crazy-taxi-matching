@@ -20,7 +20,7 @@ borders and the names.
 ## What is left
 
 * `nlobjasm`, `nlobjasmst`, `nlobjvtxspd` and `nlobjvtxspdofst` in CT1 (0C080E20-0C0848F0) are six `.src` pieces now, 9,632 bytes.
-  The 5,472 bytes between them stay out: locked benchmark functions, and five routines that are not on the list but hold a locked body
+  The 5,424 bytes between them stay out: locked benchmark functions, and six routines that are not on the list but hold a locked body
   almost whole (`displayStrip_nc_spd_ofst`, `nl_objasm_send_saved_vtx_sidx`, `_satu` and `_spd_ofst`, `nl_objasm_send_vtx_spd_ofst`,
   `nl_objasm_clip_send_vtx_spd_ofst`). `functions.txt` has the addresses now, so the claim check sees them.
   Every piece was compared with all located locked functions of both games: 0.64 at most, the limit is 0.90.
