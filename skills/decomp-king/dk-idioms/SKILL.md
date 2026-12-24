@@ -427,6 +427,18 @@ comment saying why it is there (`/* @hack pool: ... */`), and log it in the ledg
 - Candidates to try: the Open "mixed group units move the shared pool" case, and pools off by one in otherwise
   matching CT2 Kamui code.
 
+### Two solutions from the shared queue
+
+* **CT2 ExecEffect, 0C02E7A6.** SHC swapped fr12 and fr13 for the two float constants.
+  Changing literal spellings and option sets failed. Name the single speed result
+  separately for slip, wheel and water tests. The three locals in `ct2_0c02dfa8.c`
+  preserve one call and give the retail register order. All 4,640 bytes match.
+* **CT1 ADXF, 0C151074.** Using the JSR header's variadic error prototype made this
+  unit eight bytes too long. CT1 loads the message in R4. Defining
+  `ADXERR_LEGACY_CALL` before the header selected its existing register convention.
+  SHC R13 with `+jsrsizeflags` matched all 448 bytes, including both pools.
+  The larger Power Stone 2 disc file unit now covers that range.
+
 ## Open (do not burn tries; log `open` and move on)
 
 - **Two float constants swapped between fr12 and fr13** (CT2 Put_Pass_Time 0C051E22: 252/255 and 143/255; its twin in ExecEffect 0C02E7A6 is solved by second names
@@ -848,3 +860,39 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **A pointer to a local struct (`VEC *d1 = &v`) together with a float local for the member that is tested twice:** drvJolt 14 -> 4.
 - **With `-round=zero` float literals are cut off, not rounded.** Give more digits, or the last bit is one too low.
 - **When a function calls a neighbour of its own source file, score it with the neighbour in the file** (a stand-in body will do): EditEntryName, callWarnning.
+## Library code from other decomps (24,000 bytes in one round)
+
+- **Compile first, read later.** Compile every library file of the other decomps with its own options and search for the bytes in both games. 150 files take under a minute. Look at C only where the bytes almost fit.
+- **Cut a file where a constant pool ends.** Functions that share a pool, or reach each other with `bsr`, must stay together. A file is one piece when its functions call each other.
+- **"Only a few words differ, all of them `bsr` or pool loads" means one function has another length.** Take each function on its own, let it slide, and the odd one shows up. CT2 `adx_fs.c`: one function that this version does not have. Without it 39 functions (5,012 bytes) fit at once.
+- **All pool loads are off by the same 4 bytes and the start address is 2 mod 4:** the function belongs to the file before it. CT1 `mwlSbTrnsDat` (0C170042) went to 0 when joined with the file that ends there.
+- **Library versions differ in small ways:** a check on the length of a name, an error text, a constant (`0x40000` or `0x40001`), a function that is empty. Read the texts in the game image first.
+- **A file that uses the library's headers:** give it our names with `#define their_name our_name` above the includes. Replacing the names in the text alone leaves the headers with the old ones ("Type mismatch").
+- **Names in `symbols.txt` can be wrong.** CT2 0C160598 was called `gdGdcGetCmdStat`; the code there is `ADXSTM_Start`. Nine more names right after it were wrong too, one of them on a constant pool.
+- **`bsrf` where your code has `jsr`, and nothing else is different: `-pic=1`.** Sega's C runtime (`printf`, float to text, multi-precision math) is built that way in both games. One option gave 17,700 bytes. Calls through a saved register stay `jsr` with this option too.
+- **Look at the kind of a difference before you change C.** Compare each library function alone with every open function, count pool loads and calls as equal, and list what is left. Then try every compiler release and option set on the small rests. Only what still differs after that needs other C.
+- **Search our own notes first.** The C of `nlLocate` was already in `tools/shcmatch/matched/ct2/units/grp_97.c`. 60 new tries did not find what that solution already had: no local variable for the shared sum, the formula written out in both branches.
+- **The same library file, one constant apart:** the text printer writes -1 as the first word of a packet in CT1 and 0xF0000000 in CT2. Everything else is the same C.
+- **An address written as a number** (`*(int *)0x0c8d3b84`) never fits in another game. Look for functions whose only different words are RAM addresses in the pool, then put in ours (CT1 `syG2SysInit`, 472 bytes).
+- **A value that the game keeps on the stack, and yours in a register:** SHC gives registers by number of uses. More uses of the other variables (also in a dead `if (0U)` branch) push the value out to the stack. Order of declarations made no difference in 2,500 tries.
+- **Inline assembly has a signature.** SHC ends such a block with `.ALIGN 4`, then writes `rts` with an empty `nop` slot. So `rts` sits at a multiple of 4, often with one stray `nop` before it.
+  In our C files the slot is filled in about 80% of the functions with one `rts`, and an empty one is aligned only half the time; in the files with assembly 87 of 91 empty slots are aligned.
+  `python3 tools/shcmatch/asmhint.py ct1|ct2` lists the open functions that end like this.
+- **All code right, only the pool sits in the wrong place: look at what stands right before the first function.** In CT1 0C079250 it was an assembly function in the same file. With that function in the source (112 bytes, no size hint) nine functions fit at once, in both games.
+- **Two pool words in swapped order can be two swapped names.** SHC gives a pool slot to each name at its first use, so a wrong name in the function that uses it first moves the slots of all functions that share the pool. A wrong name in a later function only swaps its loads.
+- **Registers saved in a function that never returns:** `for (;;) ;`, then a second loop with `if (0) break;` and a `return`. The two dead lines make SHC keep the saves of `r14` and `pr` at the start (CT2 0C070A90).
+- **A long option list stops SHC 5.0.** The build now puts the options in a file (`-subcommand`).
+- **A pool word that no function in your unit loads means the unit starts too late.** Search backwards for a `mov.l` that reads it. In CT1 the word at 0C079104 belongs to a tiny function at 0C078EC0 that returns the build date of the library file.
+- **Match the whole library file before you choose compiler options.** Eleven functions of `nlObjPut` fit with `-speed -noloop`, and that was wrong: `nlObjPutSetFadeColor` in the same file fits only without `-speed` (the game calls the block copy helper), and then all 16 fit.
+- **A dead line can fix a register swap.** In `nlObjPutInit` (CT1 0C078ED0) 7 words were off until `if (0U) y = 0.0f;` was added. It makes no code, but SHC counts the use when it gives out registers.
+- **Inline assembly without a size hint is "very big" for SHC: it writes the waiting pool words before it.** A hint (`#pragma inline_asm(f(size=40))`) keeps the pool for later. In `nlGetMatrix` (CT1 0C076390) the first block needs a hint and the second (`store_3x3`) must not have one; then the pool word falls into the gap inside `nlGetMatrix33`, as in the game.
+- **A pointer that loads into r5 where the game reuses r4:** write to it once more in a dead line after its last use (`if (0U) stack = 0;`). Both differences in `nlGetMatrix` went away.
+- **Right code, wrong registers: count the uses.** Among the values that live across calls, SHC mostly gives r14, r13 and so on down to r8 in order of use count; the rest go to the stack. Addresses and constants count too. Counts that are 1 apart can swap (8 of 554 pairs in a test). A dead block counts too.
+  Write down the order the game has, put the constants (`-1`, `1`, a mask) in variables of their own, and add dead uses until the order is right:
+  `if (0U) { missing++; missing++; none++; none++; mask++; one++; textures++; }`. In `nlObjPutSetGarbagedTexture_Sub` (CT1 0C079A90) this took 84 wrong words to 12.
+- **Then the order of the lines before the loop** sets the order of the loads (12 to 5), **and the place of the dead block** sets which of r1, r2 and r3 is used next (5 to 0).
+- **Two address loads in swapped order before a loop:** keep one address in a variable (`slots = &g_slots;`, then `(*slots)[i]`) and move that line (CT1 `nlObjPutFreeTextureOnce_Sub`).
+- **Do not mask pool loads when you compare a whole file.** Two swapped pool words look like 0 differences then. Compare the distance in `mov.l @(x,pc)` too, once the functions sit at their real place.
+- **The build always passes `-size`** (`shc_flags.txt`; a unit with its own flag set uses that set instead). `-speed` on line 1 comes later and wins. Test with the same list of options as the build.
+- **A lone `rts; nop` right after a data table or after code that already returned** is the end that SHC adds to a function with an `inline_asm` body. It is a strong hint for inline assembly if nothing calls it or points to it (`nlobjput_sub`, CT1 0C079600: `mova`, a table that the game fills in, then `rts; nop`). An empty C function looks the same. The compiler gives you that end for free: do not write it.
+- **Optimized C mostly puts the last store in the `rts` slot, and uses FR2 and FR3 for expressions and FR4 and up for locals.** Code that starts at FR0 and leaves the slot empty is a hint for inline assembly (`nlAddVector`, CT1 0C077A60).

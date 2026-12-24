@@ -16,6 +16,8 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/shcmatch"))
 import team_ranges
+import team_learning
+import team_worker
 from team_client import Client
 from team_github import GitHub, INBOX
 from team_state import scope as area_of
@@ -350,19 +352,62 @@ def main():
             p.add_argument("pr", type=int)
         if name == "release":
             p.add_argument("--summary", default="", help="what you tried and the next idea")
+    p = commands.add_parser("run", help="keep a local agent working on one range after another",
+                            usage="team.py run WORKER [options] -- PROGRAM [arguments]")
+    p.add_argument("worker")
+    p.add_argument("--game", choices=["both", "ct1", "ct2"], default="both")
+    p.add_argument("--max-jobs", type=int, default=5)
+    p.add_argument("--max-minutes", type=int, default=240)
+    p = commands.add_parser("pause", help="stop a local loop after its current range")
+    p.add_argument("worker")
     for name in ("free", "check", "claim", "verify"):
         commands.choices[name].add_argument(
             "--reviewed", type=int, action="append", default=[], metavar="PR",
             help="you read this unclear PR yourself and it does not overlap")
-    a = parser.parse_args()
+    for op in ("report", "verify-finding", "handoff"):
+        commands.add_parser(op, help="publish a finding or review").add_argument("--file", type=Path, required=True)
+    commands.add_parser("export").add_argument("--output", type=Path, required=True)
+    search.add_argument("--offline", type=Path, help="search an exported event log")
+    words, program = sys.argv[1:], []
+    if words[:1] == ["run"] and "--" in words:   # everything after -- belongs to the agent
+        cut = words.index("--")
+        words, program = words[:cut], words[cut + 1:]
+    a = parser.parse_args(words)
+    if a.cmd == "export":
+        text = team_learning.export_jsonl(Client().board(0))
+        with a.output.open("x", encoding="utf8") as f:
+            f.write(text)
+        return
+    if a.cmd in ("report", "verify-finding", "handoff"):
+        obj = json.loads(a.file.read_text(encoding="utf8"))
+        if not isinstance(obj, dict) or {"op", "actor", "id"}.intersection(obj):
+            raise ValueError("Send a record without op, actor or id")
+        client = Client()
+        if client.board(0).get("learning") != 1:
+            raise ValueError("Shared findings are not enabled on upstream yet")
+        return reply(client.send(dict(obj, op=a.cmd)))
     if a.cmd == "learn":
         learn(a.term)
         if a.live:
+            if queue():
+                for item in team_learning.search(Client().board(), a.term):
+                    print(json.dumps(item, sort_keys=True))
             search_live(a.term)
+        if a.offline:
+            offline = team_learning.import_jsonl(a.offline.read_text(encoding="utf8"))
+            for item in team_learning.search(offline, a.term):
+                print(json.dumps(item, sort_keys=True))
         return
     if a.cmd == "board":
         return show_board()
+    if a.cmd == "pause":
+        return team_worker.pause(a.worker)
     on = a.cmd != "free" and queue()
+    if a.cmd == "run":
+        if not on:
+            raise ValueError("The queue is off, so there is nothing to hand out.")
+        return team_worker.run(a.worker, a.game, a.max_jobs, a.max_minutes,
+                               program, Client(GitHub(limit=10**6)))
     if a.cmd in ("next", "status", "renew", "submit", "release"):
         if not on:
             raise ValueError("The queue is off. Use claim and verify instead.")
@@ -419,3 +464,5 @@ if __name__ == "__main__":
         sys.exit(main())
     except (ValueError, subprocess.SubprocessError, OSError) as e:
         sys.exit(f"Stopped. {e}")
+    except KeyboardInterrupt:
+        sys.exit("Stopped by you.")

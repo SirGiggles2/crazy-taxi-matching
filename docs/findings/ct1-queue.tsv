@@ -185,7 +185,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 330	held	132	0C0580B8	0C0581D8	288	1	3070	3	220	inf	Init_Result	Init_Result_Standard_Sprite Exec_Result Result_Face_Put
 354	held	132	0C05831C	0C058B48	2092	11	0	0	0	inf	Init_Result_Parm Init_DramRoll Exec_Result Level_Calc Result_Skip Result_Next_State Result_Voice Result_Sprite_Put Result_Title_Put Result_Face_Put Result_Name_Put	-
 355	held	135	0C05A4CC	0C05A870	932	1	0	0	0	inf	Init_DCmini	-
-356	held	135	0C05A9D8	0C05B9EC	4116	16	0	0	0	inf	execDCmini Start_JumpDistance Reset_JumpDistance Start_Excellent End_Excellent Start_Fault thunk_callTryAgain Put_ReadySetGo Put_JumpDistance Exec_Excellent Exec_Fault Set_Record_Time Exec_Crazy_Jump Exec_DCmini_Game4 Exec_DCmini_Game1 Exec_Crazy_Bowling	-
 333	held	20	0C024710	0C026768	8280	14	2516	2	226	inf	kyakuResetDropCount kyakuTaskStart kyakuTaskExec kyakuInitStops GetStopPosCenter kyakuStopAllowed kyakuStopAreaVisible kyakuMiniGameAreaOk kyakuInDestArea kyakuInDestArea2 IsBoyFriend init_KyakuMain exec_KyakuMain kyakuTaskPut	FUN_0c0584da GetStopPosCenter
 334	held	91	0C03EEB0	0C03F52C	1660	3	0	0	0	inf	menuRuleHandler menuCrazyBoxHandler menuOptionHandler	-
 345	held	91	0C03F680	0C03F9B8	824	1	3756	5	112	inf	menuSaveLoadHandler	FUN_0c03e776 Pause_ExecRenderTexture2nd FUN_0c03f154 FUN_0c0293d4 GotoMenu

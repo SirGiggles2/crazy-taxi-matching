@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""How many basic blocks does Sega's code show, and is SHC's optimiser on?   python3 tools/shcmatch/blocks.py ct1|ct2 [function ...]   (repo root)
+"""How many basic blocks does Sega's code show?   python3 tools/shcmatch/blocks.py ct1|ct2 [function ...]   (repo root)
 
-SHC 5.1r01 gives up all optimising across blocks (shared subexpressions, constants, loops, registers for plain locals) in a function with
-more than 256 blocks of its own. It counts them before folding, so this count of Sega's branches and branch targets is only a guide:
-docs/findings/shc-webs.md, "The size limit". Without names: every row of functions.txt with more than 200 blocks. Prints counts only.
+SHC stops optimising across blocks in a function with more than 256 blocks of its own (docs/findings/shc-webs.md, "The size limit").
+This counts the blocks of Sega's code from its branches, which is only a guide: `&&` and `||` add blocks here and none in the compiler, early
+returns and folded tests the other way round. For your own C, webs.py --raw is the exact answer: above the limit it prints no block table.
+Without names: every row of functions.txt with more than 200 blocks. Prints counts only.
 `table` marks a computed jump: the cases behind it are not followed, the true count is higher.
 """
 import os, sys
@@ -64,7 +65,7 @@ def main():
     for name, words in functions(sys.argv[1]):
         n, table = count(words)
         if name in want or not want and n > 200:
-            print('%-32s %4d blocks  %s%s' % (name, n, 'ABOVE' if n > LIMIT else 'below', '  table' if table else ''))
+            print('%-32s %4d blocks  %s%s' % (name, n, 'more than 256' if n > LIMIT else 'below 256', '  table' if table else ''))
 
 
 if __name__ == '__main__':

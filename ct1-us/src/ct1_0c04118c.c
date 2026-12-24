@@ -1,7 +1,7 @@
 /* Partial, not a build unit yet: 0C04118C-0C0427AC, options -macsave=1 -extra=a=400 -round=zero +r01. */
 /* Crazy Taxi 1 US 0C04118C-0C0427AC: traffic control: which cars appear where, parked cars, traffic level, technical bonus */
-/* codediff.py: 12 of 14 functions 0; open are pcarSpawn 14 (only three stack slots) and trafficSectionControl 400 (Sega does not carry constants
- * across blocks and leaves the signalInit loops unturned). The others reach those two by bsr, so nothing here links before both are exact. */
+/* codediff.py: 12 of 14 functions 0; open are pcarSpawn 14 (only the order of three stack slots) and trafficSectionControl 400 (registers and
+ * stack slots; ledger try 20 has a form with a nearer shape). The others reach those two by bsr, so nothing links before both are exact. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { unsigned short x, y, z; } SVEC;
@@ -463,10 +463,12 @@ void trafficLevelControl(int mode)
 
 void trafficSectionControl(int mode, VEC *pos, float len)
 {
-    register int j, n, pt, i;
+    register int j;
     int bit, num;
     VEC *pts;
+    register int n;
     int *p;
+    register int pt, i;
     int start, end, course, dens, last, lane, word;
     int step, flag, count;
     int (*now)[3], *row;

@@ -43,7 +43,7 @@ prototypes they need may differ. Every other function of the unit scores no wors
 ## 5. Source rules
 
 - No retail bytes: no byte arrays copied from the exe, no `.incbin`, no long hex tables that mirror code.
-- No inline asm in place of C, unless the lead approved it and it is tagged.
+- No inline asm in place of C. Allowed only for parts that were assembly in the original (see `AGENTS.md`), tagged with `/* ASM: ... */`.
 - No change to `fcmp.py`, `matched.py`, scoring, or flags outside the unit's `@unit` header.
 
 ## 6. Ledger

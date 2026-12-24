@@ -107,6 +107,12 @@ class Board:
         return ""
 
     def apply(self, r):
+        if r["op"] in ("report", "verify-finding", "handoff"):
+            import team_learning
+            if r.get("base") != self.base:
+                raise ValueError("Main changed. Refresh your evidence first.")
+            item = team_learning.apply(self.state, r, self.now)
+            return dict(status="recorded", finding=item["id"], trust=item["status"])
         if r["op"] in ("next", "claim"):
             return self.grant(r)
         item = self.state["leases"].get(r.get("version"))
@@ -118,7 +124,8 @@ class Board:
             raise ValueError(f"Close issue #{item['issue']} to release it")
         if r["op"] == "release":
             why = clean_summary(r.get("summary", "")) or "released"
-            self.state["cooldown"][repr(scope(item))] = self.now + 3600
+            # After a real try, `next` offers it to nobody for a day. Anyone can still claim it.
+            self.state["cooldown"][repr(scope(item))] = self.now + (86400 if r.get("summary") else 3600)
             drop(self.state, self.now, item["version"], why)
             return dict(status="released")
         if r["op"] == "submit":

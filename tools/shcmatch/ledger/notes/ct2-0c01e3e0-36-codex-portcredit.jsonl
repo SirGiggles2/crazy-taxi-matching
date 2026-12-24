@@ -1,0 +1,2 @@
+{"t": "2026-12-23T21:43:44+00:00", "game": "ct2", "unit": "ct2_0c01e3e0", "fn": "FUN_0c01e3cc", "agent": "codex-portcredit", "idea": "CT1 SHC R01 flags inserted a NOP before the compare with 9 at CT2 US 0C01E462.", "result": "worse", "try": 1}
+{"t": "2026-12-23T21:43:44+00:00", "game": "ct2", "unit": "ct2_0c01e3e0", "fn": "FUN_0c01e3cc", "agent": "codex-portcredit", "idea": "Use CT2 R03 -macsave=1 +res00. Keep the repeated checks from CT1 0C02D330. Full build MATCH and cmp.", "result": "exact", "try": 2}

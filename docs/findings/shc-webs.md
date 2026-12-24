@@ -163,3 +163,16 @@ the top and yours is loaded per block, look for a loop of this shape. `for` with
 - `(s + (int *)motion)[6]` and `(&row[0][j])[6]` add the constant offset last; `motion[3][s]` and `row[3][j]` fold it first.
 - `for (f(i), j = 0; ...)` puts the call before the `j = 0`.
 - An assignment inside its first use, `(row = pts)[0][j]`, keeps the address in a temp like Sega's.
+
+## The size limit: 256 basic blocks (SHC 5.1r01, 2026-12-23)
+
+- Above 256 blocks SHC drops shared subexpressions, constant propagation, loop hoisting and registers for plain locals, all at once; only `register` locals keep one.
+  Synthetic functions: 256 on, 258 off. CT1 trafficSectionControl has 99; 78 extra `if`s (255) leave it on, 79 (257) switch it off. The `if` test gives the same limit in four other releases.
+- Ask for your C: `webs.py t.c --raw` prints the basic block table; above the limit it prints none.
+- Cost in blocks: `if` 2, `if`/`else` 3, `for`, `while` and `do {} while (0)` 4, `switch` its cases + 1, a `{ }` with its own local or an inlined void call 1.
+  `&&`, `||` and `?:` cost nothing. `if (0)` costs 2 although no code is left. n early returns of the same value, or gotos to one label, cost n(n-1)/2 more: 21 of them are enough.
+- A second limit does the same: about 512 reads of locals (`e(a);` 492 times on, 493 off). Very long functions without locals switch off too, near 1,000 calls.
+- Reading Sega's code: `tools/shcmatch/blocks.py` counts what the branches show, but that alone does not decide. psgEnterState4 shows 259 and SHC counts 103. Plain locals and
+  parameters loaded from the stack at every use mean above; a loop constant kept in a register or slot means below. No matched CT1 function is above (largest: pcarDrive, 123).
+- So `1 << bit` worked out again in a small function is not the limit. In a loop that steps and resets `bit`, SHC shares it only when another real loop is inside;
+  that loop written as `if (a) n -= s; else if (f()) n -= s;` in place of `continue` stopped the sharing (trafficSectionControl). `a = b = 0`, a copy and an inline parameter are not propagated as constants.

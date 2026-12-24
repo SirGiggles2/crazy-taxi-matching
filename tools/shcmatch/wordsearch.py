@@ -69,6 +69,11 @@ def run(command, seconds=30, **where):
     except subprocess.TimeoutExpired:
         os.killpg(p.pid, signal.SIGKILL); p.communicate()
         return None
+    except BaseException:                                          # stopped by `timeout` or Ctrl-C: the child is in its own session
+        try: os.killpg(p.pid, signal.SIGKILL)
+        except ProcessLookupError: pass
+        p.communicate()
+        raise
 
 
 def main():

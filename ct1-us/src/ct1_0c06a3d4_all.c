@@ -2575,7 +2575,6 @@ void psgJolt(tagPASSENGER *p, float rate, tagFCVIPBUFFER *buf)
     NLpoint3 *d;
     float up, k2, k, damp, t;
     int turn;
-    
 
     d = &acc, d->x = nlInnerProduct(D_0c2aa720, &D_0c2aa678);
     d->y = nlInnerProduct(D_0c2aa720, &D_0c2aa684);
