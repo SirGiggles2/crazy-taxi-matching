@@ -40,7 +40,7 @@ static void nlMvChgObjPutPolAttr(POLYGON *polygon, Uint32 mask, Uint32 value)
     POLYGON *p;
     Uint32 more;
 
-    do {
+    while (1) {
         p = polygon;
         polygon++;
         if ((p->attr & mask) != mask) {
@@ -48,7 +48,10 @@ static void nlMvChgObjPutPolAttr(POLYGON *polygon, Uint32 mask, Uint32 value)
         }
         polygon = (POLYGON *)((char *)polygon + p->size);
         more = polygon->attr;
-    } while (more);
+        if (more == 0) {
+            break;
+        }
+    }
 }
 
 typedef struct INDEXNODE {
