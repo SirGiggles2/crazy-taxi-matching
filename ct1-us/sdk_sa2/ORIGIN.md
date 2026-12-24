@@ -138,6 +138,19 @@ The version string is not copied. `mwlRnaAlloc` and five `mwRnaGet` functions ha
 It needs three more headers from `sdk/include`: `mw_sdbuf.h` and `sg_sd.h`, unchanged, and `mw_sdsb.h`, without the `stop_trns` entry that this game's sound
 port does not have.
 
+`src/sa2sdk/sofdec/adx_tlk.c` (`0C14FA44-0C15046C`) starts from `sdk/sofdec/adx_tlk.c` and is changed to this game's older version:
+
+- no AHX decoder, no LSC, no time modes, no linked plays. The functions for them are not there, and neither are `ADXT_DestroyAll`,
+  `ADXT_CloseAllHandles`, `ADXT_GetHdrLen`, `ADXT_GetFmtBps`, `ADXT_SetReloadTime`, `ADXT_GetIbufRemainTime`, `ADXT_SetDrctLvl`, `ADXT_GetDrctLvl` and
+  `ADXT_EntryFltFunc`.
+- `ADXT_Stop` is SA2's `ADXT_StopWithoutLsc`, and resets the input joint without a test. `ADXT_GetTime` is SA2's `ADXT_GetTimeSfreq`.
+- `ADXT_Create` keeps the input joint in `sji` too. `ADXT_Destroy` always stops first. `ADXT_Pause` only switches the play.
+- `ADXT_GetNumSctIbuf` gives no value when there is no input joint. `ADXT_InsertSilence` does not test for one.
+- `ADXT_ExecServer` stores 0 instead of reading the timer. The error call takes a format and values.
+- In `sdk/include/cri_adxt.h` the player record ends after `time_ofst` (`0x8C` bytes), and the lines for SA2's own later builds are left out.
+  `sdk/include/adx_inis.h` and `sdk/sofdec/adx_bendian.h` are added unchanged.
+- `ADXT_IsEndcode` is locked and has a stub body. `ADXT_InsertSilence` differs in its registers. Both keep the original instructions (`+asmfunc`) and are not counted.
+
 Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and
 an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are
 addresses (`.EQU`). Where our function table has another name for a routine, that name is a second label.
