@@ -84,7 +84,7 @@ class T(unittest.TestCase):
         for at, word in words.items():
             image[at:at + 2] = word.to_bytes(2, 'little')
         open(os.path.join(d, '1ST_READ.BIN'), 'wb').write(image)
-        return {a - 0x0C010000 for s, e in ct2exact.kept(os.path.join(d, 'a.c'), d, 0x0C010000, 0x0C010040)
+        return {a - 0x0C010000 for s, e in ct2exact.kept(os.path.join(d, 'src', 'a.c'), d, 0x0C010000, 0x0C010040)
                 for a in range(s, e, 2)} - set(range(0, 0x20, 2))
 
     def test_case_behind_the_size_of_the_row(self):
