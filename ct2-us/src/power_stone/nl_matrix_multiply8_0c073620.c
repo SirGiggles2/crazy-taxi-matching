@@ -1,6 +1,6 @@
 /* @unit 0C073620-0C073654 +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_matrix_multiply8.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Transform the four packed columns through XMTRX into the back bank, then
    swap banks so the product becomes the current matrix. Preserve FR12-FR15. */
 #pragma inline_asm(matrix_packed_bank_transform)

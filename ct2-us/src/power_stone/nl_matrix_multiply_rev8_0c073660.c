@@ -1,6 +1,6 @@
 /* @unit 0C073660-0C073694 +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_matrix_multiply_rev8.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Preserve callee-saved scalar registers across double loads and the two bank changes. */
 #pragma inline_asm(matrix_packed_bank_compose)
 static void matrix_packed_bank_compose(const float *matrix)

@@ -1,6 +1,6 @@
 /* @unit 0C0768A0-0C076B5C +r32 -align16 +abs=_nl_matrix_stacks=0C2B067C */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_look_at.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 typedef struct { float x, y, z; } Vec3;
 
 typedef Vec3 MatrixVec3;

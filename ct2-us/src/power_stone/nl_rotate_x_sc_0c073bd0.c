@@ -1,6 +1,6 @@
 /* @unit 0C073BD0-0C073BF8 +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_rotate_x_sc.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Transform two rotation columns and write their double-register pairs to XMTRX. */
 #pragma inline_asm(matrix_yz_pair_bank_transform)
 static void matrix_yz_pair_bank_transform(float sine, float cosine)

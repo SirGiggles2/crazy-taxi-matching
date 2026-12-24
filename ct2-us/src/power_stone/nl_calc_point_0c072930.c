@@ -1,6 +1,6 @@
 /* @unit 0C072930-0C072948 +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_calc_point.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Keep the point in FV4 through the transform and all three stores. */
 #pragma inline_asm(transform_point_in_fv4)
 static void transform_point_in_fv4(const float *point, float *result)

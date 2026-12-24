@@ -1,6 +1,6 @@
 /* @unit 0C076650-0C076898 +r32 +jsrflags -division=cpu -round=nearest -pic=0 -macsave=0 -optimize=1 -string=const -align16 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_matrix_invert.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 typedef struct { float m[4][4]; } Matrix;
 extern Matrix *nlGetMatrix(Matrix *m);
 extern float nlLUDecomp(Matrix *m, signed char *idx);

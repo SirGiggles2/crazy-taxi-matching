@@ -1,6 +1,6 @@
 /* @unit 0C076B90-0C076EA4 +r01 -align16 +abs=_g_nl_matrix_stack_ready=0C2B0678,_nl_matrix_stacks=0C2B067C */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_matrix_multiply.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 typedef struct { float m[4][4]; } Matrix;
 typedef struct { float x, y, z; } Vec3;
 typedef struct { Vec3 point, normal; } Plane;

@@ -1,6 +1,6 @@
 /* @unit 0C072AA0-0C072AFC +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_matrix_invert_ortho.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 #pragma inline_asm(matrix_invert_bank_part1)
 static void matrix_invert_bank_part1(void)
 {

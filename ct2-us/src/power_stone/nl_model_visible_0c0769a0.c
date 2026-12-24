@@ -1,6 +1,6 @@
 /* @unit 0C0769A0-0C076D90 +r32 -align16 +res00 +abs=_g_6ac4=0C1454BC,_g_6ac8=0C1454C0,_g_cc80=0C2BDB10,_g_cca4=0C2BDB34,_g_cf68=0C2BDE50,_g_cf80=0C2BDE68,_g_cull_range=0C145600,_g_d648=0C2C3028,_g_dbg_screen_x=0C1454C4,_g_dbg_screen_y=0C1454C8,_g_kamui_list_write_ptrs=0C2CEE9C,_g_light_dir=0C1455B0,_g_light_half=0C1455C0,_g_light_view=0C1455D0,_g_light_work=0C2BDB10,_g_nl_list_counter_snapshot=0C2B978C,_g_nl_vtxcol_draw_func=0C145608,_g_strip_slot=0C076E28,_g_strip_slot_trnsl=0C076E98,_nl_objasm_draw_obj_spd=0C0830E0,_nl_objasm_draw_obj_spd_ofst=0C083C8A,_nl_strip_far=0C081F70,_nl_strip_near=0C080E80 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_model_visible.c, adapted to the version used here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: nl_set_cull_range is inline assembly, because the original was assembly: code that rewrites itself. Written by hand from our own listing, not from the source above. */
+/* ASM: nl_set_cull_range is inline assembly, copied instruction by instruction from our own listing of the game, with our own names. It is not from the source above. The one C version we tried gave other code. */
 typedef struct { float x, y, z; } Vec3;
 typedef struct { int a, b, c, d; } Quad;
 typedef struct { float pad[9]; float near_z; float far_z; } ViewClip;
@@ -31,8 +31,8 @@ extern int g_strip_slot_trnsl[2];
 extern void nl_strip_near(void);
 extern void nl_strip_far(void);
 
-/* Written in assembly by Sega: picks one of two strip routines and writes its address into the literal pools of nlobjput_sub and
-   nlobjput_sub_trnsl. The address + 2 skips the first instruction of the routine. */
+/* Picks one of two strip routines and writes its address into two pointer tables that stand beside the code of nlobjput_sub
+   and nlobjput_sub_trnsl. The address + 2 skips the first instruction of the routine. */
 #pragma inline_asm(patch_strip_routines)
 static void patch_strip_routines(float near_z, float far_z)
 {

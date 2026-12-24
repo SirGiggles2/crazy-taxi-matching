@@ -1,6 +1,6 @@
 /* @unit 0C077430-0C07745C +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_rotate_ax.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Legacy asmsh has no FSCA mnemonic. F4FD is FSCA FPUL,DR4. */
 #pragma inline_asm(rotate_matrix_x_columns)
 static void rotate_matrix_x_columns(int angle)

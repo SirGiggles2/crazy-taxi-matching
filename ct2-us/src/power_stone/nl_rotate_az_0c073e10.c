@@ -1,6 +1,6 @@
 /* @unit 0C073E10-0C073E38 +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_rotate_az.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Legacy asmsh lacks FSCA, whose FPUL,DR4 encoding is F4FD. */
 #pragma inline_asm(rotate_xy_from_angle)
 static void rotate_xy_from_angle(int angle)

@@ -1,6 +1,6 @@
 /* @unit 0C077930-0C077990 +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_matrix_subtract.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 #pragma inline_asm(set_matrix_translation_vec)
 static void set_matrix_translation_vec(const float *vec)
 {

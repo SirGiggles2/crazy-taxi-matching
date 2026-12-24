@@ -1,6 +1,6 @@
-/* @unit 0C078760-0C078DB8 +r32 -align16 +abs=_g_6ac4=0C14862C,_g_6ac8=0C148630,_g_cc80=0C2B05E8,_g_cf68=0C2B0930,_g_nl_proj_abs_shift_x=0C148624,_g_nl_proj_abs_shift_y=0C148628,_g_nl_proj_half_scale_y=0C2B0934,_g_nl_proj_max_scale=0C148620,_g_nl_proj_scale_x=0C148618,_g_nl_proj_scale_y=0C14861C,_g_nl_screen_center_x=0C148638,_g_nl_screen_center_y=0C148634,_g_nl_screen_h=0C2B062E,_g_nl_screen_w=0C2B062C,_g_nl_view_proj_screen_matrix=0C2B0870,_g_nl_view_screen_matrix=0C2B0830 */
+/* @unit 0C078760-0C078DB8 +r32 -align16 +abs=_g_6ac4=0C14862C,_g_6ac8=0C148630,_g_cc80=0C2B05E8,_g_cf68=0C2B0930,_g_nl_proj_abs_shift_x=0C148624,_g_nl_proj_abs_shift_y=0C148628,_g_nl_proj_half_scale_y=0C2B0934,_g_nl_proj_max_scale=0C148620,_g_nl_proj_scale_x=0C148618,_g_nl_proj_scale_y=0C14861C,_g_nl_screen_center_y=0C148638,_g_nl_screen_center_x=0C148634,_g_nl_screen_h=0C2B062E,_g_nl_screen_w=0C2B062C,_g_nl_view_proj_screen_matrix=0C2B0870,_g_nl_view_screen_matrix=0C2B0830 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_project_viewport.c, adapted to the version used here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 typedef struct { float x, y; } Vec2;
 typedef struct { float x, y, z; } Vec3;
 typedef struct { float x, y, z, w; } Vec4;
@@ -34,8 +34,8 @@ extern float g_nl_proj_abs_shift_x;
 extern float g_nl_proj_abs_shift_y;
 extern F1 g_6ac4;
 extern F1 g_6ac8;
-extern float g_nl_screen_center_y;
 extern float g_nl_screen_center_x;
+extern float g_nl_screen_center_y;
 extern float g_cf68;
 extern float g_nl_proj_half_scale_y;
 extern RenderViewState D_0c2b5060;
@@ -122,6 +122,8 @@ void nlPerspective_L_0c079730(int angle, float aspect, float near_z, float far_z
     nl_set_cnv_proj_pers();
 }
 
+/* Crazy Taxi 1 mixes up the two screen centers here: it adds the y center to x and the x center to y.
+   Crazy Taxi 2 does not. The C is right as it is. */
 void nlProjectScreen(Vec3 *in, Vec2 *screen)
 {
     Vec4 out;
@@ -132,8 +134,8 @@ void nlProjectScreen(Vec3 *in, Vec2 *screen)
     inv = 1.0f / out.w;
     out.x = out.x * inv;
     out.y = out.y * inv;
-    screen->x = g_nl_screen_center_x + 0.5f * ((out.x + 1.0f) * g_6ac4.v);
-    screen->y = g_nl_screen_center_y + 0.5f * ((-out.y + 1.0f) * g_6ac8.v);
+    screen->x = g_nl_screen_center_y + 0.5f * ((out.x + 1.0f) * g_6ac4.v);
+    screen->y = g_nl_screen_center_x + 0.5f * ((-out.y + 1.0f) * g_6ac8.v);
     nlPopMatrix(1);
 }
 
@@ -158,8 +160,8 @@ void nlMakeProjConvMat(float *m)
     m[9] = 0.0f;
     m[10] = -0.5f;
     m[11] = 0.0f;
-    m[12] = g_nl_screen_center_y + 0.5f * g_6ac4.v;
-    m[13] = g_nl_screen_center_x + 0.5f * g_6ac8.v;
+    m[12] = g_nl_screen_center_x + 0.5f * g_6ac4.v;
+    m[13] = g_nl_screen_center_y + 0.5f * g_6ac8.v;
     m[14] = 0.5f;
     m[15] = 1.0f;
 }
@@ -168,7 +170,6 @@ extern float D_0c2b0938;
 extern float D_0c2b093c;
 extern float D_0c2b0940;
 extern float D_0c2b0944;
-extern short g_nl_viewport_swap_flag;
 extern int D_0c2ac254;
 extern Matrix D_0c2b08b0;
 extern void kmSetPixelClipping(int left, int top, int right, int bottom);
@@ -191,13 +192,13 @@ void nlSetWindowSize(float x, float y, float width, float height)
     D_0c2b0944 = y;
     D_0c2b0938 = width;
     D_0c2b093c = height;
-    g_nl_screen_center_x = cy;
+    g_nl_screen_center_y = cy;
     g_6ac8.v = ch;
     if (D_0c2b0628.double_width) {
-        g_nl_screen_center_y = x * 2.0f;
+        g_nl_screen_center_x = x * 2.0f;
         g_6ac4.v = width * 2.0f;
     } else {
-        g_nl_screen_center_y = x;
+        g_nl_screen_center_x = x;
         g_6ac4.v = width;
     }
     g_cf68 = g_6ac4.v * g_nl_proj_scale_x;

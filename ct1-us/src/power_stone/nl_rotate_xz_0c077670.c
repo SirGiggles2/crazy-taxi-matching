@@ -1,6 +1,6 @@
 /* @unit 0C077670-0C077694 +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_rotate_xz.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Transform the two basis vectors before replacing columns X and Z. */
 #pragma inline_asm(transform_xz_basis)
 static void transform_xz_basis(float sine, float cosine)

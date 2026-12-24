@@ -4,7 +4,8 @@ The C in this folder comes from [FrescoFlacko/power-stone](https://github.com/Fr
 That code has no open license. The owner of this repo has permission to copy it as long as credit is given; ask the author before you copy it elsewhere.
 
 What we changed: only the functions whose bytes are the same in Crazy Taxi are kept, the others are declared, and names we already had were put in.
-Files with an `ASM:` line at the top hold inline assembly from the original source, because Sega's own code was assembly there (matrix and FPU bank instructions).
+Files with an `ASM:` line at the top hold inline assembly (matrix and FPU bank instructions) from the source linked below. We believe Sega's code was assembly there, because of how it uses the registers and banks.
+This is not proven, least of all for the small ones (`nl_vec3_*`, `nl_calc_*`, `nl_matrix_add`, `nl_look_at`); C that matches is welcome.
 `FSRRA` and `FSCA` are written as `.DATA.W`, because the old assembler does not know them. The other files have no inline assembly.
 
 
@@ -12,7 +13,7 @@ Files with more changes, because Crazy Taxi 2 has another version of the library
 
 - `nl_display_0c06f8c0.c`: three small functions were added at the start and four later in the file (`gfx_init_display_mode_1`, `FUN_0c06f840`, `gfx_get_metrics_time_5`, `gfx_get_metrics_time_3`), some functions were rewritten to do what this version does (display set-up, frame time weights, metrics, the fatal error stop), and several fields and addresses are different.
 - `nl_texture_manager_0c06ef10.c`: the texture load asks a callback for other data first, and there is one new function that sets this callback. Built with SHC 5.1 R03.
-- `nl_model_visible_0c0769a0.c`: `nl_model_is_visible` is rewritten for this version (it also subtracts the screen shift). `nl_set_cull_range` (assembly: it writes addresses into two literal pools), `nlInvLightVector` and `nlInvLightVectorUseViewMatrix` are new, written from our own listing.
+- `nl_model_visible_0c0769a0.c`: `nl_model_is_visible` is rewritten for this version (it also subtracts the screen shift). `nl_set_cull_range` (assembly, copied from our own listing: it writes routine addresses into two pointer tables), `nlInvLightVector` and `nlInvLightVectorUseViewMatrix` are new, written from our own listing.
 - `nl_text_printer_0c071a80.c`: the unused number printing functions are gone, `dbg_text_set_z` and `dbg_text_set_tile_clip` are new, the depth is a variable, and `nlLocate` adds the screen position and handles a turned screen. The first word of a glyph packet is 0xF0000000.
 - `nl_project_viewport_0c074eb0.c`: the window function doubles the height values for low screens, the clip rectangle is limited to the screen and scaled for some TV modes, and the matrix product is its own function, which `nlMakeFastModelProjectMatrix` jumps to. In `nlMakeProjConvMat` and the window function the names of the two screen centers were swapped.
 

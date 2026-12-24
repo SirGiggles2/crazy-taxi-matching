@@ -1,6 +1,6 @@
 /* @unit 0C074180-0C0741CC +r32 -align16 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_matrix_unit.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Write the identity directly to the extension bank in register pairs. */
 #pragma inline_asm(load_extension_identity)
 static void load_extension_identity(void)

@@ -1,6 +1,6 @@
 /* @unit 0C077730-0C077754 +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_rotate_z_sc.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Negate the first basis vector's sine to rotate in the inverse sense. */
 #pragma inline_asm(transform_inverse_xy_basis)
 static void transform_inverse_xy_basis(float sine, float cosine)

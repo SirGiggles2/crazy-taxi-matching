@@ -1,6 +1,6 @@
 /* @unit 0C0732D0-0C0732F8 +r32 +abs=_nl_matrix_stacks=0C2BDBA0 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_matrix_load8.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 extern struct MatrixStack {
     short depth, capacity;
     float *base, *next;

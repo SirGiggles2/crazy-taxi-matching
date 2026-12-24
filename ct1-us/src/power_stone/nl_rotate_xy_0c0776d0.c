@@ -1,6 +1,6 @@
 /* @unit 0C0776D0-0C077728 +r32 -align16 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_rotate_xy.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Rotate columns X and Y by the supplied sine and cosine. */
 #pragma inline_asm(transform_xy_basis)
 static void transform_xy_basis(float sine, float cosine)

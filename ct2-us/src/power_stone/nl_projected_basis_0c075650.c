@@ -1,6 +1,6 @@
 /* @unit 0C075650-0C075688 +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_projected_basis.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Fill each alternate-bank row as {w, x, y, -w}. The two helpers share
    the live R4 cursor and the alternate bank until the second restores it. */
 #pragma inline_asm(load_skew_bank_first_rows)

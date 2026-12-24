@@ -4,16 +4,17 @@ The C in this folder comes from [FrescoFlacko/power-stone](https://github.com/Fr
 That code has no open license. The owner of this repo has permission to copy it as long as credit is given; ask the author before you copy it elsewhere.
 
 What we changed: only the functions whose bytes are the same in Crazy Taxi are kept, the others are declared, and names we already had were put in.
-Files with an `ASM:` line at the top hold inline assembly from the original source, because Sega's own code was assembly there (matrix and FPU bank instructions).
+Files with an `ASM:` line at the top hold inline assembly (matrix and FPU bank instructions) from the source linked below. We believe Sega's code was assembly there, because of how it uses the registers and banks.
+This is not proven, least of all for the small ones (`nl_vec3_*`, `nl_calc_*`, `nl_matrix_add`, `nl_look_at`); C that matches is welcome.
 `FSRRA` and `FSCA` are written as `.DATA.W`, because the old assembler does not know them. The other files have no inline assembly.
 
 
 Files with more changes, because Crazy Taxi has another version of the library:
 
 - `nl_texture_manager_0c072b10.c`: the texture load asks a callback for other data first, and there is one new function that sets this callback.
-- `nl_model_visible_0c0791d0.c`: `nl_model_is_visible` is rewritten for this version (it also subtracts the screen shift). `nl_set_cull_range` (assembly: it writes addresses into two literal pools), `nlInvLightVector` and `nlInvLightVectorUseViewMatrix` are new, written from our own listing.
+- `nl_model_visible_0c0791d0.c`: `nl_model_is_visible` is rewritten for this version (it also subtracts the screen shift). `nl_set_cull_range` (assembly, copied from our own listing: it writes routine addresses into two pointer tables), `nlInvLightVector` and `nlInvLightVectorUseViewMatrix` are new, written from our own listing.
 - `nl_text_printer_0c0754a0.c`: the unused number printing functions are gone, `nlPrintSetZ` and `nlPrintTileClipMode` are new, the depth is a variable, and `nlLocate` adds the screen position and handles a turned screen.
-- `nl_project_viewport_0c078760.c`: the window function doubles the height values for low screens, the clip rectangle is limited to the screen, and the matrix product is its own function, which `nlMakeFastModelProjectMatrix` jumps to. In `nlMakeProjConvMat` and the window function the names of the two screen centers were swapped.
+- `nl_project_viewport_0c078760.c`: the window function doubles the height values for low screens, the clip rectangle is limited to the screen, and the matrix product is its own function, which `nlMakeFastModelProjectMatrix` jumps to. The names of the two screen centers are swapped in the whole file, because Crazy Taxi 1 mixes them up in `nlProjectScreen`.
 
 The `libc_*` units are built with `-pic=1`.
 

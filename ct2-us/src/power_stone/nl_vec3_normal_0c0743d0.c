@@ -1,6 +1,6 @@
 /* @unit 0C0743D0-0C0745AC +r32 -align16 +res00 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_vec3_normal.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 typedef struct { float x, y, z; } Vec3;
 extern void nlOuterProduct(Vec3 *,Vec3 *,Vec3 *);
 extern float FUN_0c073b40(Vec3 *,Vec3 *);

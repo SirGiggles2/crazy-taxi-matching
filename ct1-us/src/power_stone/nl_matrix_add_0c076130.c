@@ -1,6 +1,6 @@
 /* @unit 0C076130-0C0761B8 +r32 -align16 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_matrix_add.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* The two pieces share the live R4 cursor and alternate FPU bank.
    No C or calls can intervene while the alternate bank is selected. */
 #pragma inline_asm(add_matrix_begin)

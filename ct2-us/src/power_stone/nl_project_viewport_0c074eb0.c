@@ -1,6 +1,6 @@
 /* @unit 0C074EB0-0C0755E8 +r13 -align16 +res00 +abs=_g_6ac4=0C1454BC,_g_6ac8=0C1454C0,_g_cc80=0C2BDB10,_g_cf68=0C2BDE50,_g_nl_display_format=0C2B9780,_g_nl_pal_ext=0C145424,_g_nl_proj_abs_shift_x=0C1454B4,_g_nl_proj_abs_shift_y=0C1454B8,_g_nl_proj_half_scale_y=0C2BDE54,_g_nl_proj_max_scale=0C1454B0,_g_nl_proj_scale_x=0C1454A8,_g_nl_proj_scale_y=0C1454AC,_g_nl_scale_mode=0C2B9764,_g_nl_screen=0C2BDB4C,_g_nl_screen_center_x=0C1454C4,_g_nl_screen_center_y=0C1454C8,_g_nl_screen_h=0C2BDB52,_g_nl_screen_w=0C2BDB50,_g_nl_view_proj_screen_matrix=0C2BDD90,_g_nl_view_screen_matrix=0C2BDD50,_g_nl_viewport_h=0C2BDE5C,_g_nl_viewport_w=0C2BDE58,_g_nl_viewport_x=0C2BDE60,_g_nl_viewport_y=0C2BDE64 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_project_viewport.c, adapted to the version used here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 typedef struct { float x, y; } Vec2;
 typedef struct { float x, y, z; } Vec3;
 typedef struct { float x, y, z, w; } Vec4;
@@ -170,7 +170,6 @@ extern float g_nl_viewport_w;
 extern float g_nl_viewport_h;
 extern float g_nl_viewport_x;
 extern float g_nl_viewport_y;
-extern short g_nl_viewport_swap_flag;
 extern int g_nl_display_format;
 extern Matrix D_0c2bddd0;
 extern void kmSetPixelClipping(int left, int top, int right, int bottom);

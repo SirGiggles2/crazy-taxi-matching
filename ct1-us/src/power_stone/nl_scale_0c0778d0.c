@@ -1,6 +1,6 @@
 /* @unit 0C0778D0-0C07792C +r32 */
 /* From FrescoFlacko/power-stone cdc9f53, src/lib/sdk/nl_scale.c, cut to the functions that are the same here. Credit: FrescoFlacko. See ORIGIN.md. */
-/* ASM: this file holds inline assembly, because the original part was assembly: it uses instructions that SHC does not make from C. */
+/* ASM: this file holds inline assembly, taken from the source above. Most likely the original was assembly too. That is not proven: the compiler's builtins can make some of these instructions. */
 /* Stage the three ABI float arguments so they are readable after FRCHG.
    FPUL temporarily holds the alternate bank's scratch register. */
 #pragma inline_asm(scale_matrix_bank_values)
