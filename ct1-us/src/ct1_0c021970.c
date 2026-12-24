@@ -636,6 +636,7 @@ void carWheelCollision(CAR *car)
     VEC to, dir, dir2, tilt, push, spare;
     VEC *box;
     COL *col;
+    float t, u;
     int i, flags;
     float drop, down, max, sum, len, d, damp, k1, k2, y0;
 
@@ -656,14 +657,12 @@ void carWheelCollision(CAR *car)
     nlRotateAY(car->pos[1].a.y);
     nlRotateAX(car->pos[1].a.x);
     nlRotateAZ(car->pos[1].a.z);
-    box = car->box;
     w = car->wheel;
+    box = car->box;
     i = 0;
     do {
         nlCalcPoint(box, &w->pt);
-        i++;
-        w++;
-        box++;
+        i++; w++; box++;
     } while (i < 4);
     nlPopMatrix(1);
     nlPushMatrix(0);
@@ -684,7 +683,7 @@ void carWheelCollision(CAR *car)
         w->old = w->hit;
         col = GetCollision(&to, &dir, 1.0f, 4.0f);
         flags = col->flags;
-        if (col->dist < 0.0f && (flags & 0x54) == 0) {
+        if (col->dist < 0.0f && (col->flags & 0x54) == 0) {
             to = w->pt;
             dir = dir2;
             col = GetCollision(&to, &dir, 1.0f, 0.0f);
@@ -757,8 +756,7 @@ void carWheelCollision(CAR *car)
             w->lift = 0.0f;
             w->hit = -1;
         }
-        i++;
-        w++;
+        w++; i++;
     } while (i < 4);
     nlPopMatrix(1);
     w = car->wheel;
@@ -776,33 +774,25 @@ void carWheelCollision(CAR *car)
             w->y = D_0c177248;
             w->vy = _builtin_fabsf(w->vy) * 0.1f;
         }
-        k1 = D_0c177230;
-        y0 = D_0c177244;
-        k2 = D_0c177234;
+        k2 = D_0c177234; k1 = D_0c177230; y0 = D_0c177244;
         if (i < 2) {
             if (w->hit != -1)
                 w->vy -= (w->load + (w->y - y0) * k1) / k1;
             else
                 w->vy -= (w->y - y0) * k1 / k1;
-            {
-                float q = D_0c177238;
-
-                if (w->vy >= 0.0f)
-                    q *= 0.8f;
-                w->vy *= q;
-            }
+            if (w->vy >= 0.0f)
+                w->vy *= D_0c177238 * 0.8f;
+            else
+                w->vy *= D_0c177238;
         } else {
             if (w->hit != -1)
                 w->vy -= (w->load + (w->y - y0) * k2) / k2;
             else
                 w->vy -= (w->y - y0) * k2 / k2;
-            {
-                float q = D_0c17723c;
-
-                if (w->vy >= 0.0f)
-                    q *= 0.8f;
-                w->vy *= q;
-            }
+            if (w->vy >= 0.0f)
+                w->vy *= D_0c17723c * 0.8f;
+            else
+                w->vy *= D_0c17723c;
         }
         if (w->hit != -1) {
             if (i < 2)
@@ -835,8 +825,14 @@ void carWheelCollision(CAR *car)
     car->pos[0].p.z += push.z + dir.z;
     car->pos[0].p.y += push.y + dir.y;
     w = car->wheel;
-    car->pitch = car->pitch - (w[1].push + w[0].push - (w[3].push + w[2].push)) * (car->axle[1].z - car->axle[3].z) * car->ix / 6.28318f * 65535.0f;
+    t = w[1].push + w[0].push;
+    u = w[3].push + w[2].push;
+    t = (t - u) * (car->axle[1].z - car->axle[3].z) * car->ix / 6.28318f * 65535.0f;
+    car->pitch -= t;
     car->pitch = car->pitch * 0.73f;
-    car->roll = car->roll - (w[1].push + w[3].push - (w[0].push + w[2].push)) * (car->axle[0].x - car->axle[1].x) * car->iz / 6.28318f * 65535.0f;
+    t = w[1].push + w[3].push;
+    u = w[0].push + w[2].push;
+    t = (t - u) * (car->axle[0].x - car->axle[1].x) * car->iz / 6.28318f * 65535.0f;
+    car->roll -= t;
     car->roll = car->roll * 0.76f;
 }
