@@ -218,7 +218,6 @@ order	lane	hyp	start	end	bytes	funcs	score	twin_funcs	twin_bytes	density	names	t
 238	game	174	0C062730	0C06291C	492	4	359	0	0	0.730	FUN_0c062030 FUN_0c0620ac FUN_0c06219e FUN_0c0621e0	-
 239	game	235	0C0755F0	0C075648	88	2	98	2	46	0.731	nlMakeFastModelProjectMatrixVM FUN_0c074f20	nlMakeFastModelProjectMatrixVM nlSetScaleFactor
 240	game	168	0C061A6C	0C061BAC	320	2	236	0	0	0.738	FUN_0c06136c FUN_0c0613d2	-
-241	game	18	0C01B214	0C01B234	32	1	24	0	0	0.750	FUN_0c01b1e8	-
 242	game	260	0C07E0D0	0C07EA4C	2428	19	1869	1	6	0.768	FUN_0c07d9d0 FUN_0c07d9e0 nlDispStripLoadTexture nlDispStripFreeTexture nlDispStripLoadPalette FUN_0c07dbe0 FUN_0c07dbf0 FUN_0c07dc10 FUN_0c07dc80 FUN_0c07dca0 FUN_0c07dcc0 FUN_0c07dcf0 FUN_0c07dd20 FUN_0c07dd50 nlstripSetVertexContext FUN_0c07de10 FUN_0c07dfb0 nldispstripTexSub FUN_0c07e210	nlDispStripCoordMode
 243	game	369	0C0969AC	0C0969F4	72	1	58	0	0	0.806	FUN_0c0962ac	-
 244	game	130	0C04D1FC	0C04D340	324	1	265	0	0	0.818	FUN_0c04d448	-
