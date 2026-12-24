@@ -477,9 +477,9 @@ void carWheelForces(CAR *car)
 
 void carInitDriveSplit(CAR *car)
 {
-    int no = D_0c177208;
+    int no;
 
-    switch (car->mode) {
+    switch (no = D_0c177208, car->mode) {
     case 0:
     default:
         car->wheel[1].split = car->wheel[0].split = 0.0f;
@@ -553,11 +553,12 @@ void carCalcInertia(CAR *car)
 void carAngularMotion(CAR *car)
 {
     WHEEL *w = car->wheel;
+    WHEEL *rl = &w[3];
     ANG *a = &car->pos[0].a;
     float f, t, u, slip;
 
     t = (w[1].force.x + w[0].force.x) * (car->front + car->shift);
-    u = (w[3].force.x + w[2].force.x) * (car->rear - car->shift);
+    u = (rl->force.x + w[2].force.x) * (car->rear - car->shift);
     t = t - u;
     f = t * car->iy;
     f = f / 6.28318f * 65535.0f;
@@ -614,10 +615,10 @@ void carAngularMotion(CAR *car)
     }
     if (car->type == 4) {
         t = (w[1].force2.x + w[0].force2.x) * 0.78f;
-        u = (w[3].force2.x + w[2].force2.x) * 0.78f;
+        u = (rl->force2.x + w[2].force2.x) * 0.78f;
     } else {
         t = w[1].force2.x + w[0].force2.x;
-        u = w[3].force2.x + w[2].force2.x;
+        u = rl->force2.x + w[2].force2.x;
     }
     f = t + u;
     if (f != 0.0f) {
