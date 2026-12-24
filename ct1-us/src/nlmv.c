@@ -1,8 +1,8 @@
 /* @unit 0C07B5A0-0C07C4B0 +r28 -align16 -round=zero -extra=a=400 -macsave=1 +asmfunc=nlMvObjPutSub,nlMvPutModel,nlMvCalcEdgeA,nlMvCalcEdgeB,nlMvClipEdge:0C07BAF0,nlMvPutPolygon,nlMvPutFaceClip,nlMvPutStrip:0C07C320,nlMvSendTriangle,nlMvEndList:0C07C4B0 +dsym=0C148888 +abs=_mv_edge_use=0C2B4B14,_mv_face_light=0C2B4B18,_mv_far=0C2B4B04,_mv_far_cut=0C2B4B10,_mv_first_param=0C2B4B4C,_mv_last_param=0C2B4B54,_mv_light=0C2B4B20,_mv_light_point=0C2B4B30,_mv_near=0C2B4B00,_mv_near_cut=0C2B4B0C,_mv_shift=0C2B4B40,_mv_side_cut=0C2B4B08,_mv_started=0C2B4B2C,_mv_write=0C2B4B3C,_nl_list=0C2B615C,_nl_near_clip=0C2B507C */
 /* nlmv: the NAOMI library's modifier volumes (shadows). Each model has faces with a normal, and strips: the edges between two faces.
    Every edge that one lit face owns alone becomes a side of the volume, and the lit faces and their shifted copies close it. 
-   The original instructions stay in place for the functions named in +asmfunc: their C does the same work, but some registers
-   differ. SHC 5.0 release 28 with -align16 built this library (docs/findings/nlmv-compiler.md). */
+   The original instructions stay in place for the functions named in +asmfunc: their C does the same work, but registers,
+   order or stack layout differ. SHC 5.0 release 28 with -align16 built this library (docs/findings/nlmv-compiler.md). */
 
 typedef short Sint16;
 typedef unsigned short Uint16;
@@ -46,8 +46,8 @@ typedef struct {
 typedef struct {
     Uint32 flags;
     Sint32 max_vertices;
-    Sint32 max_faces;
     Sint32 max_edges;
+    Sint32 max_faces;
     Sint32 shadow;
     float length;
     VEC3 light;
@@ -118,8 +118,8 @@ static void nlMvSendFan3(MVVERTEX *a, MVVERTEX *b, MVVERTEX *c, MVVERTEX *d, MVV
 static void nlMvEndList(void);
 
 Sint32 mv_max_vertices = 0;
-Sint32 mv_max_faces = 0;
 Sint32 mv_max_edges = 0;
+Sint32 mv_max_faces = 0;
 
 /* one sender for each set of corners behind the near plane */
 FACESENDER mv_senders[8] = {
@@ -130,15 +130,15 @@ void nlMvSetWorkBuffer(char *buffer, MVWORK *work)
 {
     Sint32 offset;
     Sint32 vertices;
-    Sint32 faces;
     Sint32 edges;
+    Sint32 faces;
 
     mv_max_vertices = work->max_vertices;
-    mv_max_faces = work->max_faces;
     mv_max_edges = work->max_edges;
+    mv_max_faces = work->max_faces;
     vertices = work->max_vertices * sizeof(MVVERTEX);
-    faces = work->max_faces * sizeof(MVVERTEX);
-    edges = work->max_edges * sizeof(VEC3);
+    edges = work->max_edges * sizeof(MVVERTEX);
+    faces = work->max_faces * sizeof(VEC3);
     offset = 0;
     mv_near = (MVVERTEX *)((Uint32)buffer + offset);
     offset += vertices;
@@ -147,11 +147,11 @@ void nlMvSetWorkBuffer(char *buffer, MVWORK *work)
     mv_side_cut = (MVVERTEX *)((Uint32)buffer + offset);
     offset += vertices;
     mv_near_cut = (MVVERTEX *)((Uint32)buffer + offset);
-    offset += faces;
-    mv_far_cut = (MVVERTEX *)((Uint32)buffer + offset);
-    offset += faces;
-    mv_face_light = (VEC3 *)((Uint32)buffer + offset);
     offset += edges;
+    mv_far_cut = (MVVERTEX *)((Uint32)buffer + offset);
+    offset += edges;
+    mv_face_light = (VEC3 *)((Uint32)buffer + offset);
+    offset += faces;
     mv_edge_use = (signed char *)((Uint32)buffer + offset);
     kmSetCheapShadowMode(work->shadow);
     nlMvInitParam();

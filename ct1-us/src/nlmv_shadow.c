@@ -131,5 +131,5 @@ static Sint32 nlMvChgIndexPolAttr(void *model, Uint32 mask, Uint32 value)
             return -1;
         }
     }
-    return 0;
+    return 0;           /* never reached, but the code is not the same without it */
 }

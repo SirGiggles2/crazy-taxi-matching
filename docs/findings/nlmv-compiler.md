@@ -5,7 +5,7 @@
 ## The compiler
 
 SHC **5.0 release 28** with `-align16 -round=zero -extra=a=400`. Release 26 gives the same code for this file. 5.0r32 and every 5.1 release
-are worse, and 5.0r10 refuses `-fpu=`. A unit asks for it with `+r28`; the build then needs `SDK_R28_PATH` in `.env`.
+are worse for `nlmv.c` (`nlmv_shadow.c` compiles the same with many releases, so it proves nothing), and 5.0r10 refuses `-fpu=`. A unit asks for it with `+r28`; the build then needs `SDK_R28_PATH` in `.env`.
 
 `tools/shcdbg/webs.py` and `allocsim.py` now know releases 5.0r28 and 5.0r32 too (`+r28`, `+r32`). The addresses were found by comparing the
 code with 5.1r03, and the replay is exact on every function of this file that was asked.
@@ -24,7 +24,7 @@ when the game skips a register: `nlMvPutStrip` never uses r13 and `nlMvPutModel`
 
 ## What is still the original's
 
-`+asmfunc` keeps ten functions. Nine have C that does the same work with other registers: `nlMvObjPutSub`, `nlMvPutModel`, `nlMvCalcEdgeA`,
+`+asmfunc` keeps ten functions. Nine have C that does the same work with other registers, order or stack layout: `nlMvObjPutSub`, `nlMvPutModel`, `nlMvCalcEdgeA`,
 `nlMvCalcEdgeB`, `nlMvClipEdge`, `nlMvPutPolygon`, `nlMvPutFaceClip`, `nlMvPutStrip`, `nlMvSendTriangle`. `nlMvEndList` has exact code, but the
 constants of `nlMvSendTriangle` stand behind it, so it is not counted either.
 
