@@ -1071,6 +1071,55 @@ def gap16(lines, k):
     return True
 
 
+_GLOBALS = {}
+_UNIT = {}                                                        # the unit's own names (as the compiler spells them) outside its code -> address
+
+
+def global_table():
+    """Every global's address by name, data too: symbols.txt (an overlay: symbols.local.txt), then functions.txt."""
+    t = {}
+    for f in ('symbols.txt', 'symbols.local.txt'):
+        if os.path.exists(f):
+            for l in open(f, errors='replace'):
+                q = l.split()
+                if len(q) == 2 and re.match(r'[0-9A-Fa-f]{8}$', q[0]):
+                    t[q[1]] = int(q[0], 16)
+    t.update({n: a for a, n in func_table()})
+    return t
+
+
+def kept_name(opnd):
+    """The name in a pool operand, as the compiler spells it (None: a number)."""
+    m = re.search(r"(?<![\w$'])([A-Za-z_$][\w$]*)(?!')", opnd)
+    return m.group(1) if m else None
+
+
+def kept_word(opnd, size, word, names, own=None):
+    """The C loads a word that lies in a kept (+asmfunc) function's own bytes: nothing but this looks at the value the C meant.
+    None when the original word is that value, else what is wrong. names: the globals, own: the unit's own labels and equates."""
+    opnd = re.sub(r"^(H'[0-9A-Fa-f]+|\d+)\+([A-Za-z_$].*)$", r'\2+\1', opnd)          # the compiler writes sym+off either way round
+    m = re.match(r"^(-?)(?:H'([0-9A-Fa-f]+)|(\d+))$", opnd)
+    if m:
+        v = int(m.group(2), 16) if m.group(2) else int(m.group(3))
+        v = -v if m.group(1) else v
+    else:
+        m = re.match(r"^([A-Za-z_$][\w$]*)(?:([+-])(?:H'([0-9A-Fa-f]+)|(\d+)))?$", opnd)
+        if not m:
+            return 'the C has %s, which this check cannot read' % opnd
+        n = m.group(1)
+        d = re.match(r'(?i)_D_(0c[0-9a-f]{6})$', n)
+        v = (own or {}).get(n)
+        if v is None:
+            v = int(d.group(1), 16) if d else names.get(n[1:]) if n[0] == '_' else None
+        if v is None:
+            return 'the C has %s, a name with no known address (add it to symbols.txt)' % opnd
+        if m.group(2):
+            o = int(m.group(3), 16) if m.group(3) else int(m.group(4))
+            v += o if m.group(2) == '+' else -o
+    mask = (1 << 8 * size) - 1
+    return None if v & mask == word & mask else 'the C has %s, the original has %X' % (opnd, word)
+
+
 def _asmfunc_pools(lines, raws, start, end):
     fixed = set()
     deferred = set()
@@ -1082,6 +1131,7 @@ def _asmfunc_pools(lines, raws, start, end):
             if not any(s_ <= t < e_ for _, s_, e_, _, _ in raws):          # (in another asm function's bytes: there already)
                 want[t] = max(want.get(t, 0), z)
     done = set()
+    local = []                                                    # (operand, size, address of the word, the word): labels of this unit's code
     while True:
         addrs = {}
         layout(lines, start, end, False, 'code', addrs, check=False)
@@ -1125,7 +1175,18 @@ def _asmfunc_pools(lines, raws, start, end):
             k, m, x, w = bad[0]
             sys.exit('[ERROR] fill.py: --asmfunc: the C load at %08X (%s) is not the original\'s instruction (%04X): the C before it does not match' % (x, lines[k].strip(), w))
         inraw = [r for r in refs if any(s <= r[2] < e for _, s, e, _, _ in raws)]
-        for k, m, t, _ in inraw:
+        for k, m, t, (sz, opnd) in inraw:
+            if not _GLOBALS:
+                _GLOBALS.update(global_table())
+            w = orig_words(t, SIZES[sz])
+            w = w[0] if len(w) == 1 else w[0] | w[1] << 16
+            nm = kept_name(opnd)
+            if nm and any(m_ and m_.group(1) == nm for m_ in map(LABEL.match, lines)):
+                local.append((opnd, SIZES[sz], t, w)); why = None      # a place in this unit's code: looked at when every pool is in place
+            else:
+                why = kept_word(opnd, SIZES[sz], w, _GLOBALS, _UNIT)
+            if why:
+                sys.exit('[ERROR] fill.py: --asmfunc: the word at %08X, in a kept function: %s' % (t, why))
             n, s, e, _, _ = next(r for r in raws if r[1] <= t < r[2])
             lines[k] = '%s%s+%d%s\n' % (m.group(1), n, t - s, m.group(4).rstrip('\n'))
         refs = [r for r in refs if r not in inraw]
@@ -1255,6 +1316,11 @@ def _asmfunc_pools(lines, raws, start, end):
             lines[k] = '%s%s%s%s\n' % (m.group(1), lab, ('+%d' % (t - r0)) if t != r0 else '', m.group(4).rstrip('\n'))
         placed.update((t, (lab, t - r0, x_)) for t, x_ in cmap.items())
         lines[a0:i1] = new
+    at_ = {m.group(1): addrs[k] for k, l in enumerate(lines) for m in [LABEL.match(l)] if m and k in addrs}
+    for opnd, z, t, w in local:
+        why = kept_word(opnd, z, w, {}, at_)
+        if why:
+            sys.exit('[ERROR] fill.py: --asmfunc: the word at %08X, in a kept function: %s' % (t, why))
     return lines, sorted(t for t in want if t not in done)
 
 
@@ -1397,6 +1463,10 @@ def main():
             f_, s_, e_ = extra[nm].split(':')
             pieces[k] = (f_, int(s_, 16), int(e_, 16))
     if raws:
+        # what kept_word needs: the unit's equates (+csym, +dsym, +bsym, +abs) and the labels of its data pieces
+        _UNIT.update((m.group(1), int(m.group(2), 16)) for l in head for m in [re.match(r"([\w$]+):\s*\.EQU\s+H'([0-9A-Fa-f]+)", l)] if m)
+        for k, (_, s_, _) in pieces.items():
+            _UNIT.update((n, s_ + o) for n, _c, o in measure(parts[k])[0])
         parts['P'] = asmfunc_pools(parts['P'], raws, int(a[2], 16), int(a[3], 16))
     uname = a[7] if len(a) == 8 else extra.get('name', 'u')
     for k, what in (('C', 'constant data (tables, strings): give it a range with @data <dstart>-<dend> in its @unit line'),
