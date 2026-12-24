@@ -1721,9 +1721,11 @@ F 0c07b240 126 nlLineSendQuadD
 F 0c07b2d0 118 nlLineSendQuadE
 F 0c07b350 550 nlLineDrawThick
 F 0c07b5a0 138 nlMvSetWorkBuffer
-F 0c07b630 240 nlMvObjPut
+F 0c07b630 6 nlMvObjPut
+F 0c07b640 6 nlMvObjPutUseViewMatrix
+F 0c07b650 208 nlMvObjPutSub
 F 0c07b720 64 nlMvLoadFlatMatrix
-F 0c07b760 3352 nlMvObjPutSub
+F 0c07b760 312 nlMvPutModel
 F 0c07b8a0 198 nlMvCalcEdgeA
 F 0c07b970 232 nlMvCalcEdgeB
 F 0c07ba60 98 nlMvClipEdge

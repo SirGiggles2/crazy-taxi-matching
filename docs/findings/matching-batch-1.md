@@ -58,6 +58,7 @@ Recipes seen again:
 
 Not matched, both score 2 and both are register-order problems:
 - nlMvSendFan3: `mov r4,r14` lands at +8, Sega has it at +2.
+  Later: the CT1 function is exact with SHC 5.0 release 28 (nlmv-compiler.md).
 - FUN_0c05b3ea: struct copy loads r2 before r1, Sega loads r1 before r2.
 
 ## Pool check: SCORE and MATCH do not see addresses (correction)

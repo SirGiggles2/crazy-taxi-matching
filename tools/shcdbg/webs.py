@@ -6,7 +6,7 @@
     python3 -I tools/shcdbg/webs.py t.c --raw > dump.txt      # everything the compiler printed
 
 With several functions in t.c, --func takes a name, or N for the N-th, counted from 0. Line 1 (`@unit` or `Partial`) gives the release and the options:
-`+r01` is SHC 5.1r01 (CT1 game code), else 5.1r03. --flags adds to them.
+`+r01` is SHC 5.1r01 (CT1 game code), `+r28` 5.0r28, `+r32` 5.0r32, else 5.1r03. --flags adds to them.
 
     profit = priori - floor(sum of the clashing webs' priori / number of clashing webs)
 
@@ -22,7 +22,7 @@ def command(path, flags, script):
     """The shcdbg.py call for one script, with the release and options of the file's line 1."""
     first = open(path, encoding='latin1').readline()
     words = first.replace('*/', ' ').replace('. ', ' ').split() if re.match(r'\s*/\*\s*(@unit|Partial)\b', first) else []
-    release = 'shc-v5.1r01' if '+r01' in words else 'shc-v5.1r03'
+    release = next(('shc-v' + v for w, v in (('+r01', '5.1r01'), ('+r28', '5.0r28'), ('+r32', '5.0r32')) if w in words), 'shc-v5.1r03')
     flags = ' '.join([w for w in words if re.match(r'-[a-z]', w)] + ([flags] if flags else []))
     cmd = [sys.executable, '-I', HERE + '/shcdbg.py', '--exe', 'shcmdl.exe', '--release', release, '--script', HERE + '/scripts/' + script]
     return cmd + (['--flags=' + flags] if flags else []) + ['--compile', path]
