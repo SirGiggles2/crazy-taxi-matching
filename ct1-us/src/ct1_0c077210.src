@@ -1,7 +1,8 @@
 ; @unit 0C077210-0C0772F0
 ; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels. The
 ; matrix stack, by register pairs and with the other register bank.
-; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+; No outside source is known. The register pairs and the bank switch are nothing the C compiler makes.
+; After FSCHG, FMOV.S moves a register pair.
           .SECTION  P,CODE,ALIGN=4
           .EXPORT   _nlPopMatrix
           .EXPORT   _nlPushMatrix

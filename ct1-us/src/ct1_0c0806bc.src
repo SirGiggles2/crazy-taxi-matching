@@ -1,9 +1,8 @@
 ; @unit 0C0806BC-0C0806D4
 ; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
-; This is _bfxlu, the C runtime's signed bit field read. Its neighbour _bfslu and the other helpers
-; of this runtime are assembly in reshaped's Jet Set Radio
-; (https://github.com/reshaped/jet-set-radio, commit fed6789), sdk/runtime.
-; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+; This is _bfxlu, the C runtime's signed bit field read. The bit field store of the
+; same runtime, _bfslu, is assembly in reshaped's Sonic Adventure 2 (sdk/runtime/__bfslu.src, commit b57ac30);
+; no source is known for this one.
           .SECTION  P,CODE,ALIGN=4
           .EXPORT   __bfxlu
 

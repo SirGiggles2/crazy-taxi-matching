@@ -3,7 +3,6 @@
 ; These are longjmp and setjmp. They are assembly in reshaped's Jet Set Radio
 ; (https://github.com/reshaped/jet-set-radio, commit fed6789), sdk/runtime/longjmp.src and
 ; setjmp.src.
-; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
           .SECTION  P,CODE,ALIGN=4
           .EXPORT   _longjmp
           .EXPORT   _setjmp

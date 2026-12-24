@@ -1,8 +1,7 @@
 ; @unit 0C16DF54-0C16DF6E
 ; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels. The
-; memory card's word reads. They are assembly in reshaped's Jet Set Radio
+; memory card's big endian word and long access. It is assembly in reshaped's Jet Set Radio
 ; (https://github.com/reshaped/jet-set-radio, commit fed6789), sdk/shinobi/vmsasm.src.
-; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
           .SECTION  P,CODE,ALIGN=4
           .EXPORT   _vmsfs_getword_big
           .EXPORT   _vmsfs_getword_little

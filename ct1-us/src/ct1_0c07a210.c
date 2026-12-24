@@ -1,6 +1,6 @@
-/* @unit 0C07A210-0C07A390 +r32 -align16 -round=zero -macsave=1 +abs=_nl_mv_mode=0C2B4A50,_nl_mv_closing=0C2B4A54,_nl_mv_param=0C2B05E8,_nl_mv_or=0C2B4DF8 +asmfunc=put_volume */
-/* Models drawn as modifier volumes (shadows), closed or open. put_volume keeps its original instructions: its C does the same work, but
-   the compiler loads the addresses in another order. */
+/* @unit 0C07A210-0C07A390 -align16 -round=zero -macsave=1 +abs=_nl_mv_mode=0C2B4A50,_nl_mv_closing=0C2B4A54,_nl_mv_param=0C2B05E8,_nl_mv_or=0C2B4DF8 +asmfunc=put_volume */
+/* Models drawn as modifier volumes (shadows), closed or open. put_volume keeps its original instructions: the original keeps
+   "open" on the stack and steps a pointer through the parameters, our C holds "open" in a register. */
 typedef int Sint32;
 typedef unsigned int Uint32;
 typedef struct { Sint32 gflags; Uint32 pad[5]; Uint32 list; } OBJ;

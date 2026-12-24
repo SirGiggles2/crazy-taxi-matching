@@ -2,7 +2,7 @@
 ; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
 ; Kamui's copy by register pairs. It is assembly in reshaped's Jet Set Radio
 ; (https://github.com/reshaped/jet-set-radio, commit fed6789), sdk/ninja/kmasm_kamui_lib.src.
-; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+; After FSCHG, FMOV.S moves a register pair.
           .SECTION  P,CODE,ALIGN=4
           .EXPORT   _kmiMemCopy8
           .IMPORT   _kmiMemCopy4

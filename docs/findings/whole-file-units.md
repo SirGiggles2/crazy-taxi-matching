@@ -29,6 +29,6 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 ## Library files that were assembly
 
 Nine small ranges of CT1 are `.src` files now: the runtime's struct copies and bit field read, `setjmp`, the interrupt entry, Kamui's
-copy, the memory card's word reads, the palette copy, the matrix stack and `memcpy8`. Each names its source. The flash service calls
+copy, the memory card's word access, the palette copy, the matrix stack and `memcpy8`. Seven name an outside source; the matrix stack and `memcpy8` have none, and say so. The flash service calls
 (`0C16E5A0`) stay out, because `syBtFlGetInfo` is a locked function. A `.src` file that starts at an address that is not a multiple of 4 needs
 `ALIGN=2` (`0C080DCA`).

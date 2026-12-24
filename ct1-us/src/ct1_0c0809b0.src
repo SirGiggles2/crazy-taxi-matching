@@ -1,6 +1,6 @@
 ; @unit 0C0809B0-0C080B5C
 ; ASM: copied from our own listing of the game, with our own labels. These are the C runtime's struct
-; copies. A later version of them is assembly in the source of Jet Set Radio by reshaped
+; copies. Another version of them is assembly in the source of Jet Set Radio by reshaped
 ; (https://github.com/reshaped/jet-set-radio, commit fed6789), sdk/runtime/r_q_fmvn.src and r_q_mvn.src.
 ; Each copies R0 bytes from R2 to R1, whole words, and keeps R3. The tables hold distances from the
 ; BRAF, so the code can move.
