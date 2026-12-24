@@ -39,11 +39,12 @@ def kept(path, root, start, end):
     game, out = Path(root) / '1ST_READ.BIN', []
     image = game.read_bytes() if game.is_file() else b''      # without the game (the queue tools): the functions only
     for name in (x.split(':')[0] for x in m.group(1).split(',')):
-        at, size = next(((a, z) for a, z, n in rows if n == name and start <= a < end), (None, 0))
+        at = next((a for a, _, n in rows if n == name and start <= a < end), None)
         if at is None:
             raise ValueError('%s: +asmfunc function %s is not in its range' % (path, name))
-        out.append((at, min([end] + [a for a, *_ in rows if a > at])))
-        for a in range(at, at + size, 2):
+        stop = min([end] + [a for a, *_ in rows if a > at])      # not at + size: a size can end at a switch, before its cases
+        out.append((at, stop))
+        for a in range(at, stop, 2):
             w = int.from_bytes(image[a - BASE:a - BASE + 2], 'little')
             if w >> 12 in (0x9, 0xD):      # mov.w / mov.l @(disp,pc),rn
                 n = 2 if w >> 12 == 0x9 else 4

@@ -1,6 +1,6 @@
 # Exact functions that sat in unfinished files
 
-December 24, 2026. Seven drafts of CT1 game files had most functions exact and one to four that were not. None of it counted, because
+December 24, 2026. Ten CT1 game files were drafts that had most functions exact and one to four that were not. None of it counted, because
 the functions of a file share constant pools and call each other with `bsr`. Each file is now a build unit; the functions that do not
 match keep their original instructions with `+asmfunc`, and `ct2exact.py` does not count those.
 
@@ -17,7 +17,7 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | `ct1_0c04fdcc.c` driver select | CarSel_ChangeCar, and CarSel_GotoMotion for its pool |
 | `ct1_0c065008.c` character animation | FcvPlay, FcvPlayBuffer, SklIpPlay, and sklRotate for its pool |
 
-The last two were three and two files of ours that Sega had as one. Joined, functions that looked wrong became exact without a change:
+Course collision and driver select were two files of ours each and animation four, where Sega had one. Joined, functions that looked wrong became exact without a change:
 nd_CarSelExec and CarSel_Select (a `bsr` where we had a `jsr`), nd_CarSelInit, and GetAverageAngle's callers.
 
 ## How to do the next one
