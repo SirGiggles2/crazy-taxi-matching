@@ -1,6 +1,7 @@
 # Decomp King: skills for byte-matching the Crazy Taxi decomps
 
-These skills turn CT1 and CT2 US into matching decomps: C that Hitachi SHC compiles to Sega's exact bytes.
+These skills turn CT1 and CT2 US into matching decomps: the original code, C where it was C and assembly where it was assembly,
+that Sega's own tools build into the exact same bytes.
 They work for Codex and Claude. Each skill is one folder with a `SKILL.md` (and `agents/openai.yaml` for Codex).
 
 Start with **dk-lead**. It runs a wave and calls the others.

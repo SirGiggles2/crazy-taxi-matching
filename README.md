@@ -1,6 +1,8 @@
 # Crazy Taxi 1 + 2 matching decomp
 
-We are rewriting **Crazy Taxi 1 and 2** (Dreamcast, US) in C that Sega's own compiler turns back into the **exact same bytes**.
+We are rebuilding the **original source code** of **Crazy Taxi 1 and 2** (Dreamcast, US): **C where it was C, assembly where it was assembly**.
+Sega's own compiler and assembler must turn it back into the **exact same bytes**.
+Most of the game was C. Small parts, mostly library math, were most likely written in assembly, so they stay assembly here.
 Both games are in one repo because they share a lot of code: solve a piece once and it often solves the other game too.
 The work is set up so you can point an AI agent at it.
 
@@ -43,6 +45,6 @@ decomps and used here with credit. The games' own code is mostly still open. Tha
 
 Already taken: `0C03AF3C-0C03CB40`, `0C03CBA2-0C03F584` in Crazy Taxi 2.
 
-Never post game files, disassembly, or tables of bytes copied from the game. Pull requests with them are closed.
+Never post game files, disassembly (except the assembly parts that `AGENTS.md` allows), or tables of bytes copied from the game. Pull requests with them are closed.
 
 Thanks to everyone in [CREDITS.md](CREDITS.md). The parts we made are under the MIT license; [LICENSE](LICENSE) says which.

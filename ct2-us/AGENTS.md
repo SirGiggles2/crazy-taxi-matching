@@ -188,7 +188,8 @@ world state to start from.
 4. **Progress**: `python3 tools/progress.py`.
 
 A unit goes in only when all of it matches. One that will not match after a fair try stays asm,
-written down (what differs) for later; move on.
+written down (what differs) for later; move on. That split asm is a stand-in, not finished work. Only a part that was assembly in
+the original is finished as assembly, written as marked source (rules in the project's main `AGENTS.md`).
 
 ## Matching notes *(both)*
 - Options starting with `+` in an `@unit` header go to `fill.py` or `build.sh` (the original's literal-pool layout: `+pool32`, `+pool00`,
