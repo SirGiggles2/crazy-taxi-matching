@@ -1,6 +1,6 @@
 /* @unit 0C041B64-0C0421D0 +res00 -macsave=1 +r01 +abs=_D_0c0bf07c=0C0BF07C,_D_0c0c042c=0C0C042C,_D_0c0c1740=0C0C1740,_D_0c175e38=0C175E38,_D_0c1ea93c=0C1EA93C,_D_0c2abfbc=0C2ABFBC */
 /* Crazy Taxi 2 US 0C041B64-0C0421D0: draw a traffic car and a train
- * Based on ct1-us/src/ct1_0c042df0.c; changed: no extra model, more checks for missing models, no hidden areas, the light uses a constant vector. */
+ * Based on ct1-us/src/ct1_0c042df0.c; changed: no extra model, more checks for missing models, no hidden areas, train type 27, the light uses a constant vector. */
 
 /* names the other files of this repo use for these */
 #define nlTranslate FUN_0c073a30
@@ -92,13 +92,10 @@ typedef struct {
     int ia4;
 } CARMODEL;
 
-typedef struct { char pad00[0x64]; int area; } GAME;
-
 extern CARMODEL D_0c0bf07c[];
 extern VEC D_0c0c042c[];
 extern int D_0c1ea93c;
 extern int D_0c2abfbc;
-extern struct { GAME *p; } D_0c29f7f0;
 extern VEC D_0c0c1740;                  /* straight ahead */
 extern VEC D_0c175e38;
 
