@@ -98,7 +98,7 @@ extern Sint32 nlCommonTextureGetNextTextureIndex(void);
 extern void nlCommonTextureClearTextureIndex(Sint32 index);
 extern Sint32 nlLoadTextureMem(TEXLIST *list, Sint32 index, void *data);
 extern void nlCreateTextureParam(Sint32 index);
-extern void nlSetTextureParameter(CONTEXT *context, Sint32 index);
+extern void nlSetTextureParameter(Uint32 *param, Sint32 index);
 extern Sint32 nlSearchPalette(Sint32 format, Sint32 size);
 extern void nlSetPaletteMap(Sint32 id, Sint32 size);
 extern void nlSetPaletteData(Sint32 entry, void *data, Sint32 size);
@@ -302,7 +302,7 @@ Sint32 nlSpriteSetGarbagedTextureOnce_Sub(TEXLIST *list, Sint32 index, Sint32 gl
         index = nl_texture_index[index].texture;
         slot = spr_context_index[num];
         palette = spr_context[slot].param[3] & 0x07E00000;
-        nlSetTextureParameter(&spr_context[slot], index);
+        nlSetTextureParameter(spr_context[slot].param, index);
         spr_context[slot].param[3] |= palette;
     }
     return result;
@@ -775,7 +775,7 @@ void nlSpriteSetVtxContext(CONTEXT *context, Sint32 index)
     context->param[1] = 0;
     context->param[2] = 0x04C0;
     context->param[3] = 0;
-    nlSetTextureParameter(context, index);
+    nlSetTextureParameter(context->param, index);
     format = (context->param[3] >> 27) & 7;
     context->has_alpha = 0;
     switch (format) {
