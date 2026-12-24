@@ -346,6 +346,11 @@ The two empty middleware functions come from `sdk/middleware/mw_rnacs.c`.
 
 The Shinobi wrapper builds `sy_g2_fifo_wait_empty.c`.
 
+The middleware unit `src/sa2sdk/middleware/mw_rna.c` starts from `sdk/middleware/mw_rna.c` and is changed to this game's version, mwRna 1.33: `mwRnaDiscardData` does nothing, `mwRnaSetOutPan`
+does not test the channel, `mwlRnaStartTrans` does not read the timer.
+The version string is not copied. `mwlRnaAlloc` and five `mwRnaGet` functions have stub bodies (`+asmfunc`): they are locked, or twins of locked functions.
+`sdk/include/mw_sdsb.h` has no `stop_trns` entry in this game.
+
 Added 2026-12-23: Sega's assembly files, in `src/sa2_asm/`. They are copies of the `.src` files of the same name in `sdk/runtime` and `sdk/ninja`, with an `; @unit` and
 an `; ASM:` line on top. Changes: section `PSG` is named `P` as in the rest of this build, and imported names that have no place here yet are
 addresses (`.EQU`). Where our function table has another name for a routine, that name is a second label. `syIntCtrl.c`, which has inline assembly, has an `ASM:` line.
