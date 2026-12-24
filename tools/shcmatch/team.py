@@ -12,11 +12,11 @@ import sys
 import time
 from urllib.parse import quote
 import uuid
-import team_learning
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/shcmatch"))
 import team_ranges
+import team_learning
 import team_worker
 from team_client import Client
 from team_github import GitHub, INBOX

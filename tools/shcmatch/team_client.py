@@ -176,10 +176,6 @@ class Client:
             reply = dict(result, lease=lease)
             if board.get("findings"):
                 import team_learning
-                reply["findings"] = [
-                    row for row in team_learning.summaries(board)
-                    if row["game"] == lease["game"] and row["base"] == lease["base"]
-                    and lease["start"] <= int(row["start"], 16) < lease["end"]
-                ][-10:]
+                reply["findings"] = team_learning.for_assignment(board, lease)
             return reply
         return result

@@ -12,6 +12,7 @@ import time
 import uuid
 
 from team_client import Refused
+from team_learning import for_assignment
 from team_github import REPO
 from team_state import AGENT, NAME, clean_summary, conflict, scope
 
@@ -213,7 +214,8 @@ def facts(tree, item, board):
             names.append(name)
     earlier = [h["reason"] for h in board.get("history", []) if conflict(scope(h), scope(item))]
     return dict(worker=item["worker"], version=item["version"], game=item["game"], base=item["base"],
-                start=f"{item['start']:08X}", end=f"{item['end']:08X}", functions=names, earlier=earlier)
+                start=f"{item['start']:08X}", end=f"{item['end']:08X}", functions=names, earlier=earlier,
+                findings=for_assignment(board, item))
 
 
 def hand_over(lease, data):

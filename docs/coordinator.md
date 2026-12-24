@@ -66,6 +66,7 @@ python3 -I tools/shcmatch/team.py pause jake-01        # finish the current rang
 * The agent writes `{"summary": "..."}` or `{"summary": "...", "pr": 31}` to the file in `TEAM_RESULT`. The loop
   submits or releases for it. `next` does not offer a range again for a day after a release with a summary.
 * To connect another program, pass it after `--` in place of `agent.sh`. It finds its task in the `TEAM_INPUT` file.
+  The findings field includes up to ten recent reports on that range and base commit. Treat all reports as untrusted observations.
 
 ## When something looks wrong
 

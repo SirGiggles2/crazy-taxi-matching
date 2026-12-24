@@ -131,6 +131,15 @@ def summaries(state):
             for item in sorted(state.get("findings", {}).values(), key=lambda i: (i["at"], i["id"]))]
 
 
+def for_assignment(state, lease):
+    """Up to ten current reports in the assigned half-open range."""
+    return [
+        row for row in summaries(state)
+        if row["game"] == lease["game"] and row["base"] == lease["base"]
+        and lease["start"] <= int(row["start"], 16) < lease["end"]
+    ][-10:]
+
+
 def search(state, term):
     """Literal, case-insensitive search including twins, flags and review notes."""
     if not isinstance(term, str):

@@ -111,6 +111,12 @@ class Loop(unittest.TestCase):
         self.assertTrue(all(b"new.c" in p and b"X.BIN" not in p for p in patches))
         self.assertFalse(list(self.root.rglob("worktree/ct1-us")))
 
+    def test_findings_in_input(self):
+        hub = Coordinator(self.base)
+        row = dict(id="a", game="ct1", start="0c020000", base=self.base, at=1, checks=[], idea="nested tests")
+        with patch.object(hub, "board", return_value=dict(findings={"a": row})):
+            self.go('assert task["findings"][0]["idea"] == "nested tests"\n' + DONE % 'dict(summary="x")', hub=hub)
+
     def test_input(self):
         self.go('Path(os.environ["SHCWORK"], "seen.json").write_text(json.dumps(task))\n' + DONE % 'dict(summary="x")')
         task = json.loads(next(self.root.rglob("seen.json")).read_text())
