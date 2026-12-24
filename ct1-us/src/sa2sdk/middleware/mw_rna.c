@@ -1,6 +1,6 @@
 /* @unit 0C167798-0C168CB4 +r13 +sa2sdkflags +asmfunc=mwlRnaAlloc,mwRnaGetStat,mwRnaGetNumData,mwRnaGetBitPerSmpl,mwRnaGetSfreq,mwRnaGetOutVol +csym=0C174350 +dsym=0C1763C4 +bsym=0C2F34FC +abs=_SJ_SplitChunk=0C169868,__divls=0C0806D4,__modls=0C080830,_memset=0C080C1C,_mwRnaErrCallFunc=0C16F5A6,_mwRnaErrEntryFunc=0C16F588,_mwRnaFinishCs=0C16F554,_mwRnaInitCs=0C16F550,_mwRnaLockCs=0C16F558,_mwRnaUnlockCs=0C16F570,_mwSndGetLibHn=0C17021C +inc=sdk_sa2/sdk/include +inc=sdk_sa2/sdk */
 /* reshaped's Sonic Adventure 2 sdk/middleware/mw_rna.c (see sdk_sa2/ORIGIN.md), changed to this game's older version, mwRna 1.26.
-   sdk_sa2/ORIGIN.md lists every change. The text of error E1209 is this game's. */
+   sdk_sa2/ORIGIN.md lists every change. The text of error E1209 is ours, as long as the game's. */
 /* mwlRnaAlloc and the five mwRnaGet functions named in +asmfunc have stub bodies here. The build keeps the original instructions for them. */
 /* the sound output's renderers (mw_rna.h). joints, chunks and their lines are
  * sj.h's. each channel's ring is its sound buffer's (mw_sdsb.h). while
@@ -433,7 +433,7 @@ static void mwlRnaWaitTransEnd(ADXRNA rna)
         mwg_rna_wait_cnt++;
     }
     if (poll == WAIT_POLLS) {
-        mwRnaErrCallFunc("E1209:mwRnaPause Time out of wait for DMA finish");
+        mwRnaErrCallFunc("E1209: the copy of sound data has not finished..");
     }
 }
 

@@ -134,7 +134,7 @@ no lock in `mwlRnaAddRdPos` and `mwlRnaAddWrPos`, `ovrflw` is cleared when the w
 two pans without a loop, `mwRnaIsOvrflw` and `mwRnaClearOvrflwFlg` do not exist, and the three changes of Crazy Taxi 2: `mwRnaDiscardData` does nothing,
 `mwRnaSetOutPan` does not test the channel, `mwlRnaStartTrans` does not read the timer.
 The version string is not copied. `mwlRnaAlloc` and five `mwRnaGet` functions have stub bodies (`+asmfunc`): they are locked, or twins of locked functions.
-`mwlRnaSetInitMember` starts `fxch` at -1 and `fxlev` at 0 and does not set `drctlvl`. The time-out message (E1209) is this game's text; the donor has none.
+`mwlRnaSetInitMember` starts `fxch` at -1 and `fxlev` at 0 and does not set `drctlvl`. The donor has no time-out message (E1209). Its text here is ours, as long as the game's, so the strings after it keep their places.
 It needs three more headers from `sdk/include`: `mw_sdbuf.h` and `sg_sd.h`, unchanged, and `mw_sdsb.h`, without the `stop_trns` entry that this game's sound
 port does not have.
 
