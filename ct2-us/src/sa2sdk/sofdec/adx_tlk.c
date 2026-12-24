@@ -71,10 +71,8 @@ Sint32 ADXT_SetPauseBuf(void);
 
 /* ADXT_SetTimeMode's mode */
 Sint32 adxt_time_mode = ADXT_TMODE_SFREQ;
-/* the time ADXT_ExecServer's last pass took, in syTmrGetCount's counts.
- * adxt_svrcnt holds the whole pass's. adxt_svrcnt_hndl holds the time of the
- * streams' handlers and LSC's server. each other adxt_svrcnt_ holds the time
- * of the server its suffix names: ADXSJD's, ADXRNA's, ADXF's or ADXSTM's */
+/* the times of ADXT_ExecServer's last pass, whole and by part. this version
+ * stores 0 in all of them */
 Sint32 adxt_svrcnt = 0;
 Sint32 adxt_svrcnt_sjd = 0;
 Sint32 adxt_svrcnt_rna = 0;

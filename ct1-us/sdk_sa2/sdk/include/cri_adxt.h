@@ -116,26 +116,6 @@ typedef struct _adx_talk {
     SJ ampsji[ADXT_MAX_NCH];
     SJ ampsjo[ADXT_MAX_NCH];
     Sint32 time_ofst; /* what ADXT_GetTime adds to each count */
-    /* the loop's end sector and the decoder trap's sample count. a
-     * start of a file or of memory sets them to 0x7fffffff and -1 */
-    Sint32 lesct;
-    Sint32 trpnsmpl;
-    struct _lsc_obj *lsc; /* the stream's LSC, which reads into sjf */
-    /* the switch for linked plays, which ADXT_SetLnkSw sets. ADXT_Create
-     * and ADXT_StartSj set it, and the other starts clear it.
-     * the server clears it at the data's end where no ADX footer, or no next
-     * ADX header, follows */
-    Sint8 lnkflg;
-    /* TRUE while the data may be AHX. a start of a file or of memory sets
-     * it. the server clears it once the data's header isn't AHX's */
-    Sint8 ahxflg;
-    Sint16 rsv2;
-    /* in a time mode of V-blanks, ADXT_GetTime counts on from tvofst, a time
-     * in its units. svcnt is adxt_vsync_cnt at that time */
-    Sint32 tvofst;
-    Sint32 svcnt;
-    struct adxahx_player *ahx; /* the AHX decoder's handle, or null */
-    SJ ahxsjo[ADXT_MAX_NCH]; /* the joints ahx writes, over obuf */
 } ADX_TALK;
 
 /* ADX_TALK's pmodes: a file, ADX data in memory, a joint the caller gives,
