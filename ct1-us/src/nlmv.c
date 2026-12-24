@@ -58,11 +58,6 @@ typedef struct {
 } MVPARAM;
 
 typedef struct {
-    Uint32 pad;
-    Uint32 write;
-} MVLIST;
-
-typedef struct {
     Uint32 attr;
     Uint32 pad[18];
     Sint32 size;
@@ -87,7 +82,7 @@ extern void nlScaleUnitVector(VEC3 *from, VEC3 *to, float length);
 extern float nlInnerProduct(VEC3 *a, VEC3 *b);
 
 extern float nl_near_clip;
-extern MVLIST *nl_list;
+extern Uint32 *nl_list;
 
 extern MVVERTEX *mv_near;
 extern MVVERTEX *mv_far;
@@ -641,7 +636,7 @@ static void nlMvSendTriangle(MVVERTEX *a, MVVERTEX *b, MVVERTEX *c)
 
     if (!mv_started) {
         mv_started = 1;
-        p = (Uint32 *)nl_list->write;
+        p = (Uint32 *)nl_list[1];
         QACR0 = QACR1 = 12;
         p = (Uint32 *)(((Uint32)p & 0x03FFFFFF) | 0xE0000000);
         p[0] = mv_first_param.word[0];
@@ -706,7 +701,7 @@ static void nlMvEndList(void)
         p[1] = param->word[1];
         _builtin_prefetch(p);
         p += 24;
-        list = &nl_list->write;
+        list = &nl_list[1];
         *list = (*list & 0xFC000000) | ((Uint32)p & 0x03FFFFFF);
     }
 }
