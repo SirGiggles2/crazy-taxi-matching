@@ -1,6 +1,6 @@
 ; @unit 0C16DF54-0C16DF6E
 ; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels. The
-; memory card's big endian word and long access. It is assembly in reshaped's Jet Set Radio
+; memory card's word access, big and little endian. It is assembly in reshaped's Jet Set Radio
 ; (https://github.com/reshaped/jet-set-radio, commit fed6789), sdk/shinobi/vmsasm.src.
           .SECTION  P,CODE,ALIGN=4
           .EXPORT   _vmsfs_getword_big
