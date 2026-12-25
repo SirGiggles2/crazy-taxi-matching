@@ -31,4 +31,6 @@ For the CRI files we use reshaped's version, which was already here.
 `nldispstripSub`, `nldispstripTexSub` and `nldispstripTexOfsSub`. A `volatile` view of `nl_vertex_buffer` gives the right size and the
 right instructions (`0x88C` bytes for the file), but the first loads come in another order. Tried without a match: releases 5.0r10, r26,
 r28, r31, r32, 5.1r01, r03, r08, r13, `-noloop`, `-loop`, `-speed`, `-noinline`, `-aggressive=2`, four orders of the macro's lines, four ways to set the queue
-registers, `volatile` on parts of the struct, and the constants in local variables.
+registers, `volatile` on parts of the struct, and the constants in local variables. Later: every one-bit value of `-extra=a=` (no effect), and
+the buffer reached by an index variable (`nl_vb[vb]`), which reloads only a part. With `volatile` all loads are there, but the order of the
+other instructions fits code without `volatile`.

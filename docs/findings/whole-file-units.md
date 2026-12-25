@@ -6,14 +6,14 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 
 | File | Kept original |
 |---|---|
-| `ct1_0c031ee4.c` collision between objects | ExecColliObj, colliObjPairHit, colliBoxSphere, and colliSphereSphere for its pool |
+| `ct1_0c031ee4.c` collision between objects | ExecColliObj, colliBoxSphere, and colliSphereSphere for its pool |
 | `ct2_0c0502ec.c` screen display (CT2) | FUN_0c04fbf0 and FUN_0c050958 (READY and GO), and FUN_0c04fcf4 and FUN_0c050d20 for their pools |
 | `ct2_0c0524d4.c` clock and warnings (CT2) | FUN_0c051e22 (Put_Pass_Time) |
 | `ct1_0c033374.c` walls | CheckColliWallBox, and CheckColliWallSegment for its pool |
 | `ct1_0c048b80.c` Goi tool, course line | GoiTool, DispVector |
 | `ct1_0c04c7a4.c` course drawing | putCourseCity |
 | `ct1_0c05e1d0.c` rumble pack, controllers | ndPuru2Start |
-| `ct1_0c03a490.c` menus and windows, 0C03A490-0C03FA58 | the ones named in its first line: 12 of the locked test set, 10 whose C still differs, and windowCardMissing, windowNameExists and menuOptionHandler for their pools |
+| `ct1_0c03a490.c` menus and windows, 0C03A490-0C03FA58 | the ones named in its first line: 12 of the locked test set, 9 whose C still differs, and windowCardMissing, windowNameExists and menuOptionHandler for their pools |
 | `ct1_0c0721b8.c` the big fish | BigOneSwimMove, BigOneRotate |
 | `ct1_0c030cc4.c` course collision | GetCollision |
 | `ct1_0c04fdcc.c` driver select | CarSel_ChangeCar, and CarSel_GotoMotion for its pool |
