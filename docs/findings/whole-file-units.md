@@ -85,3 +85,22 @@ have none, and say so. The flash service calls
 - The game's functions have small ones between them that `functions.txt` does not list: 0C05C43E, 0C05C594 and 0C05CC3C. A gap between two functions is worth a look. Put_Window_SpriteXandY began four bytes earlier than the list said.
 - `a *= 0.9f; v = a; if (v < 0.1f) ...` is exact in Wobble_Record_Window; `v = a *= 0.9f` in one statement is not.
 - The turn of the scratch registers runs on from one function into the next. After an empty stand-in the next function can start one register behind. `if (0) call();` in the stand-in moves it on.
+
+## Clues from the boot code (0C010100-0C011B7C)
+
+The start of the program is C from release 5.1r01 (`+r01`) with `-pic=1 -macsave=1`: every call adds the distance to the function to its own
+place (`mova`) and then sets the bits of the uncached area.
+
+- A literal pool that ends long before its loads force it is the end of a source file. The pool at 0C011976 holds three words; joined with the
+  serial port code the compiler put it 96 bytes further on. As a file of its own (0C011980) `bootSerialReady` is exact, and `bootSerialSend`,
+  `bootSerialRecv` and the rest link. Before, it was two halfwords off in every form tried.
+- The way a fixed address is written picks the order of the instructions: a symbol (`extern volatile int D_ac00f71c`), a constant pointer
+  (`*(volatile int *)0xff000024`), or a symbol plus the segment (`*(int *)((int)D_0c00e078 + 0x80000000)`). Try them one address at a time and
+  keep the best. The game has all three in one file.
+- Device registers are a struct of `volatile char` fields, one every four bytes. A read whose value is not used, `R(20);`, still loads.
+- `to[i] = call();`, not `*to++ = call();`. `return (i == 9999) ? 1 : 0;` gives `movt`; `!= 0` is one instruction shorter.
+- The padding in these pools is 0xFFFD: `+resfffd`.
+- The byte proof finds what a score cannot: `bootPollLink` was exact in the scoring tool, but its C called the wrong function. The literal
+  with the distance was the only wrong halfword of the program.
+- `build.sh` now writes a `0` in front of an address that begins with a letter (`0AC00F728`). Without it the linker says CANNOT DEFINED.
+- `fill.py` can check a word that is a distance between two places (`_f-L12`), also in a kept function's bytes.

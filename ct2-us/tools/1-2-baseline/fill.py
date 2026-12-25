@@ -218,7 +218,8 @@ def layout(lines, start, end, data, what, addrs=None, check=True):
             # inside a literal pool (right after its .DATA words: the gap before the longs) the original has zero bytes, in the game and the
             # library alike (153 of 157 such gaps in 1ST_READ.BIN); other reserved gaps were filled with 0xEE
             fillb = RESFILL or ('00' if ((last_data or table_pool) and (POOL00 or POOL32)) or data in ('D', 'B') else 'EE')      # --pool00 / --pool32      # table_pool: the gap in front of a mid-function jump table's pool is zero too (animal_init)
-            if n: out.append('          .DATAB.B    %d,H\'%s\n' % (n, fillb))
+            if n and len(fillb) == 4: out.extend('          .DATA.W     H\'%s\n' % fillb for _ in range(n // 2))      # --resfffd
+            elif n: out.append('          .DATAB.B    %d,H\'%s\n' % (n, fillb))
             pos += n; continue
         md = re.match(r'\.DATA\.([BWL])$', op)
         if md:
@@ -279,7 +280,7 @@ POOL_BRAF = []        # --brafpool=f1,f2: keep the compiler's pool right after a
 POOL_AFTER = []       # --poolafter=f1,f2: a literal pool of its own right after these functions (see split_pools)
 SYNTH16 = False       # --synth16: 16-bit constants built with mov #hi / shll8 [/ add #lo], as the game's own compiler does (see synth16)
 HOIST = []           # --hoist=h0,h1,...: the synthesized MOVs' places (see hoist), in file order
-RESFILL = None        # --resff: a reserved gap in the pool is 0xFF (the library's, not the game's); --res00: reserved gaps and the tail after the code are zero bytes (Shinobi's strt2)
+RESFILL = None        # --resff: a reserved gap in the pool is 0xFF (the library's, not the game's); --res00: reserved gaps and the tail after the code are zero bytes (Shinobi's strt2); --resfffd: they are 0xFFFD (CT1's boot code)
 PADW = '0900'         # --padnop: the pool padding words are 0x0009 (nop), as in collision/polygon.c
 TAIL0900 = False      # --tail0900: after the pool the same 0x0900 words to the unit's end (code of the same file follows), not zero bytes
 
@@ -1103,6 +1104,13 @@ def kept_word(opnd, size, word, names, own=None):
         v = int(m.group(2), 16) if m.group(2) else int(m.group(3))
         v = -v if m.group(1) else v
     else:
+        m = re.match(r"^([A-Za-z_$][\w$]*)-([A-Za-z_$][\w$]*)$", opnd)                     # -pic=1: the distance between two places
+        if m:
+            p_ = [(own or {}).get(n, names.get(n[1:]) if n[0] == '_' else None) for n in m.groups()]
+            if None in p_:
+                return 'the C has %s, a name with no known address (add it to symbols.txt)' % opnd
+            mask = (1 << 8 * size) - 1
+            return None if (p_[0] - p_[1]) & mask == word & mask else 'the C has %s, the original has %X' % (opnd, word)
         m = re.match(r"^([A-Za-z_$][\w$]*)(?:([+-])(?:H'([0-9A-Fa-f]+)|(\d+)))?$", opnd)
         if not m:
             return 'the C has %s, which this check cannot read' % opnd
@@ -1181,7 +1189,7 @@ def _asmfunc_pools(lines, raws, start, end):
             w = orig_words(t, SIZES[sz])
             w = w[0] if len(w) == 1 else w[0] | w[1] << 16
             nm = kept_name(opnd)
-            if nm and any(m_ and m_.group(1) == nm for m_ in map(LABEL.match, lines)):
+            if nm and (re.search(r'-[A-Za-z_$]', opnd) or any(m_ and m_.group(1) == nm for m_ in map(LABEL.match, lines))):
                 local.append((opnd, SIZES[sz], t, w)); why = None      # a place in this unit's code: looked at when every pool is in place
             else:
                 why = kept_word(opnd, SIZES[sz], w, _GLOBALS, _UNIT)
@@ -1266,7 +1274,7 @@ def _asmfunc_pools(lines, raws, start, end):
                     at -= 1
         if at is None:
             ce = r0
-            while ce > start and (orig_words(ce - 2, 2)[0] == int(PADW, 16) or orig_words(ce - 2, 2)[0] == int((RESFILL or 'EE') * 2, 16)):
+            while ce > start and (orig_words(ce - 2, 2)[0] == int(PADW, 16) or orig_words(ce - 2, 2)[0] == int(((RESFILL or 'EE') * 2)[:4], 16)):
                 ce -= 2                                           # (the padding before the pool: 0x0900, or the unit's fill, 0xEEEE, 0xFFFF or 0)
             ends = [(k, raddr[k] + (int(re.search(r';@RAW \S+ (\d+)', rest[k]).group(1)) if ';@RAW' in rest[k] else 2))
                     for k in range(len(rest)) if k in raddr and _is_code(rest[k])]
@@ -1321,7 +1329,7 @@ def _asmfunc_pools(lines, raws, start, end):
         lines[a0:i1] = new
     at_ = {m.group(1): addrs[k] for k, l in enumerate(lines) for m in [LABEL.match(l)] if m and k in addrs}
     for opnd, z, t, w in local:
-        why = kept_word(opnd, z, w, {}, at_)
+        why = kept_word(opnd, z, w, _GLOBALS, at_)
         if why:
             sys.exit('[ERROR] fill.py: --asmfunc: the word at %08X, in a kept function: %s' % (t, why))
     return lines, sorted(t for t in want if t not in done)
@@ -1363,6 +1371,8 @@ def main():
         a.remove('--resff'); RESFILL = 'FF'
     if '--res00' in a:
         a.remove('--res00'); RESFILL = '00'
+    if '--resfffd' in a:
+        a.remove('--resfffd'); RESFILL = 'FFFD'
     if '--synth16' in a:
         a.remove('--synth16'); SYNTH16 = True
     for x in list(a):
