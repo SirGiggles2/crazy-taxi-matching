@@ -7,6 +7,7 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | File | Kept original |
 |---|---|
 | `ct1_0c031ee4.c` collision between objects | ExecColliObj, colliObjPairHit, colliBoxBox, colliBoxSphere, and colliSphereSphere for its pool |
+| `ct2_0c0524d4.c` clock and warnings (CT2) | FUN_0c051e22 (Put_Pass_Time) |
 | `ct1_0c033374.c` walls | CheckColliWallBox, and CheckColliWallSegment for its pool |
 | `ct1_0c048b80.c` Goi tool, course line | GoiTool, DispVector |
 | `ct1_0c04c7a4.c` course drawing | putCourseCity |
@@ -47,6 +48,9 @@ thousands of tries), and windowBoxAdvice links.
    Give a stand-in its size with `_builtin_sleep();`, one instruction each.
 9. When only the scratch registers of a condition are turned round, write `!a && b` as `if (a) ; else if (b)`, or `a || b` as two `if`s
    (`putDriverName`, `menuOpenStep`). A call without the argument the prototype names also shows: no `mov #0,r4`.
+
+10. `port.py` can say "the C load at ... is not the original's instruction" for a file with a kept function that the real build links without a
+    word. Run `build.sh` before you give up on the file (`ct2_0c0524d4.c`).
 
 `fill.py` learned two things for this. It follows a switch table, so a kept function with a switch needs no hand-written end. And it
 keeps a pool in the middle of a C function when only kept functions load it (`fcvCalcAngle` holds four words of `FcvPlayBuffer`);

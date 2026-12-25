@@ -905,3 +905,6 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **`% 4` calls `__modls`?** Then the compiler was 5.1r01 or 5.0r32. The later ones write it inline. A quick release test.
 - **Sweep on a small file.** Keep only the function, the ones it calls with `bsr` and the declarations. A compile then takes 0.1 seconds, so 1,000 variants
   take a minute. Set a time limit for each compile: a few forms make the compiler hang.
+- **Two loads at the head of a loop swapped, `num = 0; for (i = 0, p = ..., c = ...; ...)`?** Take `i = 0;` out of the `for` and put it in front. One word pair fixed, 4,716
+  bytes linked (CT2 `0C044748`).
+- **Look at your own old drafts first.** "Partial" files that were one function short had 7,884 exact bytes in them that never counted.

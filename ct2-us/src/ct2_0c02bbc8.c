@@ -3,7 +3,7 @@
    is loaded and in registers, FUN_0c02cc30 (PutColliPole) has two registers swapped. CheckColliWallSegment is exact, but the pool behind
    it also holds constants of FUN_0c02c068. */
 /* Crazy Taxi 2 US: walls and poles of the course: setting up, and the tests of a car against them. Based on our Crazy Taxi 1 file
-   ct1-us/src/ct1_0c033578.c. */
+   ct1-us/src/ct1_0c033374.c. */
 typedef struct { float x, y, z; } VEC;
 typedef struct { float x, z; } VEC2;
 typedef struct { float x, y, z; char p0c[16]; float spin; } ROT;
