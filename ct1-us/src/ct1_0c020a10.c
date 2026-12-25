@@ -1,6 +1,6 @@
-/* @unit 0C020A10-0C020DE8 -macsave=1 -extra=a=400 -round=zero +r01 */
-/* Crazy Taxi 1 US 0C020A10-0C020DE8: the sound of the taxi's engine and tires, and the engine's torque
- * First draft from consolesplayingconsoles/crazy-taxi-decomp (European release). */
+/* @unit 0C020A10-0C0210D4 -macsave=1 -extra=a=400 -round=zero +r01 */
+/* Crazy Taxi 1 US 0C020A10-0C0210D4: the sound of the taxi's engine and tires, the engine's torque, and the gearbox
+ * First drafts from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
 typedef struct { int ground; char c04[0x80]; } WHEEL;
 typedef struct {
@@ -19,6 +19,9 @@ extern struct { int mode; } D_0c177208;             /* kind of transmission soun
 extern int D_0c17722c, D_0c1ec050, D_0c29eeb8;
 extern float D_0c177224;
 extern char D_0c177228;
+extern float D_0c08a034[];
+typedef struct { char c00[27]; char drive, back; } PAD;
+extern PAD D_0c1ebf6c[];
 float nlFastSin(int a);
 void nlsndIcsControl(int port, int no, int value);
 float carEngineTorque(float rpm);
@@ -123,4 +126,65 @@ float carEngineTorque(float rpm)
         else t = 14.0f - (rpm - 5500.0f) * 0.0056f;
     }
     return t;
+}
+
+void carGearbox(CAR *car)
+{
+    float ratio, now, up, down, turn, r;
+
+    ratio = D_0c08a034[car->gear];
+    if (2900.0f > car->rpm) car->power = car->gas * (carEngineTorque(2900.0f) + 3.0f);
+    else car->power = car->gas * (carEngineTorque(car->rpm) + 3.0f);
+    if (car->power < 0.0f) car->power = 0.0f;
+    car->power -= car->rpm * 0.001375f;
+    if (car->gear != 0) {
+        if (D_0c1ebf6c->back) car->gear = 0;
+    }
+    if (car->gear == 0) {
+        if (D_0c1ebf6c->drive) car->gear = 1;
+    } else if (car->clutch == 0) {
+        car->gear = 1;
+    } else if (car->turn < 0.0f) {
+        car->gear = 1;
+    } else {
+        turn = _builtin_fabsf(car->turn);
+        r = ratio * turn;
+        now = carEngineTorque(r);
+        now = now - 0.001375f * r;
+        if (car->gear > 1) {
+            down = carEngineTorque(turn * D_0c08a034[car->gear - 1]);
+            down -= turn * D_0c08a034[car->gear - 1] * 0.001375f;
+            if (down * 1.6f > now) car->gear--;
+        }
+        if (D_0c177208.mode < 4) {
+            if (car->kind == 2) {
+                if (car->gear < 4) {
+                    up = carEngineTorque(turn * (D_0c08a034 + car->gear)[1]);
+                    up -= turn * (D_0c08a034 + car->gear)[1] * 0.001375f;
+                    if (up * 0.4f > now) car->gear++;
+                } else car->gear = 4;
+            } else if (car->gear < 5) {
+                up = carEngineTorque(turn * (D_0c08a034 + car->gear)[1]);
+                up -= turn * (D_0c08a034 + car->gear)[1] * 0.001375f;
+                if (up * 0.4f > now) car->gear++;
+            }
+        } else {
+            if (car->kind == 2) {
+                if (car->gear < 3) {
+                    up = carEngineTorque(turn * (D_0c08a034 + car->gear)[1]);
+                    up -= turn * (D_0c08a034 + car->gear)[1] * 0.001375f;
+                    if (up * 0.4f > now) car->gear++;
+                } else car->gear = 3;
+            } else if (car->gear < 4) {
+                up = carEngineTorque(turn * (D_0c08a034 + car->gear)[1]);
+                up -= turn * (D_0c08a034 + car->gear)[1] * 0.001375f;
+                if (up * 0.4f > now) car->gear++;
+            }
+        }
+    }
+    if (car->clutch == 0) {
+        car->rpm += car->power * (0.98f * 60.0f / (2.0f * 3.14159f));
+        car->power = 0.0f;
+    } else if (_builtin_fabsf(car->brake) < 14.0f) car->rpm += (car->turn * ratio - car->rpm) * (0.035f * 0.98f);
+    else car->rpm += (car->turn * ratio - car->rpm) * (0.035f * 0.9f);
 }

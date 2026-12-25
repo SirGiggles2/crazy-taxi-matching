@@ -339,13 +339,13 @@ static void nlMvCalcEdgeB(VEC3 *vertex, Sint32 count, MVWORK *work)
 static void nlMvClipEdge(MVVERTEX *a, MVVERTEX *b, MVVERTEX *cut)
 {
     float z;
-    float t;
 
     if ((*(Sint32 *)&a->w ^ *(Sint32 *)&b->w) >= 0) {
         cut->w.f = -1.0f;
     } else {
-        z = nl_near_clip;
+        float t;
         t = 1.0f / (a->z - b->z);
+        z = nl_near_clip;
         cut->w.f = 1.0f / z;
         cut->z = z;
         z = (z - b->z) * t;

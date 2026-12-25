@@ -1,0 +1,54 @@
+; @unit 0C086B20-0C086B70
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
+; Sega's model drawing code (libnlobj), models with a bump map. gibletto's Marvel vs. Capcom 2
+; (https://github.com/gibletto/mvc2-naomi-dc, src/lib/libnlobj) has the same code as assembly. The
+; text is ours. This is a part of nlobjbmp; the parts leave out a table of 8 words that stands in
+; the code three times.
+; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+; displayTriangle_nc_bump (0C0869E0-0C086B20) is too close to a locked benchmark function, so it stays original.
+          .SECTION  P,CODE,ALIGN=32
+          .EXPORT   _nl_objasm_transform_tri_bump
+
+_nl_objasm_transform_tri_bump:
+          FMOV.S    @R4+,FR4
+          FMOV.S    @R4+,FR5
+          FMOV.S    @R4,FR6
+          FLDI1     FR7
+          ADD       #48,R4
+          PREF      @R4
+          ADD       #32,R4
+          PREF      @R4
+          ADD       #-32,R4
+          FTRV      XMTRX,FV4
+          FMOV.S    @R4+,FR0
+          FMOV.S    @R4+,FR1
+          FMOV.S    @R4,FR2
+          FLDI1     FR3
+          ADD       #48,R4
+          PREF      @R4
+          ADD       #32,R4
+          PREF      @R4
+          ADD       #-32,R4
+          FTRV      XMTRX,FV0
+          FLDS      FR7,FPUL
+          STS       FPUL,R0
+          FMOV.S    @R4+,FR4
+          FMOV.S    @R4+,FR5
+          FMOV.S    @R4,FR6
+          CMP/HI    R0,R12
+          FLDI1     FR7
+          ADD       #-120,R4
+          FTRV      XMTRX,FV4
+          ROTCL     R9
+          FLDS      FR3,FPUL
+          STS       FPUL,R0
+          CMP/HI    R0,R12
+          FLDS      FR7,FPUL
+          ROTCL     R9
+          STS       FPUL,R0
+          CMP/HI    R0,R12
+          RTS
+          ROTCL     R9
+          .DATAB.B  2,H'EE                       ; filler
+
+          .END

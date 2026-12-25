@@ -1,0 +1,187 @@
+; @unit 0C0864A0-0C0865F0
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
+; Sega's model drawing code (libnlobj), models with a bump map. gibletto's Marvel vs. Capcom 2
+; (https://github.com/gibletto/mvc2-naomi-dc, src/lib/libnlobj) has the same code as assembly. The
+; text is ours. This is a part of nlobjbmp; the parts leave out a table of 8 words that stands in
+; the code three times.
+; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+          .SECTION  P,CODE,ALIGN=32
+          .EXPORT   _displayTriangle_tex_bump
+D_0C0894BC: .EQU      H'0C0894BC
+
+_displayTriangle_tex_bump:
+          MOV.L     @R4+,R9
+          ADD       #32,R6
+          MOV       #3,R3
+L_0C0864A6:
+          FMOV.S    @R4+,FR4
+          FMOV.S    @R4+,FR5
+          FMOV.S    @R4+,FR6
+          FLDI1     FR7
+          FMOV.S    @R4+,FR2
+          FMOV.S    @R4+,FR0
+          FMOV.S    @R4+,FR1
+          FTRV      XMTRX,FV4
+          FLDI0     FR3
+          FMOV.S    @R4+,FR10
+          MOV       R13,R0
+          FMOV.S    @R4+,FR8
+          SHLR16    R0
+          FMOV.S    @R4+,FR9
+          FIPR      FV12,FV0
+          FMOV.S    @R4+,FR2
+          FSUB      FR15,FR15
+          FLDI1     FR7
+          FDIV      FR4,FR7
+          FMOV.S    @R4+,FR0
+          SHLL16    R0
+          FLDI0     FR11
+          FCMP/GT   FR11,FR3
+          FMOV.S    @R4+,FR1
+          ADD       #32,R4
+          FIPR      FV12,FV8
+          PREF      @R4
+          BT        L_0C0864E0
+          FLDI0     FR3
+L_0C0864E0:
+          FMOV      FR3,FR8
+          FMUL      FR8,FR8
+          FLDI1     FR9
+          FIPR      FV0,FV12
+          FLDI0     FR10
+          FCMP/GT   FR11,FR10
+          MOV       R13,R2
+          FSUB      FR8,FR9
+          EXTU.B    R2,R2
+          BF        L_0C0864F6
+          FNEG      FR11
+L_0C0864F6:
+          MOVT      R0
+          FCMP/GT   FR15,FR10
+          LDS       R2,FPUL
+          FSQRT     FR9
+          BF        L_0C086502
+          FNEG      FR15
+L_0C086502:
+          MOVT      R1
+          FCMP/GT   FR11,FR15
+          FMOV      FR15,FR10
+          SHLL2     R1
+          BF        L_0C086512
+          FMOV      FR11,FR15
+          OR        #2,R0
+          FMOV      FR10,FR11
+L_0C086512:
+          OR        R0,R1
+          FLOAT     FPUL,FR10
+          SHLL      R1
+          MOVA      L_0C0865F0,R0
+          MOV.W     @(R0,R1),R1
+          MOVA      L_0C0865E0,R0
+          FMOV.S    @R0+,FR0
+          FDIV      FR11,FR15
+          SHLR      R1
+          FMOV.S    @R0+,FR11
+          FMUL      FR10,FR3
+          MOV.L     @R0,R2
+          MOV       R13,R0
+          SHLR16    R0
+          FMUL      FR10,FR9
+          SHLL16    R0
+          FTRC      FR3,FPUL
+          OR        R0,R1
+          STS       FPUL,R0
+          ADD       #32,R4
+          FTRC      FR9,FPUL
+          PREF      @R4
+          SHLL16    R0
+          ADD       R0,R1
+          STS       FPUL,R0
+          ADD       #-64,R4
+          FMAC      FR0,FR15,FR11
+          SHLL8     R0
+          FTRC      FR11,FPUL
+          FLDI0     FR15
+          ADD       R0,R1
+          STS       FPUL,R0
+          AND       #255,R0
+          MOV.B     @(R0,R2),R0
+          BF        L_0C08655A
+          NEG       R0,R0
+L_0C08655A:
+          ADD       R1,R0
+          MOV.L     R0,@-R6
+          FSCHG
+          MOV.L     @R4+,R1
+          FMUL      FR7,FR6
+          MOV.L     @R4+,R2
+          FMUL      FR7,FR5
+          MOV.L     R8,@-R6
+          MOV       R0,R14
+          MOV.L     R2,@-R6
+          MOV       R6,R0
+          MOV.L     R1,@-R6
+          SHAR      R0
+          FMOV.S    FR6,@-R6
+          DT        R3
+          FMOV.S    FR4,@-R6
+          BT/S      L_0C086588
+          FSCHG
+          MOV.L     R6,@R6
+          ADD       #32,R5
+          PREF      @R6
+          BRA       L_0C0864A6
+          ADD       #64,R6
+L_0C086588:
+          ADD       #32,R5
+          MOV.L     R0,@R6
+          DT        R9
+          PREF      @R6
+          ADD       #64,R6
+          BF/S      L_0C0864A6
+          MOV       #3,R3
+          RTS
+          ADD       #-32,R6
+          FLDI1     FR7
+          ADD       #56,R4
+          FSCHG
+          PREF      @R4
+          FDIV      FR4,FR7
+          MOV.L     R14,@-R6
+          ADD       #32,R4
+          MOV.L     R8,@-R6
+          FMUL      FR7,FR6
+          PREF      @R4
+          ADD       #-64,R4
+          FMUL      FR7,FR5
+          FMOV.S    @R4+,FR0
+          MOV       R6,R0
+          FMOV.S    FR0,@-R6
+          SHAR      R0
+          FMOV.S    FR6,@-R6
+          DT        R3
+          FMOV.S    FR4,@-R6
+          BT/S      L_0C086588
+          FSCHG
+          MOV.L     R6,@R6
+          ADD       #32,R5
+          PREF      @R6
+          BRA       L_0C0864A6
+          ADD       #64,R6
+          NOP
+          NOP
+          NOP
+          NOP
+          NOP
+          NOP
+          NOP
+          NOP
+          NOP
+L_0C0865E0:
+          .DATA.L   H'43000000                   ; 128
+          .DATA.L   H'3F000000                   ; 0.5
+          .DATA.L   D_0C0894BC
+          .DATA.L   H'3F000000                   ; 0.5
+L_0C0865F0:                      ; the table behind this part is not in the repo
+
+          .END

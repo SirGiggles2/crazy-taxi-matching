@@ -1,0 +1,55 @@
+; @unit 0C08550C-0C08555C
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels. The
+; start of strcpy in the compiler's runtime library, which was assembly: for two aligned strings it
+; jumps into quick_strcpy1 (src/jsr_asm/r_q_scpy.src, from reshaped's Jet Set Radio) with R3 and R4
+; already pushed.
+; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+          .SECTION  P,CODE,ALIGN=4
+          .EXPORT   __slow_strcpy
+
+__slow_strcpy:
+          MOV.L     R3,@-R15
+          MOV.L     R4,@-R15
+          MOV       #3,R3
+          MOV       R0,R4
+          AND       R3,R4
+          AND       R1,R3
+          OR        R4,R3
+          TST       R3,R3
+          BT        L_0C085550
+          MOV       R0,R4
+          MOV.B     @R1+,R0
+          MOV       R4,R3
+L_0C085524:
+          CMP/EQ    #0,R0
+          MOV.B     R0,@R3
+          BT        L_0C085548
+          MOV.B     @R1+,R0
+          CMP/EQ    #0,R0
+          MOV.B     R0,@(1,R3)
+          BT        L_0C085548
+          MOV.B     @R1+,R0
+          CMP/EQ    #0,R0
+          MOV.B     R0,@(2,R3)
+          BT        L_0C085548
+          MOV.B     @R1+,R0
+          CMP/EQ    #0,R0
+          MOV.B     R0,@(3,R3)
+          BT        L_0C085548
+          MOV.B     @R1+,R0
+          BRA       L_0C085524
+          ADD       #4,R3
+L_0C085548:
+          MOV       R4,R0
+          MOV.L     @R15+,R4
+          RTS
+          MOV.L     @R15+,R3
+L_0C085550:
+          MOV.L     L_0C085558,R3
+          BRAF      R3
+          NOP
+          NOP
+L_0C085558:
+          .DATA.L   H'0000161E
+
+          .END

@@ -1,6 +1,6 @@
-/* @unit 0C031BEC-0C033374 -macsave=1 +r01 -round=zero -extra=a=400 +asmfunc=colliSphereSphere,ExecColliObj,colliObjPairHit,colliBoxSphere */
+/* @unit 0C031BEC-0C033374 -macsave=1 +r01 -round=zero -extra=a=400 +abs=_D_0c095ba4=0C095BA4,_D_0c095bb0=0C095BB0,_D_0c095bd4=0C095BD4,_D_0c095be0=0C095BE0 +asmfunc=colliSphereSphere,ExecColliObj,colliBoxSphere */
 /* The original instructions stay in place for the functions named in +asmfunc. ExecColliObj has other branches and extra
-   loads; the other two differ in the order of instructions and in registers. colliSphereSphere is exact, but its pool stands behind
+   loads; colliBoxSphere differs in the order of instructions and in registers. colliSphereSphere is exact, but its pool stands behind
    ExecColliObj. */
 /* Collision between objects: every kind of object has a list; the lists are tested against each other as boxes or spheres. */
 typedef struct { float x, y, z; } VEC;
@@ -411,7 +411,7 @@ int colliObjPairHit(OBJ *a, BOX *abox, OBJ *b, BOX *bbox, HIT *hit, int second)
     minx = miny = minz = 3.4028234663852886e+38f;
     for (i = 0; i < 8; i++) {
         nlCalcPoint(&bbox->corner[i], &p);
-        if (p.x > maxx) {
+        if (maxx < p.x) {
             maxx = p.x;
         } else if (p.x < minx) {
             minx = p.x;
@@ -421,7 +421,7 @@ int colliObjPairHit(OBJ *a, BOX *abox, OBJ *b, BOX *bbox, HIT *hit, int second)
         } else if (p.y < miny) {
             miny = p.y;
         }
-        if (p.z > maxz) {
+        if (maxz < p.z) {
             maxz = p.z;
         } else if (p.z < minz) {
             minz = p.z;
@@ -432,20 +432,22 @@ int colliObjPairHit(OBJ *a, BOX *abox, OBJ *b, BOX *bbox, HIT *hit, int second)
         return 0;
     }
     avg = D_0c095b68;
-    for (i = num = 0; i < 8; i = i + 1) {
+    i = num = 0;
+    while (i < 8) {
         nlCalcPoint(&bbox->corner[i], &p);
         if (!(p.x > abox->half.x || p.x < -abox->half.x || p.z > abox->half.z || p.z < -abox->half.z)) {
             p.y = p.y < 0.0f ? 0.0f : p.y > abox->half.y ? abox->half.y : p.y;
             nlAddVector(&avg, &p);
             num++;
         }
+        i++;
     }
     if (num) {
         nlScaleVector(&avg, &avg, 1.0f / (float)num);
         nlGetTranslate(&t);
         nlSubVector3op(&d, &avg, &t);
-        n = &D_0c095b68;
         hit->depth = -3.4028234663852886e+38f;
+        n = &D_0c095b68;
         if (d.x > 0.0f) {
             s = (-abox->half.x - t.x) / d.x;
             if (s > hit->depth) {

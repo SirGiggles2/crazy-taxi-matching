@@ -155,6 +155,14 @@ after a change of tool. **The count never restarts.**)
 - `port.py <game folder> <file.c>` also reads a Partial file. Run it before you call a function done: ndPeriCheck2 had codediff 0 with wrong registers, and
   nd_Exec_Puru2 had 24 with equal code.
 
+- **First thing to run on a near miss: `reword.py`.** `python3 -W ignore tools/shcmatch/reword.py ct1|ct2 <file.c> <function> -o best.c` (repo root, WSL).
+  It needs no template: it rewrites the function by itself (moved statements and declarations, swapped operands and tests, new and removed locals, `for` as
+  `while`), 20 to 70 tries a second, and takes back every change the score does not need. On 2026-12-25 it solved colliObjPairHit (23 off, 852 bytes),
+  carGearbox (3 off, 718 bytes, about 2,500 tries), windowNameEntry and nlMvClipEdge (both in under 50 tries); all four had been given up by hand.
+  About 20 other near misses did not finish. Read the result: a moved statement can change the meaning.
+- **A float that is one or two units off in the last place is a product.** With `-round=zero` SHC cuts, it does not round. carGearbox held 0.034299992, which
+  is `0.035f * 0.98f` and not `0.0343f`. codediff and reword.py do not see it; the link does.
+
 **What codediff cannot see:** a wrong branch target or constant scores 0, and after a constant pool in the middle of a function it can list differences
 that are not there. Link, then `port.py`.
 **Down to a few words? Let a script try the combinations:** `python3 -W ignore tools/shcmatch/wordsearch.py ct1|ct2 <template.c> <function> -s 60 -o best.c`

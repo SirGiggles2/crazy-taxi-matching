@@ -24,9 +24,9 @@ when the game skips a register: `nlMvPutStrip` never uses r13 and `nlMvPutModel`
 
 ## What is still the original's
 
-`+asmfunc` keeps ten functions. Nine have C that does the same work with other registers, order or stack layout: `nlMvObjPutSub`, `nlMvPutModel`, `nlMvCalcEdgeA`,
-`nlMvCalcEdgeB`, `nlMvClipEdge`, `nlMvPutPolygon`, `nlMvPutFaceClip`, `nlMvPutStrip`, `nlMvSendTriangle`. `nlMvEndList` has exact code, but the
-constants of `nlMvSendTriangle` stand behind it, so it is not counted either.
+`+asmfunc` keeps ten functions. Eight have C that does the same work with other registers, order or stack layout: `nlMvObjPutSub`, `nlMvPutModel`, `nlMvCalcEdgeA`,
+`nlMvCalcEdgeB`, `nlMvPutPolygon`, `nlMvPutFaceClip`, `nlMvPutStrip`, `nlMvSendTriangle`. `nlMvEndList` and `nlMvClipEdge` have exact code, but
+constants of a function in front of them stand behind them, so they are not counted either.
 
 The last six functions are a file of their own for now. Where the compiler puts constants depends on the length of the functions before them.
 

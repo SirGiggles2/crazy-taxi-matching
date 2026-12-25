@@ -75,5 +75,31 @@ class Externs(unittest.TestCase):
         self.assertTrue(any('A__a[0] == 0 && B__a[0] == 0' in v and 'return A;' in v for v in versions))
 
 
+
+class Reword(unittest.TestCase):
+    TEXT = 'static int g(int);\nstatic int g(int a)\n{\n    return a;\n}\n\nint f(int *p, int n)\n{\n    int i;\n    int s = 0;\n\n    for (i = 0; i < n; i++) {\n        s = s + p[i];\n    }\n    return g(s);\n}\n\nint h(void)\n{\n    return 1;\n}\n'
+
+    def test_the_file_is_cut_at_the_function(self):
+        import reword
+        before, body, after = reword.split(self.TEXT, 'f')
+        self.assertEqual(before + body + after, self.TEXT)
+        self.assertTrue(body.startswith('int f(') and body.endswith('}\n'))
+        self.assertEqual(reword.prototypes(after, set()), '\nint h(void);\n')
+        self.assertIn('return a;', reword.prototypes(before, {'g'}))
+
+    def test_rewrites_keep_the_braces(self):
+        import random, reword
+        random.seed(1)
+        body = reword.split(self.TEXT, 'f')[1]
+        new = {reword.rewrite(body, 3) for _ in range(300)}
+        self.assertGreater(len(new), 50)
+        self.assertTrue(all(x.count('{') == x.count('}') and x.startswith('int f(') for x in new))
+
+    def test_reduce_takes_back_what_is_not_needed(self):
+        import reword
+        start, best = 'a\nb\nc\nd', 'a\nB\nc\nD'
+        self.assertEqual(reword.reduce(start, best, lambda t: 0 if 'B' in t else 5, float('inf')), 'a\nB\nc\nd')
+
+
 if __name__ == '__main__':
     unittest.main()

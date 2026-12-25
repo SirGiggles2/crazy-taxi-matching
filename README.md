@@ -26,14 +26,14 @@ Then tell your agent: **"Read AGENTS.md and take one file from the queue."**
 
 | | Exact bytes | Done |
 |---|---|---|
-| Crazy Taxi 1 (1,468,208 bytes) | 450,296 | 30.7% |
+| Crazy Taxi 1 (1,468,208 bytes) | 454,930 | 31.0% |
 | Crazy Taxi 2 (1,452,148 bytes) | 360,524 | 24.8% |
-| Both | 810,820 | 27.8% |
+| Both | 815,454 | 27.9% |
 
 Your builds print these numbers. Most of it so far is Sega's library code, solved by reshaped's
 [Sonic Adventure](https://github.com/reshaped/sonic-adventure),
 [Sonic Adventure 2](https://github.com/reshaped/sonic-adventure-2) and [Jet Set Radio](https://github.com/reshaped/jet-set-radio)
-decomps and used here with credit. 125 library files (39,696 bytes, mostly matrix math and model drawing) hold assembly, where the original was most likely assembly too; each says so at the top. The games' own code is mostly still open. That is where you come in.
+decomps and used here with credit. 132 library files (42,148 bytes, mostly matrix math and model drawing) hold assembly, where the original was most likely assembly too; each says so at the top. The games' own code is mostly still open. That is where you come in.
 
 ## How to help
 

@@ -1,4 +1,4 @@
-/* @unit 0C03A490-0C03FA58 -macsave=1 -extra=a=400 -round=zero +r01 +brafpool=SetWindow +tail=menuFileRest +asmfunc=menuPutSprites,PutStringFixPfont,menuCursor,PutVM_Message,putMenuValue,putRecordUnit,putRecordFrame,PutRecords,PutWindow,menuItemName,menuItemDifficulty,menuItemVolume,menuItemAudio,menuItemVibration,menuItemController,menuItemRecords,windowRetry,windowGoMenu,windowSaveData,windowCardMissing,windowNameEntry,windowNameConfirm,windowNameSet,windowNameExists,menuCrazyBoxHandler,menuOptionHandler:+C03F52C */
+/* @unit 0C03A490-0C03FA58 -macsave=1 -extra=a=400 -round=zero +r01 +brafpool=SetWindow +tail=menuFileRest +asmfunc=menuPutSprites,PutStringFixPfont,menuCursor,PutVM_Message,putMenuValue,putRecordUnit,putRecordFrame,PutRecords,menuItemName,menuItemDifficulty,menuItemVolume,menuItemAudio,menuItemVibration,menuItemController,menuItemRecords,windowRetry,windowGoMenu,windowSaveData,windowCardMissing,windowNameConfirm,windowNameSet,windowNameExists,menuCrazyBoxHandler,menuOptionHandler:+C03F52C */
 /* Crazy Taxi 1 US 0C03A490-0C03FA58: menus and windows: sprites, text, help bar, options, player records and names, saving and loading
  * First draft from consolesplayingconsoles/crazy-taxi-decomp (European release).
  * Sega's file goes on to about 0C0401F0. The compiler sees the rest of it only as empty stand-ins behind menuFileRest (+tail).
@@ -74,7 +74,7 @@ void menuPutSprites(SPRITE *s, SPR *a, int x, int y);
 void putString(int color, float x, float y, float size, char *text);
 void PutStringFixPfont(int color, float x, float y, void *text, float size, float w);
 int GetNowLanguage();
-int Put_Window_SpriteXtoY(int x, int y, int w, int h, float z, float sx, float sy, float scale, int n);
+int Put_Window_SpriteXtoY(int x, int y, float z, float sx, float sy, float scale, int w, int h, int n);
 void putMenuValue(int color, LABEL *l, int num, int cur);
 void PutRecords(int color, float x, float y, int course, int kind, int cur, int num, int n);
 void callNameEntry(void);
@@ -766,8 +766,8 @@ int PutWindow(int n, float x, float y)
 
     D_0c29f794 += 0.02f;
     D_0c29f75c.alpha = 0.8f;
-    if (n <= 2) r = Put_Window_SpriteXtoY((int)(x + 160.0f), (int)(y + 72.0f), 6, 3, D_0c29f794, 19.0f, 8.0f, D_0c29f75c.alpha, n);
-    else if (n == 3) r = Put_Window_SpriteXtoY((int)(x + 312.0f), (int)(y + 72.0f), 6, 3, D_0c29f794, 38.0f, 8.0f, D_0c29f75c.alpha, n);
+    if (n <= 2) r = Put_Window_SpriteXtoY((int)(x + 160.0f), (int)(y + 72.0f), D_0c29f794, 19.0f, 8.0f, D_0c29f75c.alpha, 6, 3, n);
+    else if (n == 3) r = Put_Window_SpriteXtoY((int)(x + 312.0f), (int)(y + 72.0f), D_0c29f794, 38.0f, 8.0f, D_0c29f75c.alpha, 6, 3, n);
     D_0c29f75c.alpha = 1.0f;
     D_0c29f794 -= 0.02f;
     return r;
@@ -1359,8 +1359,8 @@ int windowNameEntry(void)
         if (D_0c29eed4.trg & 2) {
             CheckXWord(D_0c29ef50);
             for (i = 0; i < 4; i++) {
-                n = 0;
                 p = (char *)&D_0c2881f0.player[i];
+                n = 0;
                 for (j = 0; j < 3; j++)
                     if (*p++ == D_0c29ef50[j])
                         n++;

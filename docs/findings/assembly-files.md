@@ -27,8 +27,12 @@ https://github.com/consolesplayingconsoles/crazy-taxi-decomp.
   Every routine was compared with the locked functions of both games: 0.75 at most (`displayStrip_nc_sidx` and its `_satu` twin), the limit is 0.90.
   The sizes in the old matches table stop at a table jump, so compare with the whole body, not with that size.
 * Most `libnlobj` files in CT2 hold locked functions too. Cut them the same way: list the addresses, compare, then take the rest.
-* `nlAtan256` (CT1 0C089460, CT2 0C072760) uses a 132 byte arctangent table. The rules allow no tables from the game, so it is not here.
-* `nlobjbmp` (CT1 0C086100-0C086B70, CT2 0C0917D0-0C0921E0) fits too, but has a 16 byte lookup table in it three times. Same rule.
+* `nlAtan256` (CT1 0C089460, CT2 0C072760) uses a 132 byte arctangent table. The rules allow no tables from the game, so in CT1
+  `ct1_0c089460.src` holds the code only and the table stays an original byte range (`data_0c0894a4`). CT2's copy is still open.
+* `nlobjbmp` (CT1 0C086100-0C086B70, CT2 0C0917D0-0C0921E0) has a 16 byte lookup table in it three times. In CT1 the code is cut
+  around the tables into `ct1_0c086100.src`, `ct1_0c0864a0.src`, `ct1_0c086600.src`, `ct1_0c0868a0.src` and `ct1_0c086b20.src`: a piece ends at a
+  label where the table starts, and the table stays original. `displayTriangle_nc_bump` (320 bytes) stays original too: it is 0.92 like the
+  locked `displayTriangle_nc_spd`. The same cut should work for CT2.
 * `vmsasm`: other workers have part of it.
 * `strt1` needs more than a copy: a data section.
 
