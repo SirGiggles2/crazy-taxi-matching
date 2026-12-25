@@ -70,7 +70,11 @@ void kmiInitializeDriver(void)
     kmiVersionInfo.major = 3;
     kmiVersionInfo.minor = 2;
     kmiVersionInfo.revision = 6;
+#ifdef CT1_KAMUI /* Crazy Taxi: a later build of 1.11 (see ORIGIN.md) */
+    kmiVersionInfo.build = 1;
+#else
     kmiVersionInfo.build = 0;
+#endif
     kmiVersionInfo.copyright = driver_notice;
     kmiDeviceExtension.version = &kmiVersionInfo;
     kmiDeviceExtension.strip_buffer = 0;
