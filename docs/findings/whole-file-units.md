@@ -104,3 +104,19 @@ place (`mova`) and then sets the bits of the uncached area.
   with the distance was the only wrong halfword of the program.
 - `build.sh` now writes a `0` in front of an address that begins with a letter (`0AC00F728`). Without it the linker says CANNOT DEFINED.
 - `fill.py` can check a word that is a distance between two places (`_f-L12`), also in a kept function's bytes.
+
+## Clues from the screen display and the demo camera (0C051350-0C055528, 0C028960-0C029120)
+
+- `if (!a && !b) ; else {...}` instead of `if (a || b) {...}` fixed the order of the scratch registers in hudDraw. `if (x != 2) {...}` instead of
+  an early `return` puts a store in front of the next load (hudShowPickUpNag).
+- Write an expression that does not change inside the loop, not in front of it: SHC moves it out itself, in Sega's order. An unused
+  `tens = last / 10;` early in the loop fixed the order of the stack slots (rankingInsert).
+- `default: break;` in a switch, or a dead `if (mode) {}`, moves the scratch registers on by one.
+- `x = y = 0.0f` is not `x = 0.0f; y = 0.0f;`: with the chain the last function of the camera went from 46 instructions off to 39.
+- An array with `->` (`extern CAR D_0c176e4c[4]; D_0c176e4c->pos`) loads the address again at every use. `D_0c176e4c[0].pos` and a `CAR *`
+  local keep it in a register.
+- A vector that is written field by field through three addresses is three floats (`D_0c177704, D_0c177708, D_0c17770c`), not a struct. With the
+  struct one register held its start and every other variable moved by one register.
+- The score does not see a doubled constant. ExecAdvCameraRandom was exact in the scoring tool with a height that had two names, but the build
+  was 8 bytes too long: one name is one constant. All names of a place must give the same number.
+- `functions.txt` can join two functions: ExecAdvCamera ended after 44 bytes with four `bra`, and the code behind it is a function of its own.
