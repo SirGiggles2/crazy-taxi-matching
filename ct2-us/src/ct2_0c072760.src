@@ -1,0 +1,52 @@
+; @unit 0C072760-0C0727A4
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels. The
+; integer arctangent of nlmatha in Sega's graphics library (libnaomi). The same code in Marvel vs.
+; Capcom 2 was assembly: gibletto's https://github.com/gibletto/mvc2-naomi-dc,
+; src/lib/libnaomi/nlmatha.src. We used that file only to find the range and the name. Its tables
+; stand behind this part and are left out.
+; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+          .SECTION  P,CODE,ALIGN=32
+          .EXPORT   _nlAtan256
+
+_nlAtan256:
+          FLDI0     FR0
+          FCMP/GT   FR4,FR0
+          BF        L_0C072768
+          FNEG      FR4
+L_0C072768:
+          MOVT      R2
+          FCMP/GT   FR5,FR0
+          BF        L_0C072770
+          FNEG      FR5
+L_0C072770:
+          MOVT      R0
+          FCMP/GT   FR5,FR4
+          FMOV      FR4,FR0
+          SHLL2     R2
+          BF        L_0C072780
+          FMOV      FR5,FR4
+          FMOV      FR0,FR5
+          OR        #2,R0
+L_0C072780:
+          FDIV      FR5,FR4
+          OR        R0,R2
+          SHLL      R2
+          MOVA      L_0C0727A4,R0
+          MOV.W     @(R0,R2),R2
+          MOVA      L_0C0727A4+16,R0
+          FMOV.S    @R0+,FR0
+          SHLR      R2
+          FMOV.S    @R0+,FR5
+          FMAC      FR0,FR4,FR5
+          FTRC      FR5,FPUL
+          STS       FPUL,R1
+          EXTU.B    R1,R1
+          MOV.B     @(R0,R1),R0
+          BF        L_0C0727A0
+          NEG       R0,R0
+L_0C0727A0:
+          RTS
+          ADD       R2,R0
+L_0C0727A4:                      ; the table behind this part is not in the repo
+
+          .END
