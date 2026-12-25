@@ -169,6 +169,9 @@ F 0c01e3e0 84 DispCredit
 F 0c01e434 96 FUN_0c01e3cc
 F 0c01e494 16 FUN_0c01e42c
 F 0c01e4a4 8 FUN_0c01e43c
+F 0c01e4ac 4 execPlayerADV
+F 0c01e4b0 4 initPlayerADV
+F 0c01e4b4 4 execPlayer
 F 0c01e4e8 46 FUN_0c01e474
 F 0c01e516 150 gdc_FileLoad
 F 0c01e5ac 1372 gdc_StreamInit
