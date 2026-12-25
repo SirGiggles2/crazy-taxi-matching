@@ -2554,7 +2554,7 @@ F 0c156160 4 kmiInitTimer
 F 0c156164 732 kmiInitializeDriver
 F 0c156440 28 kmiReleaseHardware
 F 0c15645c 106 kmiInitializeHardware
-F 0c1564c6 6 thunk_kmiWriteRegister
+F 0c1564c6 6 kmiVerifyWriteRegister
 F 0c1565a0 40 kmiWaitAccurate
 F 0c1565c8 10 kmiFatalErrorEntry
 D 0c1565e8 0 data_0c1565e8
