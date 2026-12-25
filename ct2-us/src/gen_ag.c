@@ -198,7 +198,7 @@ int nlGetMatrix(int);
 int nlObjPutUseViewMatrix(int);
 int nlPushMatrix(int);
 int nlRenderTextureEnd(int, int, int, int, int, int, int, int, int);
-int nlSpriteFreeTexture(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlSubVector3op(int, int, int);
 int nlUnitMatrix(void);
 int pdGetPeripheral(int);
@@ -1204,7 +1204,7 @@ int FUN_0c020b54(void)
     if (t0 != 5) {
         FUN_0c06e990(0x276);
         gdc_FileLoad(0xCB60000, 0xC09B100, 0x0);
-        nlSpriteFreeTexture(0xC142C64, 0xC0993AC);
+        nlSpriteLoadTexture(0xC142C64, 0xC0993AC);
         FUN_0c06e990(0x0);
         *(unsigned int *)0xC2708C8 = 0x5;
         *(unsigned int *)0xC11D048 = 0x3;

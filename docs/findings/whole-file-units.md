@@ -20,6 +20,15 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | `ct1_0c065008.c` character animation | FcvPlay, FcvPlayBuffer, SklIpPlay, and sklRotate for its pool |
 | `ct1_0c05c3ec.c` Crazy Box mini games | Put_Remain_Icon, CheckNumRideon, Exec_Check_Point |
 | `ct1_0c060490.c` what the driver says | Chat_TellDestination |
+| `ct2_0c018e14.c` camera of the demo (CT2) | FUN_0c019898, and FUN_0c019916 for its pool |
+| `ct2_0c027f10.c` result screen, light, fog (CT2) | FUN_0c028280, FUN_0c02842e, FUN_0c0284f6 |
+| `ct2_0c02a47c.c` collision between objects (CT2) | FUN_0c02a798 |
+| `ct2_0c02fe2c.c` street objects (CT2) | FUN_0c02ff06 |
+| `ct2_0c033798.c` traffic (CT2) | FUN_0c033b12 |
+| `ct2_0c04146c.c` (CT2) | FUN_0c041664 |
+| `ct2_0c046268.c` text (CT2) | FUN_0c046658, FUN_0c046772 |
+| `ct2_0c07ad30.c` sprites of the NAOMI library (CT2) | FUN_0c07ada0 (nlSpritePut), and FUN_0c07b200 (nlSetPalette) for its pool |
+| `ct2_0c0762a0.c` cheap shadows (CT2) | FUN_0c075c90 |
 | `ct2_0c02bbc8.c` walls (CT2) | FUN_0c02c068 (CheckColliWallBox), FUN_0c02cc30 (PutColliPole), and CheckColliWallSegment for its pool |
 
 Course collision and driver select were two files of ours each and animation four, where Sega had one. Joined, functions that looked wrong became exact without a change:

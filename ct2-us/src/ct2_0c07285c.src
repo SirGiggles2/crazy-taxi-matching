@@ -1,0 +1,49 @@
+; @unit 0C07285C-0C0728A0
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
+; nlSetPaletteData. It is assembly in gibletto's Marvel vs. Capcom 2 too
+; (https://github.com/gibletto/mvc2-naomi-dc); see ct1-us/src/ct1_0c076100.src. The text is ours.
+          .SECTION  P,CODE,ALIGN=4
+          .EXPORT   _FUN_0c07215c
+          .IMPORT   _D_0c2c3000
+D_0C2C3001: .EQU      H'0C2C3001
+D_0C2C3080: .EQU      H'0C2C3080
+
+_FUN_0c07215c:
+          MOV.L     L_0C07287C,R0
+          MOV.B     @R0,R0
+          MOV.L     L_0C07289C,R2
+          CMP/EQ    #3,R0
+          SHLL2     R4
+          MOV       R2,R0
+          BT        L_0C072884
+L_0C07286A:
+          MOV.W     @R5+,R1
+          DT        R6
+          MOV.W     R1,@(R0,R4)
+          BF/S      L_0C07286A
+          ADD       #4,R4
+          MOV       #1,R0
+          MOV.L     L_0C072880,R1
+          RTS
+          MOV.B     R0,@R1
+L_0C07287C:
+          .DATA.L   D_0C2C3001
+L_0C072880:
+          .DATA.L   _D_0c2c3000
+L_0C072884:
+          MOV.L     @R5+,R1
+          DT        R6
+          MOV.L     R1,@(R0,R4)
+          BF/S      L_0C072884
+          ADD       #4,R4
+          MOV       #1,R0
+          MOV.L     L_0C072898,R1
+          RTS
+          MOV.B     R0,@R1
+          .DATAB.B  2,H'00                       ; filler
+L_0C072898:
+          .DATA.L   _D_0c2c3000
+L_0C07289C:
+          .DATA.L   D_0C2C3080
+
+          .END

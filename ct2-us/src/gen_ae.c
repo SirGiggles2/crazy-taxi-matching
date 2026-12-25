@@ -249,9 +249,9 @@ void FUN_0c05990e(void);
 float nlRoundUp(float f4);
 int nlTriPutSetAttribPointNum(int a4, int a5, int a6);
 int FUN_0c07a9e0(int a4, int a5);
-int FUN_0c07acd0(int a4, int a5);
-int FUN_0c07ad20(int a4, int a5);
 int nlSpriteFreeTexture(int a4, int a5);
+int FUN_0c07ad20(int a4, int a5);
+int nlSpriteLoadTexture(int a4, int a5);
 int FUN_0c07d904(int a4);
 float FUN_0c0803f0(int a4);
 int vmsfs_isready(void);
@@ -845,7 +845,7 @@ int FUN_0c07a9e0(int a4, int a5)
     return t0;
 }
 
-int FUN_0c07acd0(int a4, int a5)
+int nlSpriteFreeTexture(int a4, int a5)
 {
     register int t0;
     register int t1;
@@ -889,7 +889,7 @@ int FUN_0c07ad20(int a4, int a5)
     return t0;
 }
 
-int nlSpriteFreeTexture(int a4, int a5)
+int nlSpriteLoadTexture(int a4, int a5)
 {
     register int t0;
     register int t1;

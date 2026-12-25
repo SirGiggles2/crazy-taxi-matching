@@ -79,7 +79,7 @@ int FUN_0c075d50(void);
 int FUN_0c075d60(int);
 int FUN_0c0784d0(void);
 int FUN_0c0787d0(int);
-int FUN_0c07acd0(int, int);
+int nlSpriteFreeTexture(int, int);
 extern int FUN_0c07ada0();
 int FUN_0c07bb42(int, int);
 int FUN_0c07bd84(int, int);
@@ -105,7 +105,7 @@ int nlPrintf(int, ...);
 int nlPushMatrix(int);
 int nlRotateAY(int);
 int nlSetIntrFunction(int, int);
-int nlSpriteFreeTexture(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlSubVector3op(int, int, int);
 int nlUnitMatrix(void);
 int padInitAnalog(void);
@@ -942,7 +942,7 @@ int FUN_0c01aa30(void)
     nlInitEvent();
     gdc_FileLoad(0xCB60000, 0xC097198, 0x0);
     FUN_0c06e990(0x0);
-    nlSpriteFreeTexture(0xC142FC4, 0x0);
+    nlSpriteLoadTexture(0xC142FC4, 0x0);
     *(unsigned int *)(((int)stk + 8)) = 0x0;
     *(float *)(((int)stk + 12)) = 256.0f;
     *(float *)(((int)stk + 16)) = 176.0f;
@@ -961,7 +961,7 @@ int FUN_0c01aa30(void)
     FUN_0c06f240();
     t62 = ((int (*)(int))(FUN_0c07ada0))(((int)stk + 8));
     FUN_0c06f240();
-    FUN_0c07acd0(0xC142FC4, 0x0);
+    nlSpriteFreeTexture(0xC142FC4, 0x0);
     gdc_FileLoad(0xCB60000, 0xC0971A4, 0x0);
     t69 = FUN_0c07bb42(0xCB60000, 0x0);
     if (t69 != 0) {

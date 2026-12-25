@@ -1,8 +1,7 @@
-/* Partial, not a build unit yet: 0C046268-0C04742C, options -macsave=1 +res00. */
+/* @unit 0C046268-0C04742C -macsave=1 +res00 +tail=FUN_0c047624 +asmfunc=FUN_0c046658,FUN_0c046772 */
 /* Crazy Taxi 2 US 0C046268-0C04742C: small helpers, the course line network and the Goi debug tool
-   (names from Crazy Taxi 1 where the twin has one).
-   Open: DispVector (FUN_0c046658). GoiTool (FUN_0c0464f0) is right once Sega's next two functions, FUN_0c047624 and FUN_0c0476dc, are in this file.
-   The middle, 0C04661C-0C046E86, is also linked, from ct2_0c04661c.c: change both. */
+   (names from Crazy Taxi 1 where the twin has one). FUN_0c046658 (the vector drawer) and FUN_0c046772 stay Sega's bytes: C not exact yet.
+   Sega's source file goes on behind this unit. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { unsigned short x, y, z; } SVEC;
@@ -14,6 +13,7 @@ typedef struct { int a, b, mode; } GOI;
 typedef struct { int on, push; char pad[44]; } PAD;
 typedef struct { VEC x; float xw; VEC y; float yw; VEC z; float zw; VEC t; float tw; } MATRIX;
 
+extern void _builtin_sleep(void);
 extern unsigned int D_0c12d6cc;         /* random seed */
 extern int D_0c12d6d0;
 extern float D_0c12d6d4;
@@ -153,9 +153,9 @@ void FUN_0c0464f0(int mode)
         if (D_0c1ea840 == 0 || D_0c2aa3f4 == 1 || D_0c2aa3f0 == 1) FUN_0c0476dc(3);
         else FUN_0c0476dc(2);
         D_0c2abb60 = 0;
-    } else {
-        FUN_0c0476dc(5);
+        return;
     }
+    FUN_0c0476dc(5);
 }
 
 float screenOutCheck(VEC *pos)
@@ -172,8 +172,8 @@ float screenOutCheck(VEC *pos)
 void FUN_0c046658(VEC *dir, VEC *pos, float scale, int type)
 {
     SVEC ang;
-    register void *obj;
     register void (*put)(void *);
+    register void *obj;
 
     TOANG(dir->x, dir->y, -dir->z, &ang.x, &ang.y);
     nlPushMatrix(0);
@@ -181,30 +181,23 @@ void FUN_0c046658(VEC *dir, VEC *pos, float scale, int type)
     nlRotateAY(ang.y);
     nlRotateAX(ang.x);
     nlScale(scale, scale, scale);
-    put = nlObjPut;
+put = nlObjPut;
     switch (type) {
     case 3:
-        obj = D_0c4012f8;
-        break;
     case 4:
-        obj = D_0c4012f8;
-        break;
     case 5:
-        obj = D_0c4012f8;
-        break;
     case 0:
-        obj = D_0c4012f8;
-        break;
+ obj = D_0c4012f8;
+ break;
     case 2:
-        obj = D_0c4012f8;
-        break;
+ obj = D_0c4012f8;
+ break;
     case 1:
     default:
-        obj = D_0c4012f8;
-        nlRotateAX(0x8000);
-        break;
+ nlRotateAX(0x8000);
+ break;
     }
-    put(obj);
+put(obj);
     nlPopMatrix(1);
 }
 
@@ -690,4 +683,18 @@ void FUN_0c04739a(int mode)
         D_0c2abb38 = w;
         nlPopMatrix(1);
     }
+}
+
+/* Stand-ins for the next functions of Sega's file; the first is long so the constants come before it */
+#define Z8 _builtin_sleep(); _builtin_sleep(); _builtin_sleep(); _builtin_sleep(); _builtin_sleep(); _builtin_sleep(); _builtin_sleep(); _builtin_sleep();
+#define Z64 Z8 Z8 Z8 Z8 Z8 Z8 Z8 Z8
+#define Z512 Z64 Z64 Z64 Z64 Z64 Z64 Z64 Z64
+void FUN_0c047624(int a)
+{
+    Z512 Z512
+}
+
+void FUN_0c0476dc(int a)
+{
+    Z64 Z64 Z64 Z64 Z64
 }

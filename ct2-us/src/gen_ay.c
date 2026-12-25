@@ -96,7 +96,7 @@ int nlScaleUnitVector(int, int, float);
 float nlSin(int);
 int nlSprPutPosSet(float, float, float, float);
 int nlSpriteF2C(float);
-int nlSpriteFreeTexture(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlSubVector(int, int);
 int nlSubVector3op(int, int, int);
 int vmsfb_sleep(int, int, int, int, float, float, float, float, float, float, float, float);
@@ -171,7 +171,7 @@ int FUN_0c01b270(int a4, float f4)
     if ((v0_4 != 3)) goto L_C01B2E0;
     nlInitPrint();
     FUN_0c06e990(0xE6);
-    nlSpriteFreeTexture(0xC142CD4, 0x0);
+    nlSpriteLoadTexture(0xC142CD4, 0x0);
     *(unsigned int *)((v0_1 + 0x0)) = ((*(int *)((v0_1 + 0x0))) + 0x1);
     goto L_C01B6E4;
     L_C01B46E:;
@@ -350,7 +350,7 @@ int FUN_0c01b270(int a4, float f4)
     *(unsigned int *)((v0_0 + 0x0)) = 0x708;
     nlInitPrint();
     FUN_0c06e990(0xE6);
-    nlSpriteFreeTexture(0xC142CD4, 0x0);
+    nlSpriteLoadTexture(0xC142CD4, 0x0);
     v0_5 = *(int *)0xC2A4658;
     v0_4 = (v0_5);
     if ((v0_5 == 2)) goto L_C01B3EA;
@@ -362,7 +362,7 @@ int FUN_0c01b270(int a4, float f4)
     R4 = (0xC142DB4);
     R5 = (0x0);
     L_C01B462:;
-    nlSpriteFreeTexture(R4, R5);
+    nlSpriteLoadTexture(R4, R5);
     *(unsigned int *)((v0_1 + 0x0)) = ((*(int *)((v0_1 + 0x0))) + 0x1);
     goto L_C01B46E;
     L_C01B402:;

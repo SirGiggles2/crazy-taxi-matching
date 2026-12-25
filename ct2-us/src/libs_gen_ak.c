@@ -124,7 +124,7 @@ int nlScaleVector(int, int, float);
 float nlScalor(int);
 int nlSetCommonTextureOffset(int);
 int nlSprPut(int);
-int nlSpriteFreeTexture(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlSubVector3op(int, int, int);
 int nlTranslate(float, float, float);
 int nlTranslateV(int);

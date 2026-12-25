@@ -1,0 +1,81 @@
+; @unit 0C092B9C-0C092C20
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
+; Sega's model drawing code (libnlobj). gibletto's Marvel vs. Capcom 2
+; (https://github.com/gibletto/mvc2-naomi-dc, src/lib/libnlobj) has the same code as assembly. The
+; text is ours. Part of nlobjvtx, between locked benchmark functions.
+; After FSCHG, FMOV.S moves a register pair.
+          .SECTION  P,CODE,ALIGN=4
+          .EXPORT   _US_0c092b9c
+          .IMPORT   _nl_objasm_clip_send_vtx_vtxcol
+          .IMPORT   _nl_objasm_send_saved_vtx_vtxcol
+D_0C092B1E: .EQU      H'0C092B1E
+
+_US_0c092b9c:
+          MOV       #2,R11
+          BSR       _nl_objasm_send_saved_vtx_vtxcol
+          MOV       #2,R0
+          SETT
+          BSR       _nl_objasm_clip_send_vtx_vtxcol
+          MOV       #1,R0
+          BRA       D_0C092B1E
+          NOP
+          CLRT
+          BSR       _nl_objasm_send_saved_vtx_vtxcol
+          MOV       #0,R0
+          CLRT
+          MOV       #1,R11
+          BSR       _nl_objasm_clip_send_vtx_vtxcol
+          MOV       #0,R0
+          SETT
+          MOV       #2,R11
+          BSR       _nl_objasm_clip_send_vtx_vtxcol
+          MOV       #0,R0
+          BRA       D_0C092B1E
+          NOP
+          CLRT
+          MOV       #1,R11
+          BSR       _nl_objasm_clip_send_vtx_vtxcol
+          MOV       #0,R0
+          CLRT
+          BSR       _nl_objasm_send_saved_vtx_vtxcol
+          MOV       #1,R0
+          CLRT
+          MOV       #2,R11
+          BSR       _nl_objasm_clip_send_vtx_vtxcol
+          MOV       #0,R0
+          SETT
+          BSR       _nl_objasm_send_saved_vtx_vtxcol
+          MOV       #2,R0
+          BRA       D_0C092B1E
+          NOP
+          CLRT
+          MOV       #1,R11
+          BSR       _nl_objasm_clip_send_vtx_vtxcol
+          MOV       #0,R0
+          CLRT
+          BSR       _nl_objasm_send_saved_vtx_vtxcol
+          MOV       #1,R0
+          SETT
+          MOV       #2,R11
+          BSR       _nl_objasm_clip_send_vtx_vtxcol
+          MOV       #1,R0
+          BRA       D_0C092B1E
+          NOP
+          CLRT
+          MOV       #2,R11
+          BSR       _nl_objasm_clip_send_vtx_vtxcol
+          MOV       #0,R0
+          CLRT
+          BSR       _nl_objasm_clip_send_vtx_vtxcol
+          MOV       #1,R0
+          SETT
+          BSR       _nl_objasm_send_saved_vtx_vtxcol
+          MOV       #2,R0
+          BRA       D_0C092B1E
+          NOP
+          NOP
+          NOP
+          NOP
+          NOP
+
+          .END
