@@ -1,5 +1,5 @@
 /* @unit 0C011088-0C011980 -pic=1 -macsave=1 +r01 +resfffd +asmfunc=bootDevRead16:0C0111E8,bootDevRecv:0C0112C6,bootDevSend:0C01138C,bootDevSetReg:0C0115B8 */
-/* The boot code, last part: the debug device (one byte register every four bytes) and the serial port SCIF. */
+/* The boot code, second part: the debug device (one byte register every four bytes). */
 #define P2 0xa0000000                       /* the uncached area */
 #define CALL(f) ((int (*)())((unsigned int)(f) | P2))
 
