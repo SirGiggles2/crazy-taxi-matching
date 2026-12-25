@@ -826,7 +826,7 @@ F 0c0521fa 12 End_Default_Sprite
 F 0c052206 64 Start_Pass_Default2_Sprite
 F 0c052246 12 End_Pass_Default2_Sprite
 F 0c052252 64 Start_Pass_Default_Sprite
-D 0c0522e8 0 data_0c0522e8
+F 0c0522e8 12 End_Pass_Default_Sprite
 F 0c0522f4 10 PTime_Pos_Set
 F 0c0522fe 10 PTime_Scale_Set
 F 0c052308 14 PTime_Color_Set

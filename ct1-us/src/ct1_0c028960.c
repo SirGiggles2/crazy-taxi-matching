@@ -1,8 +1,8 @@
 /* @unit 0C028960-0C029120 -macsave=1 -extra=a=400 -round=zero +r01 */
 /* Crazy Taxi 1 US 0C028960-0C029120: the camera while the game plays by itself: behind the car, chase, thrown, fixed, and the start flight
  * First drafts from consolesplayingconsoles/crazy-taxi-decomp (European release).
- * ExecAdvCameraRandom names the height of the thrown camera (0C1776FC) in several ways: only then does the compiler load its address anew each time.
- * How Sega declared it is not known. */
+ * ExecAdvCameraRandom reaches the height of the thrown camera (0C1776FC) by fixed numbers through structs that are not real.
+ * This is a workaround for the compiler, not Sega's likely source: no simpler form tried loads the address anew each time. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { int x, y, z; } ANG;

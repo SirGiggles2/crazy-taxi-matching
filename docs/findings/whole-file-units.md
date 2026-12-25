@@ -124,4 +124,6 @@ place (`mova`) and then sets the bits of the uncached area.
   struct one register held its start and every other variable moved by one register.
 - The score does not see a doubled constant. ExecAdvCameraRandom was exact in the scoring tool with a height that had two names, but the build
   was 8 bytes too long: one name is one constant. All names of a place must give the same number.
+  The published form reaches the height by fixed numbers through structs that are not real; this is a workaround for the compiler, not
+  Sega's likely source.
 - `functions.txt` can join two functions: ExecAdvCamera ended after 44 bytes with four `bra`, and the code behind it is a function of its own.
