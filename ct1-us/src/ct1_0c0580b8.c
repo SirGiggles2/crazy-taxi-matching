@@ -160,9 +160,9 @@ void Init_Result_Parm(void)
     Init_RS_Light();
     Init_RS_Fog();
     D_0c2a6c1c = 0;
-    D_0c2a6cf4 = 0;
     D_0c2a6c98 = 0;
     D_0c2a6cf0 = 0;
+    D_0c2a6cf4 = 0;
     for (i = 0; i < 6; i++) ;
     D_0c2a6cf8 = 0;
     D_0c2a6d60 = 0;
