@@ -1,4 +1,4 @@
-/* @unit 0C010154-0C010C18 -pic=1 -macsave=1 +r01 +asmfunc=bootJumpVector:0C010170,bootMain:0C010368,bootRunPacket:0C010402,bootDispatchPacket:0C0105D4,bootTimerTick:0C010630,bootRecvToBuffer:0C0107FE,bootInstallVectors:+0C010C18 */
+/* @unit 0C010154-0C010C18 -pic=1 -macsave=1 +r01 +resfffd +asmfunc=bootJumpVector:0C010170,bootMain:0C010368,bootRunPacket:0C010402,bootDispatchPacket:0C0105D4,bootTimerTick:0C010630,bootRecvToBuffer:0C0107FE,bootInstallVectors:+0C010C18 */
 /* The start of the program: the debugger's side of the boot code, first part. It answers packets from the serial port or the
    debug device. It runs from the uncached copy of itself: CALL() sets the address bits of the uncached area. */
 #define P2 0xa0000000                       /* the uncached area */
