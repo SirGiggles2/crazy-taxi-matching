@@ -145,7 +145,6 @@ place (`mova`) and then sets the bits of the uncached area.
 - `(table + i)[0] & x` and `table[i] & x` load in a different order (ndPeriCheck2: 4 off to 0).
 - An assignment inside an argument, `f((p = &b->rot->near, &a->vel), &tmp)`, computes p in an argument register (colliBoxBox, the last 4). It
   is a form that gives the bytes, not a claim about Sega's text.
-- When two constants of a loop are used equally often, the compiler keeps the one that appears later in the text in a register.
 - The scoring tool does not see the order of a pool. The pool's order is the order of first use in the text.
 - Score a function with its whole file: functions before it share its pools.
-- **Look at the functions named in `+asmfunc` again after each new clue.** Three of them fell in one evening, 2,400 bytes.
+- **Look at the functions named in `+asmfunc` again after each new clue.** Four of them fell in one evening, 3,000 bytes.
