@@ -1,10 +1,10 @@
-/* @unit 0C05C3EC-0C05DA94 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=Put_Remain_Icon,CheckNumRideon,Exec_Check_Point,Put_Record_Window,Put_Window_SpriteXandY,Put_Window_SpriteXtoY */
+/* @unit 0C05C3EC-0C05DA94 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=Put_Remain_Icon,CheckNumRideon,Exec_Check_Point */
 /* Crazy Taxi 1 US 0C05C3EC-0C05DA94: Crazy Box: the games with places or passengers left to reach, the couple at the pole,
  * the arrow to the next place, the row of icons, the check points, the lights of the mini games
  * First draft from consolesplayingconsoles/crazy-taxi-decomp, src/gen_agd.c, gen_xi.c, gen_pl.c, gen_afp.c, game_c.c,
  * game_d.c, gen_ags.c, gen_afk.c, gen_kn.c and game_p.c (European release).
  * The functions in +asmfunc keep their original instructions. Put_Remain_Icon loads the 535 anew for each icon where the game keeps it
- * in a register, Exec_Check_Point differs in many places, one of them a 60 it keeps in a register where the game does not; the others have no C here. */
+ * in a register, Exec_Check_Point differs in many places, one of them a 60 it keeps in a register where the game does not; the CheckNumRideon has no C here. */
 
 typedef struct { float x, y, z; } VEC;
 typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
@@ -19,13 +19,15 @@ typedef struct {
     short turn;                     /* 198 */
 } CAR;
 
+extern int D_0c1ebf30;
 extern int D_0c2a6de4;             /* passengers left */
 extern int D_0c2a6df4;             /* the one to go to now */
 extern int D_0c2a6df8;             /* number of icons */
 extern int D_0c2a6e14;             /* the game is over */
 extern int D_0c1ec4b4;             /* time left */
 extern int D_0c177250, MiniGame_No, D_0c2a6f24, D_0c2a6e60, D_0c2a6f2c, D_0c2a6f30, D_0c2a6e20;
-extern int D_0c2a6e68, D_0c2a6f1c;
+extern int D_0c2a6e68;
+extern float D_0c2a6f1c;
 extern int D_0c2a5244, D_0c2a6dec;
 extern int D_0c2a7040;             /* frame of the kiss */
 extern unsigned short D_0c2a6e24, D_0c2a6f5c, D_0c2a7044;
@@ -43,6 +45,22 @@ extern VEC D_0c12fd38[7], D_0c12fd8c[8], D_0c12fdec, D_0c130678, D_0c130684, D_0
 extern CAR D_0c176e4c[];
 extern SPR D_0c2a6da8;
 extern char mot_0c9c6c40[], mot_0cadbca8[], mot_0c9ef530[];
+extern SPR D_0c2a6f64[3];
+extern int D_0c2a700c[3];
+extern int D_0c2a6e48, D_0c2a7064, D_0c29eecc, *D_0c2a6de8, D_0c1ec050;
+extern char D_0c0d036c[], D_0c0d0378[], D_0c0d0384[], D_0c0d038c[], D_0c0d0394[];
+extern char D_0c288200[4][1928];
+void Wobble_Record_Window(void);
+int CheckRanking(int *score);
+void SetTotalRecords(void);
+int SeachRankTotal(int a, int b, int c);
+void nlSpritePut(SPR *s);
+void pfTextPut(int x, int y, char *s);
+void pfCrazyBoxRecordComboPut(int x, int y, int n, int a);
+void pfCrazyBoxRecordDistPut(int x, int y, float dist, int unit);
+void PutStringFixPfont(int color, float x, float y, void *text, float size, float w);
+void PutRecords(int color, float x, float y, int course, int kind, int cur, int num, int n);
+int Put_Window_SpriteXtoY(int x, int y, float z, float sx, float sy, float alpha, int tx, int ty, int no);
 void Start_CrazyBox_Voice(int no);
 void Start_JumpDistance(void *a);
 void Start_Excellent(void);
@@ -419,10 +437,61 @@ void End_Record_Window(void)
     D_0c2a6e24 &= ~0x40;
 }
 
-/* the empty stand-in would leave the compiler one scratch register behind the game in the next function */
 void Put_Record_Window(void)
 {
-    if (0) nlPushMatrix(0);
+    int i, d;
+
+    if (D_0c2a6e48 == 0) {
+        D_0c2a7064 = CheckRanking(D_0c2a6de8);
+        SetTotalRecords();
+        D_0c2a7060 = SeachRankTotal(D_0c29eecc, MiniGame_No + D_0c1ebf30, D_0c2a7064);
+        if (MiniGame_No != 15) {
+            if (D_0c2a7060 == 0) Start_CrazyBox_Voice(5);
+            else Start_CrazyBox_Voice(3);
+        }
+    }
+    if (D_0c2a6e48 == 105 && MiniGame_No != 15) {
+        if (D_0c2a7060 == 0) Start_CrazyBox_Voice(7);
+        else Start_CrazyBox_Voice(8);
+    }
+    if (D_0c2a7060 == 0) D_0c2a6da8.tex = 116;
+    else D_0c2a6da8.tex = 114;
+    Wobble_Record_Window();
+    D_0c2a6da8.x = 320.0f;
+    D_0c2a6da8.y = 88.0f;
+    D_0c2a6da8.h = D_0c2a6da8.w = D_0c2a6e44 + 1.0f;
+    nlSpritePut(&D_0c2a6da8);
+    D_0c2a6da8.w = 1.0f;
+    D_0c2a6da8.h = 1.0f;
+    if (D_0c2a6e48 >= 87) {
+        Put_Window_SpriteXtoY(320, 371, 0.5f, 20.0f, 6.0f, 0.4f, 10, 5, 1);
+        if (D_0c2a705c > 0) D_0c2a705c -= 32;
+        pfSetFont(2);
+        pfSize(1.0f, 1.0f);
+        pfColor(0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff);
+        if (MiniGame_No == 12 || MiniGame_No == 4) pfCrazyBoxRecordComboPut(D_0c2a705c + 320, 232, D_0c2a5244, 1);
+        else if (MiniGame_No == 0) pfCrazyBoxRecordDistPut(D_0c2a705c + 320, 232, D_0c2a6f1c, 1);
+        else pfCrazyBoxRecordTimePut(D_0c2a705c + 320, 232, D_0c2a6df0);
+        pfSetFont(0);
+        pfColor(0xffffff00, 0xffffff00, 0xffffff00, 0xffffff00);
+        pfTextCenterPut(320 - D_0c2a705c, 144, D_0c0d036c);
+        pfColor(0xffff0000, 0xffff0000, 0xffff0000, 0xffff0000);
+        pfTextCenterPut(320 - D_0c2a705c, 214, D_0c0d0378);
+        pfColor(0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff);
+        pfTextPut(172 - D_0c2a705c, 324, D_0c0d0384);
+        pfTextCenterPut(320 - D_0c2a705c, 324, D_0c0d038c);
+        pfTextPut(420 - D_0c2a705c, 324, D_0c0d0394);
+        PutStringFixPfont(38, 320.0f, 164.0f, D_0c288200[D_0c29eecc], 32.0f, 1.0f);
+        for (i = 0; i < 3; i++) {
+            if (i == 1) d = D_0c2a705c;
+            else d = -D_0c2a705c;
+            if (i == SeachRankTotal(D_0c29eecc, MiniGame_No + D_0c1ebf30, D_0c2a7064)) {
+                if (D_0c1ec050 & 8) PutRecords(71, (float)(d + 190), (float)(i * 24 + 350), -1, D_0c1ebf30 * 4 + MiniGame_No, i, i, 1);
+                else PutRecords(39, (float)(d + 190), (float)(i * 24 + 350), -1, D_0c1ebf30 * 4 + MiniGame_No, i, i, 1);
+            } else PutRecords(39, (float)(d + 190), (float)(i * 24 + 350), -1, D_0c1ebf30 * 4 + MiniGame_No, i, i, 1);
+        }
+    }
+    D_0c2a6e48++;
 }
 
 void Wobble_Record_Window(void)
@@ -438,10 +507,152 @@ void Wobble_Record_Window(void)
     }
 }
 
-void Put_Window_SpriteXandY(void)
+int Put_Window_SpriteXandY(int x, int y, int time, int no, float z, float sx, float sy, float alpha)
 {
+    float w, h;
+
+    if (no <= 0 || no > 3) return -1;
+    if (D_0c2a700c[no - 1] < time) {
+        D_0c2a700c[no - 1]++;
+        w = D_0c2a700c[no - 1] * (sx / time);
+        h = D_0c2a700c[no - 1] * (sy / time);
+    } else {
+        w = sx;
+        h = sy;
+    }
+    D_0c2a6f64[(unsigned char)(no - 1)].z = z;
+    D_0c2a6f64[(unsigned char)(no - 1)].alpha = alpha;
+    D_0c2a6f64[(unsigned char)(no - 1)].w = 1.0f;
+    D_0c2a6f64[(unsigned char)(no - 1)].h = 1.0f;
+    if (w > 0.0f || h > 0.0f) {
+        D_0c2a6f64[(unsigned char)(no - 1)].w = w * 2.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].h = h * 2.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u0 = 0.9f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u1 = 0.9f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v0 = 0.9f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v1 = 0.9f;
+        nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x, y);
+        w += 0.5f;
+        h += 0.5f;
+        D_0c2a6f64[(unsigned char)(no - 1)].w = w * 2.0f - 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].h = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u0 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u1 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v0 = 0.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v1 = 1.0f;
+        nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x, y - h * 8.0f);
+        D_0c2a6f64[(unsigned char)(no - 1)].v0 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v1 = 0.0f;
+        nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x, y + h * 8.0f);
+        D_0c2a6f64[(unsigned char)(no - 1)].w = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].h = h * 2.0f - 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u0 = 0.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u1 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v0 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v1 = 1.0f;
+        nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x - w * 8.0f, y);
+        D_0c2a6f64[(unsigned char)(no - 1)].u0 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u1 = 0.0f;
+        nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x + w * 8.0f, y);
+        D_0c2a6f64[(unsigned char)(no - 1)].u0 = 0.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u1 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v0 = 0.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v1 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].w = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].h = 1.0f;
+    } else {
+        w += 0.5f;
+        h += 0.5f;
+    }
+    nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x - w * 8.0f, y - h * 8.0f);
+    D_0c2a6f64[(unsigned char)(no - 1)].turn = 0xc000;
+    nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x + w * 8.0f, y - h * 8.0f);
+    D_0c2a6f64[(unsigned char)(no - 1)].turn = 0x4000;
+    nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x - w * 8.0f, y + h * 8.0f);
+    D_0c2a6f64[(unsigned char)(no - 1)].turn = 0x8000;
+    nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x + w * 8.0f, y + h * 8.0f);
+    D_0c2a6f64[(unsigned char)(no - 1)].turn = 0;
+    return D_0c2a700c[no - 1] >= time;
 }
 
-void Put_Window_SpriteXtoY(void)
+int Put_Window_SpriteXtoY(int x, int y, float z, float sx, float sy, float alpha, int tx, int ty, int no)
 {
+    float w, h;
+
+    if (no <= 0 || no > 3) return -1;
+    if (ty == 0) {
+        if (D_0c2a700c[no - 1] < tx) {
+            D_0c2a700c[no - 1]++;
+            w = sx / tx * D_0c2a700c[no - 1];
+            h = sy;
+        } else {
+            w = sx;
+            h = sy;
+        }
+    } else if (D_0c2a700c[no - 1] >= tx && D_0c2a700c[no - 1] < tx + ty) {
+        D_0c2a700c[no - 1]++;
+        w = sx;
+        h = (D_0c2a700c[no - 1] - tx) * (sy / ty);
+    } else if (D_0c2a700c[no - 1] < tx) {
+        D_0c2a700c[no - 1]++;
+        w = sx / tx * D_0c2a700c[no - 1];
+        h = 0.0f;
+    } else {
+        w = sx;
+        h = sy;
+    }
+    D_0c2a6f64[(unsigned char)(no - 1)].z = z;
+    D_0c2a6f64[(unsigned char)(no - 1)].alpha = alpha;
+    D_0c2a6f64[(unsigned char)(no - 1)].w = 1.0f;
+    D_0c2a6f64[(unsigned char)(no - 1)].h = 1.0f;
+    if (w > 0.0f || h > 0.0f) {
+        D_0c2a6f64[(unsigned char)(no - 1)].w = w * 2.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].h = h * 2.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u0 = 0.9f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u1 = 0.9f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v0 = 0.9f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v1 = 0.9f;
+        nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x, y);
+        w += 0.5f;
+        h += 0.5f;
+        D_0c2a6f64[(unsigned char)(no - 1)].w = w * 2.0f - 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].h = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u0 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u1 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v0 = 0.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v1 = 1.0f;
+        nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x, y - h * 8.0f);
+        D_0c2a6f64[(unsigned char)(no - 1)].v0 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v1 = 0.0f;
+        nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x, y + h * 8.0f);
+        D_0c2a6f64[(unsigned char)(no - 1)].w = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].h = h * 2.0f - 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u0 = 0.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u1 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v0 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v1 = 1.0f;
+        nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x - w * 8.0f, y);
+        D_0c2a6f64[(unsigned char)(no - 1)].u0 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u1 = 0.0f;
+        nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x + w * 8.0f, y);
+        D_0c2a6f64[(unsigned char)(no - 1)].u0 = 0.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].u1 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v0 = 0.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].v1 = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].w = 1.0f;
+        D_0c2a6f64[(unsigned char)(no - 1)].h = 1.0f;
+    } else {
+        w += 0.5f;
+        h += 0.5f;
+    }
+    nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x - w * 8.0f, y - h * 8.0f);
+    D_0c2a6f64[(unsigned char)(no - 1)].turn = 0xc000;
+    nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x + w * 8.0f, y - h * 8.0f);
+    D_0c2a6f64[(unsigned char)(no - 1)].turn = 0x4000;
+    nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x - w * 8.0f, y + h * 8.0f);
+    D_0c2a6f64[(unsigned char)(no - 1)].turn = 0x8000;
+    nd_SprPut(&D_0c2a6f64[(unsigned char)(no - 1)], 119, x + w * 8.0f, y + h * 8.0f);
+    D_0c2a6f64[(unsigned char)(no - 1)].turn = 0;
+    if (D_0c2a700c[no - 1] >= tx + ty) return 1;
+    return 0;
 }
