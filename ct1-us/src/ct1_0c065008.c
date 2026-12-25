@@ -1,7 +1,7 @@
-/* @unit 0C065008-0C06A1FA @data 0C0D432C-0C0D4390 +r01 -round=zero -extra=a=400 -macsave=1 +asmfunc=sklRotate,FcvPlay,FcvPlayBuffer,SklIpPlay +brafpool=SklPlay */
+/* @unit 0C065008-0C06A1FA @data 0C0D432C-0C0D4390 +r01 -round=zero -extra=a=400 -macsave=1 +asmfunc=sklRotate,FcvPlayBuffer,SklIpPlay +brafpool=SklPlay */
 /* Character animation: a 16-joint character drawn from Hermite curves (Fcv), from a motion with three angles for each joint (Skl), or
    from a motion with two axis vectors for each joint (VSkl).
-   FcvPlay, FcvPlayBuffer and SklIpPlay keep their original instructions (+asmfunc): their C differs in the order of a few loads and in
+   FcvPlayBuffer and SklIpPlay keep their original instructions (+asmfunc): their C differs in the order of a few loads and in
    registers. sklRotate is exact, but the pool behind it also holds constants of SklIpPlay. */
 typedef struct { float x, y, z; } VEC;
 typedef struct { int x, y, z; } IROT;
@@ -235,30 +235,30 @@ static void putModel(OBJ **p)
 
 void FcvPlay(FCV *f, float t, int kind)
 {
-    int *mot = (int *)f;
     OBJ **model = D_0c131eb8[kind];
-    VEC foot0, foot1, hand0, hand1;
-    VEC from;
-    int b, a;
+    int *mot = (int *)f;
+    VEC foot0[1], foot1[1], hand0[1], hand1[1];
+    VEC from[1];
+    int a, b;
 
     t -= nlFloor(t / (f->n - 1)) * (f->n - 1);
 
     nlPushMatrix(0);
     nlPushMatrix(0);
     fcvTranslateCurve(mot + f->curve[5], t);
-    nlGetTranslate(&foot0);
+    nlGetTranslate(foot0);
     nlPopMatrix(1);
     nlPushMatrix(0);
     fcvTranslateCurve(mot + f->curve[8], t);
-    nlGetTranslate(&foot1);
+    nlGetTranslate(foot1);
     nlPopMatrix(1);
     nlPushMatrix(0);
     fcvTranslateCurve(mot + f->curve[12], t);
-    nlGetTranslate(&hand0);
+    nlGetTranslate(hand0);
     nlPopMatrix(1);
     nlPushMatrix(0);
     fcvTranslateCurve(mot + f->curve[15], t);
-    nlGetTranslate(&hand1);
+    nlGetTranslate(hand1);
     nlPopMatrix(1);
     fcvTranslateCurve(mot + f->curve[0], t);
     fcvRotateCurve(mot + f->curve[1], t);
@@ -460,15 +460,15 @@ void FcvPlay(FCV *f, float t, int kind)
         nlObjPutUseViewMatrix(&D_0c58b1e0);
         break;
     }
-    if (D_0c13daa4[0] != 0) {
-        nlGetTranslate(&D_0c13daac[0]);
+    if (*(int *)&D_0c13daa4 != 0) {
+        nlGetTranslate(D_0c13daac);
     }
     nlGetPushedMatrix(0);
     nlTranslate(3.6611f, 0.056f, -1.7876f);
-    nlGetTranslate(&from);
+    nlGetTranslate(from);
     fcvRotateCurve(mot + f->curve[4], t);
     nlPushMatrix(0);
-    fcvSolveIK(0, &from, &foot0, &a, &b);
+    fcvSolveIK(0, from, foot0, &a, &b);
     nlRotateAZ(a);
     putModel(&model[4]);
     switch (kind) {
@@ -536,10 +536,10 @@ void FcvPlay(FCV *f, float t, int kind)
     nlPopMatrix(1);
     nlGetPushedMatrix(0);
     nlTranslate(3.6611f, 0.056f, 1.7876f);
-    nlGetTranslate(&from);
+    nlGetTranslate(from);
     fcvRotateCurve(mot + f->curve[7], t);
     nlPushMatrix(0);
-    fcvSolveIK(0, &from, &foot1, &a, &b);
+    fcvSolveIK(0, from, foot1, &a, &b);
     nlRotateAZ(a);
     putModel(&model[7]);
     switch (kind) {
@@ -647,15 +647,15 @@ void FcvPlay(FCV *f, float t, int kind)
     default:
         break;
     }
-    if (D_0c13daa8 != 0) {
-        nlGetTranslate(&D_0c13daac[1]);
+    if (*(int *)&D_0c13daa8 != 0) {
+        nlGetTranslate(D_0c13dab8);
     }
     nlPushMatrix(0);
     nlTranslate(1.1603f, 0.1486f, -1.1764f);
-    nlGetTranslate(&from);
+    nlGetTranslate(from);
     fcvRotateCurve(mot + f->curve[11], t);
     nlPushMatrix(0);
-    fcvSolveIK(1, &from, &hand0, &a, &b);
+    fcvSolveIK(1, from, hand0, &a, &b);
     nlRotateAZ(a);
     putModel(&model[11]);
     switch (kind) {
@@ -683,10 +683,10 @@ void FcvPlay(FCV *f, float t, int kind)
     nlPopMatrix(1);
     nlGetPushedMatrix(0);
     nlTranslate(1.1603f, 0.1486f, 1.1764f);
-    nlGetTranslate(&from);
+    nlGetTranslate(from);
     fcvRotateCurve(mot + f->curve[14], t);
     nlPushMatrix(0);
-    fcvSolveIK(1, &from, &hand1, &a, &b);
+    fcvSolveIK(1, from, hand1, &a, &b);
     nlRotateAZ(a);
     putModel(&model[14]);
     switch (kind) {

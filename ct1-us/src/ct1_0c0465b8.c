@@ -1,4 +1,4 @@
-/* @unit 0C046A5C-0C0487FC -extra=a=400 -round=zero +r01 */
+/* @unit 0C0465B8-0C0487FC -macsave=1 -extra=a=400 -round=zero +r01 */
 typedef struct { float x, y, z; } VEC;
 typedef struct { unsigned short x, y, z; } SVEC;
 
@@ -72,6 +72,7 @@ typedef struct { char pad00[12]; VEC normal; float y; int code; } GROUND;
 typedef struct { char pad00[100]; int i64; char pad68[16]; VEC pos; } PLAYER;
 
 typedef struct { int start, end; } RANGE;
+typedef struct { int wait; RANGE *at; int num; } STATION;      /* where the trains of a line stop */
 typedef struct {
     char pad00[8];              /* 00 event header */
     PCAR *car;                  /* 08 */
@@ -103,6 +104,8 @@ extern RANGE D_0c0a26e4[3];
 extern RANGE D_0c0a26fc[3];
 extern int D_0c0a2714[3][4];
 extern int D_0c62a1e8[];
+extern STATION D_0c0f1898[4];       /* lines 59 to 62 */
+extern float D_0c0c2d64[16];        /* speed of every kind of line */
 
 int extRand(void);                 /* random number */
 PCAR *nlSetEventNext(int size, void (*func)(PCAR *), PCAR *prev);
@@ -149,6 +152,7 @@ int courseStatusGet(int lane, int seg, int from, int num);
 int convergeRotLimit(short from, short to, float rate, float limit);
 int dropOutCheck(PCAR *car);
 void carSteering(PCAR *car);
+int getSteering(PCAR *car, int *ang);
 void carMultiCollision(PCAR *car, float h);
 void carBalance(PCAR *car, VEC *v);
 void cableCarDrive(PCAR *car);
@@ -160,6 +164,7 @@ void nlUnitMatrix(void);
 void nlPushMatrix(int n);
 void nlObjPutUseViewMatrix(int *model);
 
+void cableControlExec(CABLE *p);
 void trainControlExec(TRAINCTL *p);
 void cableCarExec(PCAR *car);
 void trainCarExec(PCAR *car);
@@ -167,6 +172,152 @@ void trainExec(PCAR *car);
 void trailerExec(PCAR *car);
 
 PCAR *TrainCarInit(int type, int lane, VEC *pos);
+
+/* trainCarDrive: drives along the line, waits at the stations and behind the train in front */
+void trainCarDrive(PCAR *car)
+{
+    LANE *lane;
+    VEC *pts;
+    STATION *st;
+    int *cnt;
+    RANGE *r;
+    float top, d;
+    int num, n, i, old;
+    int near;
+    VEC unused;
+
+    lane = &D_0c2a4350[car->lane];
+    num = *lane->num;
+    pts = lane->pts;
+    getNearLineIndex(1, pts, num, &car->seg, &car->pos);
+    n = car->seg + 2;
+    if (n >= num) n -= num;
+    car->target.x += (pts[n].x - car->target.x) * 0.2f;
+    car->target.y += (pts[n].y - car->target.y) * 0.2f;
+    car->target.z += (pts[n].z - car->target.z) * 0.2f;
+    old = car->i88;
+    car->i88 = 0;
+    if (*(int *)car->colli.pad24 & 0x3fff) {
+        car->i88 = 5;
+    } else {
+        n = courseStatusGet(car->lane, car->seg, 0, 10);
+        n >>= 1;
+        if (n & 31) {
+            car->i88 = 4;
+        } else if (n) {
+            car->i88 = 3;
+        } else {
+            i = 0;
+            st = (STATION *)((char *)D_0c0f1898 + (char)((car->lane - 59) * 12));
+            r = st->at;
+            near = 0;
+            for (cnt = &st->num; i < *cnt; r++, i++) {
+                if (car->seg > r->start && car->seg < r->end) {
+                    if (st->wait > 0) {
+                        if (car->seg >= r->end - 2) {
+                            st->wait--;
+                            car->i88 = 4;
+                        } else if (car->seg >= r->end - 10) {
+                            car->i88 = 3;
+                        } else {
+                            car->i88 = 1;
+                        }
+                    }
+                    near++;
+                }
+            }
+            if (near == 0) {
+                st->wait = (extRand() & 1) * 300;
+            }
+        }
+    }
+    car->ic0 += getSteering(car, &near);
+    top = D_0c0c2d64[*D_0c2a4350[car->lane].kind & 15];
+    switch (car->i88) {
+    case 5:
+    case 4:
+        top = 0.0f;
+        break;
+    case 3:
+        top = 0.92592603f;
+        break;
+    case 2:
+        top = 1.8518521f;
+        break;
+    case 1:
+        top = 2.7777782f;
+        break;
+    case 0:
+        break;
+    }
+    car->fc8 = 0.0f;
+    d = _builtin_fabsf(top - car->fcc);
+    if (top == 0.0f) {
+        car->fc4 = 0.0f;
+        car->fc8 = car->fd0;
+    } else {
+        if (car->fcc <= top) {
+            if (car->fc4 < car->fd0 * 2.0f) {
+                car->fc4 += car->fd0 * 0.03f < 0.001f ? car->fd0 * 0.03f : 0.001f;
+            }
+        } else if (d < 0.23148151f) {
+            car->fc4 *= 0.5f;
+        } else {
+            car->fc4 = 0.0f;
+            if (d > 0.46296302f) {
+                car->fc8 = car->fd0 * 0.5f;
+            }
+        }
+        if (car->fc4 > car->fd0 * 2.0f) {
+            car->fc4 = car->fd0;
+        }
+    }
+    if (car->colli.dist < 800.0f) {
+        if (car->i88 - old > 0) {
+            if (car->i88 == 5) Sound_Request(0x90aa9, 1);
+            if (car->i88 - old >= 3) {
+                Sound_Request(0x60aa9, 1);
+            } else if (car->i88 - old >= 2) {
+                Sound_Request(0x50aa9, 1);
+            }
+        } else if (car->i88 - old < 0) {
+            Sound_Request(0x40aa9, 1);
+        }
+    }
+}
+
+/* CableControlInit: the turntables at both ends of the cable car line, and two cable cars on each way */
+void CableControlInit(int kind)
+{
+    CABLE *p;
+    LANE *lane;
+
+    D_0c2a2b04 = 0;
+    p = set_event(sizeof(CABLE), cableControlExec);
+    if (p == 0) return;
+    p->kind = kind;
+    p->shift[0] = 0;
+    p->state[0] = 0;
+    p->pos[0].x = 5300.0f;
+    p->pos[0].y = 1370.2f;
+    p->pos[0].z = 3100.0f;
+    p->ang[0] = p->to[0] = 0;
+    p->timer[0] = 0;
+    p->shift[1] = 4;
+    p->state[1] = 0;
+    p->pos[1].x = 5150.0f;
+    p->pos[1].y = -1049.8f;
+    p->pos[1].z = 11530.0f;
+    p->ang[1] = p->to[1] = 0x6000;
+    p->timer[1] = 0;
+    p->sound = 0;
+    lane = &D_0c2a4350[288];
+    TrainCarInit(15, 288, lane->pts + *lane->num - 10);
+    TrainCarInit(15, 288, lane->pts + *lane->num - 160);
+    lane = &D_0c2a4350[289];
+    TrainCarInit(15, 289, lane->pts + *lane->num - 10);
+    TrainCarInit(15, 289, lane->pts + *lane->num - 160);
+}
 
 /* trainControlInit: two trains on each of the two railways, not yet running */
 void trainControlInit(void)

@@ -162,6 +162,17 @@ after a change of tool. **The count never restarts.**)
   About 20 other near misses did not finish. Read the result: a moved statement can change the meaning.
 - **A float that is one or two units off in the last place is a product.** With `-round=zero` SHC cuts, it does not round. carGearbox held 0.034299992, which
   is `0.035f * 0.98f` and not `0.0343f`. codediff and reword.py do not see it; the link does.
+- **Wordings that ended a stuck function (2026-12-25, six CT1 game functions, 5,400 bytes).** Try them before a long search:
+  - A global struct used as `D_x.f` keeps loading its address; `extern T D_x[]; D_x->f` keeps it in one register and gives `@(r0,rN)`.
+    PutKyakuStopArea went from 149 to 28 with this alone, InitArrow from 13 to 0.
+  - A local that is needed only inside one branch can be the same variable as the result buffer of a later call. Look at the stack offset:
+    trainCarDrive counts its stations in the word that getSteering later writes to.
+  - A bound that sits behind a pointer (`mov r13,r9; add #8,r9`, then `mov.l @r9,r3` in the loop) is `for (n = &p->num; i < *n; ...)`.
+  - Order of the lines in front of a loop, of the declarations, and of `a = b->x; c = b->y;` decides ties. Generate every order, do not guess.
+  - `p->a = p->b = 0;` and two separate lines give different orders. So do `if (a || b)` and two `if`s with the same body (ExecArrow, 28 to 1).
+  - `n = f * 0.1f; g(n, 0);` and `g((int)(f * 0.1f), 0);` load the arguments in a different order.
+  - `(char)((n - 59) * 12)`: SHC does the whole sum in a byte and extends once at the end. The place of `exts.b` tells where the cast is.
+- `bsr` to a function in the next file proves one source file: put the new functions in front of that file, one unit.
 
 **What codediff cannot see:** a wrong branch target or constant scores 0, and after a constant pool in the middle of a function it can list differences
 that are not there. Link, then `port.py`.

@@ -427,6 +427,7 @@ F 0c038770 268 PutRenderTexture
 F 0c03887c 32 ExecRenderTexture1st
 F 0c03889c 62 ExecRenderTexture2nd
 F 0c0388da 4 ShotLandmarkStub
+F 0c0388de 4 ShotLandmarkStub2
 F 0c038948 92 PutShotLandmark
 F 0c0389b8 92 num2char
 F 0c038a14 112 char2num

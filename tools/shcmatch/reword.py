@@ -184,7 +184,7 @@ def M_minus(s):                 # a - b turned round
 
 def M_mulsplit(s):                 # x = a + b in two steps
     m = pick(r'^( +)(%s) = ([^;=]+?) ([+*]) ([^;=+*()]+);'%AT,s)
-    if re.search(r'[?<>&|^]',m[3]+m[5]) or m[4]=='*' and re.search(r'[-+]',m[3]+m[5]): return s     # a + b * c is not (a + b) * c
+    if re.search(r'[?<>&|^]',m[3]+m[5]) or m[4]=='*' and re.search(r'[-+/%]',m[3]+m[5]) or m[2] in m[5]: return s     # a + b * c is not (a + b) * c, a * b / c not a * (b / c)
     return rep(s,m,'%s%s = %s;\n%s%s %s= %s;'%(m[1],m[2],m[3],m[1],m[2],m[4],m[5]))
 
 def M_stmtmove(s):                 # move a statement a few lines
