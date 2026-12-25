@@ -13,7 +13,7 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | `ct1_0c048b80.c` Goi tool, course line | GoiTool, DispVector |
 | `ct1_0c04c7a4.c` course drawing | putCourseCity |
 | `ct1_0c05e1d0.c` rumble pack, controllers | ndPuru2Start |
-| `ct1_0c03a490.c` menus and windows, 0C03A490-0C03FA58 | the ones named in its first line: 12 of the locked test set, 11 whose C still differs, and windowCardMissing, windowNameExists and menuOptionHandler for their pools |
+| `ct1_0c03a490.c` menus and windows, 0C03A490-0C03FA58 | the ones named in its first line: 12 of the locked test set, 10 whose C still differs, and windowCardMissing, windowNameExists and menuOptionHandler for their pools |
 | `ct1_0c0721b8.c` the big fish | BigOneSwimMove, BigOneRotate |
 | `ct1_0c030cc4.c` course collision | GetCollision |
 | `ct1_0c04fdcc.c` driver select | CarSel_ChangeCar, and CarSel_GotoMotion for its pool |
