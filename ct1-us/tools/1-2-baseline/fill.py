@@ -1306,8 +1306,9 @@ def _asmfunc_pools(lines, raws, start, end):
                     _dump(lines, addrs)
                     sys.exit('[ERROR] fill.py: --asmfunc: no place for the pool at %08X: no code of the C ends at %08X' % (r0, ce))
             at = tgt + 1
-            while POOL_BRAF and at < a0 and re.match(r'^L\d+:\s*(;.*)?$', rest[at]):
-                at += 1           # labels (a switch's braf base) that were in front of the pool stay in front of it
+            while POOL_BRAF and at < a0 and re.match(r'^L\d+:\s*(;.*)?$', rest[at]) and any(
+                    re.search(r'-%s\b' % rest[at].split(':')[0], l_) for l_ in rest):
+                at += 1           # a switch's braf base (`.DATA.W Lx-base`) that was in front of the pool stays in front of it; a branch's target does not
         if at != a0 and moved.get(lab, 0) < 3:
             moved[lab] = moved.get(lab, 0) + 1
             lines = rest[:at] + blk + rest[at:]
