@@ -24,7 +24,11 @@ class KeptWord(unittest.TestCase):
             self.assertIsNone(f("L12+H'00000004", 4, 0x0C010014, names, {'L12': 0x0C010010}))
             self.assertIn('no known address', f('_other', 4, 0, names))
             self.assertIn('no known address', f('L12', 4, 0, names))
-            self.assertIn('cannot read', f('_a-_b', 4, 0, names))
+            self.assertIn('no known address', f('_a-_b', 4, 0, names))
+            self.assertIsNone(f('_replay-L12', 4, 0x3AE78, names, {'L12': 0x0C010010}))      # -pic=1: a distance, forwards and backwards
+            self.assertIsNotNone(f('_replay-L12', 4, 0x3AE79, names, {'L12': 0x0C010010}))
+            self.assertIsNone(f('_replay-L12', 4, 0xFFFFFFF8, names, {'L12': 0x0C04AE90}))
+            self.assertIn('cannot read', f('_a*2', 4, 0, names))
 
 
 # A unit of three functions: reader loads a word that lies in the bytes of kept (its pool there, the compiler's own one behind last), as in the image made up below.
