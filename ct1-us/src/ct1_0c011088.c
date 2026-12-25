@@ -1,4 +1,4 @@
-/* @unit 0C011088-0C011B7C -pic=1 -macsave=1 +r01 +asmfunc=bootDevRead16,bootDevRecv,bootDevSend,bootParsePacket,bootDevSetReg,D_0c011980,bootSerialInit,bootSerialGetByte */
+/* @unit 0C011088-0C011B7C -pic=1 -macsave=1 +r01 +asmfunc=bootDevRead16,bootDevRecv,bootDevSend,bootParsePacket,bootDevSetReg,bootSerialReady,bootSerialInit,bootSerialGetByte */
 /* The boot code, last part: the debug device (one byte register every four bytes) and the serial port SCIF. */
 #define P2 0xa0000000                       /* the uncached area */
 #define CALL(f) ((int (*)())((unsigned int)(f) | P2))
@@ -17,11 +17,11 @@ extern void *D_ac00f704;                    /* a text about this program */
 void bootDevInit(void), bootDevCommand(void);
 int bootDevCheckStatus(void);
 void bootDevRead16(), bootDevRecv(), bootDevSend(), bootDevReset(void), bootParsePacket(), bootDevSetReg(), bootInitTables(void);
-int D_0c0118f8(), bootDevWaitNotBusy(), bootDevWaitBusy(), D_0c011980();
+int bootDevWaitReady(), bootDevWaitNotBusy(), bootDevWaitBusy(), bootSerialReady();
 void bootNop(void), bootSerialRecvHeader(), bootSerialRecv(), bootSerialSend();
 int bootSerialInit(), bootSerialDataReady();
 char bootSerialGetByte(void);
-void D_0c011b2c();
+void bootSerialPutByte();
 
 void bootDevInit(void)
 {
@@ -36,7 +36,7 @@ void bootDevInit(void)
     RC(12) = 0;
     RC(36) = 0;
     R(20) = 0x43;
-    CALL(D_0c0118f8)();
+    CALL(bootDevWaitReady)();
     R(60) = 0;
 }
 
@@ -46,7 +46,7 @@ void bootDevCommand(void)
     RC(12) = 0x80;
     RC(36) = 0x80;
     R(20) = 0x43;
-    CALL(D_0c0118f8)();
+    CALL(bootDevWaitReady)();
     R(60) = 0;
 }
 
@@ -60,7 +60,7 @@ int bootDevCheckStatus(void)
     if (!(s == 0x80 || s == 0x81)) return 0;
     if (s == 0x81) {
         R(20) = 0x39;
-        CALL(D_0c0118f8)();
+        CALL(bootDevWaitReady)();
         RD(0);
     }
     return 1;
@@ -71,7 +71,7 @@ void bootDevRead16(char *to)
     int i;
 
     R(20) = 0x3b;
-    CALL(D_0c0118f8)();
+    CALL(bootDevWaitReady)();
     for (i = 0; i < 16; i++) to[i] = ((CELL *)D_ac00f72c)[i].v;
 }
 
@@ -101,7 +101,7 @@ void bootDevRecv(char *to, int n)
         if (R(8) & 0x40) continue;
         break;
     }
-    CALL(D_0c0118f8)();
+    CALL(bootDevWaitReady)();
     to[n] = save;
 }
 
@@ -128,7 +128,7 @@ void bootDevSend(char *from, int n)
         if (R(8) & 0x40) continue;
         break;
     }
-    CALL(D_0c0118f8)();
+    CALL(bootDevWaitReady)();
 }
 
 void bootDevReset(void)
@@ -136,7 +136,7 @@ void bootDevReset(void)
     RD(0) = 0;
     RD(4) = 0;
     R(20) = 0x24;
-    CALL(D_0c0118f8)();
+    CALL(bootDevWaitReady)();
 }
 
 void bootParsePacket(unsigned char *p)
@@ -199,7 +199,7 @@ void bootInitTables(void)
     R(60) = 0;
 }
 
-int D_0c0118f8(void)
+int bootDevWaitReady(void)
 {
     int i;
     char s;
@@ -229,7 +229,7 @@ int bootDevWaitBusy(void)
     return (i == 9999) ? 1 : 0;
 }
 
-int D_0c011980(void)
+int bootSerialReady(void)
 {
     return CALL(bootSerialDataReady)() ? 1 : 0;
 }
@@ -258,7 +258,7 @@ void bootSerialSend(char *from, int n)
 
     for (i = 0; i < n; i++) {
         if ((i & 15) == 0) CALL(bootSerialGetByte)();
-        CALL(D_0c011b2c)(from[i]);
+        CALL(bootSerialPutByte)(from[i]);
     }
 }
 
@@ -305,7 +305,7 @@ char bootSerialGetByte(void)
     return c;
 }
 
-void D_0c011b2c(char c)
+void bootSerialPutByte(char c)
 {
     while ((SCFSR2 & 0x20) != 0x20) ;
     SCFTDR2 = c;

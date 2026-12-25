@@ -46,18 +46,18 @@ void bootCopyWords(int *to, int *from, int n);
 void bootFillWords(int *to, int v, int n);
 void bootWritePortInv(int v);
 void bootJumpUncached(void);
-void D_0c010a88(void);
+void bootClearDma(void);
 void D_0c010a70(), D_0c010e3c();
 void D_0c010d20(), D_0c010d2c(), D_0c010d40(), D_0c010d54(), D_0c010d60(), D_0c010d66(), D_0c010f04(), D_0c010f08();
 void bootInstallVectors(), bootInitBuffers();
 int bootSelectDevice();
 void bootDevInit(), bootDevCommand(), bootDevRead16(), bootDevRecv(), bootDevSend(), bootDevReset(), bootParsePacket(), bootNop();
 int bootDevCheckStatus();
-void bootSerialRecvHeader(), bootSerialRecv(), bootSerialSend(), D_0c011b2c();
+void bootSerialRecvHeader(), bootSerialRecv(), bootSerialSend(), bootSerialPutByte();
 int bootSerialInit(), bootSerialDataReady();
 char bootSerialGetByte();
 
-int D_0c010154(void)
+int bootReturnOne(void)
 {
     return 1;
 }
@@ -82,7 +82,7 @@ void bootMain(void)
     struct { PACKET a, b; } buf;
     volatile int *p08;
 
-    CALL(D_0c010a88)();
+    CALL(bootClearDma)();
     CALL(bootInstallVectors)();
     CALL(bootInitBuffers)();
     D_ac00f718 = 2;
@@ -122,7 +122,7 @@ void bootMain(void)
     }
 }
 
-void D_0c010368(void)
+void bootSaveCause(void)
 {
     int code = D_8c00fa18;
 
@@ -194,7 +194,7 @@ void bootDispatchPacket(int dev, PACKET *buf)
         if (dev == 1) {
             dev = 0;
             if (CALL(bootSerialDataReady)()) dev = CALL(bootSerialGetByte)();
-            CALL(D_0c011b2c)((unsigned char)dev);
+            CALL(bootSerialPutByte)((unsigned char)dev);
         }
         break;
     }
@@ -371,7 +371,7 @@ void bootJumpUncached(void)
     CALL(D_0c010e3c)();
 }
 
-void D_0c010a88(void)
+void bootClearDma(void)
 {
     *(volatile int *)0xffa00008 = 0;
     *(volatile int *)0xffa00018 = 0;
@@ -396,5 +396,5 @@ void bootInstallVectors(void)
     *(int *)(0x8c00f500 + n) = (int)D_0c010d60 & 0x8fffffff;
     *(int *)(0x8c00f800 + n) = (int)D_0c010d60 & 0x8fffffff;
     *(int *)(0x8c00fa00 + n) = (int)D_0c010d66 & 0x8fffffff;
-    for (i = 0; i < 66; i++) ((int *)0x8c00f5c0)[i] = (int)D_0c010154;
+    for (i = 0; i < 66; i++) ((int *)0x8c00f5c0)[i] = (int)bootReturnOne;
 }

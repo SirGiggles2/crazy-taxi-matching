@@ -1,5 +1,7 @@
+F 0c010154 4 bootReturnOne
 F 0c010158 24 bootJumpVector
 F 0c010170 444 bootMain
+F 0c010368 66 bootSaveCause
 F 0c0103aa 88 bootRunPacket
 F 0c010402 406 bootDispatchPacket
 F 0c0105d4 92 bootTimerTick
@@ -16,6 +18,7 @@ F 0c0109f6 26 bootCopyWords
 F 0c010a10 22 bootFillWords
 F 0c010a26 20 bootWritePortInv
 F 0c010a3a 22 bootJumpUncached
+F 0c010a88 16 bootClearDma
 F 0c010a98 254 bootInstallVectors
 F 0c010c18 206 bootInitBuffers
 F 0c010f3c 264 bootSelectDevice
@@ -29,8 +32,10 @@ F 0c01138c 40 bootDevReset
 F 0c0113b4 460 bootParsePacket
 F 0c011580 34 bootDevSetReg
 F 0c0115b8 754 bootInitTables
+F 0c0118f8 66 bootDevWaitReady
 F 0c01193a 30 bootDevWaitNotBusy
 F 0c011958 30 bootDevWaitBusy
+F 0c011980 36 bootSerialReady
 F 0c0119a4 4 bootNop
 F 0c0119a8 56 bootSerialRecvHeader
 F 0c0119e0 60 bootSerialRecv
@@ -38,6 +43,8 @@ F 0c011a1c 80 bootSerialSend
 F 0c011a90 90 bootSerialInit
 F 0c011aea 20 bootSerialDataReady
 F 0c011afe 46 bootSerialGetByte
+F 0c011b2c 26 bootSerialPutByte
+D 0c011b7c 0 data_0c011b7c
 F 0c020080 18 Init_EEPROM
 F 0c020092 20 InitBookkeep
 F 0c0200aa 12 SetKyakuCount
