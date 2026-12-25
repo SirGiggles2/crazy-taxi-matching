@@ -18,7 +18,7 @@ F 0c010a26 20 bootWritePortInv
 F 0c010a3a 22 bootJumpUncached
 F 0c010a98 254 bootInstallVectors
 F 0c010c18 206 bootInitBuffers
-F 0c010f3e 262 bootSelectDevice
+F 0c010f3c 264 bootSelectDevice
 F 0c011088 94 bootDevInit
 F 0c0110e6 68 bootDevCommand
 F 0c01112a 84 bootDevCheckStatus
@@ -28,7 +28,7 @@ F 0c0112c6 198 bootDevSend
 F 0c01138c 40 bootDevReset
 F 0c0113b4 460 bootParsePacket
 F 0c011580 34 bootDevSetReg
-F 0c0115ba 752 bootInitTables
+F 0c0115b8 754 bootInitTables
 F 0c01193a 30 bootDevWaitNotBusy
 F 0c011958 30 bootDevWaitBusy
 F 0c0119a4 4 bootNop
