@@ -1,6 +1,7 @@
 /* @unit 0C04BB30-0C04BF48 -macsave=1 +res00 +asmfunc=FUN_0c04bf14 */
 /* Crazy Taxi 2 US 0C04BB30-0C04BF48: which area of the city a point is in, and which kind of road is under the car.
  * CheckAreaGrid, isPosInArea and the road checks have twins in Crazy Taxi 1 (ct1_0c030cc4.c, ct1_0c04e298.c, ct1_0c05ef68.c).
+ * The first draft of ct1_0c05ef68.c came from consolesplayingconsoles/crazy-taxi-decomp (European release).
  * FUN_0c04bf14 stays Sega's bytes: the C below puts two moves in another order. */
 
 typedef struct { float x, y, z; } VEC;

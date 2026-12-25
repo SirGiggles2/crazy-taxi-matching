@@ -938,5 +938,5 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **`jsr` through a pool word to a function that `bsr` could reach?** That function is in another source file. Cut the unit there (CT2 `0C01C2C0` and `0C01CD6C`).
 - **A condition used as an argument, `f(a == 0 ? 1 : 2)`:** write `if (a == 0) n = 1; else n = 2; f(n);` when saved registers are swapped (CT2 `FUN_0c01bca2`).
 - **`if (a == 0 && b == 121)`** against `if (a == 0) { if (b == 121) ... }`: the second reads `a` in another register. Try both.
-- **`p[i] = *list++` in a loop with a limit:** `while (*list != -1) { ...; i++; if (i >= 14) break; }` with its own `i++;` line, not `p[i++]`.
-- **Only zero words differ behind a function (`0000` against `EEEE`)?** Add `+pool00` to the unit line. The link does not match without it.
+- **A list copied in a loop:** `out[i] = *list; list++; i++;` as three statements, not `out[i++] = *list++` (CT2 `FUN_0c04bf5e`).
+- **Only the filler word inside a pool differs, between its 16-bit and 32-bit entries (`0000` against `EEEE`)?** Add `+pool00` to the unit line. The link does not match without it.

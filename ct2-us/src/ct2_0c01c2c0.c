@@ -1,6 +1,6 @@
 /* @unit 0C01C2C0-0C01CD6C -macsave=1 +res00 */
-/* Crazy Taxi 2 US 0C01C2C0-0C01CD6C: load a course, and the "now loading" screen. Twin of ct1_0c02bbd4.c (Crazy Taxi 1), whose first draft came from
- * consolesplayingconsoles/crazy-taxi-decomp (European release). */
+/* Crazy Taxi 2 US 0C01C2C0-0C01CD6C: load a course, and the "now loading" screen. Only FUN_0c01c290 has a twin there: req_load
+ * in ct1_0c02bbd4.c (Crazy Taxi 1), whose first draft came from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 
 extern int D_0c1ea81c;                  /* course; 2: the mini games */
 extern int D_0c1ea840;                  /* 0: the replay; else a player */
@@ -227,6 +227,7 @@ void FUN_0c01c900(void)
         FUN_0c06f240();
     }
     FUN_0c01e6f0();
+    /* The empty branch is a workaround: it gives Sega's scratch registers. */
     if (D_0c1ea840 == 0) {
     } else {
         if (D_0c1ea81c == 2) {

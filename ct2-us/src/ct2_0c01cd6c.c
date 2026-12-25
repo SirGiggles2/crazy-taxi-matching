@@ -218,7 +218,7 @@ void FUN_0c01d044(void)
     exec_GameSystem(0);
     FUN_0c01eb14();
     FUN_0c0148f4();
-    /* The two loops that never run stand for removed debug prints. They are a workaround: they give Sega's registers. */
+    /* The two loops that never run are probably removed debug prints. They are a workaround: they give Sega's registers. */
     for (; 0; ) {
         if (m) {
             nlLocate(5, 30);
