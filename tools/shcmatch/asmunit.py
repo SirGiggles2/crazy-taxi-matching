@@ -129,7 +129,7 @@ def text(p):
     if op in ('fsrra', 'fsca'):
         return '.DATA.W', "H'%04X" % w, t.upper()
     if op == 'mova':                               # a table right behind the range stays out of the file: a label at the end
-        return 'MOVA', '%s,R0' % ('L_%08X' % E if to == E else name(to)), ''
+        return 'MOVA', '%s,R0' % ('L_%08X' % E + ('+%d' % (to - E) if to > E else '') if to >= E else name(to)), ''
     if q is not None:
         r = t.rsplit(',', 1)[1].upper(); v = word(q) if size == 4 else struct.unpack_from('<h', exe, q - base)[0]
         if not S <= q < E:
@@ -198,6 +198,6 @@ for n in sorted(ext):
 for v, n in sorted(equ.items()):
     print("%s:%s .EQU      H'%08X" % (n, ' ' * 0, v))
 print('\n'.join(out))
-if E in target:
+if any(c[0].startswith('mova') and c[3] >= E for c in code.values()):
     print('L_%08X:                      ; the table behind this part is not in the repo' % E)
 print('\n          .END')

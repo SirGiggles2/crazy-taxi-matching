@@ -2041,6 +2041,7 @@ D 0c08942a 0 data_0c08942a
 F 0c08942c 34 _mvsto2b
 D 0c08944e 0 data_0c08944e
 F 0c089460 68 nlAtan256
+D 0c0894a4 0 data_0c0894a4
 F 0c089540 6 nlFastSin
 F 0c089548 8 nlFastCos
 F 0c089550 10 nlFastSinCos
