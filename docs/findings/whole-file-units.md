@@ -92,7 +92,7 @@ The start of the program is C from release 5.1r01 (`+r01`) with `-pic=1 -macsave
 place (`mova`) and then sets the bits of the uncached area.
 
 - A literal pool that ends long before its loads force it is the end of a source file. The pool at 0C011976 holds three words; joined with the
-  serial port code the compiler put it 90 bytes further on. As a file of its own (0C011980) `bootSerialReady` is exact, and `bootSerialSend`,
+  serial port code the compiler put it 96 bytes further on. As a file of its own (0C011980) `bootSerialReady` is exact, and `bootSerialSend`,
   `bootSerialRecv` and the rest link. Before, it was two halfwords off in every form tried.
 - The way a fixed address is written picks the order of the instructions: a symbol (`extern volatile int D_ac00f71c`), a constant pointer
   (`*(volatile int *)0xff000024`), or a symbol plus the segment (`*(int *)((int)D_0c00e078 + 0x80000000)`). Try them one address at a time and
