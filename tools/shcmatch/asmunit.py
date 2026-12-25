@@ -82,8 +82,8 @@ def walk(p):
                 t2, q2, s2, to2 = shdis.decode(half(p + 2), p + 2); code[p + 2] = (t2, q2, s2, to2)
                 if q2 is not None:
                     pool[q2] = s2
-            if op in STOP:
-                break
+            if op in STOP or op in ('bt', 'bf') and p - 4 in code and code[p - 4][0].split()[0] == {'bt': 'bf/s', 'bf': 'bt/s'}[op]:
+                break                              # BF/S x; slot; BT y always leaves: a pool may stand behind it
             p += 4 if op in DELAY else 2
 
 
