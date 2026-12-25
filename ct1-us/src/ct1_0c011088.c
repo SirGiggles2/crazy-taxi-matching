@@ -1,4 +1,4 @@
-/* @unit 0C011088-0C011B7C -pic=1 -macsave=1 +r01 +resfffd +asmfunc=bootDevRead16:0C0111E8,bootDevRecv:0C0112C6,bootDevSend:0C01138C,bootDevSetReg:0C0115B8,bootSerialReady:0C0119A4,bootSerialInit:0C011AEA,bootSerialGetByte:0C011B2C,bootSerialPutByte:+0C011B7C */
+/* @unit 0C011088-0C011B7C -pic=1 -macsave=1 +r01 +resfffd +asmfunc=bootDevRead16:0C0111E8,bootDevRecv:0C0112C6,bootDevSend:0C01138C,bootDevSetReg:0C0115B8,bootSerialReady:0C0119A4,bootSerialEnd:+0C011A90,bootSerialInit:0C011AEA,bootSerialGetByte:0C011B2C,bootSerialPutByte:+0C011B7C */
 /* The boot code, last part: the debug device (one byte register every four bytes) and the serial port SCIF. */
 #define P2 0xa0000000                       /* the uncached area */
 #define CALL(f) ((int (*)())((unsigned int)(f) | P2))
