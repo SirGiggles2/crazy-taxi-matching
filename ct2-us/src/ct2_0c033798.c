@@ -1,6 +1,6 @@
 /* @unit 0C033798-0C033E44 -macsave=1 +res00 +asmfunc=FUN_0c033b12 */
 /* Crazy Taxi 2 US 0C033798-0C033E44: a line on the screen; menus: the dark screen behind them, which menu is open, running its entries, the buttons.
- * From ct1_0c03a490.c (Crazy Taxi 1), whose first draft came from consolesplayingconsoles/crazy-taxi-decomp (European release). 
+ * From ct1_0c03a490.c (Crazy Taxi 1), whose first draft came from consolesplayingconsoles/crazy-taxi-decomp (European release).
  * FUN_0c033b12 stays Sega's bytes: the C differs in the temporary registers of the two stick tests. */
 
 typedef struct { int tex; float x, y, z, w, h, u0, v0, u1, v1; int turn; float alpha; int fade, attr; } SPR;
