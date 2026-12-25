@@ -1104,6 +1104,13 @@ def kept_word(opnd, size, word, names, own=None):
         v = int(m.group(2), 16) if m.group(2) else int(m.group(3))
         v = -v if m.group(1) else v
     else:
+        m = re.match(r"^([A-Za-z_$][\w$]*)-([A-Za-z_$][\w$]*)$", opnd)                     # -pic=1: the distance between two places
+        if m:
+            p_ = [(own or {}).get(n, names.get(n[1:]) if n[0] == '_' else None) for n in m.groups()]
+            if None in p_:
+                return 'the C has %s, a name with no known address (add it to symbols.txt)' % opnd
+            mask = (1 << 8 * size) - 1
+            return None if (p_[0] - p_[1]) & mask == word & mask else 'the C has %s, the original has %X' % (opnd, word)
         m = re.match(r"^([A-Za-z_$][\w$]*)(?:([+-])(?:H'([0-9A-Fa-f]+)|(\d+)))?$", opnd)
         if not m:
             return 'the C has %s, which this check cannot read' % opnd
@@ -1182,7 +1189,7 @@ def _asmfunc_pools(lines, raws, start, end):
             w = orig_words(t, SIZES[sz])
             w = w[0] if len(w) == 1 else w[0] | w[1] << 16
             nm = kept_name(opnd)
-            if nm and any(m_ and m_.group(1) == nm for m_ in map(LABEL.match, lines)):
+            if nm and (re.search(r'-[A-Za-z_$]', opnd) or any(m_ and m_.group(1) == nm for m_ in map(LABEL.match, lines))):
                 local.append((opnd, SIZES[sz], t, w)); why = None      # a place in this unit's code: looked at when every pool is in place
             else:
                 why = kept_word(opnd, SIZES[sz], w, _GLOBALS, _UNIT)
@@ -1322,7 +1329,7 @@ def _asmfunc_pools(lines, raws, start, end):
         lines[a0:i1] = new
     at_ = {m.group(1): addrs[k] for k, l in enumerate(lines) for m in [LABEL.match(l)] if m and k in addrs}
     for opnd, z, t, w in local:
-        why = kept_word(opnd, z, w, {}, at_)
+        why = kept_word(opnd, z, w, _GLOBALS, at_)
         if why:
             sys.exit('[ERROR] fill.py: --asmfunc: the word at %08X, in a kept function: %s' % (t, why))
     return lines, sorted(t for t in want if t not in done)

@@ -227,7 +227,8 @@ int bootDevWaitBusy(void)
     int i;
 
     for (i = 0; i < 9999; i++) if (R(8) & 0x40) break;
-    return (i == 9999) != 0;
+    return (i == 9999) ? 1 : 0;
+    if (0) bootNop();
 }
 
 int bootSerialReady(void)
