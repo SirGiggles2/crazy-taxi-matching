@@ -30,8 +30,9 @@ https://github.com/consolesplayingconsoles/crazy-taxi-decomp.
 * `nlAtan256` (CT1 0C089460, CT2 0C072760) uses a 132 byte arctangent table. The rules allow no tables from the game, so in CT1
   `ct1_0c089460.src` holds the code only and the table stays an original byte range (`data_0c0894a4`). CT2's copy is still open.
 * `nlobjbmp` (CT1 0C086100-0C086B70, CT2 0C0917D0-0C0921E0) has a 16 byte lookup table in it three times. In CT1 the code is cut
-  around the tables into `ct1_0c086100.src`, `ct1_0c0864a0.src`, `ct1_0c086600.src` and `ct1_0c0868a0.src`: each piece ends at a
-  label where the table starts, and the table stays original. The same cut should work for CT2.
+  around the tables into `ct1_0c086100.src`, `ct1_0c0864a0.src`, `ct1_0c086600.src`, `ct1_0c0868a0.src` and `ct1_0c086b20.src`: a piece ends at a
+  label where the table starts, and the table stays original. `displayTriangle_nc_bump` (320 bytes) stays original too: it is 0.92 like the
+  locked `displayTriangle_nc_spd`. The same cut should work for CT2.
 * `vmsasm`: other workers have part of it.
 * `strt1` needs more than a copy: a data section.
 
