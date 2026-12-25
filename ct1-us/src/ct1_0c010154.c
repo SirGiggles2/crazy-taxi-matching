@@ -10,8 +10,8 @@ extern char D_ac007800[];                   /* the transfer buffer */
 #define BUF ((void *)D_ac007800)
 extern char D_00001ab0[], D_00001af8[];
 extern volatile short D_8c000070;
-extern char S_0c00e078[];
-#define D_8c00e078 (*(int *)((int)S_0c00e078 + 0x80000000))
+extern char D_0c00e078[];
+#define D_8c00e078 (*(int *)((int)D_0c00e078 + 0x80000000))
 extern int D_8c00f400;
 extern unsigned int D_8c00f5c0[];
 extern unsigned int D_8c00fa18;             /* the exception's code */
