@@ -1328,7 +1328,6 @@ def _asmfunc_pools(lines, raws, start, end):
         placed.update((t, (lab, t - r0, x_)) for t, x_ in cmap.items())
         lines[a0:i1] = new
     at_ = {m.group(1): addrs[k] for k, l in enumerate(lines) for m in [LABEL.match(l)] if m and k in addrs}
-    print('AT',[(k,'%X'%v) for k,v in at_.items() if k[0]=='_' or k in('L479','L481')],file=sys.stderr)
     for opnd, z, t, w in local:
         why = kept_word(opnd, z, w, _GLOBALS, at_)
         if why:

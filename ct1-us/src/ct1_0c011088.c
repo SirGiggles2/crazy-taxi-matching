@@ -1,4 +1,4 @@
-/* @unit 0C011088-0C011B7C -pic=1 -macsave=1 +r01 +resfffd +asmfunc=bootDevRead16:0C0111E8,bootDevRecv:0C0112C6,bootDevSend:0C01138C,bootDevSetReg:0C0115B8,bootSerialReady:0C0119A4,bootSerialEnd:+0C011A90,bootSerialInit:0C011AEA,bootSerialGetByte:0C011B2C,bootSerialPutByte:+0C011B7C */
+/* @unit 0C011088-0C011980 -pic=1 -macsave=1 +r01 +resfffd +asmfunc=bootDevRead16:0C0111E8,bootDevRecv:0C0112C6,bootDevSend:0C01138C,bootDevSetReg:0C0115B8 */
 /* The boot code, last part: the debug device (one byte register every four bytes) and the serial port SCIF. */
 #define P2 0xa0000000                       /* the uncached area */
 #define CALL(f) ((int (*)())((unsigned int)(f) | P2))
@@ -8,7 +8,6 @@ typedef struct { volatile char r0, p0[3], r4, p4[3], r8, p8[3], r12, p12[3], r16
                  r32, p32[3], r36, p36[3], r40, p40[3], r44, p44[3], r48, p48[3], r52, p52[3], r56, p56[3], r60, p60[3]; } REG;
 typedef struct { volatile char v; char pad[3]; } CELL;
 extern REG *D_ac00f728, *D_ac00f72c, *D_ac00f730;
-extern int D_ac00f718;                      /* which device */
 extern CELL *D_ac00f734;
 #define R(o) D_ac00f728->r##o
 #define RD(o) D_ac00f72c->r##o
@@ -18,11 +17,7 @@ extern void *D_ac00f704;                    /* a text about this program */
 void bootDevInit(void), bootDevCommand(void);
 int bootDevCheckStatus(void);
 void bootDevRead16(), bootDevRecv(), bootDevSend(), bootDevReset(void), bootParsePacket(), bootDevSetReg(), bootInitTables(void);
-int bootDevWaitReady(), bootDevWaitNotBusy(), bootDevWaitBusy(), bootSerialReady();
-void bootNop(void), bootSerialRecvHeader(), bootSerialRecv(), bootSerialSend();
-int bootSerialInit(), bootSerialDataReady();
-char bootSerialGetByte(void);
-void bootSerialPutByte();
+int bootDevWaitReady(), bootDevWaitNotBusy(), bootDevWaitBusy();
 
 void bootDevInit(void)
 {
@@ -228,92 +223,4 @@ int bootDevWaitBusy(void)
 
     for (i = 0; i < 9999; i++) if (R(8) & 0x40) break;
     return (i == 9999) ? 1 : 0;
-}
-
-int bootSerialReady(void)
-{
-    return CALL(bootSerialDataReady)() ? 1 : 0;
-}
-
-void bootNop(void)
-{
-}
-
-void bootSerialRecvHeader(char *to)
-{
-    int i;
-
-    for (i = 0; i < 8; i++) to[i] = CALL(bootSerialGetByte)();
-}
-
-void bootSerialRecv(char *to, int n)
-{
-    int i;
-
-    for (i = 0; i < n; i++) to[i] = CALL(bootSerialGetByte)();
-}
-
-void bootSerialSend(char *from, int n)
-{
-    int i;
-
-    for (i = 0; i < n; i++) {
-        if ((i & 15) == 0) CALL(bootSerialGetByte)();
-        CALL(bootSerialPutByte)(from[i]);
-    }
-}
-
-#define SCSMR2  (*(volatile short *)0xffe80000)
-#define SCBRR2  (*(volatile char *)0xffe80004)
-#define SCSCR2  (*(volatile short *)0xffe80008)
-#define SCFTDR2 (*(char *)0xffe8000c)
-#define SCFSR2  (*(unsigned short *)0xffe80010)
-#define SCFRDR2 (*(char *)0xffe80014)
-#define SCFCR2  (*(volatile short *)0xffe80018)
-
-void bootSerialEnd(void)
-{
-    D_ac00f718 = 2;
-}
-
-int bootSerialInit(int a, int rate)
-{
-    volatile int i;
-
-    SCSCR2 = 0;
-    SCFCR2 = 6;
-    SCSMR2 = 0;
-    switch (rate) {
-    case 0x180: case 38400: SCBRR2 = 40; break;
-    case 115: case 0x1c200: SCBRR2 = 13; break;
-    }
-    for (i = 0; i < 100000; i++) ;
-    SCFCR2 = 0;
-    SCSCR2 = 0x30;
-    return 0;
-}
-
-int bootSerialDataReady(void)
-{
-    int r = 0;
-
-    if ((SCFSR2 & 2) == 2) r = 1;
-    return r;
-}
-
-char bootSerialGetByte(void)
-{
-    char c;
-
-    while (!CALL(bootSerialDataReady)()) ;
-    c = SCFRDR2;
-    SCFSR2 &= ~2;
-    return c;
-}
-
-void bootSerialPutByte(char c)
-{
-    while ((SCFSR2 & 0x20) != 0x20) ;
-    SCFTDR2 = c;
-    SCFSR2 &= 0x9f;
 }
