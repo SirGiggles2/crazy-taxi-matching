@@ -891,3 +891,20 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **CT1's `nl*` library** was not built with one compiler. The `nlMv` files need SHC 5.0 release 28 with `-align16`
   (`docs/findings/nlmv-compiler.md`), `nlsprite.c` needs 5.1r03 or later, `nl_texture_manager` uses 5.1r01. Test each file.
 - **A file with one wrong function can still count.** Build the whole file and name the wrong one in `+asmfunc` (`docs/findings/whole-file-units.md`).
+- **The same extern called often, but its address is loaded again for each call?** Then that function sits in the same source file. An imported
+  function called often keeps its address in a saved register. Join the files and it fits (CT2 music and files, `0C01E4E8-0C020D58`).
+- **`a[i].p + j` or `&s[i].a`, and only the cast `(VEC *)&a[i] + j` fits?** The array is two-dimensional: `extern VEC a[][6];`, then `a[i] + j`. With
+  the true type all helper locals went away (wall setup, CT2 `0C02BBC8` and CT1 `0C033374`).
+- **A struct copied from a global: `g = table;` and the two address loads are swapped?** The table is an array: `extern GRID table[]; g = table[0];`
+  (CT2 `InitCollision`).
+- **A stored end pointer and moving pointers in Sega's loop** often come from a plain `for (i = 0; i < 10; i++)` over `a[i]` and `b[i]`. Write that first; do not
+  write the pointers yourself (CT2 `FindCollisionHit`). Moving pointers in C also make the compiler rewrite the loop around them.
+- **Equal `case` bodies:** write each one in full, `case 1:` and `case 2:` too. The compiler joins them, but it leaves one more jump than for `case 1: case 2:`.
+- **An empty `default: break;`** changes which scratch register comes next. So does the order `if (n <= no)` against `if (no >= n)`.
+- **`sts.l macl` saved at the start of a function** means `-macsave=1`.
+- **`% 4` calls `__modls`?** Then the compiler was 5.1r01 or 5.0r32. The later ones write it inline. A quick release test.
+- **Sweep on a small file.** Keep only the function, the ones it calls with `bsr` and the declarations. A compile then takes 0.1 seconds, so 1,000 variants
+  take a minute. Set a time limit for each compile: a few forms make the compiler hang.
+- **Two loads at the head of a loop swapped, `num = 0; for (i = 0, p = ..., c = ...; ...)`?** Take `i = 0;` out of the `for` and put it in front. One word pair fixed, 4,716
+  bytes linked (CT2 `0C044748`).
+- **Look at your own old drafts first.** "Partial" files that were one function short had 7,884 exact bytes in them that never counted.

@@ -7,7 +7,8 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | File | Kept original |
 |---|---|
 | `ct1_0c031ee4.c` collision between objects | ExecColliObj, colliObjPairHit, colliBoxBox, colliBoxSphere, and colliSphereSphere for its pool |
-| `ct1_0c033578.c` walls | CheckColliWallBox, and CheckColliWallSegment for its pool |
+| `ct2_0c0524d4.c` clock and warnings (CT2) | FUN_0c051e22 (Put_Pass_Time) |
+| `ct1_0c033374.c` walls | CheckColliWallBox, and CheckColliWallSegment for its pool |
 | `ct1_0c048b80.c` Goi tool, course line | GoiTool, DispVector |
 | `ct1_0c04c7a4.c` course drawing | putCourseCity |
 | `ct1_0c05e1d0.c` rumble pack, controllers | ndPuru2Start, ndPeriCheck2, and ndCurrentPeriCheck for its pool |
@@ -18,6 +19,7 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | `ct1_0c065008.c` character animation | FcvPlay, FcvPlayBuffer, SklIpPlay, and sklRotate for its pool |
 | `ct1_0c05c3ec.c` Crazy Box mini games | Put_Remain_Icon, CheckNumRideon, Exec_Check_Point, Put_Record_Window, and the two Put_Window_Sprite functions |
 | `ct1_0c060490.c` what the driver says | Chat_TellDestination |
+| `ct2_0c02bbc8.c` walls (CT2) | FUN_0c02c068 (CheckColliWallBox), FUN_0c02cc30 (PutColliPole), and CheckColliWallSegment for its pool |
 
 Course collision and driver select were two files of ours each and animation four, where Sega had one. Joined, functions that looked wrong became exact without a change:
 nd_CarSelExec and CarSel_Select (a `bsr` where we had a `jsr`), nd_CarSelInit, and GetAverageAngle's callers.
@@ -46,6 +48,9 @@ thousands of tries), and windowBoxAdvice links.
    Give a stand-in its size with `_builtin_sleep();`, one instruction each.
 9. When only the scratch registers of a condition are turned round, write `!a && b` as `if (a) ; else if (b)`, or `a || b` as two `if`s
    (`putDriverName`, `menuOpenStep`). A call without the argument the prototype names also shows: no `mov #0,r4`.
+
+10. `port.py` can say "the C load at ... is not the original's instruction" for a file with a kept function that the real build links without a
+    word. Run `build.sh` before you give up on the file (`ct2_0c0524d4.c`).
 
 `fill.py` learned two things for this. It follows a switch table, so a kept function with a switch needs no hand-written end. And it
 keeps a pool in the middle of a C function when only kept functions load it (`fcvCalcAngle` holds four words of `FcvPlayBuffer`);

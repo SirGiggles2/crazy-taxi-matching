@@ -1,4 +1,5 @@
-/* @unit 0C033578-0C034694 -macsave=1 +r01 -round=zero -extra=a=400 +asmfunc=CheckColliWallSegment:0C033CEC,CheckColliWallBox */
+/* @unit 0C033374-0C034694 -macsave=1 +r01 -round=zero -extra=a=400 +asmfunc=CheckColliWallSegment:0C033CEC,CheckColliWallBox */
+/* Walls and poles of the course: setting up, and the tests of a car against them. */
 /* The original instructions stay in place for the functions named in +asmfunc. CheckColliWallBox differs in 10 halfwords.
    CheckColliWallSegment is exact, but the pool behind it also holds constants of CheckColliWallBox. */
 typedef struct { float x, y, z; } VEC;
@@ -6,11 +7,10 @@ typedef struct { float x, z; } VEC2;
 typedef struct { float x, y, z; char p0c[16]; float spin; } ROT;
 typedef struct { VEC pos; VEC vel; char p18[16]; ROT *rot; } BODY;
 typedef struct { VEC2 n; float x, z; float r; float top, bottom; float len; } WALL;
-typedef struct { VEC p[6]; } ROW;
 typedef struct { short nwall; short npole; WALL *list[1]; } CELL;
 typedef struct { int x, z; int p08[2]; int w; int p14; int num; float size; } GRID;
 typedef struct { VEC *pos; VEC2 n; float t; float dist; float r; } HIT;
-typedef struct { VEC a, b; float r; } EDGE;
+typedef struct { VEC p[2]; float r; } EDGE;
 typedef struct { float p00, inertia, reach, bounce, turn, slip, p18; } BOXTYPE;
 typedef struct { char p00[32]; int flag; char p24[956]; } TRI;
 
@@ -27,7 +27,13 @@ extern float D_0c0ec6dc;
 extern float D_0c0ec6e0;
 extern CELL **D_0c26e160;
 extern GRID D_0c26e164;
-extern ROW D_0c26e184[15];
+extern int D_0c1ebf2c;
+extern GRID D_0c08ec40[], D_0c08ef48[], D_0c08f1f0[];
+extern CELL **D_0c0ec600[];
+extern int D_0c0ec63c[];
+extern int D_0c0ec688;
+extern VEC D_0c26ca08[][10];            /* boxes: 8 corners, the middle, half the size */
+extern VEC D_0c26e184[15][6];
 extern EDGE D_0c26e5bc[15];
 extern WALL *D_0c26e760[16];
 extern TRI D_0c26e7a0;
@@ -59,11 +65,52 @@ float nlFastCos(int ang);
 float nlFastSin(int ang);
 void nlFastSinCos(int ang, float *s, float *c);
 
+void nlGetAverageVector(VEC *a, VEC *b, float ka, float kb, VEC *out);
 int CheckColliWallSegment(HIT *q, WALL *w);
 int CheckColliWallEdge(HIT *q, WALL *w);
 int CheckColliWallPole(HIT *q, WALL *w);
 int CheckColliPoleEdge(HIT *q, WALL *w, VEC *edge, float r);
 void ReflectColliWallBox(BODY *body, VEC2 *arm, VEC2 *n, int type);
+
+void InitColliWall(int no)
+{
+    int i, j;
+
+    switch (D_0c1ebf2c) {
+    default:
+    case 0:
+        D_0c26e160 = (CELL **)0xcdf6150;
+        D_0c26e164 = D_0c08ec40[1];
+        break;
+    case 1:
+        D_0c26e160 = (CELL **)0xce36b90;
+        D_0c26e164 = D_0c08ef48[0];
+        break;
+    case 2:
+        D_0c26e160 = D_0c0ec600[no];
+        D_0c26e164 = D_0c08f1f0[D_0c0ec63c[no]];
+        break;
+    case -1:
+        D_0c26e160 = (CELL **)0xce4e9c4;
+        D_0c26e164 = D_0c08ec40[28];
+        break;
+    }
+    if (D_0c0ec688) {
+        for (i = 0; i < 15; i++) {
+            for (j = 0; j < 4; j++) {
+                nlGetAverageVector(D_0c26ca08[i] + j, D_0c26ca08[i] + j + 4, 0.5f, 0.5f, D_0c26e184[i] + j);
+                nlAddVector(D_0c26e184[i] + j, D_0c26ca08[i] + 8);
+            }
+            for (j = 0; j < 2; j++) {
+                nlGetAverageVector(&D_0c26e184[i][j * 2], &D_0c26e184[i][j * 2 + 1], 0.5f, 0.5f, &D_0c26e5bc[i].p[j]);
+            }
+            D_0c26e5bc[i].r = D_0c26ca08[i][9].x;
+            D_0c26e5bc[i].p[0].z -= D_0c26e5bc[i].r;
+            D_0c26e5bc[i].p[1].z += D_0c26e5bc[i].r;
+        }
+        D_0c0ec688 = 0;
+    }
+}
 
 void CheckColliWall(VEC *pos, float radius)
 {
@@ -176,8 +223,8 @@ add:
             nlPushUnitMatrix();
             nlTranslateV(&body->pos);
             MultiRot4Vec(rot);
-            nlCalcPoint(&D_0c26e5bc[type].a, &edge[0]);
-            nlCalcPoint(&D_0c26e5bc[type].b, &edge[1]);
+            nlCalcPoint(&D_0c26e5bc[type].p[0], &edge[0]);
+            nlCalcPoint(&D_0c26e5bc[type].p[1], &edge[1]);
             nlPopMatrix(1);
             if (CheckColliPoleEdge(&q, *list, edge, D_0c26e5bc[type].r)) {
                 body->pos.x += q.n.x * q.t;
@@ -207,7 +254,6 @@ add:
         }
     }
     if (num != 0) {
-        ROW *row;
         VEC pt[4];
         VEC2 nrm;
         VEC2 arm;
@@ -222,7 +268,7 @@ add:
         MultiRot4Vec(rot);
         
         for (i = 0; i < 4; i++) {
-            nlCalcPoint(&D_0c26e184[type].p[i], &pt[i]);
+            nlCalcPoint(&D_0c26e184[type][i], &pt[i]);
         }
         nlPopMatrix(1);
         for (i = 0; i < 4; i++) {

@@ -1,5 +1,5 @@
-/* Partial, not a build unit yet: 0C0524D4-0C0534D8, options -macsave=1 +res00. */
-/* Linked, all 21 functions are exact except FUN_0c051e22 (Put_Pass_Time): fr12 and fr13 (red and blue of the clock colors) are swapped, 6 words. */
+/* @unit 0C0524D4-0C0534D8 -macsave=1 +res00 +asmfunc=FUN_0c051e22 */
+/* FUN_0c051e22 (Put_Pass_Time) is kept as the game's own bytes: fr12 and fr13 (red and blue of the clock colors) are swapped, 6 words. */
 /* Crazy Taxi 2 US 0C0524D4-0C0534D8: on-screen clock, time bonus and warning sprites (names from Crazy Taxi 1 where the twin has one) */
 
 typedef struct { float x, y, z; } VEC;

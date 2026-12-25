@@ -1,11 +1,14 @@
-/* Partial, not a build unit yet: 0C02BE74-0C02CF94, options -macsave=1 +res00. */
-/* CheckColliWallEdge to PutColliWall are linked from ct2_0c02c5fc.c; they stay here because the functions around them call them with bsr. */
+/* @unit 0C02BBC8-0C02CF94 -macsave=1 +res00 +asmfunc=CheckColliWallSegment:0C02C5FC,FUN_0c02c068,FUN_0c02cc30:0C02CDC4 */
+/* The original instructions stay in place for the functions named in +asmfunc. FUN_0c02c068 (CheckColliWallBox) differs in where a zero
+   is loaded and in registers, FUN_0c02cc30 (PutColliPole) has two registers swapped. CheckColliWallSegment is exact, but the pool behind
+   it also holds constants of FUN_0c02c068. */
+/* Crazy Taxi 2 US: walls and poles of the course: setting up, and the tests of a car against them. Based on our Crazy Taxi 1 file
+   ct1-us/src/ct1_0c033374.c. */
 typedef struct { float x, y, z; } VEC;
 typedef struct { float x, z; } VEC2;
 typedef struct { float x, y, z; char p0c[16]; float spin; } ROT;
 typedef struct { VEC pos; VEC vel; char p18[16]; ROT *rot; } BODY;
 typedef struct { VEC2 n; float x, z; float r; float top, bottom; float len; } WALL;
-typedef struct { VEC p[6]; } ROW;
 typedef struct { short nwall; short npole; WALL *list[1]; } CELL;
 typedef struct { int x, z; int p08[2]; int w; int p14; int num; float size; } GRID;
 typedef struct { VEC *pos; VEC2 n; float t; float dist; float r; float reach; } HIT;
@@ -26,7 +29,7 @@ extern float D_0c126f3c;
 extern float D_0c126f40;
 extern CELL **D_0c271910;
 extern GRID D_0c271914;
-extern ROW D_0c271934[20];
+extern VEC D_0c271934[20][6];
 extern EDGE D_0c271ed4[20];
 extern WALL *D_0c272104[16];
 extern TRI D_0c272148;
@@ -63,6 +66,77 @@ int CheckColliWallEdge(HIT *q, WALL *w);
 int CheckColliWallPole(HIT *q, WALL *w);
 int CheckColliPoleEdge(HIT *q, WALL *w, VEC *edge, float r);
 void ReflectColliWallBox(BODY *body, VEC2 *arm, VEC2 *n, int type);
+
+typedef struct { VEC p[8]; VEC center; VEC half; } BOX;
+
+extern int D_0c1ea81c;
+extern GRID D_0c111f08[], D_0c112208[], D_0c1124e8[];
+extern int D_0c126eac, D_0c126ee8;
+extern CELL **D_0c126eb0[];
+extern int D_0c0a0360[];
+extern BOX D_0c26ff5c[20];
+void nlGetAverageVector(VEC *a, VEC *b, float ka, float kb, VEC *out);
+
+void FUN_0c02bbbc(void)
+{
+    int i, j;
+
+    switch (D_0c1ea81c) {
+    default:
+    case 0:
+        D_0c271910 = (CELL **)0xcba2b98;
+        D_0c271914 = D_0c111f08[0];
+        break;
+    case 1:
+        D_0c271910 = (CELL **)0xcb83cb0;
+        D_0c271914 = D_0c112208[0];
+        break;
+    case 2:
+        D_0c271910 = (CELL **)0xcb83cb0;
+        D_0c271914 = D_0c112208[0];
+        break;
+    case -1:
+        D_0c271910 = (CELL **)0xcb83cb0;
+        D_0c271914 = D_0c112208[0];
+        break;
+    }
+    if (D_0c126eac) {
+        for (i = 0; i < 20; i++) {
+            for (j = 0; j < 4; j++) {
+                nlGetAverageVector(D_0c26ff5c[i].p + j, D_0c26ff5c[i].p + j + 4, 0.5f, 0.5f, D_0c271934[i] + j);
+                nlAddVector(D_0c271934[i] + j, &D_0c26ff5c[i].center);
+            }
+            for (j = 0; j < 2; j++) {
+                nlGetAverageVector(D_0c271934[i] + j * 2, D_0c271934[i] + j * 2 + 1, 0.5f, 0.5f, (VEC *)&D_0c271ed4[i] + j);
+            }
+            D_0c271ed4[i].r = D_0c26ff5c[i].half.x;
+            D_0c271ed4[i].a.z -= D_0c271ed4[i].r;
+            D_0c271ed4[i].b.z += D_0c271ed4[i].r;
+        }
+    }
+}
+
+void FUN_0c02bcf8(int no)
+{
+    int i, j;
+
+    D_0c271910 = D_0c126eb0[no];
+    D_0c271914 = D_0c1124e8[D_0c0a0360[no]];
+    if (D_0c126ee8) {
+        for (i = 0; i < 20; i++) {
+            for (j = 0; j < 4; j++) {
+                nlGetAverageVector(D_0c26ff5c[i].p + j, D_0c26ff5c[i].p + j + 4, 0.5f, 0.5f, D_0c271934[i] + j);
+                nlAddVector(D_0c271934[i] + j, &D_0c26ff5c[i].center);
+            }
+            for (j = 0; j < 2; j++) {
+                nlGetAverageVector(D_0c271934[i] + j * 2, D_0c271934[i] + j * 2 + 1, 0.5f, 0.5f, (VEC *)&D_0c271ed4[i] + j);
+            }
+            D_0c271ed4[i].r = D_0c26ff5c[i].half.x;
+            D_0c271ed4[i].a.z -= D_0c271ed4[i].r;
+            D_0c271ed4[i].b.z += D_0c271ed4[i].r;
+        }
+    }
+}
 
 void FUN_0c02be68(VEC *pos, float radius)
 {
@@ -221,7 +295,7 @@ add:
         FUN_0c073a60(&body->pos);
         MultiRot4Vec(rot);
 
-        row = D_0c271934[type].p;
+        row = D_0c271934[type];
         for (i = 0; i < 4; i++) {
             FUN_0c072230(&row[i], &pt[i]);
         }
@@ -518,15 +592,13 @@ void FUN_0c02cc30(WALL *w)
 {
     TRI *tri;
     int i;
-    float bottom;
     float s, c;
     float px, z, x, pz, size;
 
-    bottom = w->bottom;                 /* never used; puts w before tri */
     if (tri = &D_0c272528, D_0c126ef0) {
         nlTriPutTextureInit(tri, -1, 0);
         FUN_0c075740(tri, 2, 1, 0, 0.5f, 0.5f, 1.0f, 0.0f, 0.7f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 34);
-        D_0c272528.flag |= 0xC0;        /* Sega goes through tri here; with tri->flag the float registers rotate */
+        tri->flag |= 0xC0;
         D_0c126ef0 = 0;
     }
     if (*(int *)&w->bottom & 1) {

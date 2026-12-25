@@ -155,7 +155,7 @@ int FUN_0c02bbbc(void);
 int FUN_0c090484(int a4, int a5, int a6, int a7, int a8, int a9);
 int FUN_0c02a326(int a4);
 int FUN_0c0303d0(int a4);
-int FUN_0c079700(int a4, int a5);
+int nlMvPutModel(int a4, int a5);
 int FUN_0c08fabc(int a4, int a5);
 int FUN_0c0209b6(void);
 int FUN_0c0909ce(int a4, int a5, int a6, int a7, int a8);
@@ -385,7 +385,7 @@ int FUN_0c090484(int a4, int a5, int a6, int a7, int a8, int a9)
 
 
 
-int FUN_0c079700(int a4, int a5)
+int nlMvPutModel(int a4, int a5)
 {
     register int t0;
     register int t1;

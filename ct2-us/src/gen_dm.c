@@ -18,7 +18,7 @@ int FUN_0c072230(int, int);
 int FUN_0c072290(int, int);
 int FUN_0c075bd0(int);
 int FUN_0c075c00(int);
-int FUN_0c079700(int, int);
+int nlMvPutModel(int, int);
 int kmSetCheapShadowMode(int);
 int kmiReadRegister(int);
 int kmiWriteRegister(int, int);
@@ -79,7 +79,7 @@ int nlMvObjPut(int a4, int a5)
         (((struct oC_uint *)0xC2C3DF0)->v) = 0x0;
         t31 = *(int *)((t29 + 0x0));
         t29 = (t29 + 0x4);
-        FUN_0c079700(t31, a5);
+        nlMvPutModel(t31, a5);
     }
     return nlPopMatrix(0x1);
 }
