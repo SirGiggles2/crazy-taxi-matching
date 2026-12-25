@@ -19,9 +19,6 @@ extern struct { int mode; } D_0c177208;             /* kind of transmission soun
 extern int D_0c17722c, D_0c1ec050, D_0c29eeb8;
 extern float D_0c177224;
 extern char D_0c177228;
-extern float D_0c08a034[];
-typedef struct { char c00[27]; char drive, back; } PAD;
-extern PAD D_0c1ebf6c[];
 float nlFastSin(int a);
 void nlsndIcsControl(int port, int no, int value);
 float carEngineTorque(float rpm);

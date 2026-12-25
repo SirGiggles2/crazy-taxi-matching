@@ -19,9 +19,9 @@ extern SPR D_0c2a6c20;
 extern int D_0c2a6c58, D_0c2a6c64;  /* wobble: way, */
 extern float D_0c2a6c5c, D_0c2a6c68;
 extern short D_0c2a6c60;
-extern int D_0c2a6c98, D_0c2a6c9c, D_0c2a6cb8;      /* step, , frame when the drum stops */
+extern int D_0c2a6c98, D_0c2a6c9c, D_0c2a6cb8;      /* the first is the step, the last the frame when the drum stops */
 extern int D_0c2a6cbc[];           /* digits of the money */
-extern int D_0c2a6cdc[], D_0c2a6ce8, D_0c2a6cec, D_0c2a6cf0, D_0c2a6cf4, D_0c2a6cf8;       /* , class, , skipped, , spoken */
+extern int D_0c2a6cdc[], D_0c2a6ce8, D_0c2a6cec, D_0c2a6cf0, D_0c2a6cf4, D_0c2a6cf8;       /* ce8 class, cf0 skipped, cf8 spoken */
 extern int D_0c2a6cfc[], D_0c2a6d1c[], D_0c2a6d3c[];     /* drum: turns left, digit, stopped */
 extern int D_0c2a6d5c, D_0c2a6d60, D_0c2a6d64, D_0c2a6d68, D_0c2a6d6c, D_0c2a6d70, D_0c2a6d74, D_0c2a6d78, D_0c2a6d7c[];
 extern char D_0c12fbd0[], D_0c12fbe8[], D_0c12fc00[];       /* voices */

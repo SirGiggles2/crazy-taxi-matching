@@ -1,6 +1,5 @@
-/* @unit 0C05E0C0-0C05EB08 -extra=a=400 -round=zero +r01 +asmfunc=ndCurrentPeriCheck,ndPuru2Start */
-/* The original instructions stay in place for the functions named in +asmfunc. ndPuru2Start differs in one register pair, ndPeriCheck2
-   in four halfwords. ndCurrentPeriCheck is exact, but the pool behind it also holds constants of ndPeriCheck2. */
+/* @unit 0C05E0C0-0C05EB08 -extra=a=400 -round=zero +r01 +asmfunc=ndPuru2Start */
+/* The original instructions stay in place for the functions named in +asmfunc. ndPuru2Start differs in one register pair. */
 /* The rumble pack (Puru Puru Pack) and the peripheral check. */
 
 typedef struct { int type; } PERINFO;
