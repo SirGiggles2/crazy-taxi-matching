@@ -183,8 +183,8 @@ void carGearbox(CAR *car)
         }
     }
     if (car->clutch == 0) {
-        car->rpm += car->power * 9.35832f;
+        car->rpm += car->power * (0.98f * 60.0f / (2.0f * 3.14159f));
         car->power = 0.0f;
-    } else if (_builtin_fabsf(car->brake) < 14.0f) car->rpm += (car->turn * ratio - car->rpm) * 0.0343f;
-    else car->rpm += (car->turn * ratio - car->rpm) * 0.0315f;
+    } else if (_builtin_fabsf(car->brake) < 14.0f) car->rpm += (car->turn * ratio - car->rpm) * (0.035f * 0.98f);
+    else car->rpm += (car->turn * ratio - car->rpm) * (0.035f * 0.9f);
 }
