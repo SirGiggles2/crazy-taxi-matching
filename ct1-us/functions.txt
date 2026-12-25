@@ -112,7 +112,8 @@ F 0c0288b6 6 SetCameraLookRotVecPtr
 F 0c0288bc 6 SetScreenRatio
 F 0c0288c2 90 camSnapToCar
 F 0c028960 18 InitAdvCamera
-F 0c028972 1564 ExecAdvCamera
+F 0c028972 44 ExecAdvCamera
+F 0c02899e 284 ExecAdvCameraFollow
 F 0c028aba 168 ExecAdvCameraChase
 F 0c028bd0 820 ExecAdvCameraRandom
 F 0c028f04 138 ExecAdvCameraFixed
@@ -825,7 +826,7 @@ F 0c0521fa 12 End_Default_Sprite
 F 0c052206 64 Start_Pass_Default2_Sprite
 F 0c052246 12 End_Pass_Default2_Sprite
 F 0c052252 64 Start_Pass_Default_Sprite
-D 0c0522e8 0 data_0c0522e8
+F 0c0522e8 12 End_Pass_Default_Sprite
 F 0c0522f4 10 PTime_Pos_Set
 F 0c0522fe 10 PTime_Scale_Set
 F 0c052308 14 PTime_Color_Set
@@ -2048,6 +2049,7 @@ D 0c0ce568 0 data_0c0ce568
 D 0c0cf630 0 data_0c0cf630
 D 0c0cf69c 0 data_0c0cf69c
 D 0c0cf6a8 0 data_0c0cf6a8
+D 0c0cf6d8 0 data_0c0cf6d8
 D 0c0cf70c 0 data_0c0cf70c
 D 0c0cf714 0 data_0c0cf714
 D 0c0cf798 0 data_0c0cf798
