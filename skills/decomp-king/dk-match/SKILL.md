@@ -174,6 +174,17 @@ after a change of tool. **The count never restarts.**)
   - `(char)((n - 59) * 12)`: SHC does the whole sum in a byte and extends once at the end. The place of `exts.b` tells where the cast is.
 - `bsr` to a function in the next file proves one source file: put the new functions in front of that file, one unit.
 
+- From the customers' file (`ct1_0c024710.c`, 14 functions, 2026-12-25):
+  - `X t[34]` narrows the index math (`exts.w` after the multiply), `X t[]` does not. `extern X D; &D` and `extern X D[]` load the address differently.
+  - Nested `if`s start the turn of the scratch registers again, `&&` does not. The same two calls in `if`/`else` instead of `f(a ? 0 : 1)` moved a counter to another register.
+  - Only the scratch registers are turned from one place on: the original has a block boundary there that left no code (an empty debug macro).
+    `if (0) f(0);` at that place makes one. It ended `kyakuTaskPut` (21 to 0).
+  - Two float registers are swapped in a chain of comparisons: one more test of the same pair in the last `else` changes how often each is used.
+    A test the compiler can drop costs no code: `else if (70.0f > y || 1)`. It ended `kyakuTaskExec` (5 to 0, 3,476 bytes).
+  - A loop end that tests a value in a fresh register instead of r2/r3: put it in a variable first, `f = q->flag; } while (f);`.
+  - `n = -b; n += a; n += c;` as three lines gives `neg/add/add`; one expression gives `sub`.
+  - Swap two parameters when the function's first moves come in the wrong order. The call sites tell nothing when one is a float.
+
 **What codediff cannot see:** a wrong branch target or constant scores 0, and after a constant pool in the middle of a function it can list differences
 that are not there. Link, then `port.py`.
 **Down to a few words? Let a script try the combinations:** `python3 -W ignore tools/shcmatch/wordsearch.py ct1|ct2 <template.c> <function> -s 60 -o best.c`

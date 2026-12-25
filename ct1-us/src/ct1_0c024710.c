@@ -263,11 +263,13 @@ void kyakuTaskExec(KYAKU *k)
                 b.y = -1199.0f;
                 b.z = 12186.0f;
             }
-            if (k->car->seg >= 130 && k->car->seg <= 140) if (k->dest->no >= 15) {
-                way = 3;
-                b.x = 12122.0f;
-                b.y = -1149.0f;
-                b.z = 718.0f;
+            if (k->car->seg >= 130 && k->car->seg <= 140) {
+                if (k->dest->no >= 15) {
+                    way = 3;
+                    b.x = 12122.0f;
+                    b.y = -1149.0f;
+                    b.z = 718.0f;
+                }
             }
             if (way == 0) {
                 if (abs(d) >= 10) way = 1;
@@ -323,7 +325,12 @@ void kyakuTaskExec(KYAKU *k)
                 nlCloseEvent(k);
                 break;
             }
-            if (dist < 500.0f && k->dest->no != -1) { if (dist < -(k->mood * reach) + 130.0f && _builtin_fabsf(k->car->speed) <= 0.15f && _builtin_fabsf(k->stop->pos.y - k->car->pos.y) < 50.0f && kyakuMiniGameAreaOk(k)) { k->stop->state = 3; }}
+            if (dist < 500.0f && k->dest->no != -1) {
+                if (dist < -(k->mood * reach) + 130.0f && _builtin_fabsf(k->car->speed) <= 0.15f
+                    && _builtin_fabsf(k->stop->pos.y - k->car->pos.y) < 50.0f && kyakuMiniGameAreaOk(k)) {
+                    k->stop->state = 3;
+                }
+            }
             if ((D_0c1775e0 == 0 || D_0c1775e0 == 1 || D_0c1775e0 == 9 || D_0c1775e0 == 10) && k->dest->no != -1 && kyakuStopAreaVisible(k)
                 && dist < 450.0f) {
                 nlMultiLineUseViewMatrixTrnsl(k->area);
@@ -393,52 +400,52 @@ void kyakuTaskExec(KYAKU *k)
             k->f.in = 0;
             if (dist > k->dest->r + 120.0f) {
                 if (D_0c1ec4ec <= 0) {
-                k->car->i58 = 2;
-                k->step = 3;
-                break;
+                    k->car->i58 = 2;
+                    k->step = 3;
+                    break;
                 }
             }
         }
         if (D_0c1775e0 == 0 || D_0c1775e0 == 1) {
-        if (dist < 2000.0f) {
-            nlPushMatrix(0);
-            if (kyakuStopAllowed(k, k->dest->no)) PutKyakuStopArea(k->dest->no, dist, 5);
-            nlPopMatrix(1);
-        }
-        if (D_0c1ebf54 == 1) {
-        if (dist > k->dest->r) {
-            if ((k->car->speed >= 0.0f && ((short)(k->car->ang - k->ang) < -20480 || (short)(k->car->ang - k->ang) > 20480))
-                || (k->car->speed < 0.0f && (short)(k->car->ang - k->ang) > -12288 && (short)(k->car->ang - k->ang) < 12288)) {
-                D_0c1775ac++;
-                n = D_0c1775ac;
-                if (n >= 150 && (n == 150 || (n - 149) % 360 == 0)) {
-                    d = k->dest->seg - k->car->seg;
-                    if (d > D_0c29f7ec / 2) d = D_0c29f7ec - d;
-                    else if (d < -(D_0c29f7ec / 2)) d += D_0c29f7ec;
-                    e = k->dest->seg - k->stop->seg;
-                    if (e > D_0c29f7ec / 2) e = D_0c29f7ec - e;
-                    else if (e < -(D_0c29f7ec / 2)) e += D_0c29f7ec;
+            if (dist < 2000.0f) {
+                nlPushMatrix(0);
+                if (kyakuStopAllowed(k, k->dest->no)) PutKyakuStopArea(k->dest->no, dist, 5);
+                nlPopMatrix(1);
+            }
+            if (D_0c1ebf54 == 1) {
+                if (dist > k->dest->r) {
+                    if ((k->car->speed >= 0.0f && ((short)(k->car->ang - k->ang) < -20480 || (short)(k->car->ang - k->ang) > 20480))
+                        || (k->car->speed < 0.0f && (short)(k->car->ang - k->ang) > -12288 && (short)(k->car->ang - k->ang) < 12288)) {
+                        D_0c1775ac++;
+                        n = D_0c1775ac;
+                        if (n >= 150 && (n == 150 || (n - 149) % 360 == 0)) {
+                            d = k->dest->seg - k->car->seg;
+                            if (d > D_0c29f7ec / 2) d = D_0c29f7ec - d;
+                            else if (d < -(D_0c29f7ec / 2)) d += D_0c29f7ec;
+                            e = k->dest->seg - k->stop->seg;
+                            if (e > D_0c29f7ec / 2) e = D_0c29f7ec - e;
+                            else if (e < -(D_0c29f7ec / 2)) e += D_0c29f7ec;
+                            if (CourseMode != 2) {
+                                if ((d >= 0 && e >= 0) || (d <= 0 && e <= 0)) Start_ReverseDriving();
+                                else Start_OverArea();
+                            }
+                        }
+                    } else {
+                        D_0c1775ac = 0;
+                        if (CourseMode != 2) {
+                            End_OverArea();
+                            End_ReverseDriving();
+                        }
+                    }
+                    SetLandmarkDist(dist - k->dest->r);
+                } else {
+                    D_0c1775ac = 0;
                     if (CourseMode != 2) {
-                        if ((d >= 0 && e >= 0) || (d <= 0 && e <= 0)) Start_ReverseDriving();
-                        else Start_OverArea();
+                        End_OverArea();
+                        End_ReverseDriving();
                     }
                 }
-            } else {
-                D_0c1775ac = 0;
-                if (CourseMode != 2) {
-                    End_OverArea();
-                    End_ReverseDriving();
-                }
             }
-            SetLandmarkDist(dist - k->dest->r);
-        } else {
-            D_0c1775ac = 0;
-            if (CourseMode != 2) {
-                End_OverArea();
-                End_ReverseDriving();
-            }
-        }
-        }
         }
         break;
     case 3:
