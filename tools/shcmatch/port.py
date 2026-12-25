@@ -61,7 +61,15 @@ def link(fill, end, eq, secs):
     open(tmp + '/f.s', 'w', encoding='latin1').write(s)
     c, out = run([WIBO, exe_in(HYB, 'asmsh.exe'), 'f.s', '-object=f.obj', '-cpu=sh4', '-endian=little'], cwd=tmp)
     if c: sys.exit(out)
-    open(tmp + '/l.sub', 'w').write('elf\nstart P(%08X)\noutput f.elf\nprint f.map\ninput f.obj\nexit\n' % START)
+    # functions of the same source file that lie behind the unit (+tail): a second object holds each name at its address
+    addr = {l.split()[3]: int(l.split()[1], 16) for l in open('functions.txt') if l.startswith('F ')}
+    far = [n for n in sorted(set(re.findall(r'^\s*\.IMPORT\s+(_\w+)', s, re.M)) - set(eq)) if addr.get(n[1:], 0) >= START]
+    if far:
+        open(tmp + '/g.s', 'w').write(''.join('          .SECTION    T%d,CODE,ALIGN=2\n          .EXPORT     %s\n%s:\n          NOP\n' % (i, n, n) for i, n in enumerate(far)) + '          .END\n')
+        c, out = run([WIBO, exe_in(HYB, 'asmsh.exe'), 'g.s', '-object=g.obj', '-cpu=sh4', '-endian=little'], cwd=tmp)
+        if c: sys.exit(out)
+    open(tmp + '/l.sub', 'w').write('elf\nstart P(%08X)%s\noutput f.elf\nprint f.map\ninput f.obj%s\nexit\n' % (
+        START, ''.join(',T%d(%08X)' % (i, addr[n[1:]]) for i, n in enumerate(far)), ',g.obj' if far else ''))
     c, out = run([WIBO, exe_in(HYB, 'lnk.exe'), '-subcommand=l.sub'], cwd=tmp)
     if c or 'UNDEFINED' in out: sys.exit(out)
     c, out = run([WIBO, exe_in(HYB, 'elf2bin.exe'), '-s', '%08X' % START, 'f.elf'], cwd=tmp)
