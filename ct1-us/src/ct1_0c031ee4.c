@@ -1,6 +1,6 @@
-/* @unit 0C031BEC-0C033374 -macsave=1 +r01 -round=zero -extra=a=400 +asmfunc=colliSphereSphere,ExecColliObj,colliBoxSphere */
+/* @unit 0C031BEC-0C033374 -macsave=1 +r01 -round=zero -extra=a=400 +abs=_D_0c095ba4=0C095BA4,_D_0c095bb0=0C095BB0,_D_0c095bd4=0C095BD4,_D_0c095be0=0C095BE0 +asmfunc=colliSphereSphere,ExecColliObj,colliBoxSphere */
 /* The original instructions stay in place for the functions named in +asmfunc. ExecColliObj has other branches and extra
-   loads; the other two differ in the order of instructions and in registers. colliSphereSphere is exact, but its pool stands behind
+   loads; colliBoxSphere differs in the order of instructions and in registers. colliSphereSphere is exact, but its pool stands behind
    ExecColliObj. */
 /* Collision between objects: every kind of object has a list; the lists are tested against each other as boxes or spheres. */
 typedef struct { float x, y, z; } VEC;
