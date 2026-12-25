@@ -1,7 +1,7 @@
 /* @unit 0C028960-0C029120 -macsave=1 -extra=a=400 -round=zero +r01 */
 /* Crazy Taxi 1 US 0C028960-0C029120: the camera while the game plays by itself: behind the car, chase, thrown, fixed, and the start flight
  * First drafts from consolesplayingconsoles/crazy-taxi-decomp (European release).
- * ExecAdvCameraRandom names the height of the thrown camera in several ways: only then does the compiler load its address anew each time.
+ * ExecAdvCameraRandom names the height of the thrown camera (0C1776FC) in several ways: only then does the compiler load its address anew each time.
  * How Sega declared it is not known. */
 
 typedef struct { float x, y, z; } VEC;
@@ -16,6 +16,7 @@ typedef struct {
     VEC speed;                      /* FC */
 } CAR;
 typedef struct { VEC pos, n; float h; int kind; } RESULT;       /* the ground found */
+typedef struct { VEC a, b; } TWO;
 extern CAR D_0c176e4c[4];
 extern int CourseMode, D_0c2a2b10;
 extern int D_0c0e3c38;              /* which camera, 1 to 4 */
@@ -23,7 +24,7 @@ extern float D_0c177624;            /* angle of view */
 extern VEC D_0c1776e8;              /* place of the fixed camera */
 extern int D_0c1776f4;              /* 1: start again */
 extern float D_0c1776f8, D_0c1776fc, D_0c177700;    /* place of the thrown camera */
-extern VEC D_0c177704;              /* its speed */
+extern float D_0c177704, D_0c177708, D_0c17770c;    /* its speed */
 extern int D_0c177710, D_0c177714, D_0c177718;      /* roll, roll speed, random choice */
 extern int D_0c17771c, D_0c177720;  /* start flight: step, frames left in it */
 extern VEC D_0c177724, D_0c177730, D_0c17773c;      /* eye, target, speed of the eye */
@@ -155,14 +156,14 @@ void ExecAdvCameraRandom(void)
         D_0c1776f8 = D_0c177700 = 0.0f;
         D_0c1776fc = 5.0f;
         nlCalcPoint((VEC *)&D_0c1776f8, (VEC *)&D_0c1776f8);
-        D_0c177704.x = (nlRandom() - 0.5f) * 68.0f;
-        D_0c177704.y = (nlRandom() - 0.5f) * 16.0f;
-        D_0c177704.z = 27.0f + nlRandom() * 27.0f;
-        nlCalcVector(&D_0c177704, &D_0c177704);
-        GetCollision((VEC *)&D_0c1776f8, &D_0c177704, 1.0f, 5.0f);
-        nlScaleVector(&D_0c177704, &D_0c176e4c->speed, nlRandom() + 2.0f);
+        D_0c177704 = (nlRandom() - 0.5f) * 68.0f;
+        D_0c177708 = (nlRandom() - 0.5f) * 16.0f;
+        D_0c17770c = 27.0f + nlRandom() * 27.0f;
+        nlCalcVector((VEC *)&D_0c177704, (VEC *)&D_0c177704);
+        GetCollision((VEC *)&D_0c1776f8, (VEC *)&D_0c177704, 1.0f, 5.0f);
+        nlScaleVector((VEC *)&D_0c177704, &D_0c176e4c->speed, nlRandom() + 2.0f);
         camSetEye((VEC *)&D_0c1776f8, 0);
-        SetCameraPosVelocity(&D_0c177704);
+        SetCameraPosVelocity((VEC *)&D_0c177704);
         SetCameraPosRatio(0.9f, 0.2f);
         D_0c177710 = nlRand() << 17 >> 19;
         D_0c177714 = nlRand() << 17 >> 25;
@@ -171,13 +172,13 @@ void ExecAdvCameraRandom(void)
         ResetSpark();
         D_0c1776f4 = 0;
     }
-    nlScaleVector(&D_0c177704, &D_0c177704, 0.98f);
-    GetCollision((VEC *)&D_0c1776f8, &D_0c177704, 0.0f, 5.0f);
+    nlScaleVector((VEC *)&D_0c177704, (VEC *)&D_0c177704, 0.98f);
+    GetCollision((VEC *)&D_0c1776f8, (VEC *)&D_0c177704, 0.0f, 5.0f);
     CheckColliWall((VEC *)&D_0c1776f8, 5.0f);
     r = GetCollision2D((VEC *)&D_0c1776f8, 5.0f);
     if (r->kind != -1) {
-        if (r->h > D_0c1776fc - 5.0f) *(float *)0x0c1776fc = r->h + 5.0f;
-        if (r->h < (&D_0c1776f8)[1] - 100.0f) (*(VEC *)0x0c1776f8).y = r->h + 100.0f;
+        if (r->h > *(float *)0x0c1776fc - 5.0f) ((VEC *)0x0c1776f8)->y = r->h + 5.0f;
+        if (r->h < ((VEC *)0x0c1776f4)->z - 100.0f) ((TWO *)0x0c1776f0)->b.x = r->h + 100.0f;
     } else D_0c1776f4 = 1;
     camSetEye((VEC *)&D_0c1776f8, 2);
     p = D_0c095b68;
