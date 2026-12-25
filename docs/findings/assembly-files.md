@@ -12,7 +12,7 @@ dozen of the files did not assemble on their own and were not searched.
 | Source | What it gave |
 | --- | --- |
 | reshaped's Jet Set Radio and Sonic Adventure 2 | 12 whole files in CT1 and 14 in CT2: runtime helpers, the GD-ROM calls, the interrupt stubs, the VMU screen copies |
-| Marvel vs. Capcom 2 (gibletto) | the map of `libnlobj`, Sega's model drawing code: 7 files in CT1 and 2 in CT2, and the sine helpers of `nlmatha` |
+| Marvel vs. Capcom 2 (gibletto) | the map of `libnlobj`, Sega's model drawing code: 7 files in CT1 and most of the library in CT2, and the sine helpers of `nlmatha` |
 
 The `libnlobj` code is not copied from that repo. It comes from our own listing (`tools/shcmatch/asmunit.py`). The repo gave the file
 borders and part of the names; the `nl_objasm_*` names come from
@@ -26,7 +26,9 @@ https://github.com/consolesplayingconsoles/crazy-taxi-decomp.
   `nl_objasm_clip_send_vtx_spd_ofst`, `_sidx` and `_satu`). `functions.txt` has the addresses now, so the claim check sees them.
   Every routine was compared with the locked functions of both games: 0.75 at most (`displayStrip_nc_sidx` and its `_satu` twin), the limit is 0.90.
   The sizes in the old matches table stop at a table jump, so compare with the whole body, not with that size.
-* Most `libnlobj` files in CT2 hold locked functions too. Cut them the same way: list the addresses, compare, then take the rest.
+* CT2's `libnlobj` is 17 `.src` pieces now (0C080E80-0C092C20). Every routine in them was compared with the locked functions of both games.
+  Three came out at 0.90 or more and stay out: `US_0c089d70`, `US_0c089f62` and `displayTriangle_nc_bump`. `FUN_0c0895b0` stays out because it runs
+  into the first of them.
 * `nlAtan256` (CT1 0C089460, CT2 0C072760) uses a 132 byte arctangent table. The rules allow no tables from the game, so in CT1
   `ct1_0c089460.src` holds the code only and the table stays an original byte range (`data_0c0894a4`). CT2's copy is still open.
 * `nlobjbmp` (CT1 0C086100-0C086B70, CT2 0C0917D0-0C0921E0) has a 16 byte lookup table in it three times. In CT1 the code is cut
