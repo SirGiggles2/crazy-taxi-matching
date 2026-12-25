@@ -179,7 +179,7 @@ void kyakuTaskStart(STOP *p, CAR *car, int no)
         n = D_0c17726c / 600 % 3;
         k->destNo = n;
         k->dest = &D_0c177270[p->to[n] + 1];
-        Psg_Init(&k->kind, D_0c08a118[k->stop->seg], k->dest->no);
+        Psg_Init(&k->kind, D_0c08a118[k->stop->kind], k->dest->no);
         Psg_SetPosPtrSet(&k->kind, &k->stop->pos);
         k->f178 = 0.7f;
         k->f17c = 35.0f;
