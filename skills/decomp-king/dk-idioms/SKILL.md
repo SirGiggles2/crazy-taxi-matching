@@ -908,3 +908,12 @@ The number is instructions that differ in codediff.py, before and after. All are
 - **Two loads at the head of a loop swapped, `num = 0; for (i = 0, p = ..., c = ...; ...)`?** Take `i = 0;` out of the `for` and put it in front. One word pair fixed, 4,716
   bytes linked (CT2 `0C044748`).
 - **Look at your own old drafts first.** "Partial" files that were one function short had 7,884 exact bytes in them that never counted.
+- **Scratch registers r2 and r3 swapped in a whole row of functions?** The choice runs on from one function into the next. Fix the earliest wrong function first; the
+  ones behind it often fix themselves (CT2 `FUN_0c04fffa` fixed `FUN_0c05004e`).
+- **`if (a == 0 && b == 0) { } else { ... }`** with nested `if`s inside is a real form (CT2 `FUN_0c050104`). `!a` against `a == 0` can keep a value in a register.
+- **Stores of one value in reverse order** are a chain: `a = b = c = x` stores `c` first.
+- **One scaled value per `case`:** keep `w = pfLength(...)` and write `w * 0.5f` where it is used, in every `case`, even where Sega's code scales it only once (CT2 `FUN_0c0518b8`).
+- **`n * 0.1f` used twice is worked out twice in Sega's code, but once in yours?** Write the count out in one of the two places: `t = (time - 110) * 0.1f;` and later `n * 0.1f`
+  (CT2 `FUN_0c050958`, still open for its register order).
+- **Two clamped values in a row:** give each its own local. One local for both moved the saved registers of the whole function.
+- **Port the CT1 twin before you sweep.** CT2's clock, marks and combo counter (4,100 bytes) came out exact from the CT1 C with new numbers.

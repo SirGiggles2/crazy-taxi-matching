@@ -906,6 +906,7 @@ F 0c04fc74 100 FUN_0c04f574
 F 0c04fd60 174 FUN_0c04f660
 F 0c04fe0e 280 FUN_0c04f70e
 F 0c04ff26 960 FUN_0c04f826
+D 0c0502ec 0 data_0c0502ec
 F 0c0502f0 138 FUN_0c04fbf0
 F 0c05037a 24 FUN_0c04fc7a
 F 0c050392 26 FUN_0c04fc92
@@ -2718,6 +2719,9 @@ F 0c096ba8 30 _mvsto2b
 D 0c096bc6 0 data_0c096bc6
 D 0c0a404c 0 data_0c0a404c
 D 0c0a4058 0 data_0c0a4058
+D 0c10bd08 0 data_0c10bd08
+D 0c10bd10 0 data_0c10bd10
+D 0c10bda8 0 data_0c10bda8
 D 0c10f1d8 0 data_0c10f1d8
 D 0c10f1f8 0 data_0c10f1f8
 F 0c145ae0 48 _INIT
