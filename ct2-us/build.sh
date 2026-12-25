@@ -45,7 +45,7 @@ INC="-include=src"; for d in src modules events sdk/include sdk; do [ -d "$R/$d"
     { grep -hoE '[A-Za-z_][A-Za-z0-9_]*' $(grep -rl --include='*.c' '@unit' src 2>/dev/null) /dev/null
       grep -hoE '_[A-Za-z0-9_]+' $(grep -rl --include='*.src' '@unit' src 2>/dev/null) /dev/null | sed 's/^_//'; } | sort -u > build/c_idents.txt || true
     if [ -n "$OV" ]; then python3 "$R/tools/overlay/link_defs.py" "$OV" build/c_idents.txt
-    elif [ -f symbols.txt ]; then awk 'NR==FNR{u[$1]=1; next} !/^#/ && NF==2 && ($2 in u) {printf "define _%s(%s)\n", $2, $1}' build/c_idents.txt symbols.txt; fi
+    elif [ -f symbols.txt ]; then awk 'NR==FNR{u[$1]=1; next} !/^#/ && NF==2 && ($2 in u) {printf "define _%s(%s%s)\n", $2, ($1 ~ /^[A-Fa-f]/ ? "0" : ""), $1}' build/c_idents.txt symbols.txt; fi
   fi
   printf '%s\n' exit
 } > build/link.sub
