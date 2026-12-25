@@ -16,12 +16,7 @@
 /* NEC's copyright text. It stays in the game file: no game data in this repo */
 extern char driver_notice[621];
 
-const char *const kmiBtBuild =
-#ifdef KAMUI_111
-    "\nKAMUI Ver 1.11.0.0 Build:Jul 26 1999 19:23:10\n";
-#else
-    "\nKAMUI Ver 1.09 Build:Jun 08 1999 17:54:25\n";
-#endif
+/* The build text (kmiBtBuild) stays in the game file too. No code here reads it. */
 
 /* the pointer itself is volatile: kmiInitializeDriver loads it back after
  * storing it, and clears the record through it */
