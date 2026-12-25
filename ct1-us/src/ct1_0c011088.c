@@ -8,6 +8,7 @@ typedef struct { volatile char r0, p0[3], r4, p4[3], r8, p8[3], r12, p12[3], r16
                  r32, p32[3], r36, p36[3], r40, p40[3], r44, p44[3], r48, p48[3], r52, p52[3], r56, p56[3], r60, p60[3]; } REG;
 typedef struct { volatile char v; char pad[3]; } CELL;
 extern REG *D_ac00f728, *D_ac00f72c, *D_ac00f730;
+extern int D_ac00f718;                      /* which device */
 extern CELL *D_ac00f734;
 #define R(o) D_ac00f728->r##o
 #define RD(o) D_ac00f72c->r##o
