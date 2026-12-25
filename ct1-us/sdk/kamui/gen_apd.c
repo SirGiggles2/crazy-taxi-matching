@@ -2,7 +2,7 @@
    to the game or library function at the address, with the arguments in r4-r7 and fr4-fr11 as set. */
 
 int kmiReadRegister(int);
-int thunk_kmiWriteRegister(int, int);
+int kmiVerifyWriteRegister(int, int);
 typedef struct { int w[63]; } KmVideoTimings;                                 /* 252 bytes, passed by value on the stack */
 int kmiSetVideoTimings(KmVideoTimings t);
 
@@ -45,20 +45,20 @@ int kmiSetVideoTimings(KmVideoTimings t)
             }
         }
     }
-    thunk_kmiWriteRegister(0xE8, ((*(int *)0xC2EA984) | 0x8));
+    kmiVerifyWriteRegister(0xE8, ((*(int *)0xC2EA984) | 0x8));
     t64 = 0x0;
     if (((*(int *)0xC2EA69C) & 1) != 0) {
         t64 = 0x800000;
     }
-    thunk_kmiWriteRegister(0x44, t64);
-    thunk_kmiWriteRegister(0x5C, 0x0);
-    thunk_kmiWriteRegister(0xD0, (*(int *)0xC2EA960));
-    thunk_kmiWriteRegister(0xD8, (*(int *)0xC2EA970));
-    thunk_kmiWriteRegister(0xCC, (*(int *)0xC2EA968));
-    thunk_kmiWriteRegister(0xD4, (*(int *)0xC2EA96C));
-    thunk_kmiWriteRegister(0xDC, (*(int *)0xC2EA974));
-    thunk_kmiWriteRegister(0xE0, (*(int *)0xC2EA978));
-    thunk_kmiWriteRegister(0xEC, (*(int *)0xC2EA988));
-    thunk_kmiWriteRegister(0xF0, (*(int *)0xC2EA98C));
-    return (thunk_kmiWriteRegister(0xC8, (*(int *)0xC2EA964)));
+    kmiVerifyWriteRegister(0x44, t64);
+    kmiVerifyWriteRegister(0x5C, 0x0);
+    kmiVerifyWriteRegister(0xD0, (*(int *)0xC2EA960));
+    kmiVerifyWriteRegister(0xD8, (*(int *)0xC2EA970));
+    kmiVerifyWriteRegister(0xCC, (*(int *)0xC2EA968));
+    kmiVerifyWriteRegister(0xD4, (*(int *)0xC2EA96C));
+    kmiVerifyWriteRegister(0xDC, (*(int *)0xC2EA974));
+    kmiVerifyWriteRegister(0xE0, (*(int *)0xC2EA978));
+    kmiVerifyWriteRegister(0xEC, (*(int *)0xC2EA988));
+    kmiVerifyWriteRegister(0xF0, (*(int *)0xC2EA98C));
+    return (kmiVerifyWriteRegister(0xC8, (*(int *)0xC2EA964)));
 }
