@@ -40,6 +40,7 @@ F 0c0119a4 4 bootNop
 F 0c0119a8 56 bootSerialRecvHeader
 F 0c0119e0 60 bootSerialRecv
 F 0c011a1c 80 bootSerialSend
+F 0c011a6c 8 bootSerialEnd
 F 0c011a90 90 bootSerialInit
 F 0c011aea 20 bootSerialDataReady
 F 0c011afe 46 bootSerialGetByte

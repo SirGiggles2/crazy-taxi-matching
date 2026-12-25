@@ -270,6 +270,11 @@ void bootSerialSend(char *from, int n)
 #define SCFRDR2 (*(char *)0xffe80014)
 #define SCFCR2  (*(volatile short *)0xffe80018)
 
+void bootSerialEnd(void)
+{
+    D_ac00f718 = 2;
+}
+
 int bootSerialInit(int a, int rate)
 {
     volatile int i;
