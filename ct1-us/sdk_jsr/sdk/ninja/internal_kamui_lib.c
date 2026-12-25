@@ -13,25 +13,8 @@
 /* kmiWaitAccurate's loop passes for each second it waits */
 #define PASSES_PER_SECOND 2000.0F
 
-static char driver_notice[621] =
-    "\r\n"
-    "COPYRIGHT        (C) NEC        Corporation 1998\r\n"
-    "\r\n"
-    "All rights reserved by NEC Corporation. This program must be\r\n"
-    "used solely for the purpose for which it was furnished by NEC\r\n"
-    "Corporation. No part of this program may be reproduced or\r\n"
-    "disclosed to others, in any form, without the prior written\r\n"
-    "permission of NEC Corporation.\r\n"
-    "Use of copyright notice does not evidence publication of this\r\n"
-    "program.\r\n"
-    "\r\n"
-    "Developed by \r\n"
-    " * Semiconductor Solution Engineering Division\r\n"
-    "   NEC Corpolation.\r\n"
-    " * Home Multimedia Development Division\r\n"
-    "   NEC Corpolation\r\n"
-    " * Client Server Software Development Division\r\n"
-    "   NEC Software,Ltd.\r\n";
+/* NEC's copyright text. It stays in the game file: no game data in this repo */
+extern char driver_notice[621];
 
 const char *const kmiBtBuild =
 #ifdef KAMUI_111

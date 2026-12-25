@@ -4,7 +4,7 @@
 int kmiMemCopy4(int, int, int);
 int kmiReadRegister(int);
 int kmiWriteRegister(int, int);
-int kmiVerifyWriteRegister(int, int);
+int thunk_kmiWriteRegister(int, int);
 void kmiInitializeDevice(void);
 struct o0_int { int v; };
 struct o0_uint { unsigned int v; };
@@ -92,9 +92,9 @@ void kmiInitializeDevice(void)
     kmiWriteRegister(0xE4, 0x3);
     kmiWriteRegister(0x48, 0x9);
     if ((((((struct o1C_int *)0xC2EA680)->v)) & 1) != 0) {
-        kmiVerifyWriteRegister(0x44, 0x800000);
+        thunk_kmiWriteRegister(0x44, 0x800000);
     } else {
-        kmiVerifyWriteRegister(0x44, 0x0);
+        thunk_kmiWriteRegister(0x44, 0x0);
     }
     kmiWriteRegister(0x5C, 0x0);
     kmiWriteRegister(0x68, 0x2800000);

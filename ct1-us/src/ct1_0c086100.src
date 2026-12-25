@@ -89,8 +89,8 @@ L_0C086168:
           FMOV.S    @R15+,FR15
           NOP
 L_0C086190:
-          .DATA.W   0                            ; filler
-          .DATA.W   0                            ; filler
+          .DATA.W   0                            ; a variable: FR0 is stored here
+          .DATA.W   0                            ; (its other half)
 L_0C086194:
           MOV       R0,R1
           MOV.L     @R9+,R3
