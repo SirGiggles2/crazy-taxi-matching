@@ -94,14 +94,20 @@ def main():
     ok = lambda v: 0x0C000000 <= v < 0x0D000000
     to = {}
     for x, c in vote.items():
+        c = collections.Counter({y: n for y, n in c.items() if (x in A.size) == (y in B.size)})      # code to code, data to data
+        if not c:
+            continue
         y, n = c.most_common(1)[0]
         if ok(x) and ok(y):
             to[x] = y
             if len(c) > 1:
                 print('unsure %08X -> %s' % (x, ', '.join('%08X (%d)' % q for q in c.most_common(3))), file=sys.stderr)
     for x in A.size:                                   # functions inside the range, by where their first instruction went
-        if lo <= x < hi and x in where:
-            to[x] = where[x]
+        if lo <= x < hi:
+            near = [where[q] - (q - x) for q in range(x, x + 40, 2) if q in where]
+            starts = [y for y in near if y in B.size] or near        # a start the list knows, else the first guess
+            if starts:
+                to[x] = starts[0]
     print('same instructions: %d of %d here, %d there' % (sum(n for _, _, n in sm.get_matching_blocks()), len(a), len(b)), file=sys.stderr)
     for t, i, i2, j, j2 in sm.get_opcodes():
         if t != 'equal':
@@ -136,6 +142,13 @@ def main():
         return '' if m[1].startswith('static') else m[1] + ';\n'
 
     body = re.sub(r'^((?:\w[\w \t*]*?[ *])(\w+)\([^;{}]*?\))\s*\n\{\n.*?^\}\n', keep, s[s.index('*/') + 2:], flags=re.S | re.M)
+    while True:                                        # declarations nothing uses any more
+        words = collections.Counter(re.findall(r'\w+', re.sub(r'/\*.*?\*/', '', body, flags=re.S)))
+        less = re.sub(r'^(?:extern )?[A-Za-z_][^\n(){}=;,]*?\b(\w+)(?:\[[^;\n,]*\]|\([^;{}]*\))*;[^\n]*\n',
+                      lambda m: '' if words[m[1]] < 2 else m[0], body, flags=re.M)
+        if less == body:
+            break
+        body = less
     out = re.sub(r'\b[A-Za-z_]\w+\b', put, body)
     print('/* @unit %s -macsave=1 %s */%s' % (rng.upper(), '+res00' if g2 == 'ct2' else '-extra=a=400 -round=zero +r01', out), end='')
     if lost:
