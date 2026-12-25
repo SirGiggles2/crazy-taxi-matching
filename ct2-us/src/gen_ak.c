@@ -101,7 +101,7 @@ int FUN_0c073e10(int);
 int FUN_0c075d60(void);
 int FUN_0c076250(float, float, float);
 int FUN_0c076260(float, float, float);
-int FUN_0c07acd0(int, int);
+int nlSpriteFreeTexture(int, int);
 int FUN_0c07b6e6(int);
 int FUN_0c07c5b8(int, int, int);
 int FUN_0c07c8be(int);
@@ -1583,7 +1583,7 @@ int FUN_0c020ae8(void)
     if (t0 == 5) {
         FUN_0c01fd5c();
         FUN_0c06e990(0x276);
-        t0 = FUN_0c07acd0(0xC142C64, 0x0);
+        t0 = nlSpriteFreeTexture(0xC142C64, 0x0);
         *(unsigned int *)0xC2708C8 = 0x2;
         t1 = t0;
     }

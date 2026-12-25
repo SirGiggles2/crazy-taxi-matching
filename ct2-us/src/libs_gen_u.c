@@ -93,7 +93,7 @@ int nlPopMatrix(int);
 int nlPushMatrix(int);
 int nlSetCommonTextureOffset(int);
 int nlSprPut(int);
-int nlSpriteFreeTexture(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlsndIcsControl(int, int, int);
 int pfColor(int, int, int, int);
 int pfLocate(float, float);

@@ -917,3 +917,17 @@ The number is instructions that differ in codediff.py, before and after. All are
   (CT2 `FUN_0c050958`, still open for its register order).
 - **Two clamped values in a row:** give each its own local. One local for both moved the saved registers of the whole function.
 - **Port the CT1 twin before you sweep.** CT2's clock, marks and combo counter (4,100 bytes) came out exact from the CT1 C with new numbers.
+- **Sega's library is unoptimised in one game and optimised in the other?** The unoptimised one shows every statement, so solve that one first. CT1 `nlsprite.c` became
+  CT2 `0C07AD30` with five small edits.
+- **Compiler release and options first.** One run over the releases (`+r01`, `+r13`, `+r32`) and `-align16`, `-macsave=1` before any change to the C. CT2's NAOMI library is `+r13 -align16`.
+- **All code right, but Sega wrote a pool earlier than yours?** End the unit there and begin the next one behind it. When the first half calls into the second with `bsr`,
+  keep a long stand-in behind it with `+tail` (`_builtin_sleep();` a few hundred times). CT2 `0C073300` and `0C073570`.
+- **Odd r1, r2, r3 or a pool word nobody reads:** a function is missing in front. The compiler's choice of scratch register goes on from the function before.
+- **A zero kept in a register over a `switch` and copied in two `case`s** is a local set to 0 in front of the `switch`, not two `= 0` (CT2 `nlSpritePut`, still open: it moves two stack slots).
+- **A load that sits in the delay slot of the first test** was a statement in front of the `if`: `tex = m->tex; if (m->flag >= 0 && tex != 0)` (CT2 `FUN_0c075c90`).
+- **`mov.l @r4,r4; cmp/pz r4`** is `n = *m; if (n >= 0)`, with the argument saved on the stack. `if (*m >= 0)` uses another register (CT2 `FUN_0c076830`).
+- **Three globals next to each other, each loaded with its own address,** are three names and not one array.
+- **`fmul` pairs that wait for two loads:** `sx = a; sy = b; sx *= c; sy *= d;` loads all four first.
+- **A load pulled out of both arms of an `if`:** a local pointer to the table stops that (`mask = nl_or;`).
+- **A value read twice from memory where one local would do:** Sega wrote the member again as the call's argument (`old = c->palette; nlFreePalette(c->palette);`).
+- **`e->time = n = e->time - 1; if (e->time > 0)`** and `x += 1` against `x++` give different code. Try both.

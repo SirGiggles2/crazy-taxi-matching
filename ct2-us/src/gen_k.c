@@ -103,7 +103,7 @@ float FUN_0c073b40(int, int);
 int FUN_0c073c40(int, int, float);
 float FUN_0c073c60(int);
 int FUN_0c073e10(int);
-int FUN_0c07acd0(int, int);
+int nlSpriteFreeTexture(int, int);
 int FUN_0c07ad70(float, float);
 int FUN_0c07ada0(int, int, int, int, float, float, float, float, float);
 int FUN_0c07b6c0(int, int);
@@ -167,7 +167,7 @@ int nlRotateAY(int);
 int nlRotateAZ(int);
 int nlRotateAxe(int, int);
 int nlScale(float, float, float);
-int nlSpriteFreeTexture(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlSubVector(int, int);
 int nlSubVector3op(int, int, int);
 int nlUnitMatrix(void);
@@ -999,7 +999,7 @@ int FUN_0c020be0(void)
         if ((*(int *)0xC2708C8) == 3) {
             FUN_0c01fd5c();
             FUN_0c06e990(0x118);
-            FUN_0c07acd0(0xC13FD34, 0xC098C50);
+            nlSpriteFreeTexture(0xC13FD34, 0xC098C50);
             if ((*(int *)0xC2A4658) == 0) {
                 FUN_0c06e990(0x262);
                 t0 = 0xC140F94;
@@ -1007,17 +1007,17 @@ int FUN_0c020be0(void)
                 FUN_0c06e990(0x26C);
                 t0 = 0xC141024;
             }
-            FUN_0c07acd0(t0, 0xC098818);
+            nlSpriteFreeTexture(t0, 0xC098818);
         }
         if ((*(int *)0xC2708C8) == 5) {
             FUN_0c01fd5c();
             FUN_0c06e990(0x276);
-            FUN_0c07acd0(0xC142C64, 0x0);
+            nlSpriteFreeTexture(0xC142C64, 0x0);
             FUN_0c020388();
         }
         FUN_0c06e990(0x109);
         gdc_FileLoad(0xCB60000, 0xC09B10C, 0x0);
-        nlSpriteFreeTexture(0xC142CA4, 0x0);
+        nlSpriteLoadTexture(0xC142CA4, 0x0);
         t0 = FUN_0c06e990(0x0);
         *(unsigned int *)0xC2708C8 = 0x1;
         *(unsigned int *)0xC11D048 = 0x3;

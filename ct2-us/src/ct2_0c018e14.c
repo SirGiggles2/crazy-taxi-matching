@@ -2,7 +2,7 @@
 /* Crazy Taxi 2 US 0C018E14-0C0199D8: the camera while the game plays by itself: behind the car, chase, thrown, fixed, and the
  * flight around the taxi before the start. From ct1_0c028960.c and ct1_0c029120.c (Crazy Taxi 1), whose first drafts came from
  * consolesplayingconsoles/crazy-taxi-decomp (European release).
- * FUN_0c019898 stays Sega's bytes: the C puts one address in another register.
+ * FUN_0c019898 stays Sega's bytes: the C puts one address in another register. FUN_0c019916 stays too, because the other's constants lie behind it.
  * FUN_0c019084 reaches the height of the thrown camera (0C175F88) by fixed numbers through structs that are not real.
  * This is a workaround for the compiler, not Sega's likely source: no simpler form tried loads the address anew each time. */
 

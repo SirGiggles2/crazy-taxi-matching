@@ -105,7 +105,7 @@ int FUN_0c070730(float);
 int FUN_0c073a30(float, float, float);
 float FUN_0c073b40(int, int);
 float FUN_0c073e10(int);
-int FUN_0c07acd0(int, int);
+int nlSpriteFreeTexture(int, int);
 int FUN_0c07b6e6(int);
 int FUN_0c07bd84(int, int);
 int FUN_0c07c4d0(int);
@@ -2085,11 +2085,11 @@ int FUN_0c020388(void)
     register int t3;
 
     FUN_0c06e990(0x29E);
-    FUN_0c07acd0(0xC141084, 0xC098058);
+    nlSpriteFreeTexture(0xC141084, 0xC098058);
     t0 = *(int *)0xC2A4658;
     if (t0 == 0) {
         FUN_0c06e990(0x3AC);
-        t1 = (FUN_0c07acd0(0xC141F14, 0xC0993AC));
+        t1 = (nlSpriteFreeTexture(0xC141F14, 0xC0993AC));
     } else {
         if (t0 != 2) {
             if (t0 != 3) {
@@ -2099,7 +2099,7 @@ int FUN_0c020388(void)
                     t2 = 0xC0993AC;
                 } else {
                     FUN_0c06e990(0x410);
-                    FUN_0c07acd0(0xC142544, 0xC0993AC);
+                    nlSpriteFreeTexture(0xC142544, 0xC0993AC);
                     FUN_0c06e990(0x4D8);
                     t0 = 0xC142A14;
                     t2 = 0xC098700;
@@ -2108,7 +2108,7 @@ int FUN_0c020388(void)
                 t0 = t2;
             } else {
                 FUN_0c06e990(0x410);
-                FUN_0c07acd0(0xC142544, 0xC0984D0);
+                nlSpriteFreeTexture(0xC142544, 0xC0984D0);
                 FUN_0c06e990(0x474);
                 t3 = 0xC142554;
                 t0 = 0xC098700;
@@ -2117,12 +2117,12 @@ int FUN_0c020388(void)
             t3 = t0;
         } else {
             FUN_0c06e990(0x410);
-            FUN_0c07acd0(0xC142544, 0xC0984D0);
+            nlSpriteFreeTexture(0xC142544, 0xC0984D0);
             FUN_0c06e990(0x4A6);
             t2 = 0xC1427B4;
             t3 = 0xC098700;
         }
-        t1 = (FUN_0c07acd0(t2, t3));
+        t1 = (nlSpriteFreeTexture(t2, t3));
     }
     return t1;
 }

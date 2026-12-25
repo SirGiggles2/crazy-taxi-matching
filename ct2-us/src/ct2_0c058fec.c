@@ -198,7 +198,7 @@ int nlGetMatrix(int);
 int nlObjPutUseViewMatrix(int);
 int nlPushMatrix(int);
 int nlRenderTextureEnd(int, int, int, int, int, int, int, int, int);
-int nlSpriteFreeTexture(int, int);
+int nlSpriteLoadTexture(int, int);
 int nlSubVector3op(int, int, int);
 int nlUnitMatrix(void);
 int pdGetPeripheral(int);

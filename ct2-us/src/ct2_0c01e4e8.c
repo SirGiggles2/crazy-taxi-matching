@@ -72,8 +72,8 @@
 #define texFreeMem                   FUN_0c06eab0
 #define volumeToDb                   FUN_0c01e83e
 /* the sprite pictures: load a set, free a set, and the same at another texture number */
-#define spriteLoad nlSpriteFreeTexture
-#define spriteFree FUN_0c07acd0
+#define spriteLoad nlSpriteLoadTexture
+#define spriteFree nlSpriteFreeTexture
 #define spriteFreeAt FUN_0c07acb0
 #define spriteLoadAt FUN_0c07a970
 
