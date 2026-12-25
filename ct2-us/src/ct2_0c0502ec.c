@@ -805,7 +805,7 @@ void FUN_0c050958(int time)
             if (time > 0 && time <= 50) {
                 if (time < 40) {
                     D_0c2b08dc.sx = (40 - time) * 0.5f + 1.0f;
-                D_0c2b08dc.sy = (40 - time) * 0.5f + 1.0f;
+                    D_0c2b08dc.sy = (40 - time) * 0.5f + 1.0f;
                     D_0c2b08dc.alpha = 1.0f - (40 - time) * 0.025f;
                 } else {
                     D_0c2b08dc.sx = 1.0f;
@@ -853,7 +853,7 @@ void FUN_0c050958(int time)
                 FUN_0c076230(254.0f / 255.0f, 73.0f / 255.0f, 0.0f);
                 if (time < 40) {
                     D_0c2b08dc.sx = (40 - time) * 0.5f + 1.0f;
-                D_0c2b08dc.sy = (40 - time) * 0.5f + 1.0f;
+                    D_0c2b08dc.sy = (40 - time) * 0.5f + 1.0f;
                     D_0c2b08dc.alpha = 1.0f - (40 - time) * 0.025f;
                 } else {
                     D_0c2b08dc.sx = 1.0f;
@@ -1202,83 +1202,83 @@ void FUN_0c0518b8(COMBO *p)
         return;
     }
     if (D_0c175de8 != 0) {
-    FUN_0c027f28(0);
-    FUN_0c02803a(0xffffaa00, 0xffffff00, 0xffffaa00, 0xffffff00);
-    pfSize(1.0f, 1.0f);
-    switch (p->kind) {
-    case 0:
-        w = FUN_0c02806c("Crazy Through!");
-        if (D_0c2b0cd8 != p->kind) {
-            FUN_0c027fbe(-(w * 0.5f) + p->x + 530.0f, 136.0f);
-        } else {
-            FUN_0c027fbe(530.0f - w * 0.5f, 136.0f);
-        }
-        FUN_0c02842e("Crazy Through!");
-        break;
-    case 1:
-        w = FUN_0c02806c("Crazy Jump!");
-        if (D_0c2b0cd8 != p->kind) {
-            FUN_0c027fbe(-(w * 0.5f) + p->x + 530.0f, 136.0f);
-        } else {
-            FUN_0c027fbe(530.0f - w * 0.5f, 136.0f);
-        }
-        FUN_0c02842e("Crazy Jump!   ");
-        break;
-    case 2:
-        w = FUN_0c02806c("Crazy Drift!");
-        if (D_0c2b0cd8 != p->kind) {
-            FUN_0c027fbe(-(w * 0.5f) + p->x + 530.0f, 136.0f);
-        } else {
-            FUN_0c027fbe(530.0f - w * 0.5f, 136.0f);
-        }
-        FUN_0c02842e("Crazy Drift!  ");
-        break;
-    case 3:
-        w = FUN_0c02806c("Crazy Finish!");
-        if (D_0c2b0cd8 != p->kind) {
-            FUN_0c027fbe(-(w * 0.5f) + p->x + 530.0f, 136.0f);
-        } else {
-            FUN_0c027fbe(530.0f - w * 0.5f, 136.0f);
-        }
-        FUN_0c02842e("Crazy Finish! ");
-        break;
-    default:
-        break;
-    }
-    D_0c2b0060 = p->num;
-    if (D_0c1eadb0 > 0 && D_0c2b0064 < D_0c2b0060) {
-        D_0c2b0064 = D_0c2b0060;
-    }
-    if (p->num > 1) {
-        if (p->num > 99) p->num = 99;
-        n[2] = p->num / 100;
-        n[1] = p->num / 10 % 10;
-        n[0] = (p->num - n[2] * 100) % 10;
-        if (n[2] == 0) {
-            col = 24;
-        if (n[1] == 0) col = 48;
-        }
-        FUN_0c02803a(0xffffff00, -1, 0xffffff00, -1);
+        FUN_0c027f28(0);
+        FUN_0c02803a(0xffffaa00, 0xffffff00, 0xffffaa00, 0xffffff00);
         pfSize(1.0f, 1.0f);
-        FUN_0c027fbe(col + 480, 166.0f);
-        FUN_0c02842e("COMBO");
-        D_0c2b0a6c.tex = n[2] + 81;
-        D_0c2b0a6c.x = p->x + 564.0f;
-        D_0c2b0a6c.y = 166.0f;
-        FUN_0c076230(1.0f, 1.0f, 0.0f);
-        if (n[2] != 0) {
-            FUN_0c07ada0(&D_0c2b0a6c);
+        switch (p->kind) {
+        case 0:
+            w = FUN_0c02806c("Crazy Through!");
+            if (D_0c2b0cd8 != p->kind) {
+                FUN_0c027fbe(-(w * 0.5f) + p->x + 530.0f, 136.0f);
+            } else {
+                FUN_0c027fbe(530.0f - w * 0.5f, 136.0f);
+            }
+            FUN_0c02842e("Crazy Through!");
+            break;
+        case 1:
+            w = FUN_0c02806c("Crazy Jump!");
+            if (D_0c2b0cd8 != p->kind) {
+                FUN_0c027fbe(-(w * 0.5f) + p->x + 530.0f, 136.0f);
+            } else {
+                FUN_0c027fbe(530.0f - w * 0.5f, 136.0f);
+            }
+            FUN_0c02842e("Crazy Jump!   ");
+            break;
+        case 2:
+            w = FUN_0c02806c("Crazy Drift!");
+            if (D_0c2b0cd8 != p->kind) {
+                FUN_0c027fbe(-(w * 0.5f) + p->x + 530.0f, 136.0f);
+            } else {
+                FUN_0c027fbe(530.0f - w * 0.5f, 136.0f);
+            }
+            FUN_0c02842e("Crazy Drift!  ");
+            break;
+        case 3:
+            w = FUN_0c02806c("Crazy Finish!");
+            if (D_0c2b0cd8 != p->kind) {
+                FUN_0c027fbe(-(w * 0.5f) + p->x + 530.0f, 136.0f);
+            } else {
+                FUN_0c027fbe(530.0f - w * 0.5f, 136.0f);
+            }
+            FUN_0c02842e("Crazy Finish! ");
+            break;
+        default:
+            break;
         }
-        if (n[1] != 0 || n[2] != 0) {
-            D_0c2b0a6c.tex = n[1] + 81;
-            D_0c2b0a6c.x = p->x + 586.0f;
-            FUN_0c07ada0(&D_0c2b0a6c);
+        D_0c2b0060 = p->num;
+        if (D_0c1eadb0 > 0 && D_0c2b0064 < D_0c2b0060) {
+            D_0c2b0064 = D_0c2b0060;
         }
-        D_0c2b0a6c.tex = n[0] + 81;
-        D_0c2b0a6c.x = p->x + 610.0f;
-        FUN_0c07ada0(&D_0c2b0a6c);
-        FUN_0c026ce6();
-    }
+        if (p->num > 1) {
+            if (p->num > 99) p->num = 99;
+            n[2] = p->num / 100;
+            n[1] = p->num / 10 % 10;
+            n[0] = (p->num - n[2] * 100) % 10;
+            if (n[2] == 0) {
+                col = 24;
+                if (n[1] == 0) col = 48;
+            }
+            FUN_0c02803a(0xffffff00, -1, 0xffffff00, -1);
+            pfSize(1.0f, 1.0f);
+            FUN_0c027fbe(col + 480, 166.0f);
+            FUN_0c02842e("COMBO");
+            D_0c2b0a6c.tex = n[2] + 81;
+            D_0c2b0a6c.x = p->x + 564.0f;
+            D_0c2b0a6c.y = 166.0f;
+            FUN_0c076230(1.0f, 1.0f, 0.0f);
+            if (n[2] != 0) {
+                FUN_0c07ada0(&D_0c2b0a6c);
+            }
+            if (n[1] != 0 || n[2] != 0) {
+                D_0c2b0a6c.tex = n[1] + 81;
+                D_0c2b0a6c.x = p->x + 586.0f;
+                FUN_0c07ada0(&D_0c2b0a6c);
+            }
+            D_0c2b0a6c.tex = n[0] + 81;
+            D_0c2b0a6c.x = p->x + 610.0f;
+            FUN_0c07ada0(&D_0c2b0a6c);
+            FUN_0c026ce6();
+        }
     }
     p->x *= 0.7f;
     p->time++;
