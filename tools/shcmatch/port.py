@@ -50,6 +50,9 @@ def compile_():
     return fill
 
 
+SPAN = 0                                         # bytes the unit takes with our code
+
+
 def link(fill, end, eq, secs):
     """Bytes and function offsets of the unit at START with these addresses."""
     x = ['--%ssym=%08X' % (k.lower(), v) for k, v in secs.items()] + (['--abs=' + ','.join('%s=%08X' % i for i in eq.items())] if eq else [])
@@ -69,7 +72,7 @@ def link(fill, end, eq, secs):
         c, out = run([WIBO, exe_in(HYB, 'asmsh.exe'), 'g.s', '-object=g.obj', '-cpu=sh4', '-endian=little'], cwd=tmp)
         if c: sys.exit(out)
     open(tmp + '/l.sub', 'w').write('elf\nstart P(%08X)%s\noutput f.elf\nprint f.map\ninput f.obj%s\nexit\n' % (
-        START, ''.join(',T%d(%08X)' % (i, addr[n[1:]]) for i, n in enumerate(far)), ',g.obj' if far else ''))
+        START, ''.join(',T%d(%08X)' % (i, max(addr[n[1:]], START + SPAN + 4 * i)) for i, n in enumerate(far)), ',g.obj' if far else ''))
     c, out = run([WIBO, exe_in(HYB, 'lnk.exe'), '-subcommand=l.sub'], cwd=tmp)
     if c or 'UNDEFINED' in out: sys.exit(out)
     c, out = run([WIBO, exe_in(HYB, 'elf2bin.exe'), '-s', '%08X' % START, 'f.elf'], cwd=tmp)
@@ -87,7 +90,7 @@ secs = {k: 0x0E000000 + (i << 20) for i, k in enumerate(have)}
 msg, _ = link(fill, START + 2, eq, secs)
 m = re.search(r'unit code is (\d+) bytes', msg if isinstance(msg, str) else '')
 if not m: sys.exit(msg)
-size = int(m[1]); END = START + size
+size = SPAN = int(m[1]); END = START + size
 ours, funcs = link(fill, END, eq, secs)
 sega = exe[START - BASE:END - BASE]
 

@@ -2721,6 +2721,7 @@ D 0c0a404c 0 data_0c0a404c
 D 0c0a4058 0 data_0c0a4058
 D 0c10bd08 0 data_0c10bd08
 D 0c10bd10 0 data_0c10bd10
+D 0c10bda8 0 data_0c10bda8
 D 0c10f1d8 0 data_0c10f1d8
 D 0c10f1f8 0 data_0c10f1f8
 F 0c145ae0 48 _INIT
