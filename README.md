@@ -26,9 +26,9 @@ Then tell your agent: **"Read AGENTS.md and take one file from the queue."**
 
 | | Exact bytes | Done |
 |---|---|---|
-| Crazy Taxi 1 (1,468,208 bytes) | 441,082 | 30.0% |
-| Crazy Taxi 2 (1,452,148 bytes) | 327,984 | 22.6% |
-| Both | 769,066 | 26.3% |
+| Crazy Taxi 1 (1,468,208 bytes) | 436,754 | 29.7% |
+| Crazy Taxi 2 (1,452,148 bytes) | 353,126 | 24.3% |
+| Both | 789,880 | 27.0% |
 
 Your builds print these numbers. Most of it so far is Sega's library code, solved by reshaped's
 [Sonic Adventure](https://github.com/reshaped/sonic-adventure),

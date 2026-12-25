@@ -1,4 +1,4 @@
-/* Partial, not a build unit yet: 0C044748-0C0459B4, options +res00. */
+/* @unit 0C044748-0C0459B4 +res00 */
 typedef struct { float x, y, z; } VEC;
 typedef struct { unsigned short x, y, z; } SVEC;
 
@@ -292,7 +292,8 @@ void FUN_0c044ba0(PCAR *car)
         } else {
             s = &D_0c12ae94[car->lane - D_0c0c0848[0]];
             num = 0;
-            for (i = 0, stop = s->stop, count = &s->num; i < *count; stop++, i++) {
+            i = 0;
+            for (stop = s->stop, count = &s->num; i < *count; stop++, i++) {
                 if (car->seg > stop->start && car->seg < stop->end) {
                     if (s->time > 0) {
                         if (car->seg >= stop->end - 2) {
