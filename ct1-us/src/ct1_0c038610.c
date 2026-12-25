@@ -1,6 +1,6 @@
 /* @unit 0C038610-0C0389B8 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=PutRenderTexture,ShotLandmarkStub2 */
 /* Crazy Taxi 1 US 0C038610-0C0389B8: draw the game into a texture for motion blur and for the photo of a landmark
- * PutRenderTexture keeps its original instructions (+asmfunc): its C differs in the order of two loads. ShotLandmarkStub2 is empty C, but
+ * PutRenderTexture keeps its original instructions (+asmfunc): its C has a few instructions in another order. ShotLandmarkStub2 is empty C, but
  * the pool of PutRenderTexture lies behind it.
  * First drafts from consolesplayingconsoles/crazy-taxi-decomp (European release). */
 

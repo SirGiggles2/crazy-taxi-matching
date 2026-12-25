@@ -162,7 +162,7 @@ after a change of tool. **The count never restarts.**)
   About 20 other near misses did not finish. Read the result: a moved statement can change the meaning.
 - **A float that is one or two units off in the last place is a product.** With `-round=zero` SHC cuts, it does not round. carGearbox held 0.034299992, which
   is `0.035f * 0.98f` and not `0.0343f`. codediff and reword.py do not see it; the link does.
-- **Wordings that ended a stuck function (2026-12-25, six CT1 game functions, 5,400 bytes).** Try them before a long search:
+- **Wordings that ended a stuck function (2026-12-25, CT1 game functions).** Try them before a long search:
   - A global struct used as `D_x.f` keeps loading its address; `extern T D_x[]; D_x->f` keeps it in one register and gives `@(r0,rN)`.
     PutKyakuStopArea went from 149 to 28 with this alone, InitArrow from 13 to 0.
   - A local that is needed only inside one branch can be the same variable as the result buffer of a later call. Look at the stack offset:
