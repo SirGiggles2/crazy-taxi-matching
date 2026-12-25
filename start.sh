@@ -29,6 +29,7 @@ SDK_R11_PATH="$W/sdk/shc-v5.1r11"
 SDK_R08_PATH="$W/sdk/shc-v5.1r08"
 SDK_R01_PATH="$W/hyb/shc-v5.1r01"
 SDK_R32_PATH="$W/sdk/shc-v5.0r32"
+SDK_R28_PATH="$W/sdk/shc-v5.0r28"
 DC_NATIVE=1
 DC_WIBO="$W"
 EOF
