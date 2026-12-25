@@ -53,7 +53,9 @@ def M_op(s):                 # x op= y written out
     m = pick(r'^( +)(%s) ([-+*|&])= ([^;]+);'%AT,s); return rep(s,m,'%s%s = %s %s (%s);'%(m[1],m[2],m[2],m[3],m[4])) if m else s
 
 def M_op2(s):                 # x = x op y shortened
-    m = pick(r'^( +)(%s) = \2 ([-+*|&]) ([^;]+);'%AT,s); return rep(s,m,'%s%s %s= %s;'%(m[1],m[2],m[3],m[4])) if m else s
+    m = pick(r'^( +)(%s) = \2 ([-+*|&]) ([^;]+);'%AT,s)
+    if not m or not (re.fullmatch(AT,m[4]) or re.fullmatch(r'\([^()]*\)',m[4])): return s     # x - a - b is not x -= a - b
+    return rep(s,m,'%s%s %s= %s;'%(m[1],m[2],m[3],m[4]))
 
 def M_idx(s):                 # a[i].f as (a + i)->f
     m = pick(r'(%s)\[(\w+)\]\.(\w+)'%ID,s); return rep(s,m,'(%s + %s)->%s'%(m[1],m[2],m[3])) if m else s
@@ -181,7 +183,9 @@ def M_minus(s):                 # a - b turned round
     m = pick(r'(%s) - (%s)(?=[;,)])'%(AT,AT),s); return rep(s,m,random.choice(['-%s + %s','(%s - %s)'][:1]+['-(%s - %s)'])%(m[2],m[1]))
 
 def M_mulsplit(s):                 # x = a + b in two steps
-    m = pick(r'^( +)(%s) = ([^;=]+?) ([+*]) ([^;=+*()]+);'%AT,s); return rep(s,m,'%s%s = %s;\n%s%s %s= %s;'%(m[1],m[2],m[3],m[1],m[2],m[4],m[5]))
+    m = pick(r'^( +)(%s) = ([^;=]+?) ([+*]) ([^;=+*()]+);'%AT,s)
+    if re.search(r'[?<>&|^]',m[3]+m[5]) or m[4]=='*' and re.search(r'[-+]',m[3]+m[5]): return s     # a + b * c is not (a + b) * c
+    return rep(s,m,'%s%s = %s;\n%s%s %s= %s;'%(m[1],m[2],m[3],m[1],m[2],m[4],m[5]))
 
 def M_stmtmove(s):                 # move a statement a few lines
     L=s.split('\n'); i=[k for k in range(1,len(L)-1) if re.match(r' +[^(]*=[^;]*;$',L[k]) or re.match(r' +\w+\(.*\);$',L[k])]; k=random.choice(i); x=L.pop(k); j=max(2,min(len(L)-2,k+random.choice((-3,-2,2,3)))); L.insert(j,x); return '\n'.join(L)

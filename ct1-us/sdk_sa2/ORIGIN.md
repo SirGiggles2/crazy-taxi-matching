@@ -9,7 +9,7 @@ puts only its tools, engine and make/link scripts under MIT and grants no licens
 them somewhere else.
 
 The files under `sdk_sa2/` are copied with the same paths they have in SA2 (`sdk_sa2/<path>` = SA2's `<path>`). They are unchanged, except
-`sdk/include/mw_sdsb.h`, `sdk/include/cri_adxt.h` and `sdk/ninja/internal_kamui_lib.c` (see below).
+`sdk/include/mw_sdsb.h`, `sdk/include/cri_adxt.h` and `sdk/ninja/internal_kamui_lib.c` (see below). No unit uses that last file any more: `sdk_jsr/` has the whole file.
 This is only the part copied for Crazy Taxi 1.
 
 How they are used: each unit below `#include`s one source and builds it with SHC 5.1 R13 and the options on its first line.
@@ -124,7 +124,7 @@ The two empty middleware functions come from `sdk/middleware/mw_rnacs.c`.
 
 The runtime and Shinobi wrappers also build `memmove.c` and `lcd.c`.
 One of the changed copies named above is `sdk/ninja/internal_kamui_lib.c`,
-which contains only the two matching functions. The units at `0C1566A0` and
+which contains only two functions. No unit uses it any more (`sdk_jsr/sdk/ninja/internal_kamui_lib.c` took its place). The units at `0C1566A0` and
 `0C156C30` adapt `sdk/ninja/kmcalbac_kamui_lib.c` around the locked callback.
 The middleware units `sj_mem.c` and `sj_uni.c` build the files of the same name in `sdk/middleware`. The bodies of the locked
 functions and of their twins are left out: the build keeps the original instructions there (`+asmfunc`), and `ct2exact.py` does not count them.
