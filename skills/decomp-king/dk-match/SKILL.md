@@ -162,7 +162,7 @@ after a change of tool. **The count never restarts.**)
   About 20 other near misses did not finish. Read the result: a moved statement can change the meaning.
 - **A float that is one or two units off in the last place is a product.** With `-round=zero` SHC cuts, it does not round. carGearbox held 0.034299992, which
   is `0.035f * 0.98f` and not `0.0343f`. codediff and reword.py do not see it; the link does.
-- **Wordings that ended a stuck function (2026-12-25, six CT1 game functions, 5,400 bytes).** Try them before a long search:
+- **Wordings that ended a stuck function (2026-12-25, CT1 game functions).** Try them before a long search:
   - A global struct used as `D_x.f` keeps loading its address; `extern T D_x[]; D_x->f` keeps it in one register and gives `@(r0,rN)`.
     PutKyakuStopArea went from 149 to 28 with this alone, InitArrow from 13 to 0.
   - A local that is needed only inside one branch can be the same variable as the result buffer of a later call. Look at the stack offset:
@@ -173,6 +173,17 @@ after a change of tool. **The count never restarts.**)
   - `n = f * 0.1f; g(n, 0);` and `g((int)(f * 0.1f), 0);` load the arguments in a different order.
   - `(char)((n - 59) * 12)`: SHC does the whole sum in a byte and extends once at the end. The place of `exts.b` tells where the cast is.
 - `bsr` to a function in the next file proves one source file: put the new functions in front of that file, one unit.
+
+- From the customers' file (`ct1_0c024710.c`, 14 functions, 2026-12-25):
+  - `X t[34]` narrows the index math (`exts.w` after the multiply), `X t[]` does not. `extern X D; &D` and `extern X D[]` load the address differently.
+  - Nested `if`s start the turn of the scratch registers again, `&&` does not. The same two calls in `if`/`else` instead of `f(a ? 0 : 1)` moved a counter to another register.
+  - Only the scratch registers are turned from one place on: the original has a block boundary there that left no code (an empty debug macro).
+    `if (0) f(0);` at that place makes one. It ended `kyakuTaskPut` (21 to 0).
+  - Two float registers are swapped in a chain of comparisons: one more test of the same pair in the last `else` changes how often each is used.
+    A test the compiler can drop costs no code: `else if (70.0f > y || 1)`. It ended `kyakuTaskExec` (5 to 0, 3,476 bytes).
+  - A loop end that tests a value in a fresh register instead of r2/r3: put it in a variable first, `f = q->flag; } while (f);`.
+  - `n = -b; n += a; n += c;` as three lines gives `neg/add/add`; one expression gives `sub`.
+  - Swap two parameters when the function's first moves come in the wrong order. The call sites tell nothing when one is a float.
 
 **What codediff cannot see:** a wrong branch target or constant scores 0, and after a constant pool in the middle of a function it can list differences
 that are not there. Link, then `port.py`.
