@@ -1183,7 +1183,6 @@ def _asmfunc_pools(lines, raws, start, end):
             k, m, x, w = bad[0]
             sys.exit('[ERROR] fill.py: --asmfunc: the C load at %08X (%s) is not the original\'s instruction (%04X): the C before it does not match' % (x, lines[k].strip(), w))
         inraw = [r for r in refs if any(s <= r[2] < e for _, s, e, _, _ in raws)]
-        edits, nlocal = [], len(local)
         for k, m, t, (sz, opnd) in inraw:
             if not _GLOBALS:
                 _GLOBALS.update(global_table())
@@ -1195,17 +1194,9 @@ def _asmfunc_pools(lines, raws, start, end):
             else:
                 why = kept_word(opnd, SIZES[sz], w, _GLOBALS, _UNIT)
             if why:
-                break
+                sys.exit('[ERROR] fill.py: --asmfunc: the word at %08X, in a kept function: %s' % (t, why))
             n, s, e, _, _ = next(r for r in raws if r[1] <= t < r[2])
-            edits.append((k, '%s%s+%d%s\n' % (m.group(1), n, t - s, m.group(4).rstrip('\n'))))
-        else:
-            why = None
-        if why and bad and len(todo) > 1:
-            deferred.add(lab); del local[nlocal:]; continue       # some loads are not in place yet: this one met another of the original's loads by chance
-        if why:
-            sys.exit('[ERROR] fill.py: --asmfunc: the word at %08X, in a kept function: %s' % (t, why))
-        for k, l in edits:
-            lines[k] = l
+            lines[k] = '%s%s+%d%s\n' % (m.group(1), n, t - s, m.group(4).rstrip('\n'))
         refs = [r for r in refs if r not in inraw]
         # a word that a pool already in place holds (the compiler wrote it twice, the original once): load it from there
         shared = [r for r in refs if r[2] in placed]

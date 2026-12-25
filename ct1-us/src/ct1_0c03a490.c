@@ -666,7 +666,10 @@ void putLevelCTFontAssist(int color, LABEL *l, int num, int cur, int off)
             x -= w;
         }
         dx = 0.0f;
-        if (!(color & 0x2000)) dx = i & 1 ? D_0c29f79c : -D_0c29f79c;
+        if (!(color & 0x2000)) {
+            if (i & 1) dx = D_0c29f79c;
+            else dx = -D_0c29f79c;
+        }
         pfLocate(x + dx, l[i].y);
         pfPuts(l[i].text);
         if (box) if (i >= 2 && i <= 17) {
