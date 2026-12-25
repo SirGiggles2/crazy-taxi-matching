@@ -1,6 +1,6 @@
 /* @unit 0C0502EC-0C0524D4 @data 0C10BD08-0C10BDA8 -macsave=1 +res00 +tail=FUN_0c051dd4 +asmfunc=FUN_0c04fbf0,FUN_0c04fcf4,FUN_0c050958,FUN_0c050d20 */
 /* Crazy Taxi 2 US 0C0502EC-0C0524D4: set up the screen display and turn its parts on and off (names from Crazy Taxi 1 where the twin has one).
- * From ct1_0c0514e0.c, ct1_0c051d84.c, ct1_0c0522e8.c, ct1_0c0527c8.c and ct1_0c05296c.c (first drafts from consolesplayingconsoles/crazy-taxi-decomp).
+ * From ct1_0c0514e0.c, ct1_0c051d84.c, ct1_0c0522e8.c, ct1_0c0527c8.c, ct1_0c05296c.c, ct1_0c054a18.c, ct1_0c054f94.c and ct1_0c055528.c (first drafts from consolesplayingconsoles/crazy-taxi-decomp).
  * Sega's source file goes on behind this unit. */
 /* FUN_0c04fbf0 is kept as the game's own bytes: Sega copies the address D_0c12ffac into a second register for two of the seven pointers. FUN_0c04fcf4 (Init_Time_Count) is exact, but the constants of FUN_0c04fbf0 lie behind it.
  * FUN_0c050958 (the READY and GO signs) is kept too: only the order of its saved registers differs. FUN_0c050d20 is exact, but the constants of FUN_0c050958 lie behind it. */

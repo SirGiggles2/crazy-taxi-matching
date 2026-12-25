@@ -7,6 +7,7 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 | File | Kept original |
 |---|---|
 | `ct1_0c031ee4.c` collision between objects | ExecColliObj, colliObjPairHit, colliBoxBox, colliBoxSphere, and colliSphereSphere for its pool |
+| `ct2_0c0502ec.c` screen display (CT2) | FUN_0c04fbf0 and FUN_0c050958 (READY and GO), and FUN_0c04fcf4 and FUN_0c050d20 for their pools |
 | `ct2_0c0524d4.c` clock and warnings (CT2) | FUN_0c051e22 (Put_Pass_Time) |
 | `ct1_0c033374.c` walls | CheckColliWallBox, and CheckColliWallSegment for its pool |
 | `ct1_0c048b80.c` Goi tool, course line | GoiTool, DispVector |
