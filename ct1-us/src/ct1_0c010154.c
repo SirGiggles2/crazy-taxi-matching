@@ -47,7 +47,7 @@ void bootFillWords(int *to, int v, int n);
 void bootWritePortInv(int v);
 void bootJumpUncached(void);
 void bootClearDma(void);
-void D_0c010a70(), D_0c010e3c();
+void bootSerialReady(), D_0c010e3c();
 void D_0c010d20(), D_0c010d2c(), D_0c010d40(), D_0c010d54(), D_0c010d60(), D_0c010d66(), D_0c010f04(), D_0c010f08();
 void bootInstallVectors(), bootInitBuffers();
 int bootSelectDevice();
@@ -319,7 +319,7 @@ int bootPollLink(int dev)
     int r = 0;
 
     if (D_ac00f708 && dev == 0) r = CALL(bootDevCheckStatus)();
-    if (D_ac00f70c && dev == 1) r = CALL(D_0c010a70)();
+    if (D_ac00f70c && dev == 1) r = CALL(bootSerialReady)();
     return r;
 }
 
