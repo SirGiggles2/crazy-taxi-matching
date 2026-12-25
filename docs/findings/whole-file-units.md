@@ -6,19 +6,19 @@ match keep their original instructions with `+asmfunc`, and `ct2exact.py` does n
 
 | File | Kept original |
 |---|---|
-| `ct1_0c031ee4.c` collision between objects | ExecColliObj, colliObjPairHit, colliBoxBox, colliBoxSphere, and colliSphereSphere for its pool |
+| `ct1_0c031ee4.c` collision between objects | ExecColliObj, colliObjPairHit, colliBoxSphere, and colliSphereSphere for its pool |
 | `ct2_0c0502ec.c` screen display (CT2) | FUN_0c04fbf0 and FUN_0c050958 (READY and GO), and FUN_0c04fcf4 and FUN_0c050d20 for their pools |
 | `ct2_0c0524d4.c` clock and warnings (CT2) | FUN_0c051e22 (Put_Pass_Time) |
 | `ct1_0c033374.c` walls | CheckColliWallBox, and CheckColliWallSegment for its pool |
 | `ct1_0c048b80.c` Goi tool, course line | GoiTool, DispVector |
 | `ct1_0c04c7a4.c` course drawing | putCourseCity |
-| `ct1_0c05e1d0.c` rumble pack, controllers | ndPuru2Start, ndPeriCheck2, and ndCurrentPeriCheck for its pool |
-| `ct1_0c03a490.c` menus and windows, 0C03A490-0C03FA58 | the ones named in its first line: 12 of the locked test set, 12 whose C still differs, and windowCardMissing, windowNameExists and menuOptionHandler for their pools |
+| `ct1_0c05e1d0.c` rumble pack, controllers | ndPuru2Start |
+| `ct1_0c03a490.c` menus and windows, 0C03A490-0C03FA58 | the ones named in its first line: 12 of the locked test set, 11 whose C still differs, and windowCardMissing, windowNameExists and menuOptionHandler for their pools |
 | `ct1_0c0721b8.c` the big fish | BigOneSwimMove, BigOneRotate |
 | `ct1_0c030cc4.c` course collision | GetCollision |
 | `ct1_0c04fdcc.c` driver select | CarSel_ChangeCar, and CarSel_GotoMotion for its pool |
 | `ct1_0c065008.c` character animation | FcvPlay, FcvPlayBuffer, SklIpPlay, and sklRotate for its pool |
-| `ct1_0c05c3ec.c` Crazy Box mini games | Put_Remain_Icon, CheckNumRideon, Exec_Check_Point, Put_Record_Window, and the two Put_Window_Sprite functions |
+| `ct1_0c05c3ec.c` Crazy Box mini games | Put_Remain_Icon, CheckNumRideon, Exec_Check_Point |
 | `ct1_0c060490.c` what the driver says | Chat_TellDestination |
 | `ct2_0c02bbc8.c` walls (CT2) | FUN_0c02c068 (CheckColliWallBox), FUN_0c02cc30 (PutColliPole), and CheckColliWallSegment for its pool |
 
@@ -132,12 +132,13 @@ place (`mova`) and then sets the bits of the uncached area.
 ## Clues from the results screen, the record window and the taxi's sound (0C0580B8-0C059D14, 0C05C3EC-0C05DA94, 0C020A10-0C020DE8)
 
 - **Write a repeated expression out every time.** A named temporary for it (`w8 = w * 8.0f;`) stopped the match; with
-  `(float)x - w * 8.0f` in all nine calls the compiler shares it itself, in Sega's order (Put_Window_SpriteXandY: 57 instructions off to 0).
+  `(float)x - w * 8.0f` in every call that needs it the compiler shares it itself, in Sega's order (Put_Window_SpriteXandY: 57 instructions off to 0).
 - `if (a >= b) return 1; return 0;` is not `return a >= b;` (Put_Window_SpriteXtoY: 7 off to 0).
 - Write a call in both arms (`if (x) f(71, ...); else f(39, ...);`) instead of choosing the argument first. It keeps the function's address
   in a register, and the arms can still be merged (Put_Record_Window).
 - A `mov.w` load of an `int` with `muls.w` behind it is `(short)n * SIZE` inside the program: `table[(short)n]` or `table[n]` with a table of
-  rows of a fixed size (`char t[4][1928]`). With `*(short *)&n` two instructions stay different.
+  rows of a fixed size (`char t[4][1928]`). With `*(short *)&n`
+  two instructions stay different, and `table + (short)n * 1928` written out is 13 off.
 - The order of the arguments in the prototype picks the order in which they are loaded, also between integer and float arguments. The
   registers stay the same, so a wrong order shows only as swapped loads. Try it when a call is off by a few loads.
 - `if (i & 1) x = n; else x = -n;` is not `k = n; if (!(i & 1)) k = -k; x = k;` (putLevelCTFontAssist, the last 2 instructions), and
