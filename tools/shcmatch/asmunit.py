@@ -39,7 +39,7 @@ half = lambda p: struct.unpack_from('<H', exe, p - base)[0]
 word = lambda p: struct.unpack_from('<I', exe, p - base)[0]
 DELAY = {'bra', 'bsr', 'bt/s', 'bf/s', 'jsr', 'jmp', 'rts', 'rte', 'braf', 'bsrf'}
 STOP = {'bra', 'jmp', 'rts', 'rte', 'braf'}
-code, pool, target = {}, {}, set()
+code, pool, target, ran = {}, {}, set(), set()
 table = {}                                         # address -> 4 or 1: constant tables named with --data
 for d in a.data:
     r, _, b = d.partition(':'); x, y = (int(v, 16) for v in r.split('-'))
@@ -63,7 +63,8 @@ def walk(p):
     todo = [p]
     while todo:
         p = todo.pop()
-        while S <= p < E and p not in code:
+        while S <= p < E and p not in ran:         # a delay slot can also be a branch target, so 'code' is not enough
+            ran.add(p)
             if any(q in pool for q in (p, p - 2) if q == p or pool.get(q) == 4):
                 sys.exit('%08X is both code and pool' % p)
             t, q, size, to = shdis.decode(half(p), p)

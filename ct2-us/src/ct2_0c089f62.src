@@ -1,0 +1,210 @@
+; @unit 0C089F62-0C08A0C0
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
+; Sega's model drawing code (libnlobj). An added version of nlobjasm that gibletto's Marvel vs.
+; Capcom 2 does not have; its own nlobjasm (https://github.com/gibletto/mvc2-naomi-dc,
+; src/lib/libnlobj) is assembly in the same shape. The text is ours. It switches the float bank
+; (FRCHG), moves register pairs (FSCHG) or passes values in T, which the C compiler never does. It
+; stops at a locked benchmark function.
+; After FSCHG, FMOV.S moves a register pair.
+          .SECTION  P,CODE,ALIGN=2
+          .EXPORT   _US_0c089f62
+          .IMPORT   _FUN_0c089438
+          .IMPORT   _FUN_0c0894be
+          .IMPORT   _FUN_0c0894f8
+          .IMPORT   _FUN_0c089524
+          .IMPORT   _FUN_0c08955c
+          .IMPORT   _FUN_0c0895b0
+          .IMPORT   _FUN_0c0899c0
+
+_US_0c089f62:
+          MOV.L     R10,@-R15
+          MOV.L     R11,@-R15
+          STS.L     PR,@-R15
+          MOV.L     @R4+,R3
+L_0C089F6A:
+          BSR       _FUN_0c0899c0
+          MOV       #0,R9
+          MOV       R9,R0
+          CMP/EQ    #0,R0
+          BT        L_0C089FD0
+          CMP/EQ    #7,R0
+          BT        L_0C089FEE
+          BSR       _FUN_0c089438
+          MOV       #0,R11
+          BSR       _FUN_0c0894f8
+          NOP
+          BSR       _FUN_0c089438
+          MOV       #1,R11
+          BSR       _FUN_0c0894f8
+          NOP
+          BSR       _FUN_0c089438
+          MOV       #2,R11
+          BSR       _FUN_0c0894f8
+          NOP
+          MOV       R12,R0
+          TST       #1,R0
+          BT/S      L_0C089F9C
+          SHLL2     R9
+          BSR       _FUN_0c089524
+          NOP
+L_0C089F9C:
+          BRAF      R9
+          NOP
+          NOP
+          NOP
+          BRA       L_0C08A010
+          NOP
+          BRA       L_0C08A02E
+          NOP
+          BRA       L_0C08A04E
+          NOP
+          BRA       L_0C08A068
+          NOP
+          BRA       L_0C08A088
+          NOP
+          BRA       L_0C08A0A2
+          NOP
+          NOP
+          NOP
+L_0C089FC0:
+          DT        R3
+          BF        L_0C089F6A
+          MOV       #1,R0
+          LDS.L     @R15+,PR
+          OR        R0,R12
+          MOV.L     @R15+,R11
+          RTS
+          MOV.L     @R15+,R10
+L_0C089FD0:
+          MOV       R3,R9
+          BSR       _FUN_0c089438
+          MOV       #3,R3
+          BSR       _FUN_0c0894be
+          NOP
+          BSR       _FUN_0c089438
+          NOP
+          BSR       _FUN_0c0894be
+          NOP
+          BSR       _FUN_0c089438
+          NOP
+          BSR       _FUN_0c0894be
+          NOP
+          BRA       L_0C089FC0
+          MOV       R9,R3
+L_0C089FEE:
+          MOV.L     @R4,R0
+          TST       #1,R0
+          ADD       #8,R4
+          BT        L_0C089FF8
+          ADD       #24,R4
+L_0C089FF8:
+          MOV.L     @R4,R0
+          TST       #1,R0
+          ADD       #8,R4
+          BT        L_0C08A002
+          ADD       #24,R4
+L_0C08A002:
+          MOV.L     @R4,R0
+          TST       #1,R0
+          ADD       #8,R4
+          BT        L_0C08A00C
+          ADD       #24,R4
+L_0C08A00C:
+          BRA       L_0C089FC0
+          NOP
+L_0C08A010:
+          CLRT
+          BSR       _FUN_0c08955c
+          MOV       #0,R0
+          CLRT
+          BSR       _FUN_0c08955c
+          MOV       #1,R0
+          CLRT
+          MOV       #2,R11
+          BSR       _FUN_0c0895b0
+          MOV       #0,R0
+          SETT
+          BSR       _FUN_0c0895b0
+          MOV       #1,R0
+          BRA       L_0C089FC0
+          NOP
+L_0C08A02E:
+          CLRT
+          BSR       _FUN_0c08955c
+          MOV       #0,R0
+          CLRT
+          MOV       #1,R11
+          BSR       _FUN_0c0895b0
+          MOV       #0,R0
+          CLRT
+          MOV       #2,R11
+          BSR       _FUN_0c08955c
+          MOV       #2,R0
+          SETT
+          BSR       _FUN_0c0895b0
+          MOV       #1,R0
+          BRA       L_0C089FC0
+          NOP
+L_0C08A04E:
+          CLRT
+          BSR       _FUN_0c08955c
+          MOV       #0,R0
+          CLRT
+          MOV       #1,R11
+          BSR       _FUN_0c0895b0
+          MOV       #0,R0
+          SETT
+          MOV       #2,R11
+          BSR       _FUN_0c0895b0
+          MOV       #0,R0
+          BRA       L_0C089FC0
+          NOP
+L_0C08A068:
+          CLRT
+          MOV       #1,R11
+          BSR       _FUN_0c0895b0
+          MOV       #0,R0
+          CLRT
+          BSR       _FUN_0c08955c
+          MOV       #1,R0
+          CLRT
+          MOV       #2,R11
+          BSR       _FUN_0c0895b0
+          MOV       #0,R0
+          SETT
+          BSR       _FUN_0c08955c
+          MOV       #2,R0
+          BRA       L_0C089FC0
+          NOP
+L_0C08A088:
+          CLRT
+          MOV       #1,R11
+          BSR       _FUN_0c0895b0
+          MOV       #0,R0
+          CLRT
+          BSR       _FUN_0c08955c
+          MOV       #1,R0
+          SETT
+          MOV       #2,R11
+          BSR       _FUN_0c0895b0
+          MOV       #1,R0
+          BRA       L_0C089FC0
+          NOP
+L_0C08A0A2:
+          CLRT
+          MOV       #2,R11
+          BSR       _FUN_0c0895b0
+          MOV       #0,R0
+          CLRT
+          BSR       _FUN_0c0895b0
+          MOV       #1,R0
+          SETT
+          BSR       _FUN_0c08955c
+          MOV       #2,R0
+          BRA       L_0C089FC0
+          NOP
+          NOP
+          NOP
+          NOP
+
+          .END

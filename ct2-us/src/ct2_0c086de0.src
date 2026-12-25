@@ -1,0 +1,779 @@
+; @unit 0C086DE0-0C087360
+; ASM: copied from our own listing of the game (tools/shcmatch/asmunit.py), with our own labels.
+; Sega's model drawing code (libnlobj). An added version of nlobjasm that gibletto's Marvel vs.
+; Capcom 2 does not have; its own nlobjasm (https://github.com/gibletto/mvc2-naomi-dc,
+; src/lib/libnlobj) is assembly in the same shape. The text is ours. It switches the float bank
+; (FRCHG), moves register pairs (FSCHG) or passes values in T, which the C compiler never does. It
+; stops at a locked benchmark function.
+; FSRRA and FSCA are .DATA.W: Sega's assembler does not know them. After FSCHG, FMOV.S moves a register pair.
+          .SECTION  P,CODE,ALIGN=32
+          .EXPORT   _FUN_0c0866e0
+          .EXPORT   _FUN_0c086a50
+          .EXPORT   _FUN_0c086b60
+          .IMPORT   _D_0c2cee9c
+          .IMPORT   _FUN_0c086c60
+          .IMPORT   _FUN_0c087280
+D_0C1454BC: .EQU      H'0C1454BC
+D_0C1454C0: .EQU      H'0C1454C0
+D_0C1454C4: .EQU      H'0C1454C4
+D_0C1454C8: .EQU      H'0C1454C8
+D_0C1455E0: .EQU      H'0C1455E0
+D_0C1455F0: .EQU      H'0C1455F0
+D_0C145828: .EQU      H'0C145828
+D_0C2B9708: .EQU      H'0C2B9708
+D_0C2BDE50: .EQU      H'0C2BDE50
+D_0C2BDE54: .EQU      H'0C2BDE54
+D_0C2C23A0: .EQU      H'0C2C23A0
+D_0C2C23A8: .EQU      H'0C2C23A8
+D_0C2C3028: .EQU      H'0C2C3028
+D_0C2C4080: .EQU      H'0C2C4080
+D_0C2C47B0: .EQU      H'0C2C47B0
+
+_FUN_0c0866e0:
+          MOV.L     R12,@-R15
+          MOV.L     R6,@-R15
+          MOV       R4,R1
+          ADD       #-64,R1
+          MOV.L     L_0C086EAC,R0
+          FMOV.S    @R1+,FR4
+          FMOV.S    @R1+,FR5
+          MOV       #1,R12
+          FMOV.S    @R1+,FR6
+          FMOV.S    @R1,FR7
+          MOV       #0,R1
+          MOV.L     L_0C086EA4,R13
+          MOV.L     R1,@R0
+          MOV       #0,R9
+          MOV.L     @R13,R13
+          MOV.L     L_0C086EA8,R14
+          SHLR      R13
+          MOV.W     L_0C086EA2,R2                ; 176
+L_0C086E04:
+          BF        L_0C086E84
+          MOV.W     @(2,R14),R0
+          MOV       R14,R6
+          ADD       #116,R6
+          CMP/EQ    #2,R0
+          MOV.W     L_0C086EA0,R3                ; 160
+          BT        L_0C086E82
+          FMOV.S    @R6+,FR0
+          CMP/EQ    #3,R0
+          BT/S      L_0C086E1C
+          FSUB      FR4,FR0
+          CMP/EQ    #4,R0
+L_0C086E1C:
+          FMOV.S    @R6+,FR1
+          BF/S      L_0C086E84
+          FMOV      FR0,FR9
+          FMUL      FR9,FR9
+          FMOV.S    @R6+,FR2
+          ADD       R14,R3
+          FSUB      FR5,FR1
+          PREF      @R3
+          FSUB      FR6,FR2
+          FLDI0     FR3
+          FMOV.S    @R3,FR8
+          FADD      FR7,FR8
+          FIPR      FV0,FV0
+          CMP/EQ    #3,R0
+          FMUL      FR8,FR8
+          BT/S      L_0C086E80
+          FCMP/GT   FR8,FR3
+          BT/S      L_0C086E84
+          FLDI0     FR15
+          FCMP/GT   FR3,FR7
+          MOV       #-128,R0
+          FMOV      FR3,FR9
+          EXTU.B    R0,R0
+          .DATA.W   H'F97D                       ; FSRRA FR9
+          ADD       R14,R0
+          BT        L_0C086E82
+          FMOV.S    @R0+,FR12
+          FMOV.S    @R0+,FR13
+          FLDI0     FR3
+          FMOV.S    @R0+,FR14
+          FIPR      FV0,FV12
+          FNEG      FR15
+          FCMP/GT   FR15,FR3
+          BT        L_0C086E84
+          ADD       #-52,R0
+          FMUL      FR9,FR15
+          FMOV.S    @R0,FR12
+          ADD       #76,R0
+          FCMP/GT   FR15,FR12
+          FMOV.S    @R0+,FR13
+          BF        L_0C086E82
+          FMUL      FR7,FR9
+          FMUL      FR9,FR13
+          FLDI1     FR14
+          FMUL      FR9,FR9
+          FSUB      FR9,FR14
+          FSQRT     FR14
+          FMUL      FR14,FR12
+          FSUB      FR13,FR12
+          FCMP/GT   FR15,FR12
+L_0C086E80:
+          BT        L_0C086E84
+L_0C086E82:
+          OR        R12,R9
+L_0C086E84:
+          SHLL      R12
+          TST       R13,R13
+          ADD       R2,R14
+          BF/S      L_0C086E04
+          SHLR      R13
+          MOV.L     L_0C086EAC,R0
+          MOV.L     R9,@R0
+          MOV.L     @R15+,R6
+          MOV.L     @R15+,R12
+          RTS
+          NOP
+          NOP
+          NOP
+          NOP
+L_0C086EA0:
+          .DATA.W   160
+L_0C086EA2:
+          .DATA.W   176
+L_0C086EA4:
+          .DATA.L   D_0C145828
+L_0C086EA8:
+          .DATA.L   D_0C2C23A8
+L_0C086EAC:
+          .DATA.L   D_0C2C47B0
+          FLDI1     FR4
+          ADD       #24,R4
+          MOV.L     L_0C087124,R7
+          FLDI1     FR1
+          FMOV.S    FR15,@-R15
+          FMOV.S    @R7,FR0
+          FMOV.S    FR14,@-R15
+          FMOV.S    FR13,@-R15
+          FDIV      FR0,FR1
+          FMOV.S    FR12,@-R15
+          MOV.L     R14,@-R15
+          MOV.L     R13,@-R15
+          MOV.L     R12,@-R15
+          MOV.L     R11,@-R15
+          MOV.L     R10,@-R15
+          MOV.L     R9,@-R15
+          MOV.L     R8,@-R15
+          MOV       #0,R0
+          STS.L     PR,@-R15
+          ADD       #-64,R15
+          FLDI1     FR7
+          FMOV.S    FR4,@(R0,R15)
+          MOV       #4,R0
+          FABS      FR0
+          FMOV.S    FR0,@(R0,R15)
+          MOV.L     L_0C087130,R0
+          FMOV.S    FR7,@R7
+          MOV.L     @R0,R1
+          MOV.L     L_0C087138,R2
+          MOV.L     R1,@(8,R15)
+          MOV.L     @R2,R1
+          MOV.L     L_0C08713C,R0
+          MOV.L     L_0C087134,R2
+          MOV.L     R1,@(16,R15)
+          MOV.L     @R2,R3
+          MOV.L     @R0,R1
+          MOV.L     R3,@(12,R15)
+          FMOV.S    @R5+,FR10
+          MOV.L     R1,@(20,R15)
+          FMOV.S    @R5+,FR8
+          FMOV.S    @R5+,FR9
+          MOV.L     @R5+,R12
+          FMOV.S    @R5+,FR14
+          FMOV.S    @R5+,FR12
+          FMOV.S    @R5+,FR13
+          FMUL      FR1,FR12
+          ADD       #4,R5
+          FMUL      FR1,FR13
+          MOV.L     @R5+,R7
+          FMUL      FR1,FR14
+          MOV.L     L_0C087128,R0
+          MOV.L     @R0+,R1
+          MOV.L     @R0+,R2
+          MOV.L     @R0+,R3
+          MOV.L     R1,@(24,R15)
+          MOV.L     R2,@(28,R15)
+          MOV.L     R3,@(32,R15)
+          MOV.L     L_0C08714C,R0
+          MOV.L     @R0+,R5
+          MOV.L     R5,@(40,R15)
+          MOV.L     @R0+,R6
+          MOV.L     R6,@(44,R15)
+          MOV.L     L_0C08711C,R10
+          MOV       R15,R3
+          MOV.L     @R4+,R8
+          ADD       #4,R3
+          MOV.L     @R10,R10
+          MOV       #-1,R11
+          FMOV      FR4,FR11
+          OR        R5,R8
+          FCMP/GT   FR11,FR7
+          FMOV.S    @R4+,FR2
+          MOV.L     @R4+,R1
+          OR        R6,R1
+          BF/S      L_0C086F8A
+          FMOV.S    @R4+,FR3
+          BT        L_0C086F64
+          NOP
+L_0C086F4C:
+          MOV.L     @(40,R15),R3
+          MOV.L     @(44,R15),R0
+          OR        R3,R8
+          MOV       R15,R3
+          FMOV.S    @R3+,FR11
+          OR        R0,R1
+          FLDI1     FR7
+          FCMP/GT   FR11,FR7
+          MOV       R4,R0
+          ADD       #48,R0
+          BF/S      L_0C086F8A
+          PREF      @R0
+L_0C086F64:
+          MOV       #2,R2
+          MOV       R1,R0
+          SHLL16    R2
+          SHLL8     R2
+          MOV.L     L_0C087148,R9
+          OR        R2,R8
+          OR        #192,R0
+          SWAP.W    R0,R0
+          MOV.L     @R9,R9
+          OR        #16,R0
+          SWAP.B    R0,R0
+          OR        #252,R0
+          XOR       R9,R0
+          SWAP.B    R0,R0
+          SWAP.W    R0,R0
+          ADD       R2,R2
+          MOV       R0,R1
+          NOT       R2,R2
+          AND       R2,R8
+L_0C086F8A:
+          MOV       R8,R0
+          FMOV.S    @R4+,FR4
+          SHLR16    R0
+          FMOV.S    @R4+,FR5
+          SHLR8     R0
+          FMOV.S    @R4+,FR6
+          AND       #7,R0
+          MOV       #4,R2
+          SHLL2     R0
+          FTRV      XMTRX,FV4
+          FMOV.S    @R3+,FR1
+          SHLL8     R2
+          FMOV.S    @R4+,FR0
+          CMP/EQ    R0,R11
+          MOV       R0,R11
+          MOV       #-32,R6
+          FMUL      FR1,FR0
+          SHLL16    R2
+          BT/S      L_0C086FC4
+          MOV.L     @(R0,R10),R5
+          MOV       #-1,R0
+          SHLL16    R0
+          SHLL8     R0
+          OR        #56,R0
+          MOV       R5,R9
+          SHLR16    R9
+          SHLR8     R9
+          MOV.L     R9,@R0
+          MOV.L     R9,@(4,R0)
+L_0C086FC4:
+          ADD       #-1,R2
+          LDS       R12,FPUL
+          AND       R5,R2
+          FADD      FR0,FR7
+          FSTS      FPUL,FR1
+          SHLL8     R6
+          MOV.B     @(4,R4),R0
+          SHLL16    R6
+          CMP/EQ    #-3,R0
+          OR        R2,R6
+          BF        L_0C086FEE
+          FCMP/GT   FR1,FR7
+          MOV       #-2,R0
+          FSUB      FR0,FR7
+          AND       R0,R12
+          MOV.L     L_0C087120,R9
+          BF/S      L_0C087008
+          FSUB      FR0,FR7
+          FCMP/GT   FR1,FR7
+          BF/S      L_0C087008
+          ADD       #1,R12
+L_0C086FEE:
+          ADD       #44,R4
+          MOV.L     @R4+,R0
+          ADD       R0,R4
+          MOV.L     @R4+,R8
+          TST       R8,R8
+          BF        L_0C087000
+          BRA       L_0C087074
+          NOP
+          NOP
+L_0C087000:
+          FMOV.S    @R4+,FR2
+          MOV.L     @R4+,R1
+          BRA       L_0C086F4C
+          FMOV.S    @R4+,FR3
+L_0C087008:
+          FMOV.S    @R3+,FR1
+          MOV.L     L_0C087144,R0
+          ADD       #16,R9
+          FMOV.S    @R0,FR7
+          FMUL      FR4,FR7
+          FNEG      FR0
+          FMUL      FR0,FR1
+          FMOV.S    FR3,@-R9
+          FSUB      FR7,FR5
+          FMOV.S    @R3+,FR3
+          MOV       R4,R2
+          MOV.L     L_0C087140,R0
+          FCMP/GT   FR1,FR5
+          FMOV.S    @R0,FR7
+          FMUL      FR0,FR3
+          BF/S      L_0C086FEE
+          FMUL      FR4,FR7
+          MOV.L     R1,@-R9
+          FSUB      FR7,FR6
+          FMOV.S    @R3+,FR0
+          FCMP/GT   FR3,FR6
+          FMOV.S    @R3+,FR7
+          FMUL      FR4,FR0
+          BF/S      L_0C086FEE
+          FSUB      FR1,FR0
+          FCMP/GT   FR0,FR5
+          FMOV.S    @R3+,FR5
+          FMUL      FR4,FR7
+          BT/S      L_0C086FEE
+          FMOV.S    FR2,@-R9
+          FSUB      FR3,FR7
+          MOV.L     R8,@-R9
+          MOV       #8,R1
+          FCMP/GT   FR7,FR6
+          FMOV.S    @R3+,FR6
+          BT        L_0C086FEE
+          MOV.B     @(4,R2),R0
+          ADD       #8,R2
+          MOV       R0,R8
+          FMOV.S    @R2+,FR15
+          ADD       #48,R4
+          MOV.L     @R4+,R0
+L_0C08705C:
+          CMP/PL    R0
+          MOV.L     L_0C087120,R9
+          BT/S      L_0C087094
+          CMP/PZ    R0
+          MOV       R0,R8
+          FMOV.S    @R4+,FR2
+          MOV       R11,R0
+          MOV.L     R5,@(R0,R10)
+          BT        L_0C087074
+          MOV.L     @R4+,R1
+          BRA       L_0C086F4C
+          FMOV.S    @R4+,FR3
+L_0C087074:
+          ADD       #64,R15
+          LDS.L     @R15+,PR
+          MOV.L     @R15+,R8
+          MOV.L     @R15+,R9
+          MOV.L     @R15+,R10
+          MOV.L     @R15+,R11
+          MOV.L     @R15+,R12
+          MOV.L     @R15+,R13
+          MOV.L     @R15+,R14
+          FMOV.S    @R15+,FR12
+          FMOV.S    @R15+,FR13
+          FMOV.S    @R15+,FR14
+          FMOV.S    @R15+,FR15
+          RTS
+          NOP
+          NOP
+L_0C087094:
+          MOV       R0,R1
+          MOV       #-5,R2
+          MOV.L     @R9+,R3
+          AND       #64,R0
+          SHLD      R2,R0
+          MOV       #-3,R2
+          AND       R2,R3
+          OR        R0,R3
+          ADD       #32,R4
+          MOV       #-49,R2
+          AND       R2,R3
+          MOV.L     @(40,R15),R2
+          MOV       R1,R0
+          LDS       R3,FPUL
+          CMP/PZ    R2
+          MOV       #27,R2
+          BT/S      L_0C0870BA
+          AND       #3,R0
+          XOR       #1,R0
+L_0C0870BA:
+          SHLD      R2,R0
+          MOV       #3,R3
+          FSCHG
+          SHLD      R2,R3
+          PREF      @R4
+          NOT       R3,R3
+          MOV.L     @R9+,R2
+          AND       R3,R2
+          FSTS      FPUL,FR0
+          OR        R0,R2
+          LDS       R2,FPUL
+          ADD       #-32,R4
+          FSTS      FPUL,FR1
+          FMOV.S    @R9+,FR2
+          ADD       #16,R6
+          FMOV.S    FR2,@-R6
+          ADD       #32,R5
+          FMOV.S    FR0,@-R6
+          FSCHG
+          PREF      @R6
+          ADD       #32,R6
+          ROTCR     R12
+          MOV       R1,R0
+          BT/S      L_0C087100
+          SHLL      R12
+          TST       #8,R0
+          BT        L_0C0870F8
+          BSR       _FUN_0c086b60
+          NOP
+          BRA       L_0C08705C
+          MOV.L     @R4+,R0
+L_0C0870F8:
+          BSR       _FUN_0c086a50
+          NOP
+          BRA       L_0C08705C
+          MOV.L     @R4+,R0
+L_0C087100:
+          MOV       #0,R1
+          TST       #64,R0
+          ADDC      R1,R12
+          TST       #16,R0
+          BT/S      L_0C087114
+          TST       #8,R0
+          BSR       _FUN_0c086c60
+          NOP
+          BRA       L_0C08705C
+          MOV.L     @R4+,R0
+L_0C087114:
+          BSR       _FUN_0c087280
+          NOP
+          BRA       L_0C08705C
+          MOV.L     @R4+,R0
+L_0C08711C:
+          .DATA.L   _D_0c2cee9c
+L_0C087120:
+          .DATA.L   D_0C2C4080
+L_0C087124:
+          .DATA.L   D_0C2C3028
+L_0C087128:
+          .DATA.L   D_0C1455E0
+L_0C08712C:
+          .DATA.L   D_0C1455F0
+L_0C087130:
+          .DATA.L   D_0C2BDE50
+L_0C087134:
+          .DATA.L   D_0C2BDE54
+L_0C087138:
+          .DATA.L   D_0C1454BC
+L_0C08713C:
+          .DATA.L   D_0C1454C0
+L_0C087140:
+          .DATA.L   D_0C1454C8
+L_0C087144:
+          .DATA.L   D_0C1454C4
+L_0C087148:
+          .DATA.L   D_0C2B9708
+L_0C08714C:
+          .DATA.L   D_0C2C23A0
+
+_FUN_0c086a50:
+          MOV.L     @R4+,R3
+          ADD       #32,R6
+          FSCHG
+          MOV.L     @R4,R0
+          MOV       R4,R14
+          TST       #1,R0
+          ADD       #32,R4
+          BF        L_0C087166
+          MOV.L     @(4,R14),R14
+          ADD       #-24,R4
+          ADD       R4,R14
+L_0C087166:
+          FMOV.S    @R14+,FR4
+          FMOV.S    @R14+,FR6
+          FLDI1     FR7
+          FMOV.S    @R14+,FR2
+          FMOV.S    @R14,FR0
+          FTRV      XMTRX,FV4
+L_0C087172:
+          FLDI1     FR7
+          FDIV      FR4,FR7
+          FMOV.S    FR2,@-R6
+          DT        R3
+          MOV.L     @R4+,R0
+          BT/S      L_0C08721C
+          MOV.L     @R4+,R14
+          TST       #1,R0
+          MOV       R6,R2
+          BT/S      L_0C08718E
+          ADD       R4,R14
+          MOV       R4,R14
+          ADD       #24,R4
+          ADD       #-8,R14
+L_0C08718E:
+          ADD       #32,R4
+          FMOV.S    @R14+,FR8
+          PREF      @R4
+          FMOV.S    @R14+,FR10
+          FLDI1     FR11
+          FMUL      FR7,FR6
+          FMOV.S    @R14+,FR2
+          FMUL      FR7,FR5
+          FMOV.S    FR0,@-R6
+          FTRV      XMTRX,FV8
+          FMOV.S    FR6,@-R6
+          ADD       #-32,R4
+          FMOV.S    FR4,@-R6
+          MOV.L     R2,@R6
+          FMOV.S    @R14,FR0
+          DT        R3
+          PREF      @R6
+          ADD       #64,R6
+          FMOV.S    FR2,@-R6
+          MOV       R6,R2
+          FLDI1     FR11
+          FDIV      FR8,FR11
+          MOV.L     @R4+,R0
+          BT/S      L_0C0871F4
+          MOV.L     @R4+,R14
+          TST       #1,R0
+          BT/S      L_0C0871CC
+          ADD       R4,R14
+          MOV       R4,R14
+          ADD       #24,R4
+          ADD       #-8,R14
+L_0C0871CC:
+          ADD       #32,R4
+          FMOV.S    @R14+,FR4
+          PREF      @R4
+          FMOV.S    @R14+,FR6
+          FLDI1     FR7
+          FMUL      FR11,FR10
+          FMOV.S    @R14+,FR2
+          FMUL      FR11,FR9
+          FMOV.S    FR0,@-R6
+          FTRV      XMTRX,FV4
+          FMOV.S    FR10,@-R6
+          ADD       #-32,R4
+          FMOV.S    FR8,@-R6
+          ADD       #64,R5
+          MOV.L     R2,@R6
+          FMOV.S    @R14,FR0
+          PREF      @R6
+          BRA       L_0C087172
+          ADD       #64,R6
+          NOP
+L_0C0871F4:
+          CMP/PL    R0
+          MOV       R14,R3
+          BF        L_0C087214
+          TST       #128,R0
+          BT        L_0C087214
+          MOV.L     @R4+,R0
+          MOV       R6,R2
+          SHAR      R2
+          MOV.L     @R4+,R14
+          TST       #1,R0
+          ADD       R4,R14
+          BT        L_0C0871CC
+          MOV       R4,R14
+          ADD       #24,R4
+          BRA       L_0C0871CC
+          ADD       #-8,R14
+L_0C087214:
+          ADD       #32,R5
+          FMOV      FR8,FR4
+          BRA       L_0C08723C
+          FMOV      FR10,FR6
+L_0C08721C:
+          CMP/PL    R0
+          MOV       R14,R3
+          BF        L_0C08723C
+          TST       #128,R0
+          BT        L_0C08723C
+          MOV.L     @R4+,R0
+          MOV       R6,R2
+          SHAR      R2
+          MOV.L     @R4+,R14
+          TST       #1,R0
+          ADD       R4,R14
+          BT        L_0C08718E
+          MOV       R4,R14
+          ADD       #24,R4
+          BRA       L_0C08718E
+          ADD       #-8,R14
+L_0C08723C:
+          FMUL      FR7,FR6
+          MOV       R6,R2
+          SHAR      R2
+          FMUL      FR7,FR5
+          FMOV.S    FR0,@-R6
+          ADD       #-8,R4
+          FMOV.S    FR6,@-R6
+          ADD       #32,R5
+          FMOV.S    FR4,@-R6
+          MOV.L     R2,@R6
+          FSCHG
+          PREF      @R6
+          RTS
+          ADD       #32,R6
+          NOP
+          NOP
+          NOP
+          NOP
+
+_FUN_0c086b60:
+          MOV.L     @R4+,R9
+          ADD       #32,R6
+          FSCHG
+          MOV       #3,R3
+          MOV.L     @R4,R0
+          MOV       R4,R14
+          TST       #1,R0
+          ADD       #32,R4
+          BF        L_0C087278
+          MOV.L     @(4,R14),R14
+          ADD       #-24,R4
+          ADD       R4,R14
+L_0C087278:
+          FMOV.S    @R14+,FR4
+          FMOV.S    @R14+,FR6
+          FLDI1     FR7
+          FMOV.S    @R14+,FR2
+          FMOV.S    @R14,FR0
+          FTRV      XMTRX,FV4
+L_0C087284:
+          FLDI1     FR7
+          FDIV      FR4,FR7
+          FMOV.S    FR2,@-R6
+          DT        R3
+          MOV.L     @R4+,R0
+          BT/S      L_0C087324
+          MOV.L     @R4+,R14
+          TST       #1,R0
+          MOV       R6,R2
+          BT/S      L_0C0872A0
+          ADD       R4,R14
+          MOV       R4,R14
+          ADD       #24,R4
+          ADD       #-8,R14
+L_0C0872A0:
+          ADD       #32,R4
+          FMOV.S    @R14+,FR8
+          PREF      @R4
+          FMOV.S    @R14+,FR10
+          FLDI1     FR11
+          FMUL      FR7,FR6
+          FMOV.S    @R14+,FR2
+          FMUL      FR7,FR5
+          FMOV.S    FR0,@-R6
+          FTRV      XMTRX,FV8
+          FMOV.S    FR6,@-R6
+          ADD       #-32,R4
+          FMOV.S    FR4,@-R6
+          MOV.L     R2,@R6
+          FMOV.S    @R14,FR0
+          DT        R3
+          PREF      @R6
+          ADD       #64,R6
+          FMOV.S    FR2,@-R6
+          MOV       R6,R2
+          FLDI1     FR11
+          FDIV      FR8,FR11
+          MOV.L     @R4+,R0
+          BT/S      L_0C087304
+          MOV.L     @R4+,R14
+          TST       #1,R0
+          BT/S      L_0C0872DE
+          ADD       R4,R14
+          MOV       R4,R14
+          ADD       #24,R4
+          ADD       #-8,R14
+L_0C0872DE:
+          ADD       #32,R4
+          FMOV.S    @R14+,FR4
+          PREF      @R4
+          FMOV.S    @R14+,FR6
+          FLDI1     FR7
+          FMUL      FR11,FR10
+          FMOV.S    @R14+,FR2
+          FMUL      FR11,FR9
+          FMOV.S    FR0,@-R6
+          FTRV      XMTRX,FV4
+          FMOV.S    FR10,@-R6
+          ADD       #-32,R4
+          FMOV.S    FR8,@-R6
+          ADD       #64,R5
+          MOV.L     R2,@R6
+          FMOV.S    @R14,FR0
+          PREF      @R6
+          BRA       L_0C087284
+          ADD       #64,R6
+L_0C087304:
+          DT        R9
+          MOV       R6,R2
+          BT/S      L_0C08731C
+          SHAR      R2
+          TST       #1,R0
+          MOV       #3,R3
+          BT/S      L_0C0872DE
+          ADD       R4,R14
+          MOV       R4,R14
+          ADD       #24,R4
+          BRA       L_0C0872DE
+          ADD       #-8,R14
+L_0C08731C:
+          ADD       #32,R5
+          FMOV      FR8,FR4
+          BRA       L_0C08733C
+          FMOV      FR10,FR6
+L_0C087324:
+          DT        R9
+          MOV       R6,R2
+          BT/S      L_0C08733C
+          SHAR      R2
+          TST       #1,R0
+          MOV       #3,R3
+          BT/S      L_0C0872A0
+          ADD       R4,R14
+          MOV       R4,R14
+          ADD       #24,R4
+          BRA       L_0C0872A0
+          ADD       #-8,R14
+L_0C08733C:
+          FMUL      FR7,FR6
+          FMOV.S    FR0,@-R6
+          FMUL      FR7,FR5
+          FMOV.S    FR6,@-R6
+          ADD       #32,R5
+          FMOV.S    FR4,@-R6
+          ADD       #-8,R4
+          MOV.L     R2,@R6
+          FSCHG
+          PREF      @R6
+          RTS
+          ADD       #32,R6
+          NOP
+          NOP
+          NOP
+          NOP
+          NOP
+          NOP
+
+          .END
