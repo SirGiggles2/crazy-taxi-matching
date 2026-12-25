@@ -128,3 +128,24 @@ place (`mova`) and then sets the bits of the uncached area.
   The published form reaches the height by fixed numbers through structs that are not real; this is a workaround for the compiler, not
   Sega's likely source.
 - `functions.txt` can join two functions: ExecAdvCamera ended after 44 bytes with four `bra`, and the code behind it is a function of its own.
+
+## Clues from the results screen, the record window and the taxi's sound (0C0580B8-0C059D14, 0C05C3EC-0C05DA94, 0C020A10-0C020DE8)
+
+- **Write a repeated expression out every time.** A named temporary for it (`w8 = w * 8.0f;`) stopped the match; with
+  `(float)x - w * 8.0f` in all nine calls the compiler shares it itself, in Sega's order (Put_Window_SpriteXandY: 57 instructions off to 0).
+- `if (a >= b) return 1; return 0;` is not `return a >= b;` (Put_Window_SpriteXtoY: 7 off to 0).
+- Write a call in both arms (`if (x) f(71, ...); else f(39, ...);`) instead of choosing the argument first. It keeps the function's address
+  in a register, and the arms can still be merged (Put_Record_Window).
+- A `mov.w` load of an `int` with `muls.w` behind it is `(short)n * SIZE` inside the program: `table[(short)n]` or `table[n]` with a table of
+  rows of a fixed size (`char t[4][1928]`). With `*(short *)&n` two instructions stay different.
+- The order of the arguments in the prototype picks the order in which they are loaded, also between integer and float arguments. The
+  registers stay the same, so a wrong order shows only as swapped loads. Try it when a call is off by a few loads.
+- `if (i & 1) x = n; else x = -n;` is not `k = n; if (!(i & 1)) k = -k; x = k;` (putLevelCTFontAssist, the last 2 instructions), and
+  `i & 1 ? n : -n` is again another code.
+- `(table + i)[0] & x` and `table[i] & x` load in a different order (ndPeriCheck2: 4 off to 0).
+- An assignment inside an argument, `f((p = &b->rot->near, &a->vel), &tmp)`, computes p in an argument register (colliBoxBox, the last 4). It
+  is a form that gives the bytes, not a claim about Sega's text.
+- When two constants of a loop are used equally often, the compiler keeps the one that appears later in the text in a register.
+- The scoring tool does not see the order of a pool. The pool's order is the order of first use in the text.
+- Score a function with its whole file: functions before it share its pools.
+- **Look at the functions named in `+asmfunc` again after each new clue.** Three of them fell in one evening, 2,400 bytes.
