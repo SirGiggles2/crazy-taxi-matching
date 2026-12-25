@@ -1,4 +1,4 @@
-/* @unit 0C03A490-0C03FA58 -macsave=1 -extra=a=400 -round=zero +r01 +brafpool=SetWindow +tail=menuFileRest +asmfunc=menuPutSprites,PutStringFixPfont,menuCursor,PutVM_Message,putMenuValue,putRecordUnit,putRecordFrame,PutRecords,menuItemName,menuItemDifficulty,menuItemVolume,menuItemAudio,menuItemVibration,menuItemController,menuItemRecords,windowRetry,windowGoMenu,windowSaveData,windowCardMissing,windowNameEntry,windowNameConfirm,windowNameSet,windowNameExists,menuCrazyBoxHandler,menuOptionHandler:+C03F52C */
+/* @unit 0C03A490-0C03FA58 -macsave=1 -extra=a=400 -round=zero +r01 +brafpool=SetWindow +tail=menuFileRest +asmfunc=menuPutSprites,PutStringFixPfont,menuCursor,PutVM_Message,putMenuValue,putRecordUnit,putRecordFrame,PutRecords,menuItemName,menuItemDifficulty,menuItemVolume,menuItemAudio,menuItemVibration,menuItemController,menuItemRecords,windowRetry,windowGoMenu,windowSaveData,windowCardMissing,windowNameConfirm,windowNameSet,windowNameExists,menuCrazyBoxHandler,menuOptionHandler:+C03F52C */
 /* Crazy Taxi 1 US 0C03A490-0C03FA58: menus and windows: sprites, text, help bar, options, player records and names, saving and loading
  * First draft from consolesplayingconsoles/crazy-taxi-decomp (European release).
  * Sega's file goes on to about 0C0401F0. The compiler sees the rest of it only as empty stand-ins behind menuFileRest (+tail).
@@ -1359,8 +1359,8 @@ int windowNameEntry(void)
         if (D_0c29eed4.trg & 2) {
             CheckXWord(D_0c29ef50);
             for (i = 0; i < 4; i++) {
-                n = 0;
                 p = (char *)&D_0c2881f0.player[i];
+                n = 0;
                 for (j = 0; j < 3; j++)
                     if (*p++ == D_0c29ef50[j])
                         n++;
