@@ -1,6 +1,7 @@
-/* @unit 0C031BEC-0C033374 -macsave=1 +r01 -round=zero -extra=a=400 +asmfunc=colliSphereSphere,ExecColliObj,colliObjPairHit,colliBoxBox,colliBoxSphere */
+/* @unit 0C031BEC-0C033374 -macsave=1 +r01 -round=zero -extra=a=400 +asmfunc=colliSphereSphere,ExecColliObj,colliObjPairHit,colliBoxSphere */
 /* The original instructions stay in place for the functions named in +asmfunc. ExecColliObj has other branches and extra
-   loads; the other three differ in the order of instructions and in registers. colliSphereSphere is exact, but its constants stand in one pool with colliBoxBox's. */
+   loads; the other two differ in the order of instructions and in registers. colliSphereSphere is exact, but its pool stands behind
+   ExecColliObj. */
 /* Collision between objects: every kind of object has a list; the lists are tested against each other as boxes or spheres. */
 typedef struct { float x, y, z; } VEC;
 typedef struct { int on; float dist; float ang; } NEAR;
@@ -594,8 +595,7 @@ int colliBoxBox(OBJ *a, OBJ *b)
                 nlScaleVector(&va, &n, d);
                 if (D_0c26c9e0 == 0) {
                     b->push = D_0c26c9fc * d;
-                    near = &b->rot->near;
-                    nlUnitVectorsd(&a->vel, &tmp);
+                    nlUnitVectorsd((near = &b->rot->near, &a->vel), &tmp);
                     near->ang = nlInnerProduct(&tmp, &n);
                     num = (int)_builtin_fabsf(b->push * 2.0f);
                     if (near->ang < 0.1f) {

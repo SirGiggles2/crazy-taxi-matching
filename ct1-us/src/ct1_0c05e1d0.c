@@ -1,6 +1,5 @@
-/* @unit 0C05E0C0-0C05EB08 -extra=a=400 -round=zero +r01 +asmfunc=ndCurrentPeriCheck,ndPuru2Start,ndPeriCheck2 */
-/* The original instructions stay in place for the functions named in +asmfunc. ndPuru2Start differs in one register pair, ndPeriCheck2
-   in four halfwords. ndCurrentPeriCheck is exact, but the pool behind it also holds constants of ndPeriCheck2. */
+/* @unit 0C05E0C0-0C05EB08 -extra=a=400 -round=zero +r01 +asmfunc=ndPuru2Start */
+/* The original instructions stay in place for the functions named in +asmfunc. ndPuru2Start differs in one register pair. */
 /* The rumble pack (Puru Puru Pack) and the peripheral check. */
 
 typedef struct { int type; } PERINFO;
@@ -402,7 +401,7 @@ void ndPeriCheck2(unsigned short *pads, unsigned int *slots)
         }
     }
     for (i = 4; i < 12; i++) {
-        if (*pads & D_0c13076c[i % 4]) {
+        if ((D_0c13076c + i % 4)[0] & *pads) {
             D_0c2a7108 = pdGetPeripheral(D_0c0d1978[i]);
             mask = top >> ((i - 4) * 4);
             if ((D_0c2a7108->info->type & D_0c0d19a8[2]) || (D_0c2a7108->info->type & D_0c0d19a8[3])) {
