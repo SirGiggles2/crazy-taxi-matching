@@ -1,6 +1,7 @@
 /* @unit 0C0300E8-0C0301A4 -macsave=1 -extra=a=400 -round=zero +r01 +asmfunc=TggleObjShadow */
 /* Crazy Taxi 1 US 0C0300E8-0C0301A4: find the size of a model from its parts; switch the shadow bits of a model.
- * TggleObjShadow keeps its original instructions (+asmfunc): its C has two constants in each other's register. */
+ * TggleObjShadow keeps its original instructions (+asmfunc): its C has two constants in each other's
+ * register and loads one value again. */
 
 typedef struct {                    /* one part of a model: this head, then "size" bytes */
     int flag;                       /* 0 ends the list; C0 are the shadow bits */
