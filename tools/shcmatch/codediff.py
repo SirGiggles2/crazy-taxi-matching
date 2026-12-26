@@ -46,11 +46,20 @@ def listing(game, src, want):
             os.remove(src)
 
 
+def start(command, cwd, env, seconds=120):
+    """The output of a command. SHC hangs on some files: then it and its children are stopped."""
+    import wordsearch                                   # it imports this file
+    out = wordsearch.run(command, seconds, cwd=cwd, env=env)
+    if out is None:
+        sys.exit('the compiler hangs')
+    return out
+
+
 def scores(root, src, want):
-    p = subprocess.run(['python3', 'tools/fcmp.py', os.path.relpath(src, root), *want, '--score', '-v'], cwd=root, capture_output=True, text=True,
-                       errors='replace', env=dict(os.environ, FCMP_DIR=os.environ.get('CODEDIFF_DIR', 'build/codediff')))
+    stdout, stderr = start(['python3', 'tools/fcmp.py', os.path.relpath(src, root), *want, '--score', '-v'], root,
+                           dict(os.environ, FCMP_DIR=os.environ.get('CODEDIFF_DIR', 'build/codediff')))
     out, fn = {}, None
-    for l in p.stdout.splitlines():
+    for l in stdout.splitlines():
         m = re.match(r'SCORE (\S+) (\d+)$', l)
         if m:
             fn = m[1]
@@ -62,7 +71,7 @@ def scores(root, src, want):
                 if w:
                     side.append(int(w, 16))
     if not out:
-        sys.exit((p.stdout + p.stderr).strip()[-800:] or 'no function of this file is in functions.txt')
+        sys.exit((stdout + stderr).strip()[-800:] or 'no function of this file is in functions.txt')
     return out
 
 

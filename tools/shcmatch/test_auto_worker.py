@@ -74,6 +74,19 @@ class TestWorkers(unittest.TestCase):
                          game="ct1", kind="twin", lane="game", tries=2))
         self.assertEqual(worker.record_stats(self.root)[("ct1", "twin", "game")], [96, 6])
 
+    def test_sort_first_runs_one_search_for_the_whole_file(self):
+        row = dict(self.row, kind="partial")
+        target = self.root / row["target"]
+        target.parent.mkdir(parents=True)
+        target.write_text("/* Partial, not a build unit yet: 0C010000-0C010020, options +r01. */\nint example(void)\n{\n}\n")
+        ran = []
+        def run(args, *rest):
+            ran.append(Path(args[1]).name)
+            return 1
+        with patch.object(worker, "command", side_effect=run):
+            self.assertEqual(worker.attempt(self.root, self.root, row, lambda: None, 8, False, True), "no exact link")
+        self.assertEqual(ran, ["port.py", "sortfirst.py"])
+
     def test_failed_draft_never_builds(self):
         log = self.root / "draft.err"
         log.write_text("unsure address")
@@ -120,7 +133,7 @@ class TestWorkers(unittest.TestCase):
             return "review"
         folder = self.root / "state"
         folder.mkdir()
-        args = worker.argparse.Namespace(budget=8, guided=False)
+        args = worker.argparse.Namespace(budget=8, guided=False, sort_first=False)
         real_git = worker.git
         def local_git(*args, cwd=repo):
             return real_git(*args, cwd=cwd)
@@ -142,13 +155,14 @@ class TestWorkers(unittest.TestCase):
             (tree / name).touch()
         tools = self.root / worker.TOOLS
         tools.mkdir(parents=True)
-        for name in ("auto_worker.py", "port.py", "twinport.py", "reword.py"):
+        for name in ("auto_worker.py", "port.py", "twinport.py", "reword.py", "sortfirst.py"):
             (tools / name).touch()
         source = self.root / self.row["source"]
         source.parent.mkdir(parents=True)
         source.write_text("fixture")
         job = worker.plan_id(self.root, self.row, 25, True)
         self.assertEqual(job, worker.plan_id(self.root, self.row, 25, True))
+        self.assertNotEqual(job, worker.plan_id(self.root, self.row, 25, True, True))
         source.write_text("changed")
         self.assertNotEqual(job, worker.plan_id(self.root, self.row, 25, True))
 
@@ -167,7 +181,7 @@ class TestWorkers(unittest.TestCase):
                 return self.server.attempt(dict(request, actor=1, id="release"))
         folder = self.root / "state"
         folder.mkdir()
-        args = worker.argparse.Namespace(budget=8, guided=True)
+        args = worker.argparse.Namespace(budget=8, guided=True, sort_first=False)
         with patch.object(worker, "ROOT", self.root), patch.object(worker, "Client", LocalClient), \
              patch.object(worker, "git"), patch.object(worker.ranges, "blocked", return_value=""), \
              patch.object(worker, "attempt", return_value="no exact link"):

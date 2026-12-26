@@ -1,5 +1,4 @@
-/* @unit 0C0524D4-0C0534D8 -macsave=1 +res00 +asmfunc=FUN_0c051e22 */
-/* FUN_0c051e22 (Put_Pass_Time) is kept as the game's own bytes: fr12 and fr13 (red and blue of the clock colors) are swapped, 6 words. */
+/* @unit 0C0524D4-0C0534D8 -macsave=1 +res00 */
 /* Crazy Taxi 2 US 0C0524D4-0C0534D8: on-screen clock, time bonus and warning sprites (names from Crazy Taxi 1 where the twin has one) */
 
 typedef struct { float x, y, z; } VEC;
@@ -133,7 +132,8 @@ void FUN_0c051dd4(void)
 /* Put_Pass_Time */
 void FUN_0c051e22(void)
 {
-    int n, t, ten, one, r;
+    int r;
+    int t, n, ten, one;
     int hund = 0;
     int pos[3];
 
@@ -181,8 +181,10 @@ void FUN_0c051e22(void)
         } else {
             FUN_0c076230(0.9882353f, 0.0f, 0.0f);
         }
-        if (D_0c2b0c38 <= D_0c1eadf0 && D_0c2b0c38 % 60 == 0) {
-            FUN_0c058ca6(0x4a9, 0);
+        if (D_0c2b0c38 <= D_0c1eadf0) {
+            if (D_0c2b0c38 % 60 == 0) {
+                FUN_0c058ca6(0x4a9, 0);
+            }
         }
     } else {
         r = D_0c2b005c;
