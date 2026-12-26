@@ -5,18 +5,15 @@
 
 A label is the masked difference with register numbers and displacements removed, so the same trouble gets the same label.
 """
-import collections, glob, os, re, sys
+import collections, os, re, sys
 import core, baseline
-import shdis
+import ct2exact, shdis
 
 
-def done_ranges():
-    out = []
-    for c in glob.glob(os.path.join(core.REPO, 'ct2-us', 'src', '**', '*.c'), recursive=True):
-        m = re.match(r'\s*/\*\s*@unit\s+([0-9A-Fa-f]{8})-([0-9A-Fa-f]{8})', open(c, errors='replace').readline())
-        if m:
-            out.append((int(m.group(1), 16), int(m.group(2), 16)))
-    return out
+def done_ranges(game='ct2'):
+    """Use exactly the ranges credited by ct2exact. Kept assembly remains open."""
+    root = os.path.join(core.REPO, game + '-us')
+    return [(start, end) for _, start, end, _ in ct2exact.units(root)]
 
 
 def shape(w):
@@ -39,10 +36,10 @@ def label(mine, orig, sp):
     return 'C[%s] S[%s]' % (' / '.join(a), ' / '.join(b))
 
 
-def open_functions():
+def open_functions(game='ct2', jobs=12):
     """[(unit, function, mine, orig, score, spots)] for every open, unlocked function with a score above 0."""
-    fs, res = baseline.all_units()
-    table, img, done = core.ct2_functions(), core.ct2_image(), done_ranges()
+    fs, res = baseline.all_units(jobs, game)
+    table, done = core.functions(game), done_ranges(game)
     out, seen = [], set()
     for u, r in res.items():
         for fn, s in r['score'].items():
@@ -53,10 +50,10 @@ def open_functions():
             if any(x <= a < y for x, y in done):
                 continue
             try:
-                core.guard(fn)
+                core.guard(fn, game)
             except core.Locked:
                 continue
-            o = core.sega(fn)[0]
+            o = core.sega(fn, game)[0]
             out.append((u, fn, r['fns'][fn], o, s, core.spots(r['fns'][fn], o)))
     return fs, out
 

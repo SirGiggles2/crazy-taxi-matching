@@ -3,8 +3,12 @@
 
     python3 tools/shcmatch/learn/baseline.py       (WSL, repo root)
 """
-import concurrent.futures as CF, glob, os, re, time
+from pathlib import Path
+import concurrent.futures as CF, os, re, time
 import core
+import sys
+
+sys.path.insert(0, os.path.dirname(core.HERE))
 
 
 def scorable(text):
@@ -12,15 +16,16 @@ def scorable(text):
     return not (re.match(r'\s*/\*\s*@unit\s', text) and re.search(r'^\s*#\s*include', text, re.M))
 
 
-def files():
-    fs = {os.path.basename(p)[:-2]: open(p, encoding='latin1').read() for p in sorted(glob.glob(os.path.join(core.WS, 'src', '*.c')))}
+def files(game='ct2'):
+    fs = {p.stem: p.read_text(encoding='latin1') for p in sorted(Path(core.workspace(game), 'src').glob('*.c'))}
+    # A Partial is still a draft even if a different file now covers its range.
     return {k: v for k, v in fs.items() if scorable(v)}
 
 
-def all_units(jobs=12):
-    fs = files()
+def all_units(jobs=12, game='ct2'):
+    fs = files(game)
     with CF.ThreadPoolExecutor(jobs) as ex:
-        return fs, dict(zip(fs, ex.map(core.compile_unit, fs.values())))
+        return fs, dict(zip(fs, ex.map(lambda text: core.compile_unit(text, game), fs.values())))
 
 
 def main():

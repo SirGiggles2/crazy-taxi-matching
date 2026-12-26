@@ -10,9 +10,9 @@ import argparse, collections, concurrent.futures as CF, json, os, random, sys, t
 import core, runner
 
 
-def permuter(text, fn):
+def permuter(text, fn, game='ct2'):
     """permute.py is a script that reads its arguments when loaded: load a private copy for this function."""
-    src = open(os.path.join(core.REPO, 'ct2-us', 'tools', 'permute.py')).read()
+    src = open(os.path.join(core.REPO, game + '-us', 'tools', 'permute.py')).read()
     with tempfile.NamedTemporaryFile('w', suffix='.c', encoding='latin1', delete=False) as f:
         f.write(text)
     g = {'__name__': 'permute_copy', '__file__': 'permute.py'}
@@ -27,14 +27,15 @@ def one(job):
     st, budget, seed = job
     fn = st['fn']
     try:
-        g = permuter(st['text'], fn)
+        game = st.get('game', 'ct2')
+        g = permuter(st['text'], fn, game)
     except KeyError:
         return fn, None
     rnd, best, score, spots, used = random.Random('%s%s' % (seed, fn)), g['BODY'], st['score'], len(st['spots']), 0
     seen = {best}
 
     def test(body):
-        r = core.compile_unit(g['HEAD'] + body + g['TAIL'])
+        r = core.compile_unit(g['HEAD'] + body + g['TAIL'], game)
         if fn not in r['score'] or runner.worse(st['base'], r, fn):
             return None
         s = r['score'][fn]
@@ -65,17 +66,18 @@ def one(job):
 
 def main():
     p = argparse.ArgumentParser()
+    p.add_argument('--game', choices=('ct1', 'ct2'), default='ct2')
     p.add_argument('--tag', default='pilot1')
     p.add_argument('--share', type=float, default=.25)
     p.add_argument('--seed', type=int, default=1)
     a = p.parse_args()
     tries = collections.Counter()
-    for l in open(os.path.join(runner.LEDGER, 'learn-ct2.jsonl')):
+    for l in open(os.path.join(runner.ledger(a.game), 'learn-' + a.game + '.jsonl')):
         r = json.loads(l)
         if r.get('tag') == a.tag:
             tries[r['fn']] += 1
-    won = json.load(open(os.path.join(core.L, 'best', a.tag, 'index.json')))
-    sts = [s for s in runner.states() if tries[s['fn']]]
+    won = json.load(open(os.path.join(runner.best_dir(a.game, a.tag), 'index.json')))
+    sts = [s for s in runner.states(a.game) if tries[s['fn']]]
     random.Random(a.seed).shuffle(sts)
     sts = sts[:round(len(sts) * a.share)]
     with CF.ThreadPoolExecutor(12) as ex:

@@ -1,0 +1,33 @@
+name: Disc-free checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Compare the proposed merge to its first parent
+        if: github.event_name == 'pull_request'
+        run: python3 -I -B tools/shcmatch/pr_check.py HEAD^1
+      - name: Offline matching and worker tests
+        run: |
+          python3 -I -B -m unittest discover -s tools/shcmatch
+          # The remaining learning tests need a private workspace and compiler.
+          python3 -I -B -m unittest discover -s tools/shcmatch/learn -p 'test_learn.py' -k Rules -k Files -k test_every_kind_is_refused -k test_sets_and_allow
+          python3 -I -B -m unittest discover -s tools/shcmatch/learn -p 'test_automation*.py'
+      - name: Preview both queues from the merged tree
+        if: github.event_name != 'pull_request'
+        run: |
+          echo '### Available drafts before live claims' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python3 -I -B tools/shcmatch/auto_worker.py --game both --limit 32 >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"

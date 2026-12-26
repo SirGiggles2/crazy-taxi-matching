@@ -93,9 +93,21 @@ funcs, cur = [], None
 # A literal used by one function can be emitted after a different function in the unit.
 pool_symbols = {}
 # The compiler puts '; function:' on the next line when the label is 32 characters or more.
-for line in re.sub(r'(?m)^(_\w+:)[ \t\r]*\n[ \t]+(; function: )', r'\1 \2', text).splitlines():
-    mm = re.match(r'^(_\w+):\s*; function: (\w+)', line)
+skipping_tail = False
+tail = next((o[6:] for o in opts if o.startswith("+tail=")), None)
+for line in re.sub(r'(?m)^(\w+:)[ \t\r]*\n[ \t]+(; function: )', r'\1 \2', text).splitlines():
+    if skipping_tail:
+        if not re.match(r'\s*\.(SECTION|END)\b', line, re.I):
+            continue
+        skipping_tail = False
+    mm = re.match(r'^(\w+):\s*; function: (\w+)', line)
     if mm:
+        # fill.cut_tail excludes these helper bodies from the linked unit.
+        if mm[2] == tail:
+            cur = None
+            skipping_tail = True
+            continue
+        # A private label (e.g. L263) also ends the preceding public function.
         sym = mm.group(1)
         cur = None
         if sym not in syms:
