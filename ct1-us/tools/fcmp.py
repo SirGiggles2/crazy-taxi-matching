@@ -40,7 +40,11 @@ opts = re.sub(r'@[db]data\s+\S+', '', ' '.join(opts)).split()      # the unit's 
 fset = next((o[1:-5] for o in opts if re.match(r'\+\w+flags$', o)), None)      # +egflags ...: another set of flags, as build.sh does
 FLAGS = open(os.path.join(toolpath.ROOT, '1-2-baseline', 'shc_flags%s.txt' % ('.' + fset if fset else ''))).read().split()      # the build's flags (build.sh reads the same file)
 FL = [f for f in FLAGS if not ('-speed' in opts and f == '-size') and not f.startswith('-include=')]      # a unit built for speed: not for size
-FL.append('-include=' + ','.join(['src'] + [d.replace('/', '\\') for d in ('src', 'modules', 'events', 'sdk/include', 'sdk') if os.path.isdir(d)]))
+includes = ['src'] + [d for d in ('modules', 'events', 'sdk/include', 'sdk') if os.path.isdir(d)]
+for option in opts:
+    if option.startswith('+inc='):
+        includes.insert(0, option[5:])
+FL.append('-include=' + ','.join(d.replace('/', '\\') for d in includes))
 if '+r04' in opts:                       # the older compiler (SDK_R04_PATH), as build.sh does
     r04 = os.environ.get('SDK_R04_PATH') or next((re.match(r'\s*SDK_R04_PATH="?([^"\n]+)"?', l).group(1) for l in open('.env') if re.match(r'\s*SDK_R04_PATH=', l)), None)
     if not r04:
@@ -76,6 +80,17 @@ _s = re.sub(r'(?m)^([ \t]*\.DATA\.L[ \t]+)((?:,[ \t\r]*\n\+[ \t]*|\S)*)',      #
 if any(len(l) > 255 for l in _t.splitlines()):
     open(W + '/u.s', 'w', encoding='latin-1').write(_s)
 text = open(W + '/u.s', errors='replace').read()
+# Private SHC labels are absent from the link map. Export just the requested
+# kept labels in this comparison assembly, without changing compiler input.
+kept = {item.split(':')[0] for opt in opts if opt.startswith('+asmfunc=') for item in opt[9:].split(',')}
+private = [sym for sym, name in re.findall(r'^(L\d+):\s*; function: (\w+)', text, re.M) if name in kept]
+if private:
+    with open(W + '/u.s', encoding='latin-1') as f:
+        assembly = f.read()
+    with open(W + '/u.s', 'w', encoding='latin-1') as f:
+        for sym in private:
+            f.write('          .EXPORT     ' + sym + '\n')
+        f.write(assembly)
 ra = subprocess.run(['wibo', tool('asmsh.exe'), WB + '\\u.s', '-object=' + WB + '\\u.obj', '-cpu=sh4', '-endian=little'], env=env, capture_output=True, text=True, errors='replace')
 if not os.path.exists(W + '/u.obj'):
     sys.exit('[ERROR] assembler: ' + ' '.join(l for l in (ra.stdout + ra.stderr).splitlines() if '(E)' in l or 'ERROR' in l.upper())[:600])
@@ -87,7 +102,7 @@ subprocess.run(['wibo', tool('elf2bin.exe'), '-s', '0E100000', WB + '\\u.elf', W
 if not os.path.exists(W + '/u.bin'):
     sys.exit('[ERROR] link: no output (build/fc/u.map)')
 code = open(W + '/u.bin', 'rb').read()
-syms = {m_[0]: int(m_[1], 16) for m_ in re.findall(r'(_\w+)\s*\n?\s*H\'([0-9A-Fa-f]{8})', open(W + '/u.map', errors='replace').read())}
+syms = {m_[0]: int(m_[1], 16) for m_ in re.findall(r'(_\w+|L\d+)\s*\n?\s*H\'([0-9A-Fa-f]{8})', open(W + '/u.map', errors='replace').read())}
 # each function's instructions: from its label to its last instruction before the pool (the .s says which lines are code)
 funcs, cur = [], None
 # A literal used by one function can be emitted after a different function in the unit.
