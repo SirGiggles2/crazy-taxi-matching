@@ -10,7 +10,7 @@ Refresh the checkout to current main and rerun the preview. It scans both games,
 python3 -I tools/shcmatch/auto_worker.py --game both --limit 12
 ```
 
-Each row shows the range, proposed source and reason. An eligible draft needs a whole partial file or a matching donor in the other game. The worker reads the same shared-code table as shared.py. It skips reserved, covered and locked ranges. Real claims and PR holds are checked by the coordinator. A preview cannot reserve work.
+Each row shows the range, proposed source and reason. The default search needs a partial file or a donor in the other game. With `--sort-first`, a linked file with an open `+asmfunc` body is also eligible. The worker reads the same shared-code table as shared.py. It skips reserved, covered and locked ranges. Real claims and PR holds are checked by the coordinator. A preview cannot reserve work.
 
 Priority stays ready, shared, then regular queue. Within each group, prior linked bytes per recorded attempt for the same game, lane and draft type break ties. Ties retain queue order. This is a scheduling hint. The [verified report](progress.md) alone tracks merged progress.
 
@@ -49,11 +49,22 @@ Measured on 2026-12-26 with 100 compiles per file, against the even search:
 - 58 functions that were open in linked units, three seeds: 0, 2 and 2 solved. The even search solved 0, 0 and 0, and 0, 2 and 2 when it only got the open functions.
 - Whole path (search, link check, build) on `ct1_0c05a4cc.c` and `ct2_0c073300.c` with their hand-made stand-ins removed: MATCH for both, none with the even search.
 
-The first set favours the file setup, because each function was cut out on purpose. On the open functions the file setup solved nothing: the gain there comes from not spending tries on functions that agree. The worker still skips files with `+asmfunc`, so run `sortfirst.py` on those yourself.
+The first set favours the file setup, because each function was cut out on purpose. On the open functions the file setup solved nothing: the gain there comes from not spending tries on functions that agree.
+
+### Open functions in linked files
+
+Run `python3 tools/shcmatch/auto_worker.py --sort-first --game both` to preview. Each batch selects at most one name per file. A later run can try another name. The worker skips the whole file if any code or data range overlaps a benchmark lock. It also skips bodies it cannot identify by name, including macro aliases.
+
+The worker passes `--only NAME` to sortfirst.py. A score of zero allows a build attempt. A private copy drops only that name, regenerates the assembly and links the whole game. The worker checks that the C unit compiled, the build printed MATCH, the output equals the original image and ct2exact.py passed. Only then can it update the claimed checkout for review.
+
+On 7784d8e the preview found 54 CT1 and 27 CT2 eligible functions across 32 files. A separate offline check used CT2 files from PR #156 at bcf2c571, absent from the #155 tree. The earlier benchmark name lists were unavailable, so independence cannot be guaranteed.
+
+- In temporary copies of ct2_0c02451c.c, ct2_0c0344a8.c and ct2_0c05d264.c, all 11 previously solved functions marked as open scored zero. Two successive full builds of the first file returned MATCH, first removing FUN_0c0244e4 and then FUN_0c024708.
+- The real open function FUN_0c025ffc stayed six instructions off for seeds 1, 2 and 3 with a budget of 100 each. Its header stayed unchanged. The controls earned no new bytes.
 
 ## Compare learning with the default
 
-Use `--guided` to try previous successful rewrites earlier. Without it workers record results and use the original ordering. The log separates games and compiler inputs and stores fingerprints and outcomes. A failed compile and a lost operation are separate results.
+Use `--guided` to try previous successful rewrites earlier. Exact patterns take priority. With no direct evidence for a rule, similar instruction patterns can add at most two extra chances to select it. Without it workers record results and use the original ordering. The log separates games and compiler inputs and stores fingerprints and outcomes. A failed compile and a lost operation are separate results.
 
 For a fair test, run reword.py on the same claimed, unlocked draft twice with `-j 1 --max-compiles 25 --seed 1`. Give each run a private copy of the same history with `--history PATH`. Add `--baseline` to one run. Keep the test function out of the training history. Compare linked matches and bytes, recording actual tries if either run stops early. Keep guidance optional until it wins on unseen files. Never use the locked final exam for tuning.
 
