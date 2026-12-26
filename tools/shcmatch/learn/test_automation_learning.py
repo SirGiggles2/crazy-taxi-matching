@@ -24,6 +24,31 @@ class Learning(unittest.TestCase):
         self.root = Path(scratch.name)
         self.log = self.root / 'attempts.jsonl'
 
+    def test_similar_patterns(self):
+        label = 'C[] S[mov.l @(n,pc),r]'
+        self.assertTrue(history.related(label, 'C[] S[mov #n,r / mov.w @(n,pc),r]'))
+        for other in ('C[mov r,r] S[]', 'C[] S[mov.l r,@r]', 'REG mov r,r',
+                      'C[] S[bra n]', 'unknown'):
+            self.assertFalse(history.related(label, other))
+
+    def test_near_bonus_is_bounded_and_yields_to_direct_evidence(self):
+        def change():
+            pass
+        def log(fn, pattern, game='ct1', compiler='shc'):
+            return history.History(self.log, game, fn, 'source', compiler, 1, pattern)
+        pattern = 'C[] S[mov #n,r]'
+        other = 'C[] S[mov.l @(n,pc),r]'
+        for row in (log('train', other, 'ct2'), log('train', other, compiler='other'),
+                    log('target', other)):
+            row.record('id', 'change', 4, 1)
+        self.assertEqual(log('target', pattern).weighted([change]), [change])
+        training = log('train', other)
+        for i in range(10):
+            training.record(str(i), 'change', 4, 1)
+        self.assertEqual(log('target', pattern).weighted([change]), [change] * 3)
+        log('train', pattern).record('direct', 'change', 4, 5)
+        self.assertEqual(log('target', pattern).weighted([change]), [change])
+
     def test_context_isolation(self):
         # Same name, different table offsets, different instructions.
         for cached in (core.functions, core.image, core.sega, core.distance, core.context, core.releases):
