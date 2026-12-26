@@ -3,6 +3,7 @@ import contextlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import time
 import uuid
@@ -21,6 +22,10 @@ def write(path, data):
 
 def read(path):
     return json.loads(path.read_text(encoding="utf8"))
+
+
+class Refused(ValueError):
+    """The coordinator answered no. Silence is a plain ValueError."""
 
 
 @contextlib.contextmanager
@@ -101,6 +106,8 @@ class Client:
                 waiting.append((path, record))
         if not waiting or any(record.get("sent") for _, record in waiting):
             return
+        for path, record in waiting[:12]:    # gh can time out after GitHub took it
+            write(path, dict(record, tried=True))
         self.publish([record["data"] for _, record in waiting[:12]])
         for path, record in waiting[:12]:
             write(path, dict(record, sent=True))
@@ -115,7 +122,8 @@ class Client:
         if req["op"] in ("next", "claim") and self.board()["paused"]:
             return dict(status="wait", reason="paused")
         write(self.home / f"request-{req['id']}.json", dict(data=req, created=time.time()))
-        print("Request sent. Waiting for the coordinator.", file=sys.stderr, flush=True)
+        with contextlib.suppress(OSError):   # the terminal may be gone
+            print("Request sent. Waiting for the coordinator.", file=sys.stderr, flush=True)
         end = time.monotonic() + WAIT
         while time.monotonic() < end:
             time.sleep(POLL)
@@ -127,13 +135,38 @@ class Client:
                 return self.accept(answer["result"], board)
         raise ValueError("No answer. You do not own anything new. Run status before retrying.")
 
+    def abandon(self, request, wait=90):
+        """We stopped waiting for a grant. Take the request back, or release what it was given."""
+        def ours(item):
+            return item["run"] == request["run"] and item["worker"] == request["worker"]
+        sent = []
+        with locked(self.home / "lock"):
+            for path in self.home.glob("request-*.json"):
+                record = read(path)
+                if ours(record["data"]):
+                    if record.get("sent") or record.get("tried"):
+                        sent.append(ident(record["data"]))
+                    else:
+                        path.unlink()
+        end = time.monotonic() + (wait if sent else 1)
+        while time.monotonic() < end:
+            with contextlib.suppress(ValueError, OSError, subprocess.SubprocessError):
+                board = self.api.snapshot()
+                lease = next((x for x in board["leases"].values() if x["actor"] == self.actor and ours(x)), None)
+                if lease:
+                    return self.send(dict(op="release", version=lease["version"], worker=lease["worker"],
+                                          run=lease["run"]))
+                if not sent or all(x in board["replies"] for x in sent):
+                    return
+            time.sleep(POLL if sent else 1)
+
     @staticmethod
     def accept(result, board):
         if result["status"] == "error":
-            raise ValueError(result["reason"])
+            raise Refused(result["reason"])
         if result["status"] == "granted":
             lease = board["leases"].get(result["lease"]["version"])
             if not lease or ("pr" not in lease and lease["expires"] <= time.time()):
-                raise ValueError("That assignment already ended. Ask again.")
+                raise Refused("That assignment already ended. Ask again.")
             return dict(result, lease=lease)
         return result
