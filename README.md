@@ -37,6 +37,8 @@ decomps and used here with credit. 158 library files (72,168 bytes, mostly matri
 
 ## How to help
 
+See [automatic workers](docs/automatic-workers.md) for bounded local searches and [verified progress](docs/progress.md) for post-merge reports.
+
 1. **Focus on Crazy Taxi 1 (`ct1-us`) first.** Pick a file from the [Crazy Taxi 1 queue](docs/findings/ct1-queue.tsv) (or a CT1 file that is also [in both games](docs/findings/shared-code.tsv); `python3 tools/shcmatch/shared.py` lists what is solved in one game and still open in the other). Check existing `@unit` ranges in `ct1-us/src/` before starting, as the queue may lag recent merges.
 2. **[Claim the full range](docs/coordination.md)** before editing. Run `python3 tools/shcmatch/team.py board` to see active work and `team.py free ct1` for open files.
    Search earlier wins and failures with `python3 tools/shcmatch/team.py learn FUNCTION --live`.

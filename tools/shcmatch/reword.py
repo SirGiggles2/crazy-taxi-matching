@@ -8,6 +8,8 @@ operands and comparisons, moved statements and declarations, a new or a removed 
 The other functions of the file are cut to prototypes when that does not change the score, which makes a try several times faster.
 At the end every rewrite the score does not need is taken back, so the printed difference is short.
 
+--max-compiles N counts the initial compile and every trial. In bounded mode, always compile the entire file and skip reduction.
+--history PATH writes local JSONL, skips tried candidates and prefers past wins on other functions. --baseline ignores prior rows.
 Read the result before you use it: moving a statement can change what the code does. The literal pool is not scored: link it, and compare the constants.
 Start from C that is a few words off. When a run ends without a gain, try another --seed once, then look at the difference yourself.
 """
@@ -15,7 +17,7 @@ import argparse, concurrent.futures, difflib, itertools, os, random, re, shutil,
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(ROOT, 'tools/shcmatch'), os.path.join(ROOT, 'tools/shcmatch/learn')]
-import codediff, core, wordsearch
+import codediff, core, history, wordsearch
 
 # one name, and one name with members or a number
 ID=r'[A-Za-z_]\w*'; AT=r'(?:%s(?:->\w+|\.\w+|\[\w+\])*|\d+(?:\.\d+f)?)'%ID
@@ -195,11 +197,15 @@ REWRITES += [M_decl, M_decl, M_dswap, M_dswap, M_swap, M_swap, M_comm]          
 BODY = r'^((?:static )?\w[\w \*]*\b(\w+)\([^;{]*\))\s*\{.*?^\}\n'
 
 
-def rewrite(text, n):
+def rewrite(text, n, rules=REWRITES, trace=None):
     """The function after n random rewrites. A rewrite that finds no place leaves the text as it is."""
     for _ in range(n):
         try:
-            text = random.choice(REWRITES)(text)
+            rule = random.choice(rules)
+            updated = rule(text)
+            if trace is not None and updated != text:
+                trace.append(rule.__name__)
+            text = updated
         except (AttributeError, TypeError, ValueError, IndexError):     # no such place here
             pass
     return text
@@ -240,29 +246,47 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('game', choices=('ct1', 'ct2')); p.add_argument('file'); p.add_argument('function'); p.add_argument('-o')
     p.add_argument('-s', type=float, default=90); p.add_argument('-j', type=int, default=6); p.add_argument('--seed', type=int, default=1)
+    p.add_argument('--history', help='local search history (JSONL)')
+    p.add_argument('--max-compiles', type=int)
+    p.add_argument('--baseline', action='store_true')
     a = p.parse_args()
+    if a.j < 1 or (a.max_compiles is not None and a.max_compiles < 1):
+        p.error('jobs and compiler budget must be positive')
+    core.guard(a.function, a.game)
+    bounded = a.max_compiles is not None or a.history is not None
     random.seed(a.seed)
-    source = open(a.file, encoding='latin1').read().replace('\r\n', '\n')
+    with open(a.file, encoding='latin1') as f:
+        source = f.read()
     first = source.split('\n', 1)[0]
     before, start, after = split(codediff.with_options(source) or source, a.function)
     tree = os.path.join(ROOT, a.game + '-us')
+    if a.history and re.search(r'^\s*#\s*include', source, re.M):
+        p.error('inline includes before using history so a changed header cannot suppress a new trial')
+    tool_path = history.compiler_path(tree)
     work = tempfile.mkdtemp(prefix='rw_', dir=tree + '/src')
     local, number, seen = threading.local(), itertools.count(), {}
     why = []
+    original = []
 
     def off(text):
         """Instructions that differ in the whole file `text`, 9999 when it does not compile."""
         if not hasattr(local, 'n'): local.n = next(number)
         path = '%s/%d.c' % (work, local.n)
-        open(path, 'w', encoding='latin1', newline='\n').write(text)
-        env = dict(os.environ, FCMP_DIR='build/%s_%d' % (os.path.basename(work), local.n))
+        with open(path, 'w', encoding='latin1', newline='\n') as f:
+            f.write(text)
+        env = dict(os.environ, PATH=tool_path, FCMP_DIR='build/%s_%d' % (os.path.basename(work), local.n))
         out = wordsearch.run([sys.executable, 'tools/fcmp.py', os.path.relpath(path, tree), a.function, '--score', '-v'], 8, cwd=tree, env=env)
         words = out and wordsearch.halfwords(out[0])
         if words is None:
             why[:] = ''.join(out).strip().splitlines()[-2:] if out else ['the compiler hangs']
             return 9999
         if not words[0]: return 0
+        if bounded and not original:
+            original.extend(words)
         n = codediff.compare(*words)[0]
+        if bounded and original and core.lost(core.flow(original[0]) or original[0],
+                                              core.flow(words[0]) or words[0], core.flow(words[1]) or words[1]):
+            return 9998  # dropped a call or store
         x, y = core.flow(words[0]), core.flow(words[1])
         return n if n or not (x and y) else sum(p != q and p >> 12 != 0xB for p, q in zip(x, y))
 
@@ -272,9 +296,18 @@ def main():
         names = [m[2] for m in re.finditer(BODY, before + after, re.M | re.S)]
         keep = {n for n in names if re.search(r'\b%s\b' % n, start)}
         short = lambda text: prototypes(before, keep) + re.sub(r'^static ', '', text) + prototypes(after, keep)
-        shift = off(short(start)) - base                        # the pool may fall elsewhere: a constant number of words
+        mismatch = 'none'
+        if original:
+            import survey
+            left, right = original
+            spots = core.spots(left, right)
+            mismatch = survey.label(left, right, spots[0]) if spots else 'masked'
+        key = history.compiler_key(tree, before.splitlines()[0] if before else '') if a.history else ''
+        log = history.History(a.history, a.game, a.function, source, key, a.seed, mismatch, a.baseline)
+        rules = log.weighted(REWRITES)
+        shift = 9999 if bounded else off(short(start)) - base                        # the pool may fall elsewhere: a constant number of words
         fast = shift < 5000
-        if not fast: print('[NOTE] the other functions have to stay: slower')
+        if not fast and not bounded: print('[NOTE] the other functions have to stay: slower')
         lowest = [base]
 
         def score(text):
@@ -291,21 +324,34 @@ def main():
         print('start', base, flush=True)
         with concurrent.futures.ThreadPoolExecutor(a.j) as ex:
             while time.time() - began < a.s and pool[0][0] > 0:
+                remaining = a.max_compiles - len(seen) if a.max_compiles is not None else a.j * 3
+                if remaining <= 0: break
                 batch = []
+                trials = []
                 for _ in range(500):
-                    text = rewrite(random.choice(pool)[1], random.choice((1, 1, 1, 2, 2, 3, 4)))
-                    if text not in seen: seen[text] = 9999; batch.append(text)
-                    if len(batch) == a.j * 3: break
+                    parent, body = random.choice(pool)
+                    trace = []
+                    text = rewrite(body, random.choice((1, 1, 1, 2, 2, 3, 4)), rules, trace)
+                    if text in seen: continue
+                    candidate = history.fingerprint(text) if a.history else ''
+                    if candidate in log.seen: continue
+                    trials.append((candidate, '+'.join(trace), parent))
+                    seen[text] = 9999
+                    batch.append(text)
+                    if len(batch) == min(a.j * 3, remaining): break
                 if not batch: break
                 was = pool[0][0]
-                for text, n in zip(batch, ex.map(score, batch)): seen[text] = n; pool.append((n, text))
+                for text, n, trial in zip(batch, ex.map(score, batch), trials):
+                    log.record(*trial, n)
+                    seen[text] = n
+                    pool.append((n, text))
                 random.shuffle(pool); pool.sort(key=lambda x: x[0])      # equal wordings change places, so a plateau is walked
                 low = pool[0][0]
                 pool = [x for x in pool if x[0] == low][:30] + [x for x in pool if low < x[0] <= low + 3][:15]
                 if low < was: print('%5.0fs %6d tries: %d' % (time.time() - began, len(seen), low), flush=True)
         print('best %d after %d tries, %.0fs' % (pool[0][0], len(seen), time.time() - began), flush=True)
         if pool[0][0] < base:
-            best = reduce(start, pool[0][1], lambda text: off(before + text + after), time.time() + 120)
+            best = pool[0][1] if bounded else reduce(start, pool[0][1], lambda text: off(before + text + after), time.time() + 120)
             print('\n'.join(list(difflib.unified_diff(start.split('\n'), best.split('\n'), lineterm='', n=0))[2:]))
             if a.o: open(a.o, 'w', encoding='latin1', newline='\n').write(first + '\n' + (before + best + after).split('\n', 1)[1])
     finally:
