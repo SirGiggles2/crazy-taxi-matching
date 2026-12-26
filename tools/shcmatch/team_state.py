@@ -107,6 +107,12 @@ class Board:
         return ""
 
     def apply(self, r):
+        if r["op"] in ("report", "verify-finding", "handoff"):
+            import team_learning
+            if r.get("base") != self.base:
+                raise ValueError("Main changed. Refresh your evidence first.")
+            item = team_learning.apply(self.state, r, self.now)
+            return dict(status="recorded", finding=item["id"], trust=item["status"])
         if r["op"] in ("next", "claim"):
             return self.grant(r)
         item = self.state["leases"].get(r.get("version"))

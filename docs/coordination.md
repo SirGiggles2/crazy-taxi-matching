@@ -8,6 +8,7 @@ GitHub still lets people bypass it.
 
 If `team board` starts with `Queue on`, the [coordinator](coordinator.md) hands out ranges.
 Follow that page to claim, renew and release. The learning rules below still apply.
+See [shared findings](team-learning.md) to report a failed idea or reproduce a result.
 
 ## Contributors and maintainers
 
