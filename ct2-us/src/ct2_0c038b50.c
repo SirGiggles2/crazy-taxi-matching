@@ -1,302 +1,423 @@
-/* @unit 0C038B50-0C03A778 -macsave=1 +res00 +asmfunc=FUN_0c038c54,FUN_0c038cf6,FUN_0c038e3a,FUN_0c038f76,FUN_0c0390d8,FUN_0c0391d2,FUN_0c039282,FUN_0c039342,FUN_0c0393ea,FUN_0c03a004 */
-/* Crazy Taxi 2 US 0C0396E8-0C039F00: the "You've got ..." window for a new reward, and the list of replay files on a memory card. */
+/* @unit 0C038B50-0C0396E8 -macsave=1 +res00 +tail=FUN_0c0397ec */
+/* Crazy Taxi 2 US 0C038B50-0C0396E8: the parts of the "You've got ..." window for a new reward: its frame, texts and pictures. */
 
 typedef struct { float x, y; int tex; } PIECE;          /* a picture in pieces, tex -1 ends the list */
 
-typedef struct {
-    int i0, i4, i8, ic, i10, i14, i18;
-    int flag;                       /* 1C */
-    int i20, i24;
-    int time;                       /* 28 */
-} WINDOW;                           /* 44 bytes */
+typedef struct { float x, y, z; } VEC;
 
 typedef struct {
-    int bank;                       /* 00: the card has banks */
-    int sys;                        /* 04: C_TAXI02.SYS is on it */
-    int free;                       /* 08: free blocks */
-    int course;                     /* 0C: C_TAXI02.C00 or .C01 is on it */
-    int num;                        /* 10: replay files */
-    int size;                       /* 14: their blocks */
-    unsigned char no[100];          /* 18: their numbers, in order of date */
-} CARD;                             /* 124 bytes */
+    int tex;
+    float x, y, z;
+    float w, h;
+    float u0, v0, u1, v1;
+    int ang;                        /* 28 */
+    float alpha;                    /* 2C */
+    int mode;
+    int flags;                      /* 34 */
+    int i38[6];
+} SPRITE;                           /* 80 bytes */
 
-typedef struct {                    /* PDS_PERIPHERAL */
-    unsigned int id, support, on, off, press, release;
-    unsigned short r, l;
-    short x1, y1, x2, y2;
-    char *name;                     /* 24 */
-    void *extend;
-    unsigned int old;
-    void *info;
-} PERIPHERAL;
+typedef struct {
+    char name[32];
+    float x, y, z;
+} DRIVER;                           /* 44 bytes */
 
-typedef struct {                    /* BUS_TIME */
-    unsigned short year;
-    unsigned char month, day, hour, minute, second, dayofweek;
-} BUTIME;
+typedef struct { char s[32]; } TEXT;
 
-typedef struct {                    /* BUS_FILEINFO */
-    unsigned int type;
-    unsigned int blocks;
-    unsigned short head;
-    BUTIME time;                    /* 0A */
-    unsigned short pad;
-} FILEINFO;                         /* 20 bytes */
-
-extern int D_0c2a3990;              /* frames the window stays */
 extern int D_0c2a3994;              /* its state */
-extern int D_0c2a3094;              /* new rewards, a bit each */
-extern int D_0c0be51c[5];           /* frames per reward */
-extern int D_0c0be530[5];           /* voice per reward */
-extern PIECE D_0c0be544[], D_0c0be598[], D_0c0be5ec[], D_0c0be628[];
-extern char *D_0c129618[10];
-extern WINDOW D_0c2a27ac[];
-extern CARD D_0c2a27f0[];
-extern int D_0c1291e4[8];           /* pad port of each card */
-extern char D_0c1283ca[];           /* "C_TAXI02.R00" */
-extern char D_0c0be474[];           /* "C_TAXI02.C00" */
-extern char D_0c0be484[];           /* "C_TAXI02.C01" */
-extern char D_0c0be494[];           /* "C_TAXI02.SYS" */
-extern char D_0c0be670[];           /* "BANK Memory Unit 04" */
+extern int D_0c2a3998[4];           /* frames each picture has been shown */
+extern int D_0c2a2758;              /* language, 1 takes the second set of texts */
+extern DRIVER D_0c0b481c[8];        /* SLASH, ICEMAN, CINNAMON ... */
+extern TEXT D_0c0b6e74[18][5];      /* lines of a driver profile, nine sets per language */
 
-void FUN_0c076230(float r, float g, float b);
 void FUN_0c03341c(float z);
-void FUN_0c027fdc(float z);
 void FUN_0c02803a(unsigned int a, unsigned int b, unsigned int c, unsigned int d);
-void FUN_0c027f28(int font);
+void FUN_0c07ada0(SPRITE *s);
+void FUN_0c073360(void);            /* nlPushUnitMatrix */
+void FUN_0c073a30(float x, float y, float z);
+void nlRotateAZ(int ang);
+void nlScale(float x, float y, float z);
+void FUN_0c072230(VEC *in, VEC *out);
+void nlPopMatrix(int n);
+void FUN_0c038b04(int flags, float x, float y, float size, char *text);  /* same source file, just before this unit */
 void pfSize(float x, float y);
 float FUN_0c02806c(char *text);
+float FUN_0c070db0(float x, float y);
 void FUN_0c07c8be(int sound);
-void FUN_0c03e806(int voice, int time);
-int FUN_0c034320(int window, int wait);
-void FUN_0c0339c0(int a);
-int FUN_0c0343b8(int window, int wait);
-int FUN_0c0333c0(char *s);
-int FUN_0c07ffac(int x);            /* abs */
-PERIPHERAL *pdGetPeripheral(int port);
-int memcmp(const void *a, const void *b, unsigned int n);
-int buIsExistFile(int drive, char *name);
-int buGetDiskFree(int drive, int flag);
-int buFindFirstFile(int drive, char *name);
-int buFindNextFile(int drive, char *name);
-int buGetFileInfo(int drive, char *name, FILEINFO *info);
-int buGetFileSize(int drive, char *name);
 
-/* The functions named in +asmfunc are not solved yet: the build keeps Sega's instructions for them. Their stand-ins here only
-   have the size, so that the compiler sees the calls at their real distance. */
-extern void _builtin_sleep(void);
-#define S1 _builtin_sleep();
-#define S10 S1 S1 S1 S1 S1 S1 S1 S1 S1 S1
-
-void FUN_0c038c54(void)
+void FUN_0c038c54(float size)
 {
-    S10 S10 S10 S10 S10 S10 S10 S1 S1 S1 S1 S1 S1 S1 S1 S1
+    SPRITE s;
+
+    s.tex = 686;
+    s.x = 0.0f;
+    s.y = 128.0f;
+    s.z = 0.6f;
+    s.w = 2.5f;
+    s.h = 1.375f;
+    s.u0 = 0.0f;
+    s.v0 = 0.99f;
+    s.u1 = s.v1 = 1.0f;
+    s.ang = 0;
+    s.alpha = 1.0f;
+    s.flags = 0x2705;
+    s.mode = 2;
+    s.y = 0.0f;
+    s.z = 0.59f;
+    s.w = 2.5f;
+    s.h = (240.0f - size * 123.5f) * 0.5f / 116.5f;
+    s.v1 = 0.955078125f;
+    s.v0 = 0.5f;
+    s.u0 = 0.99609375f;
+    FUN_0c07ada0(&s);
 }
 
 void FUN_0c038cf6(float size, float z)
 {
-    S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10
+    SPRITE s;
+    float cx, cy, f;
+
+    cx = 320.0f;
+    cy = 240.0f;
+    s.tex = 686;
+    s.ang = 0;
+    s.alpha = 1.0f;
+    s.flags = 0x2705;
+    s.mode = 2;
+    switch (D_0c2a3994) {
+    case 0:
+    case 3:
+        f = z;
+        break;
+    case 1:
+    case 4:
+        f = size + (z - size) * 0.5f;
+        break;
+    default:
+        f = size;
+        break;
+    }
+    FUN_0c038c54(f);
+    s.x = cx - f * 320.0f;
+    s.y = cy - f * 240.0f;
+    s.z = 0.5f;
+    s.w = f * 1.0f;
+    s.h = f * 0.455078125f;
+    s.u0 = s.v0 = 0.0f;
+    s.u1 = s.v1 = 1.0f;
+    s.v1 = 0.455078125f;
+    FUN_0c07ada0(&s);
+    s.x = cx - f * 64.0f;
+    s.v0 = 0.5f;
+    s.v1 = 0.955078125f;
+    FUN_0c07ada0(&s);
+    s.x = cx + f * 192.0f;
+    s.u0 = 0.99609375f;
+    s.w = 0.5f;
+    FUN_0c07ada0(&s);
 }
 
-void FUN_0c038e3a(void)
+void FUN_0c038e3a(float x, float y, float z, float w, float h, int ang, int flag, PIECE *p)
 {
-    S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S1 S1 S1 S1 S1 S1
+    SPRITE s;
+    VEC v;
+    int i;
+
+    s.z = z;
+    s.w = w;
+    s.h = h;
+    s.u0 = s.v0 = 0.003f;
+    s.u1 = s.v1 = 0.997f;
+    s.alpha = 1.0f;
+    s.ang = ang;
+    if (flag) s.flags = 0x300a;
+    else s.flags = 0x200a;
+    s.mode = -1;
+    for (i = 0; p[i].tex != -1; i++) {
+        s.tex = p[i].tex;
+        FUN_0c073360();
+        v.x = p[i].x;
+        v.y = p[i].y;
+        v.z = 0.0f;
+        FUN_0c073a30(x, y, 0.0f);
+        nlRotateAZ(-ang);
+        nlScale(w, h, 0.0f);
+        FUN_0c072230(&v, &v);
+        s.x = v.x;
+        s.y = v.y;
+        nlPopMatrix(1);
+        FUN_0c07ada0(&s);
+    }
 }
 
 void FUN_0c038f76(float x, float y, int time, int wait, float size, float big, char *text)
 {
-    S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S1 S1 S1 S1 S1
+    char buf[32];
+    int i, n;
+    float w;
+
+    if (time < 0) return;
+    i = 0;
+    n = time / wait;
+    for (; i < n; i++) {
+        if (*text == 0) break;
+        buf[i] = *text++;
+    }
+    buf[i] = 0;
+    w = FUN_0c02806c(buf) * size * 0.5f;
+    switch (D_0c2a3994) {
+    case 0:
+    case 3:
+        FUN_0c038b04(0x103, x + w, y, size * 0.9f, buf);
+        break;
+    case 1:
+    case 4:
+        FUN_0c038b04(0x103, x + w, y, size * 0.95f, buf);
+        break;
+    default:
+        FUN_0c038b04(0x103, x + w, y, size, buf);
+        break;
+    }
+    pfSize(1.0f, 1.0f);
+    if (i != 0) x += FUN_0c02806c(buf) * size;
+    if (*text != 0) {
+        buf[0] = *text;
+        buf[1] = 0;
+        switch (time % wait) {
+        case 0:
+            D_0c2a3994 = 0;
+            FUN_0c07c8be(0x000605a9);
+        case 3:
+            FUN_0c038b04(0x103, x, y, big, buf);
+            break;
+        case 1:
+        case 4:
+            FUN_0c038b04(0x103, x, y, (big - size) / 2.0f + size, buf);
+            break;
+        default:
+            FUN_0c038b04(0x103, x, y, size, buf);
+            break;
+        }
+    }
 }
 
 void FUN_0c0390d8(float x, float y, int time, float size, float big, char *text)
 {
-    S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S1 S1 S1
+    if (time < 0) return;
+    switch (time) {
+    case 0:
+        D_0c2a3994 = 0;
+        FUN_0c07c8be(0x000605a9);
+    case 3:
+        FUN_0c038b04(0x103, x, y, big, text);
+        break;
+    case 1:
+    case 4:
+        FUN_0c038b04(0x103, x, y, (big - size) / 2.0f + size, text);
+        break;
+    default:
+        switch (D_0c2a3994) {
+        case 0:
+        case 3:
+            FUN_0c038b04(0x103, x, y, size * 1.0f, text);
+            break;
+        case 1:
+        case 4:
+            FUN_0c038b04(0x103, x, y, size * 0.9f, text);
+            break;
+        case 2:
+        case 5:
+            FUN_0c038b04(0x103, x, y, size * 0.8f, text);
+            break;
+        default:
+            FUN_0c038b04(0x103, x, y, size, text);
+            break;
+        }
+        break;
+    }
 }
 
 void FUN_0c0391d2(float x, float y, float z, int time, float size, float big, int ang, PIECE *p)
 {
-    S10 S10 S10 S10 S10 S10 S10 S10 S1 S1 S1 S1 S1 S1
+    if (time < 0) return;
+    switch (time) {
+    case 0:
+        D_0c2a3994 = 0;
+        FUN_0c07c8be(0x000405a9);
+    case 3:
+    case 6:
+    case 9:
+        FUN_0c038e3a(x, y, z, big, big, ang, 0, p);
+        break;
+    case 1:
+    case 4:
+    case 7:
+    case 10:
+        FUN_0c038e3a(x, y, z, (big - size) / 2.0f + size, (big - size) / 2.0f + size, ang, 0, p);
+        break;
+    default:
+        FUN_0c038e3a(x, y, z, size, size, ang, 1, p);
+        break;
+    }
 }
 
 void FUN_0c039282(float x, float y, float z, int time, int len, float size, float big, int ang, int spin, PIECE *p)
 {
-    S10 S10 S10 S10 S10 S10 S10 S10 S10 S1 S1 S1 S1
+    if (time == -20) FUN_0c07c8be(0x000d05a9);
+    if (time < 0) return;
+    else if (time < len) {
+        size = (big - size) * (float)(len - time) * 2.0f / (float)len + size;
+        FUN_0c038e3a(x, y, z, size, size, ang + (len - time * spin), 0, p);
+    } else {
+        FUN_0c0391d2(x, y, z, time - len, size, big, ang, p);
+    }
 }
 
-void FUN_0c039342(void)
+void FUN_0c039342(float x, float y, float size, int no)
 {
-    S10 S10 S10 S10 S10 S10 S10 S10 S1 S1
+    SPRITE s;
+
+    switch ((no - 1) % 4) {
+    case 0:
+        s.tex = 730;
+        break;
+    case 1:
+        s.tex = 732;
+        break;
+    case 2:
+        s.tex = 736;
+        break;
+    case 3:
+        s.tex = 738;
+        break;
+    }
+    s.x = x;
+    s.y = y;
+    s.z = 0.4f;
+    s.w = s.h = size * 1.0f;
+    s.u0 = s.v0 = 0.0f;
+    s.u1 = s.v1 = 1.0f;
+    s.ang = 0;
+    s.alpha = 1.0f;
+    s.flags = 0x270a;
+    s.mode = 2;
+    FUN_0c07ada0(&s);
 }
 
 void FUN_0c0393ea(int time, int wait, float size)
 {
-    S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10
-    S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10
+    float x, y, z, ang, s, w, w2, small, base;
+    int t;                          /* only this copy of time gives the original registers */
+    int lang, n, num, i, k;
+
+    if (time < 0) return;
+    if (D_0c2a2758 == 1) lang = 1;
+    else lang = 0;
+    FUN_0c02803a(-1, -1, -1, -1);
+    t = time;
+    x = 150.0f;
+    n = t / wait;
+    num = n + 1;
+    if (time == 0) {
+        for (k = 0; k < 4; k++) D_0c2a3998[k] = 0;
+    }
+    z = 0.31f;
+    if (num > 4) num = 4;
+    for (i = 5; i < 9; i++) {
+        switch (i) {
+        case 5:
+            x = 20.0f;
+            y = 220.0f;
+            break;
+        case 6:
+            x = 336.0f;
+            y = 220.0f;
+            break;
+        case 7:
+            x = 20.0f;
+            y = 340.0f;
+            break;
+        case 8:
+            x = 336.0f;
+            y = 340.0f;
+            break;
+        }
+        ang = 0.0f;
+        if (i - 5 < 4 && D_0c2a3998[i - 5] < 27) {
+            if (D_0c2a3998[i - 5] < 20) {
+                base = 1.34f;
+                ang = FUN_0c070db0(base, (float)(20 - D_0c2a3998[i - 5]));
+                if ((i - 5) % 2 == 0) ang = -ang;
+                s = 1.0f + (size - 1.0f) * 0.5f;
+            } else {
+                switch (D_0c2a3998[i - 5] - 20) {
+                case 0:
+                    D_0c2a3994 = 0;
+                    FUN_0c07c8be(0x000405a9);
+                case 3:
+                case 6:
+                    s = size;
+                    break;
+                case 1:
+                case 4:
+                case 7:
+                    s = 1.0f + (size - 1.0f) * 0.0f;
+                    break;
+                default:
+                    s = 1.0f;
+                    break;
+                }
+            }
+        } else {
+            switch (D_0c2a3994) {
+            case 0:
+            case 3:
+                s = 1.0f;
+                break;
+            case 1:
+            case 4:
+                s = 0.95f;
+                break;
+            case 2:
+            case 5:
+                s = 0.9f;
+                break;
+            default:
+                s = 1.0f;
+                break;
+            }
+        }
+        FUN_0c03341c(z);
+        z -= 0.001f;
+        FUN_0c039342(x - ang + 32.0f, y + 32.0f, s, i);
+        pfSize(1.0f, 1.0f);
+        FUN_0c038b04(267, x - ang + 32.0f, y + 72.0f, s, D_0c0b481c[(i - 1) % 8].name);
+        for (k = 0; k < 5; k++) {
+            pfSize(1.0f, 1.0f);
+            w = FUN_0c02806c(D_0c0b6e74[lang * 9][k].s) * 0.8f;
+            small = s * 0.8f;
+            FUN_0c038b04(267, x + w * 0.5f - ang + 88.0f, y + (float)(k * 18), small, D_0c0b6e74[lang * 9][k].s);
+            pfSize(1.0f, 1.0f);
+            w2 = FUN_0c02806c(D_0c0b6e74[i % 9 + lang * 9][k].s) * 0.8f;
+            FUN_0c038b04(267, x + w2 * 0.5f - ang + 204.0f, y + (float)(k * 18), s * 0.8f, D_0c0b6e74[i % 9 + lang * 9][k].s);
+        }
+        D_0c2a3998[i - 5]++;
+    }
+    FUN_0c03341c(0.3f);
+    FUN_0c02803a(0xffcf0000, 0xffcf0000, 0xffcf0000, 0xffcf0000);
 }
 
-static void US_0c039b82(void);
+/* Not in this unit: stand-ins. The first one is the next function (ct2_0c0396e8.c) and has a size, so that the constants of the
+   function above come before it. The empty one is there so that the calls above are bsr. */
+extern void _builtin_sleep(void);
+#define S1 _builtin_sleep();
+#define S10 S1 S1 S1 S1 S1 S1 S1 S1 S1 S1
 
 void FUN_0c0397ec(int on, int kind)
 {
-    char str[32];
-    float f;
-
-    if (on) {
-        D_0c2a3994 = 10;
-        D_0c2a3990 = D_0c0be51c[kind];
-        FUN_0c03e806(D_0c0be530[kind], 120);
-        return;
-    }
-    f = (float)(D_0c0be51c[kind] - D_0c2a3990) / 16.0f;
-    if (f > 1.0f) {
-        FUN_0c038cf6(1.0f, 0.96f);
-    } else {
-        FUN_0c076230(f, f, f);
-        FUN_0c038cf6(1.0f, 0.96f);
-        FUN_0c076230(1.0f, 1.0f, 1.0f);
-    }
-    FUN_0c03341c(0.3f);
-    FUN_0c027fdc(0.3f);
-    FUN_0c02803a(0xffcf0000, 0xffcf0000, 0xffcf0000, 0xffcf0000);
-    FUN_0c027f28(3);
-    switch (kind) {
-    case 0:
-        FUN_0c039282(486.0f, 300.0f, 0.32f, 180 - D_0c2a3990, 20, 0.6f, 0.73f, 0xf800, 7311, D_0c0be544);
-        pfSize(1.0f, 1.0f);
-        FUN_0c038f76(-(FUN_0c02806c(D_0c129618[5]) * 0.9f) + 190.0f, 270.0f, D_0c0be51c[0] - D_0c2a3990 - 56, 4, 1.8f, 2.8f, D_0c129618[5]);
-        FUN_0c0390d8(190.0f, 240.0f, D_0c0be51c[0] - D_0c2a3990 - 48, 1.0f, 1.5f, D_0c129618[2]);
-        FUN_0c0390d8(190.0f, 216.0f, D_0c0be51c[0] - D_0c2a3990 - 40, 1.0f, 1.5f, D_0c129618[0]);
-        break;
-    case 1:
-        FUN_0c039282(486.0f, 300.0f, 0.32f, 180 - D_0c2a3990, 20, 0.6f, 0.73f, 0xf800, 7311, D_0c0be598);
-        pfSize(1.0f, 1.0f);
-        FUN_0c038f76(-(FUN_0c02806c(D_0c129618[6]) * 0.9f) + 190.0f, 270.0f, D_0c0be51c[1] - D_0c2a3990 - 56, 4, 1.8f, 2.8f, D_0c129618[6]);
-        FUN_0c0390d8(190.0f, 240.0f, D_0c0be51c[1] - D_0c2a3990 - 48, 1.0f, 1.5f, D_0c129618[2]);
-        FUN_0c0390d8(190.0f, 216.0f, D_0c0be51c[1] - D_0c2a3990 - 40, 1.0f, 1.5f, D_0c129618[0]);
-        break;
-    case 2:
-        FUN_0c0391d2(420.0f, 340.0f, 0.32f, 180 - D_0c2a3990, 1.0f, 1.2f, 0, D_0c0be628);
-        if (D_0c2a3990 == 170) FUN_0c07c8be(0x000a05a9);
-        pfSize(1.0f, 1.0f);
-        FUN_0c038f76(130.0f, 170.0f, D_0c0be51c[2] - D_0c2a3990 - 56, 4, 1.8f, 2.8f, D_0c129618[7]);
-        FUN_0c0390d8(100.0f, 181.0f, D_0c0be51c[2] - D_0c2a3990 - 48, 1.0f, 1.5f, D_0c129618[1]);
-        FUN_0c0390d8(100.0f, 145.0f, D_0c0be51c[2] - D_0c2a3990 - 40, 1.0f, 1.5f, D_0c129618[0]);
-        break;
-    case 3:
-        FUN_0c0391d2(450.0f, 300.0f, 0.32f, 180 - D_0c2a3990, 1.0f, 1.2f, 0, D_0c0be5ec);
-        if (D_0c2a3990 == 170) FUN_0c07c8be(0x000b05a9);
-        pfSize(1.0f, 1.0f);
-        FUN_0c038f76(80.0f, 170.0f, D_0c0be51c[3] - D_0c2a3990 - 56, 4, 1.7f, 2.7f, D_0c129618[8]);
-        FUN_0c0390d8(50.0f, 181.0f, D_0c0be51c[3] - D_0c2a3990 - 48, 1.0f, 1.5f, D_0c129618[1]);
-        FUN_0c0390d8(90.0f, 145.0f, D_0c0be51c[3] - D_0c2a3990 - 40, 1.0f, 1.5f, D_0c129618[0]);
-        break;
-    case 4:
-        FUN_0c0393ea(200 - D_0c2a3990, 8, 1.5f);
-        f = 260.0f;
-        pfSize(1.0f, 1.0f);
-        FUN_0c038f76(f, 160.0f, D_0c0be51c[4] - D_0c2a3990 - 56, 4, 1.7f, 2.7f, D_0c129618[9]);
-        pfSize(1.0f, 1.0f);
-        f -= FUN_0c02806c(D_0c129618[4]) - 28.0f;
-        FUN_0c0390d8(f, 171.0f, D_0c0be51c[4] - D_0c2a3990 - 48, 1.0f, 1.5f, D_0c129618[4]);
-        f -= FUN_0c02806c(D_0c129618[3]) - 12.0f;
-        FUN_0c0390d8(f, 171.0f, D_0c0be51c[4] - D_0c2a3990 - 40, 1.0f, 1.5f, D_0c129618[3]);
-        break;
-    }
-    FUN_0c02803a(-1, -1, -1, -1);
-    D_0c2a3994++;
-    if (D_0c2a3990-- < 0) US_0c039b82();
+    S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10
 }
 
-static void US_0c039b82(void)
+void FUN_0c038b04(int flags, float x, float y, float size, char *text)
 {
-    D_0c2a27ac[0].flag |= 8;
-}
-
-void FUN_0c039c90(void)
-{
-    if (FUN_0c034320(1, 0)) {
-        if (D_0c2a3094 & 1) FUN_0c0397ec(1, 0);
-        else if (D_0c2a3094 & 2) FUN_0c0397ec(1, 1);
-        else if (D_0c2a3094 & 4) FUN_0c0397ec(1, 2);
-        else if (D_0c2a3094 & 8) FUN_0c0397ec(1, 3);
-        else if (D_0c2a3094 & 0x20) FUN_0c0397ec(1, 4);
-    } else {
-        if (D_0c2a3094 & 1) FUN_0c0397ec(0, 0);
-        else if (D_0c2a3094 & 2) FUN_0c0397ec(0, 1);
-        else if (D_0c2a3094 & 4) FUN_0c0397ec(0, 2);
-        else if (D_0c2a3094 & 8) FUN_0c0397ec(0, 3);
-        else if (D_0c2a3094 & 0x20) FUN_0c0397ec(0, 4);
-    }
-    FUN_0c0339c0(0);
-    if (FUN_0c0343b8(1, 0) == 3) D_0c2a3094 &= ~0x2f;
-}
-
-#define SIGN(x) ((x) > 0 ? 1 : (x) < 0 ? -1 : 0)
-
-int FUN_0c039d7e(int drive, int order)
-{
-    char name[16];
-    FILEINFO info;
-    int date[100];
-    CARD *card;
-    PERIPHERAL *per;
-    int i, j, d, t, no, key, ret;
-
-    if (order == -1) date[0] = 0;
-    else date[0] = -1;
-    card = &D_0c2a27f0[drive];
-    per = pdGetPeripheral(D_0c1291e4[drive]);
-    if (memcmp(per->name, D_0c0be670, 4) == 0) card->bank = 1;
-    else card->bank = 0;
-    if (buIsExistFile(drive, D_0c0be494) == 0) card->sys = 1;
-    else card->sys = 0;
-    card->free = buGetDiskFree(drive, 0);
-    if (buIsExistFile(drive, D_0c0be474) == 0 || buIsExistFile(drive, D_0c0be484) == 0) card->course = 1;
-    else card->course = 0;
-    card->num = 0;
-    card->no[0] = 0;
-    card->size = 0;
-    for (i = 0; i < 200; i++) {
-        if (i == 0) ret = buFindFirstFile(drive, name);
-        else ret = buFindNextFile(drive, name);
-        if (ret != 0) return ret;
-        if (memcmp(D_0c1283ca, name, 9) == 0 && (name[9] == 'R' || name[9] == 'D')) {
-            for (;;) {
-                ret = buGetFileInfo(drive, name, &info);
-                if (ret != -1) break;
-            }
-            if (ret == 0) {
-                no = FUN_0c0333c0(&name[10]);
-                if (name[9] == 'D') no += 100;
-                key = FUN_0c07ffac(info.time.year - 1958) << 24 | info.time.month << 20 | info.time.day << 15
-                    | info.time.hour << 10 | info.time.minute << 4 | info.time.second >> 2;
-                for (j = 0; j < card->num; j++) {
-                    d = date[j];
-                    d -= key;
-                    if (SIGN(d) == order || (SIGN(d) == 0 && order == -1)) {
-                        t = card->no[j];
-                        card->no[j] = no;
-                        no = t;
-                        t = date[j];
-                        date[j] = key;
-                        key = t;
-                    }
-                }
-                card->no[card->num] = no;
-                date[card->num] = key;
-                card->size += buGetFileSize(drive, name);
-                card->num++;
-            }
-        }
-    }
-    return 0;
-}
-
-void FUN_0c03a004(void)
-{
-    S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10
-    S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10
-    S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10
-    S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10 S10
-    S10 S10 S10 S10 S10 S10 S1
 }
