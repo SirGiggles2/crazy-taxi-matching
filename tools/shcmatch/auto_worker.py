@@ -18,6 +18,8 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 TOOLS = Path("tools/shcmatch")
 sys.path.insert(0, str(ROOT / TOOLS))
+import asmjobs
+import ct2exact
 import team_ranges as ranges
 from learn.history import compiler_key
 from team_client import Client, locked, read, write
@@ -48,7 +50,7 @@ def sources(root, game, locked_names):
     return units, partials
 
 
-def jobs(root, game, history):
+def jobs(root, game, history, sort_first=False):
     """Only full queue ranges with a usable C starting point."""
     locks = read(root / TOOLS / "learn/benchmark.json")["functions"]
     names = set().union(*locks.values())
@@ -62,7 +64,7 @@ def jobs(root, game, history):
             for lo, hi, path in units:
                 if lo <= addr < hi:
                     twins[int(pair[game + "_addr"], 16)].append(path)
-    found = []
+    found = list(asmjobs.discover(root, game)) if sort_first else []
     queue = ranges.candidates(root)
     listed = {scope(row) for row in queue}
     for (lo, hi), src in partials.items():
@@ -98,6 +100,8 @@ def jobs(root, game, history):
 
 def plan_id(root, row, budget, guided, sort_first=False):
     digest = hashlib.sha256(f"{budget}/{guided}/{sort_first}/{span(row)}/{row['names']}".encode())
+    if row["kind"] == "kept":
+        digest.update((root / TOOLS / "asmjobs.py").read_bytes())
     for path in [row["source"], TOOLS / "reword.py", TOOLS / "twinport.py",
                  TOOLS / "auto_worker.py", TOOLS / "port.py", TOOLS / "sortfirst.py",
                  row["game"] + "-us/functions.txt", row["game"] + "-us/symbols.txt"]:
@@ -149,6 +153,10 @@ def linked(path, row):
 
 def attempt(repo, folder, row, check, budget, guided, sort_first=False):
     """All drafts and build outputs stay in this worker's private checkout."""
+    if row["kind"] == "kept":
+        if not sort_first:
+            return "sort-first disabled"
+        return asmjobs.attempt(repo, folder, row, check, budget, guided, command)
     game = row["game"]
     tree = repo / (game + "-us")
     target = repo / row["target"]
@@ -321,6 +329,10 @@ def process(row, folder, args, base, worker):
             count = sum(1 for _ in stream)
     report = dict(game=game, span=span(row), base=base, kind=row["kind"], lane=row["lane"],
                   worker=worker, offset=offset, status=status, linked_bytes=0, tries=count + 1)
+    if args.sort_first and (folder / "sortfirst.log").exists():
+        total = re.search(rb"^compiles (\d+) of ", (folder / "sortfirst.log").read_bytes(), re.M)
+        if total:
+            report["tries"] = int(total[1])
     if offset:
         # Retain only this run's rows. Do not grow storage quadratically.
         with tries.open("rb") as src, tries.with_suffix(".new").open("wb") as dest:
@@ -335,7 +347,13 @@ def process(row, folder, args, base, worker):
         check(True)
         git("add", "--", *paths, cwd=repo)
         git("commit", "-m", f"{game}: {span(row)} for independent review", "--", *paths, cwd=repo)
-        report.update(commit=git("rev-parse", "HEAD", cwd=repo), linked_bytes=end - start)
+        gained = end - start
+        if row["kind"] == "kept":
+            # Literal pools may be shared with other kept functions.
+            def exact_bytes(root):
+                return sum(ct2exact.count(ct2exact.units(root / (game + "-us"))))
+            gained = exact_bytes(repo) - exact_bytes(ROOT)
+        report.update(commit=git("rev-parse", "HEAD", cwd=repo), linked_bytes=gained)
     else:
         answer = client.send(dict(op="release", version=lease["version"], worker=worker,
                                   run=lease["run"], summary=f"Automatic draft stopped: {status}."))
@@ -349,6 +367,18 @@ def process(row, folder, args, base, worker):
         git("worktree", "remove", "--force", str(repo))
         git("branch", "-d", branch)
     return status
+
+
+def pending_jobs(rows, folder_for):
+    """Give each source header to at most one worker per dispatch."""
+    selected = set()
+    for row in rows:
+        if row["target"] in selected:
+            continue
+        folder = folder_for(row)
+        if not (folder / "result.json").exists():
+            selected.add(row["target"])
+            yield row, folder
 
 
 def main():
@@ -369,12 +399,10 @@ def main():
         p.error("Use a private state directory outside the repository")
     stats = record_stats(state)
     games = ("ct1", "ct2") if args.game == "both" else (args.game,)
-    rows = [row for game in games for row in jobs(ROOT, game, stats)]
-    pending = []
-    for row in rows:
-        folder = state / plan_id(ROOT, row, args.budget, args.guided, args.sort_first)
-        if not (folder / "result.json").exists():
-            pending.append((row, folder))
+    rows = [row for game in games for row in jobs(ROOT, game, stats, args.sort_first)]
+    def folder_for(row):
+        return state / plan_id(ROOT, row, args.budget, args.guided, args.sort_first)
+    pending = list(pending_jobs(rows, folder_for))
     if args.dispatch is None:
         for row, _ in pending[:args.limit]:
             print(row["game"], span(row), row["source"], row["reason"])

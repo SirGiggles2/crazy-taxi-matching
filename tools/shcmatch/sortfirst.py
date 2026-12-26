@@ -46,6 +46,7 @@ def callees(text, at, start, end):
     """Functions close to the unit that the file calls and does not hold, by address."""
     called = set(re.findall(r'^ .*', text, re.M))
     called = set(re.findall(r'\b(\w+)\(', '\n'.join(called))) - defined(text)
+    called -= set().union(*core.locked()["functions"].values())
     return sorted((n for n in called if n in at and (start - NEAR <= at[n] < start or end <= at[n] < end + NEAR)), key=at.get)
 
 
@@ -171,25 +172,33 @@ def file_setup(text, rows, trial, limit):
 
 
 def search(text, fn, game, compiles, seed, history):
-    """reword.py on one function: the better file or None."""
+    """reword.py on one function: the better file or None, and the actual number of tries."""
     with tempfile.TemporaryDirectory() as tmp:
         draft, best = os.path.join(tmp, 'draft.c'), os.path.join(tmp, 'best.c')
         with open(draft, 'w', encoding='latin1', newline='\n') as f:
             f.write(text)
-        subprocess.run([sys.executable, '-W', 'ignore', os.path.join(REPO, 'tools', 'shcmatch', 'reword.py'), game, draft, fn, '-o', best, '-j', '1', '-s', '900',
+        result = subprocess.run([sys.executable, '-W', 'ignore', os.path.join(REPO, 'tools', 'shcmatch', 'reword.py'), game, draft, fn, '-o', best, '-j', '1', '-s', '900',
                         '--seed', str(seed), '--max-compiles', str(compiles)] + (['--history', history] if history else []), capture_output=True, cwd=REPO)
+        attempts = re.search(rb'^best \d+ after (\d+) tries,', result.stdout, re.M)
+        if result.returncode or not attempts:
+            sys.exit(result.stderr.decode(errors='replace')[-800:] or 'missing reword count')
+        used = int(attempts[1])
         if os.path.exists(best):
             with open(best, encoding='latin1') as f:
-                return f.read()
+                return f.read(), used
+        return None, used
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('game', choices=('ct1', 'ct2')); p.add_argument('file'); p.add_argument('-o', required=True)
     p.add_argument('--budget', type=int, default=100); p.add_argument('--seed', type=int, default=1); p.add_argument('--history')
+    p.add_argument('--only', help='search one claimed +asmfunc name')
     a = p.parse_args()
     with open(a.file, encoding='latin1') as f:
         text = f.read()
+    if a.only and (a.only not in stuck.kept(text) or a.only not in defined(text)):
+        p.error('expected a kept function with a C definition')
     trial = Trial(a.game, a.budget)
     rows = trial(text)
     if rows is None:
@@ -197,25 +206,30 @@ def main():
     show = lambda what, rows: print('%-10s %s' % (what, ', '.join('%s %s %d' % (f, *rows[f]) for f in rows if rows[f][1]) or 'all agree'), flush=True)
     show('start', rows)
     before = scores(rows)
-    text, rows = file_setup(text, rows, trial, max(a.budget // 3, 3))
+    if a.only and a.only not in rows:
+        return 1
+    if not a.only or before[a.only]:
+        text, rows = file_setup(text, rows, trial, max(a.budget // 3, 3))
     show('file setup', rows)
-    todo = queue(rows, stuck.kept(text))
+    todo = queue(rows, [a.only] if a.only else stuck.kept(text))
     while todo and trial.left > 2:
         fn = todo.pop(0)
         share = trial.left // (len(todo) + 1) - 1           # one compile to look at the whole file again
         if share < 2:
             continue
-        found = search(text, fn, a.game, share, a.seed, a.history)
-        trial.left -= share
+        found, used = search(text, fn, a.game, share, a.seed, a.history)
+        trial.left -= used
         new = trial(found) if found else None
         if new and better(scores(new), scores(rows)):
             text, rows = found, new
     show('end', rows)
     print('compiles %d of %d; solved: %s' % (a.budget - trial.left, a.budget, ' '.join(f for f in rows if before.get(f) and not rows[f][1]) or 'none'))
-    if scores(rows) != before:
+    if a.only and scores(rows).get(a.only) != 0:
+        return 1
+    if a.only or scores(rows) != before:
         with open(a.o, 'w', encoding='latin1', newline='\n') as f:
             f.write(text)
-    return any(s for s in scores(rows).values())
+    return 0 if a.only else any(scores(rows).values())
 
 
 if __name__ == '__main__':
