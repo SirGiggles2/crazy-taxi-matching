@@ -1,7 +1,6 @@
-/* @unit 0C048B80-0C049612 +r01 -round=zero -macsave=1 -extra=a=400 +asmfunc=GoiTool,DispVector */
+/* @unit 0C048B80-0C049612 +r01 -round=zero -macsave=1 -extra=a=400 +asmfunc=DispVector +tail=getShortRootPoint */
 /* Crazy Taxi 1 US 0C048B80-0C049612: the Goi debug tool, first half of Sega's file, with the course line network and its nearest-point search.
-   GoiTool and DispVector keep their original instructions (+asmfunc). GoiTool: Sega's file also holds replay, 0C04AE88, so it is
-   loaded again at each call. DispVector: one branch differs.
+   DispVector keeps its original instructions (+asmfunc): one branch differs.
    The second half is linked, ct1_0c049612.c. */
 
 typedef struct { float x, y, z; } VEC;
@@ -80,7 +79,8 @@ void GoiTool(int mode)
         setReplayType(0);
         replay(1);
         replay(5);
-        replay(D_0c1ebf54 == 0 || D_0c2a2b10 == 1 ? 3 : 2);
+        if (D_0c1ebf54 == 0 || D_0c2a2b10 == 1) replay(3);
+        else replay(2);
         D_0c2a3f64 = 0;
     }
 }
@@ -466,4 +466,52 @@ void getCoursePointMove(int *line, int *index, int side)
             *index += *p->num;
         }
     }
+}
+
+/* Not in this unit (+tail): the rest of Sega's file as far as GoiTool calls it, empty functions of about the right length.
+   The compiler reloads replay's address at each call only when replay is in the same file, and calls by bsr what is near enough. */
+#define W1 _builtin_sleep();
+#define W4 W1 W1 W1 W1
+#define W16 W4 W4 W4 W4
+#define W64 W16 W16 W16 W16
+#define W256 W64 W64 W64 W64
+int getShortRootPoint(int from, int to, int num)
+{
+    W16 W16 W1 return 0;
+}
+float getRootDistance(void)
+{
+    W64 W16 W16 W16 W4 W4 W4 W1 W1 W1 return 0;
+}
+void goiToolPointEntry(int no, VEC *pos)
+{
+    W16 W16 W4 W4
+}
+void goiToolCourseMap(int mode)
+{
+    W256 W64 W64 W64 W4
+}
+void goiToolCoursePoint(int mode)
+{
+    W256 W4 W1 W1
+}
+void goiToolLight(int mode)
+{
+    W64 W64 W64 W16 W16 W1
+}
+void goiToolCamera(int mode)
+{
+    W256 W16 W16 W1 W1 W1
+}
+void goiToolCamData(int mode)
+{
+    W256 W256 W256 W256 W256 W256 W4 W4 W4
+}
+void setReplayType(int n)
+{
+    W16 W4 W4 W4 W1 W1 W1
+}
+void replay(int n)
+{
+    W256 W64 W16 W4 W4 W4 W1 W1 W1
 }

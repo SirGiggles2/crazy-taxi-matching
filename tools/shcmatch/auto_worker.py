@@ -96,10 +96,10 @@ def jobs(root, game, history):
     return sorted(found, key=lambda j: (["ready", "shared", "queue"].index(j["priority"]), -j["rate"]))
 
 
-def plan_id(root, row, budget, guided):
-    digest = hashlib.sha256(f"{budget}/{guided}/{span(row)}/{row['names']}".encode())
+def plan_id(root, row, budget, guided, sort_first=False):
+    digest = hashlib.sha256(f"{budget}/{guided}/{sort_first}/{span(row)}/{row['names']}".encode())
     for path in [row["source"], TOOLS / "reword.py", TOOLS / "twinport.py",
-                 TOOLS / "auto_worker.py", TOOLS / "port.py",
+                 TOOLS / "auto_worker.py", TOOLS / "port.py", TOOLS / "sortfirst.py",
                  row["game"] + "-us/functions.txt", row["game"] + "-us/symbols.txt"]:
         digest.update((root / path).read_bytes())
     tree = root / (row["game"] + "-us")
@@ -147,7 +147,7 @@ def linked(path, row):
                                               "fixed address", "no address found")))
 
 
-def attempt(repo, folder, row, check, budget, guided):
+def attempt(repo, folder, row, check, budget, guided, sort_first=False):
     """All drafts and build outputs stay in this worker's private checkout."""
     game = row["game"]
     tree = repo / (game + "-us")
@@ -175,7 +175,18 @@ def attempt(repo, folder, row, check, budget, guided):
             return False
         return not run("port.py", tree, target, "-q", "-w", out="save.log") and linked(folder / "save.log", row)
 
-    if not score():
+    exact = score()
+    if not exact and sort_first:
+        best = folder / "best.c"
+        run("sortfirst.py", game, target, "-o", best, "--budget", str(budget),
+            *(["--history", folder / "tries.jsonl"] if guided else []), out="sortfirst.log")
+        if best.exists():
+            check()
+            shutil.copyfile(best, target)
+            exact = score()
+        if not exact:
+            return "no exact link"
+    if not exact:
         functions = [n for n in row["names"].split() if re.fullmatch(r"\w+", n)
                      and re.search(r"\b" + re.escape(n) + r"\s*\(", target.read_text(encoding="latin1"))]
         for i, name in enumerate(functions[:budget // 4]):
@@ -298,7 +309,7 @@ def process(row, folder, args, base, worker):
                 shutil.copyfile(ROOT / g / name, repo / g / name)
     offset = seed_history(folder) if args.guided else 0
     try:
-        status = attempt(repo, folder, row, check, args.budget, args.guided)
+        status = attempt(repo, folder, row, check, args.budget, args.guided, args.sort_first)
     except TimeoutError:
         status = "timed out"
     check(True)
@@ -346,6 +357,7 @@ def main():
     p.add_argument("--state", type=Path, default=Path.home() / ".local/state/crazy-taxi/auto")
     p.add_argument("--dispatch", metavar="WORKER", help="post public claims, renewals and releases")
     p.add_argument("--guided", action="store_true")
+    p.add_argument("--sort-first", action="store_true", help="sort, set the file up, then search (sortfirst.py)")
     p.add_argument("--workers", type=int, default=1)
     p.add_argument("--limit", type=int, default=1)
     p.add_argument("--budget", type=int, default=25)
@@ -360,7 +372,7 @@ def main():
     rows = [row for game in games for row in jobs(ROOT, game, stats)]
     pending = []
     for row in rows:
-        folder = state / plan_id(ROOT, row, args.budget, args.guided)
+        folder = state / plan_id(ROOT, row, args.budget, args.guided, args.sort_first)
         if not (folder / "result.json").exists():
             pending.append((row, folder))
     if args.dispatch is None:

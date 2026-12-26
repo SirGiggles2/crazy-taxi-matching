@@ -1,7 +1,7 @@
 /* @unit 0C068E28-0C069394 @data 0C10F5C0-0C10F5E8 -macsave=1 +res00 */
 /* Crazy Taxi 2 US 0C068E28-0C069394: the time a customer gives, on its way from the customer to its place on the screen; and
  * the sounds of a motion, each started some frames later by an event.
- * The time display is from ct1_0c06f8b0.c (Crazy Taxi 1). */
+ * The time display is from ct1_0c06d5f4.c (Crazy Taxi 1). */
 
 typedef struct tagNLpoint3 { float x, y, z; } NLpoint3;
 typedef struct { float x, y; } POINT2;

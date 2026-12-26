@@ -35,6 +35,22 @@ Look in the printed job directory under `~/.local/state/crazy-taxi/auto` or a pr
 - A different reviewer checks the exact commit from a clean checkout with their own files. Compare the whole executable and count verified bytes. Follow the coordinator instructions to renew during review, submit an authorized PR or release the range. The worker never pushes or merges.
 - Failed jobs keep logs and the last draft when available. A repeated scan skips completed inputs. Changing the source, rules, compiler context, game tables, budget or search mode can make a job eligible again.
 
+## Sort first
+
+`--sort-first` replaces the even search by `sortfirst.py`: leave functions alone that agree, put empty stand-ins behind the unit for functions of the same Sega file, then search what is left, the nearest function first. It works on one file without the worker too:
+
+```bash
+python3 -W ignore tools/shcmatch/sortfirst.py ct1 ct1-us/src/FILE.c -o best.c --budget 100
+```
+
+Measured on 2026-12-26 with 100 compiles per file, against the even search:
+
+- Solved functions cut out of their files (84 in 36 files): 40 solved. The even search solved 1, and 1 when it only got the open functions.
+- 58 functions that were open in linked units, three seeds: 0, 2 and 2 solved. The even search solved 0, 0 and 0, and 0, 2 and 2 when it only got the open functions.
+- Whole path (search, link check, build) on `ct1_0c05a4cc.c` and `ct2_0c073300.c` with their hand-made stand-ins removed: MATCH for both, none with the even search.
+
+The first set favours the file setup, because each function was cut out on purpose. On the open functions the file setup solved nothing: the gain there comes from not spending tries on functions that agree. The worker still skips files with `+asmfunc`, so run `sortfirst.py` on those yourself.
+
 ## Compare learning with the default
 
 Use `--guided` to try previous successful rewrites earlier. Without it workers record results and use the original ordering. The log separates games and compiler inputs and stores fingerprints and outcomes. A failed compile and a lost operation are separate results.

@@ -1,0 +1,1 @@
+{"t": "2026-12-26", "game": "ct2", "unit": "ct2_0c0524d4", "fn": "FUN_0c051e22", "agent": "sort-first", "try": 1, "idea": "the second test of an && as an if of its own, declarations in another order; reword.py; full link MATCH", "score_before": 8, "score_after": 0, "result": "exact", "idiom": "cond-form", "metric": "codediff"}
